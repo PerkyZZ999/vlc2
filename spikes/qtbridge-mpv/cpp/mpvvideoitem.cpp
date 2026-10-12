@@ -6,6 +6,7 @@
 #include <QtOpenGL/QOpenGLFramebufferObject>
 #include <QtQml/qqml.h>
 #include <QtQuick/QQuickWindow>
+#include <clocale>
 #include <mpv/client.h>
 #include <mpv/render_gl.h>
 
@@ -91,6 +92,8 @@ private:
 
 MpvVideoItem::MpvVideoItem(QQuickItem *parent) : QQuickFramebufferObject(parent)
 {
+    // QGuiApplication applies the user's locale; libmpv refuses to start unless LC_NUMERIC is "C".
+    std::setlocale(LC_NUMERIC, "C");
     connect(this, &MpvVideoItem::frameReady, this, &QQuickItem::update);
 }
 
