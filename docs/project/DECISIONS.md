@@ -1,0 +1,83 @@
+# Decisions
+
+Owner of all decisions: The maintainer.
+
+## D-001 — Playback engine: libmpv
+- **Status:** locked
+- **Date:** 2026-10-12
+- **Context:** VLC's value is "plays everything". Rewriting codecs and demuxers in Rust isn't feasible.
+- **Decision:** use system libmpv (client API + OpenGL render API) through the `libmpv2` crate. The Rust core owns the `mpv_handle`.
+- **Rationale:** FFmpeg format coverage, hwdec, libass subtitles, HDR tone mapping and lavfi audio filters all come built in. Proven embedding path.
+- **Evidence:** the spike played H.264/AAC through the render API inside Qt Quick (VALIDATION, 2026-10-12).
+- **Consequences:** libmpv is usually GPL, which makes the app GPL (D-010). The behaviour of some VLC-specific features (e.g. VLC's own filters) has to be mapped onto mpv/lavfi options.
+- **Alternatives:** GStreamer (weaker format coverage, more plumbing); FFmpeg directly (we'd rebuild a player); libVLC (defeats the "rewrite" goal and keeps C-centric architecture).
+- **Reopen criteria:** a must-have MVP feature that mpv can't provide.
+- **Confirmed by / date:** the maintainer, 2026-10-12 ("Lock as proposed")
+
+## D-002 — UI stack: Qt 6 QML via Qt Bridge for Rust + one C++ video item
+- **Status:** locked
+- **Date:** 2026-10-12
+- **Context:** the design needs blur, popovers, drag-and-drop and a video surface under the UI.
+- **Decision:** QML views. Rust backend objects exposed with `qtbridge` (`#[qobject]`, `#[qproperty]`, `#[qslot]`, `#[qsignal]`). A single C++ `MpvVideoItem` (QQuickFramebufferObject) is registered as QML module `Vlc2.Video`.
+- **Rationale:** QML is the most mature option for this design, and Qt Bridge is Qt's official Rust API. Custom scene-graph items aren't exposed by Qt Bridge, so a little C++ is unavoidable.
+- **Evidence:** spike build plus video rendering inside QML (VALIDATION, 2026-10-12).
+- **Consequences:** needs Qt ≥ 6.10, a C++ toolchain and the Qt runtime when packaging.
+- **Alternatives:** cxx-qt (more mature, more verbose); Slint (no native backdrop blur, weaker video embedding); GPUI (pre-1.0, no external GPU texture path).
+- **Reopen criteria:** a Qt Bridge release breaks us with no migration path, or a needed Qt API is unreachable. Fallback: cxx-qt, contained in the `vlc2-app` crate.
+- **Confirmed by / date:** the maintainer (decision card), 2026-10-12
+
+## D-003 — Language split
+- **Status:** locked (follows D-002)
+- **Decision:** all logic is Rust: playback control, library, settings, playlists. QML is views only and holds no business logic in JS. C++ is limited to `cpp/` video-surface code.
+- **Reopen criteria:** same as D-002.
+- **Confirmed by / date:** the maintainer, 2026-10-12 (with D-002)
+
+## D-004 — Minimum Qt version 6.10; build against system Qt
+- **Status:** locked
+- **Decision:** develop against CachyOS system Qt (must be ≥ 6.10) and system libmpv, found through `qmake6` on PATH.
+- **Rationale:** a Qt Bridge requirement; the system packages keep the build simple.
+- **Reopen criteria:** the distro Qt is under 6.10, or Qt Bridge needs a newer version.
+- **Confirmed by / date:** the maintainer, 2026-10-12 ("Lock as proposed")
+
+## D-005 — MVP platform: Linux x86_64 (KDE Wayland/X11)
+- **Status:** locked
+- **Decision:** MVP targets the maintainer's CachyOS. Windows comes after MVP (L-006), then macOS.
+- **Rationale:** the developer's daily machine; Qt Bridge's macOS support is experimental.
+- **Reopen criteria:** the maintainer wants Windows in the MVP.
+- **Confirmed by / date:** the maintainer, 2026-10-12 ("Lock as proposed")
+
+## D-006 — Local-only development until MVP
+- **Status:** locked
+- **Decision:** the code lives in `<repo>` with local git. Nothing is pushed to `PerkyZZ999/vlc2` until the maintainer calls MVP.
+- **Confirmed by / date:** the maintainer, 2026-10-12
+
+## D-007 — Figma is the visual source of truth; pixel-perfect acceptance
+- **Status:** locked
+- **Decision:** every screen and component is built to match its Figma frame (R-001). Missing states are asked about, not invented.
+- **Confirmed by / date:** the maintainer, 2026-10-12
+
+## D-008 — Persistence: SQLite library DB + TOML settings
+- **Status:** assumption
+- **Decision:** `rusqlite` for library, history and playlists; `serde` + TOML for settings, both under XDG dirs.
+
+## D-009 — Video surface uses the OpenGL scene graph backend
+- **Status:** assumption
+- **Decision:** force `QSGRendererInterface::OpenGL`; `QQuickFramebufferObject` hosts the mpv render context.
+- **Reopen criteria:** HDR passthrough or Vulkan-only requirements → migrate to `QQuickRhiItem`.
+
+## D-010 — License: GPL-3.0-or-later
+- **Status:** proposed (needed before public release, not before coding)
+- **Rationale:** compatible with GPL libmpv, LGPL Qt/Qt Bridge and Apache/MIT crates.
+
+## D-011 — Branding
+- **Status:** locked
+- **Decision:** keep the "VLC" name and cone from Figma during local development. Rename and rebrand before any public release (a blocker in RELEASE.md), because they are VideoLAN trademarks.
+- **Reopen criteria:** VideoLAN grants permission, or the project goes public.
+- **Confirmed by / date:** the maintainer, 2026-10-12
+
+## D-012 — Interaction states and motion not in Figma
+- **Status:** locked
+- **Decision:** the agent designs hover, pressed, focus, disabled, empty, loading and error states, and motion, so they fit the design language. They use only Figma tokens (e.g. hover = one BG step lighter, pressed = Accent/Dim, focus ring = Accent/Main, shown only for keyboard focus). Motion runs 120–200 ms with ease-out. Every derived state is documented in `docs/design/STATES.md` and shown to the maintainer in the slice demo.
+- **Rationale:** the maintainer: "use your logic and implement states that fit with the design and that are nice."
+- **Reopen criteria:** the maintainer dislikes a derived state, or Figma adds state frames (Figma then wins).
+- **Confirmed by / date:** the maintainer, 2026-10-12

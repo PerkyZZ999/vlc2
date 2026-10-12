@@ -1,0 +1,72 @@
+# Roadmap (vertical slices)
+
+Every slice ends with: its acceptance demonstrated, a visual diff for each screen it touches (R-001), a demo to the maintainer, and a local git commit.
+
+## Slice S0 — Toolchain and foundations on the maintainer's machine
+- **Acceptance:** the spike plays a real file on the maintainer's GPU with correct colours and hwdec under Wayland; the workspace skeleton builds; the visual-diff tool compares one Figma component with its QML rendering.
+- **Requirements:** enables all; R-001 (harness)
+- **Validation:** device run log + screenshot; diff report
+- **Status:** doing
+
+## Slice S1 — Player shell plays a file
+- **Acceptance:** `vlc2 file.mkv` opens the frameless player (title bar + control bar) matching `Player` 247:445; play/pause, seek, time and duration, volume and mute work.
+- **Requirements:** R-010 (file/CLI), R-011, R-012 (part), R-001
+- **Status:** todo
+
+## Slice S2 — Full player controls
+- **Acceptance:** fullscreen, keyboard shortcuts (`Keyboard Shortcuts` screen), hide-UI + auto-hide, audio and subtitle track menus, external subtitles, Current Time/Duration popovers, drag-and-drop, Open network stream dialog.
+- **Requirements:** R-010, R-012, R-013 (part), R-015, R-032 (part)
+- **Status:** todo
+
+## Slice S3 — Music mode
+- **Acceptance:** `Player - Music` frames: art, blurred backdrop, waveform seek bar, ±10 s.
+- **Requirements:** R-014
+- **Status:** todo
+
+## Slice S4 — Library: sidebar, Home, folder browser
+- **Acceptance:** add a folder → scanned; Home rows; browser grid and list, sort, view options, search, breadcrumbs, thumbnails, context menus.
+- **Requirements:** R-020, R-021
+- **Status:** todo
+
+## Slice S5 — Playlists, recent, resume, mini-player
+- **Requirements:** R-022, R-016, R-032 (new playlist)
+- **Status:** todo
+
+## Slice S6 — Settings window
+- **Acceptance:** all 13 categories render pixel-perfect; the 8 functional ones persist and apply; search; Advanced Options.
+- **Requirements:** R-030
+- **Status:** todo
+
+## Slice S7 — Theming + onboarding
+- **Acceptance:** Light/System themes, 9 accents live; onboarding wizard on first run.
+- **Requirements:** R-002, R-031
+- **Status:** todo
+
+## Slice S8 — Remaining dialogs + subtitle flow
+- **Acceptance:** the Add Subtitles to Playlist/Folder 4-step flow; any dialogs not yet done.
+- **Requirements:** R-013, R-032
+- **Status:** todo
+
+## Slice S9 — MVP hardening
+- **Acceptance:** full visual-diff sweep of all MVP screens; fixture corpus without crashes; N-001 performance checks; one-week daily-use trial starts.
+- **Requirements:** N-001…N-006, BRIEF success signal
+- **Status:** todo
+
+## Traceability
+| Requirement | Slice(s) | Validation |
+|---|---|---|
+| R-001 | S0 harness, every slice | visual diff + overlay |
+| R-002 | S7 | visual diff |
+| R-010 | S1, S2 | integration + manual |
+| R-011 | S1 | visual diff |
+| R-012 | S1, S2 | unit + manual |
+| R-013 | S2, S8 | integration + manual |
+| R-014 | S3 | visual diff + manual |
+| R-015 | S2 | visual diff + manual |
+| R-016 | S5 | visual diff |
+| R-020/R-021 | S4 | visual diff + integration |
+| R-022 | S5 | unit + manual |
+| R-030 | S6 | visual diff + unit |
+| R-031 | S7 | visual diff |
+| R-032 | S2, S5, S8 | visual diff |
+| N-001…N-006 | S9 (N-001 hwdec also checked in S0) | perf run, trial |
