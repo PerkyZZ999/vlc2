@@ -36,3 +36,4 @@ NewPlaylist 1.0 dialogs/NewPlaylist.qml
 SettingsWindow 1.0 settings/SettingsWindow.qml
 SettingsPage 1.0 settings/SettingsPage.qml
 SettingRow 1.0 settings/SettingRow.qml
+EqualizerEditor 1.0 settings/EqualizerEditor.qml

@@ -34,7 +34,7 @@ Flickable {
             y: modelData.y
             width: modelData.w
             height: modelData.h
-            sourceComponent: ({ heading: heading, advanced: advancedBar, list: listBox, toolbar: toolbar })[modelData.type] ?? row
+            sourceComponent: ({ heading: heading, advanced: advancedBar, list: listBox, toolbar: toolbar, equalizer: equalizer })[modelData.type] ?? row
 
             Component {
                 id: heading
@@ -81,6 +81,17 @@ Flickable {
                     color: Theme.bgB2
                     borderWidth: 2
                     borderColor: Theme.bgA4
+                }
+            }
+
+            Component {
+                id: equalizer
+
+                EqualizerEditor {
+                    caption: slot.modelData.caption
+                    open: slot.modelData.open
+                    bands: slot.modelData.bands
+                    ticks: slot.modelData.ticks
                 }
             }
 

@@ -8,7 +8,7 @@ crates/vlc2-app/qml/Vlc2/Ui/settings/SettingsData.js:
   frames  one entry per Figma frame id: { category, title, scroll, items }
 
 `items` are the headings, rows, list boxes, toolbars (a search box with
-buttons) and "Advanced Options" bars of a page, top to
+buttons), the equalizer editor and "Advanced Options" bars of a page, top to
 bottom, placed as in Figma relative to the page's top-left corner (240,70 in
 the frame). A row carries its key in the settings file
 (`category/section/label`), its label, whether it has an info icon, its opacity
@@ -91,11 +91,35 @@ class Page:
             self.items.append({"type": "heading", "text": node["characters"], **self.place(node)})
         elif node["name"] == "Frame 86" and abs(node["absoluteBoundingBox"]["width"] - ROW_WIDTH) < 1:
             self.items.append({"type": "list", **self.place(node)})
+        elif node["name"] == "EQ" and abs(node["absoluteBoundingBox"]["width"] - ROW_WIDTH) < 1:
+            self.equalizer(node)
         elif self.is_row(node):
             self.row(node, opacity)
         else:
             for child in node.get("children", []):
                 self.walk(child, opacity)
+
+    def equalizer(self, node: dict) -> None:
+        """The band editor: a caption that opens or closes it and, open, one vertical slider per band."""
+        at = self.place(node)
+        caption, *rest = node["children"]
+        items, ticks = [], []
+        for band in rest[0]["children"] if rest else []:
+            track, thumb = find_named(band, "range"), find_named(band, "thumb")
+            box, thumb_box = track["absoluteBoundingBox"], thumb["absoluteBoundingBox"]
+            label, value = texts(band)
+            items.append({
+                "label": label["characters"],
+                "value": value["characters"],
+                "x": self.place(band)["x"] - at["x"],
+                "level": round(1 - (thumb_box["y"] - box["y"]) / (box["height"] - thumb_box["height"]), 4),
+            })
+            ticks = [
+                round(tick["absoluteBoundingBox"]["y"] - box["y"], 3)
+                for tick in find_named(track, "degrees")["children"]
+                if tick.get("opacity", 1) > 0
+            ]
+        self.items.append({"type": "equalizer", "caption": texts(caption)[0]["characters"], "open": bool(rest), "bands": items, "ticks": ticks, **at})
 
     @staticmethod
     def is_row(node: dict) -> bool:
@@ -140,8 +164,6 @@ class Page:
         node = nodes[0]
         name, kind, at = node["name"], node["type"], self.place(node)
         words = [t["characters"] for t in texts(node)]
-        if len(nodes) > 1:
-            return {"type": "custom", "name": "eq-bands", **at}
         if name == "Toggle":
             return {"type": "toggle", "on": node["componentId"] == TOGGLE_ON, **at}
         if name == "Dropdown" or find_named(node, "option"):

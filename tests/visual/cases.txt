@@ -44,8 +44,7 @@ Settings@3072:13408 figma/settings-playback-3072-13408.png 000000 1.0 0.005
 Settings@3073:14187 figma/settings-video-3073-14187.png 000000 1.0 0.005
 Settings@3073:15375 figma/settings-video-3073-15375.png 000000 1.0 0.005
 Settings@3073:15879 figma/settings-audio-3073-15879.png 000000 1.0 0.005
-# Not built yet (the equalizer editor, W-061):
-# Settings@3180:17398 figma/settings-audio-3180-17398.png 000000 1.0 0.005
+Settings@3180:17398 figma/settings-audio-3180-17398.png 000000 1.0 0.005
 Settings@3180:17989 figma/settings-subtitles-3180-17989.png 000000 1.0 0.005
 Settings@6536:13908 figma/settings-subtitles-6536-13908.png 000000 1.0 0.005
 Settings@6536:14482 figma/settings-controls-6536-14482.png 000000 1.0 0.005

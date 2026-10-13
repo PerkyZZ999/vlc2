@@ -207,3 +207,8 @@
 - Isolated kwin-mcp session (own HOME): Ctrl+P opened the window; choosing the blue accent recoloured the app at once (sidebar, switches, selected segment); a switch and "System" were set; `settings.toml` then held `general/appearance/accent-color = 5.0`, `general/appearance/theme = 2.0` and the switch as `true`.
 - Not covered: restarting and seeing the values come back; the Light choice (only System was clicked); sliders and fields in the live window; `SettingsBridge` has no unit test (its logic is the JSON-to-value mapping).
 - Derived, not designed: accent presets other than orange get their dim and dark companions by scaling (0.81 and 0.26, orange's own ratios); the logo follows the accent.
+
+## Slice S6, part 3: remaining settings pages (2026-10-13)
+- `tests/visual/run.sh`: 37 cases pass, among them all 19 settings frames (0.105 % to 0.431 %); the three parked cases are back. New pieces: list box and search toolbar (Extensions 0.160 %), stacked choices and Figma's own tick positions on sliders (Audio 0.193 %), equalizer editor (Audio, scrolled frame, 0.105 %).
+- The generator now reports no unrecognised control in any frame.
+- Still look only for these pieces (W-061); no new unit tests in this part.

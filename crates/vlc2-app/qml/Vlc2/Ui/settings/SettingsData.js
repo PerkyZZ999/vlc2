@@ -4469,16 +4469,19 @@ const frames = {
     }
    },
    {
-    "type": "heading",
-    "text": "Open Equalizer",
-    "x": 325.0,
-    "y": 893.5,
-    "w": 100.0,
-    "h": 17.0
+    "type": "equalizer",
+    "caption": "Open Equalizer",
+    "open": false,
+    "bands": [],
+    "ticks": [],
+    "x": 0.0,
+    "y": 884.0,
+    "w": 784.0,
+    "h": 36.0
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/two-pass",
+    "key": "audio/effects/two-pass",
     "label": "Two-pass",
     "labelY": 937.5,
     "x": 0.0,
@@ -4497,7 +4500,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/spatial-audio",
+    "key": "audio/effects/spatial-audio",
     "label": "Spatial audio",
     "labelY": 979.5,
     "x": 0.0,
@@ -4516,7 +4519,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/spatial-audio-mode",
+    "key": "audio/effects/spatial-audio-mode",
     "label": "Spatial audio mode",
     "labelY": 1023.5,
     "x": 0.0,
@@ -4535,7 +4538,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/stereo-widening",
+    "key": "audio/effects/stereo-widening",
     "label": "Stereo widening",
     "labelY": 1067.5,
     "x": 0.0,
@@ -4554,7 +4557,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/compressor",
+    "key": "audio/effects/compressor",
     "label": "Compressor",
     "labelY": 1109.5,
     "x": 0.0,
@@ -4573,7 +4576,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/pitch-shift",
+    "key": "audio/effects/pitch-shift",
     "label": "Pitch shift",
     "labelY": 1151.5,
     "x": 0.0,
@@ -4592,7 +4595,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/chorus-flanger",
+    "key": "audio/effects/chorus-flanger",
     "label": "Chorus/flanger",
     "labelY": 1193.5,
     "x": 0.0,
@@ -4611,7 +4614,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/open-equalizer/karaoke",
+    "key": "audio/effects/karaoke",
     "label": "Karaoke",
     "labelY": 1235.5,
     "x": 0.0,
@@ -5043,34 +5046,88 @@ const frames = {
     }
    },
    {
-    "type": "heading",
-    "text": "Close Equalizer",
-    "x": 324.0,
-    "y": 893.5,
-    "w": 102.0,
-    "h": 17.0
-   },
-   {
-    "type": "row",
-    "key": "audio/close-equalizer/preamp",
-    "label": "Preamp",
-    "labelY": 1291.0,
+    "type": "equalizer",
+    "caption": "Close Equalizer",
+    "open": true,
+    "bands": [
+     {
+      "label": "Preamp",
+      "value": "12.0 dB",
+      "x": 22.0,
+      "level": 0.8077
+     },
+     {
+      "label": "60 Hz",
+      "value": "0.0 dB",
+      "x": 90.0,
+      "level": 0.5
+     },
+     {
+      "label": "170 Hz",
+      "value": "0.0 dB",
+      "x": 158.0,
+      "level": 0.5
+     },
+     {
+      "label": "310 Hz",
+      "value": "0.0 dB",
+      "x": 226.0,
+      "level": 0.5
+     },
+     {
+      "label": "600 Hz",
+      "value": "0.0 dB",
+      "x": 294.0,
+      "level": 0.5
+     },
+     {
+      "label": "1 KHz",
+      "value": "0.0 dB",
+      "x": 362.0,
+      "level": 0.5
+     },
+     {
+      "label": "3 KHz",
+      "value": "0.0 dB",
+      "x": 430.0,
+      "level": 0.5
+     },
+     {
+      "label": "6 KHz",
+      "value": "0.0 dB",
+      "x": 498.0,
+      "level": 0.5
+     },
+     {
+      "label": "12 KHz",
+      "value": "0.0 dB",
+      "x": 566.0,
+      "level": 0.5
+     },
+     {
+      "label": "14 KHz",
+      "value": "0.0 dB",
+      "x": 634.0,
+      "level": 0.5
+     },
+     {
+      "label": "16 KHz",
+      "value": "0.0 dB",
+      "x": 702.0,
+      "level": 0.5
+     }
+    ],
+    "ticks": [
+     160.0
+    ],
     "x": 0.0,
-    "y": 938.0,
+    "y": 884.0,
     "w": 784.0,
-    "h": 415.0,
-    "control": {
-     "type": "custom",
-     "name": "eq-bands",
-     "x": 90.0,
-     "y": 938.0,
-     "w": 60.0,
-     "h": 415.0
-    }
+    "h": 489.0
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/two-pass",
+    "key": "audio/effects/two-pass",
     "label": "Two-pass",
     "labelY": 1390.5,
     "x": 0.0,
@@ -5089,7 +5146,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/spatial-audio",
+    "key": "audio/effects/spatial-audio",
     "label": "Spatial audio",
     "labelY": 1432.5,
     "x": 0.0,
@@ -5108,7 +5165,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/spatial-audio-mode",
+    "key": "audio/effects/spatial-audio-mode",
     "label": "Spatial audio mode",
     "labelY": 1476.5,
     "x": 0.0,
@@ -5127,7 +5184,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/stereo-widening",
+    "key": "audio/effects/stereo-widening",
     "label": "Stereo widening",
     "labelY": 1520.5,
     "x": 0.0,
@@ -5146,7 +5203,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/compressor",
+    "key": "audio/effects/compressor",
     "label": "Compressor",
     "labelY": 1562.5,
     "x": 0.0,
@@ -5165,7 +5222,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/pitch-shift",
+    "key": "audio/effects/pitch-shift",
     "label": "Pitch shift",
     "labelY": 1604.5,
     "x": 0.0,
@@ -5184,7 +5241,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/chorus-flanger",
+    "key": "audio/effects/chorus-flanger",
     "label": "Chorus/flanger",
     "labelY": 1646.5,
     "x": 0.0,
@@ -5203,7 +5260,7 @@ const frames = {
    },
    {
     "type": "row",
-    "key": "audio/close-equalizer/karaoke",
+    "key": "audio/effects/karaoke",
     "label": "Karaoke",
     "labelY": 1688.5,
     "x": 0.0,
