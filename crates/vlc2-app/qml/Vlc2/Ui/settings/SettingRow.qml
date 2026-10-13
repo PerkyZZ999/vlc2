@@ -1,5 +1,6 @@
 import QtQuick
 import Vlc2.Ui
+import "SettingsOptions.js" as SettingsOptions
 
 // A row of a settings page: label, optional info icon, and the control that
 // tools/figma-settings.py found in Figma. Geometry in `row` is relative to the
@@ -93,6 +94,23 @@ Item {
         id: dropdown
 
         Well {
+            id: closed
+
+            readonly property var choices: SettingsOptions.options[root.row.key] ?? []
+
+            DropdownMenu {
+                id: choicesMenu
+
+                width: closed.width
+                rowHeight: closed.height - 4
+                options: closed.choices
+                current: root.current(root.control.value)
+                onChosen: option => root.changed(option)
+            }
+            TapHandler {
+                enabled: closed.choices.length > 0
+                onTapped: choicesMenu.open()
+            }
             Chip {
                 x: 2
                 y: 2

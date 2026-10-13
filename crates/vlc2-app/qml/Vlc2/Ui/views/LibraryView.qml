@@ -340,7 +340,8 @@ LibraryScreen {
             if (path === counted)
                 return
             counted = path
-            const resume = LibraryBridge.resumePosition(path)
+            const choice = SettingsBridge.value("playback/startup/continue-where-you-left-off")
+            const resume = choice === "\"Never\"" ? 0 : LibraryBridge.resumePosition(path)
             LibraryBridge.recordPlay(path)
             if (resume > 5)
                 PlayerBridge.seek(resume)

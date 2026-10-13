@@ -35,7 +35,7 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S6 — Settings window
 - **Acceptance:** all 13 categories render pixel-perfect; the 8 functional ones persist and apply; search; Advanced Options.
 - **Requirements:** R-030
-- **Status:** in progress: all 13 categories render and match Figma, values persist, theme, accent and 17 playback settings apply; search, dropdown options and the equalizer are open (W-061, W-063)
+- **Status:** in progress: all 13 categories render and match Figma, values persist, theme, accent and 23 playback settings apply, 10 dropdowns open; search, the remaining dropdown lists and the equalizer are open (W-061, W-063)
 
 ## Slice S7 — Theming + onboarding
 - **Acceptance:** Light/System themes, 9 accents live; onboarding wizard on first run.

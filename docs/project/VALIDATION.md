@@ -254,3 +254,8 @@
 - `cargo test --workspace`: 43 pass; the queue test now also shuffles eight entries (same set, a different order, the playing one kept) and unshuffles back; it fails when unshuffle is disabled. A shuffle that happens to leave eight entries in place (1 in 40 320) would fail it wrongly.
 - Isolated kwin-mcp session with three queued files: the playlist button opened the panel and lit up; "repeat" set mpv `loop-playlist` to `inf`; a double-click on the third entry played it (both read over IPC); "shuffle" reordered the list with the playing entry still marked.
 - Not covered: remove, drag and "+" in this panel (same code as the mini-player's list), turning repeat and shuffle off again; a row selected before a shuffle stays highlighted by position.
+
+## Settings dropdowns (2026-10-13)
+- 54 visual cases and 43 unit tests pass, clippy clean; the closed dropdowns are unchanged (`Settings@999:5047` 0.168 %).
+- Isolated kwin-mcp session: Settings, Audio, "Replay gain" opened a list (Off ticked, Track, Album); choosing Track closed it, the row showed Track and mpv reported `replaygain = track`.
+- Not covered: the other five mapped dropdowns were not exercised live; the open list has no Figma reference (Figma draws dropdowns closed), so its look follows the app's other menus; no keyboard navigation in the list.

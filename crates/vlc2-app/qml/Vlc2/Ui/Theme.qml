@@ -84,6 +84,8 @@ QtObject {
     readonly property color wellBorder: "#2D2D2D"
     // Hard shadow under the key caps of the onboarding (#5C5C5C at 25 %).
     readonly property color keyShadow: "#405C5C5C"
+    // Shadow under an open dropdown (#000000 at 35 %).
+    readonly property color dropdownShadow: "#59000000"
     // Tick marks of the settings sliders.
     readonly property color sliderTick: "#1A1611"
     // Hovered or checked row of a menu (Figma `option` 2107:5935).

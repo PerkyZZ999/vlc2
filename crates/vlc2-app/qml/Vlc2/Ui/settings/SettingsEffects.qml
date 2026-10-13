@@ -15,6 +15,10 @@ QtObject {
         "video/picture/saturation": position => ["saturation", root.centred(position, 100)],
         "video/picture/gamma": position => ["gamma", root.centred(position, 100)],
         "audio/volume/maximum-volume": position => ["volume-max", Math.round(100 + position * 200)],
+        "audio/loudness/replay-gain": choice => ["replaygain", ({ Track: "track", Album: "album" })[choice] ?? "no"],
+        "video/deinterlacing/deinterlacing": choice => ["deinterlace", ({ On: "yes", Off: "no" })[choice] ?? "auto"],
+        "video/framing/aspect-ratio": choice => ["video-aspect-override", choice === "Automatic" ? "-1" : choice],
+        "video/snapshots/format": choice => ["screenshot-format", ({ JPEG: "jpg", WebP: "webp" })[choice] ?? "png"],
         "audio/loudness/normalize-loudness": on => ["af", on ? "loudnorm" : ""],
         "audio/tracks/audio-delay": seconds => ["audio-delay", Number(seconds) || 0],
         "subtitles/tracks-languages/enable-subtitles": on => ["sub-visibility", on ? "yes" : "no"],
@@ -35,8 +39,18 @@ QtObject {
         return text === "" ? fallback : JSON.parse(text)
     }
 
+    // "Repeat" needs two mpv options.
+    function applyRepeat() {
+        const choice = stored("playback/order/repeat")
+        if (choice === undefined)
+            return
+        PlayerBridge.setOption("loop-file", choice === "One" ? "inf" : "no")
+        PlayerBridge.setOption("loop-playlist", choice === "All" ? "inf" : "no")
+    }
+
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
+        applyRepeat()
         for (const key in mpvOptions) {
             const value = stored(key)
             if (value === undefined)

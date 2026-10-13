@@ -43,3 +43,4 @@ Onboarding 1.0 onboarding/Onboarding.qml
 KeyboardShortcuts 1.0 dialogs/KeyboardShortcuts.qml
 AddSubtitles 1.0 dialogs/AddSubtitles.qml
 QueuePanel 1.0 player/QueuePanel.qml
+DropdownMenu 1.0 controls/DropdownMenu.qml
