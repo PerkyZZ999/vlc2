@@ -116,6 +116,18 @@ impl PlayerBridge {
         }
     }
 
+    /// Applies loudness normalisation and the equalizer; `equalizer` is JSON
+    /// `[preamp, [[frequency, gain], …]]` in Hz and dB, or empty when it is off.
+    #[qslot]
+    fn set_audio_filters(&mut self, normalize: bool, equalizer: String) {
+        let equalizer = serde_json::from_str::<(f64, Vec<(f64, f64)>)>(&equalizer)
+            .ok()
+            .map(|(preamp, bands)| vlc2_core::Equalizer { preamp, bands });
+        if let Some(p) = &self.player {
+            p.set_option("af", &vlc2_core::audio_filters(normalize, equalizer.as_ref()));
+        }
+    }
+
     #[qslot]
     fn play_queued(&mut self, index: i32) {
         if let (Some(p), Ok(index)) = (&self.player, usize::try_from(index)) {

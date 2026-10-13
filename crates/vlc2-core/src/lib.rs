@@ -577,6 +577,38 @@ fn language_name(code: &str) -> &str {
     NAMES.iter().find(|(codes, _)| codes.contains(&lower.as_str())).map_or(code, |(_, name)| name)
 }
 
+/// Equalizer gains in dB: a preamp and one peaking band, an octave wide, per frequency in Hz.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Equalizer {
+    pub preamp: f64,
+    pub bands: Vec<(f64, f64)>,
+}
+
+/// mpv's `af` value for loudness normalisation and the equalizer; empty when neither changes the sound.
+pub fn audio_filters(normalize: bool, equalizer: Option<&Equalizer>) -> String {
+    let mut filters = Vec::new();
+    if normalize {
+        filters.push("loudnorm".to_owned());
+    }
+    if let Some(equalizer) = equalizer {
+        let mut chain = Vec::new();
+        if equalizer.preamp != 0.0 {
+            chain.push(format!("volume={:.1}dB", equalizer.preamp));
+        }
+        chain.extend(
+            equalizer
+                .bands
+                .iter()
+                .filter(|(_, gain)| *gain != 0.0)
+                .map(|(frequency, gain)| format!("equalizer=f={frequency}:t=o:w=1:g={gain:.1}")),
+        );
+        if !chain.is_empty() {
+            filters.push(format!("lavfi=[{}]", chain.join(",")));
+        }
+    }
+    filters.join(",")
+}
+
 /// libmpv refuses to initialize unless `LC_NUMERIC` is "C". Qt sets the
 /// process locale from the environment, so reset it before creating mpv.
 pub fn ensure_c_numeric_locale() {
@@ -797,6 +829,25 @@ mod tests {
             |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().any(|t| t.selected))
         ));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn audio_filters_chain_normalisation_and_the_changed_bands() {
+        let flat = Equalizer { preamp: 0.0, bands: vec![(60.0, 0.0), (1000.0, 0.0)] };
+        assert_eq!(audio_filters(false, None), "");
+        assert_eq!(audio_filters(false, Some(&flat)), "");
+        assert_eq!(audio_filters(true, Some(&flat)), "loudnorm");
+
+        let shaped = Equalizer { preamp: -3.0, bands: vec![(60.0, 4.5), (170.0, 0.0), (16000.0, -12.0)] };
+        assert_eq!(
+            audio_filters(false, Some(&shaped)),
+            "lavfi=[volume=-3.0dB,equalizer=f=60:t=o:w=1:g=4.5,equalizer=f=16000:t=o:w=1:g=-12.0]"
+        );
+        assert_eq!(
+            audio_filters(true, Some(&Equalizer { preamp: 0.0, bands: vec![(600.0, 2.0)] })),
+            "loudnorm,lavfi=[equalizer=f=600:t=o:w=1:g=2.0]"
+        );
+        assert_eq!(audio_filters(true, None), "loudnorm");
     }
 
     #[test]

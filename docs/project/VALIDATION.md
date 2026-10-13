@@ -265,3 +265,11 @@
 - 19 settings visual cases pass unchanged.
 - Isolated kwin-mcp session: Browse on General > Log file opened a file picker titled "Log file"; Browse on Recording > Save recordings to opened a folder picker, and choosing a folder wrote its path to `recording/recording/save-recordings-to` in the session's `settings.toml`.
 - Not covered: accepting a file in the file picker; `screenshot-dir` was not read back from mpv; the picker is Qt's own dialog, not a Figma design.
+
+## Equalizer behaviour (2026-10-13)
+- `cargo test --workspace`: 44 pass (new `audio_filters_chain_normalisation_and_the_changed_bands`; keeping flat bands in the chain fails it); clippy clean; 54 visual cases pass. One run of the suite printed two FAILED lines that five later runs did not reproduce; the test was not identified.
+- Headless start with a seeded `settings.toml` (Equalizer and Normalize loudness on, preamp 0.6, 60 Hz 0.75, 16 KHz 0.25): mpv's `af` was `loudnorm` plus `lavfi [volume=4.0dB, equalizer f=60 g=10.0, equalizer f=16000 g=-10.0]`.
+- Isolated kwin-mcp session: "Open Equalizer" showed the band editor and the rows below moved down; dragging the 60 Hz thumb up 80 px showed 9.9 dB and stored `audio/effects/equalizer/60-hz = 0.748`.
+- Not covered: the Equalizer switch was not clicked live (seeded instead); how it sounds; Figma's 12.0 dB preamp is drawn but counts as 0 until moved.
+- Seen while testing: wheel events from the test tool scroll the settings page erratically (5 ticks moved 3 px, one 120 px smooth event went to the end). Not reproduced with a real mouse; to check by hand.
+- QML errors only show in the test session with `QT_FORCE_STDERR_LOGGING=1`.

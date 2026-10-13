@@ -10,8 +10,10 @@ Item {
 
     // Label of the chosen category.
     property string category: "General"
-    // Figma frame whose rows fill the page; by default the fullest frame of the category.
-    property string frame: fullest(category)
+    // Figma frame whose rows fill the page; by default the fullest frame of the category,
+    // or the one with the equalizer as `equalizerOpen` says.
+    property string frame: withEqualizer(category, equalizerOpen) ?? fullest(category)
+    property bool equalizerOpen: false
     property alias page: page
     // Reads and writes the settings file; off, the controls show Figma's values.
     property bool live: false
@@ -23,6 +25,12 @@ Item {
     function fullest(label) {
         const ids = Object.keys(SettingsData.frames).filter(id => SettingsData.frames[id].category === label)
         return ids.reduce((best, id) => SettingsData.frames[id].items.length > SettingsData.frames[best].items.length ? id : best, ids[0])
+    }
+
+    // The frame of a category that draws its equalizer open or closed, if it has one.
+    function withEqualizer(label, open) {
+        return Object.keys(SettingsData.frames).find(id => SettingsData.frames[id].category === label
+            && SettingsData.frames[id].items.some(item => item.type === "equalizer" && item.open === open))
     }
 
     implicitWidth: 1048
@@ -167,6 +175,7 @@ Item {
             const stored = root.live && SettingsBridge.revision >= 0 ? SettingsBridge.value(row.key) : ""
             return stored === "" ? undefined : JSON.parse(stored)
         }
+        onEqualizerToggled: root.equalizerOpen = !root.equalizerOpen
         onChanged: (row, value) => root.live && SettingsBridge.setValue(row.key, JSON.stringify(value))
     }
 }

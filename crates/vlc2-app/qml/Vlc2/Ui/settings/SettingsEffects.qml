@@ -1,5 +1,7 @@
 import QtQuick
 import vlc2_app
+import "Equalizer.js" as Equalizer
+import "SettingsData.js" as SettingsData
 
 // Makes stored settings act on playback: each key below maps its value to an
 // mpv option. Only rows the user changed are applied; untouched ones leave
@@ -20,7 +22,6 @@ QtObject {
         "video/framing/aspect-ratio": choice => ["video-aspect-override", choice === "Automatic" ? "-1" : choice],
         "video/snapshots/save-to": folder => ["screenshot-dir", folder],
         "video/snapshots/format": choice => ["screenshot-format", ({ JPEG: "jpg", WebP: "webp" })[choice] ?? "png"],
-        "audio/loudness/normalize-loudness": on => ["af", on ? "loudnorm" : ""],
         "audio/tracks/audio-delay": seconds => ["audio-delay", Number(seconds) || 0],
         "subtitles/tracks-languages/enable-subtitles": on => ["sub-visibility", on ? "yes" : "no"],
         "subtitles/loading-subtitles/load-subtitle-files-automatically": on => ["sub-auto", on ? "fuzzy" : "no"],
@@ -49,9 +50,19 @@ QtObject {
         PlayerBridge.setOption("loop-playlist", choice === "All" ? "inf" : "no")
     }
 
+    readonly property var bandLabels: Object.values(SettingsData.frames)
+        .map(frame => frame.items.find(item => item.type === "equalizer" && item.open))
+        .find(editor => editor).bands.map(band => band.label)
+
+    function applyAudioFilters() {
+        const equalizer = stored("audio/effects/equalizer", false) ? JSON.stringify(Equalizer.gains(bandLabels, key => stored(key))) : ""
+        PlayerBridge.setAudioFilters(stored("audio/loudness/normalize-loudness", false), equalizer)
+    }
+
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
         applyRepeat()
+        applyAudioFilters()
         for (const key in mpvOptions) {
             const value = stored(key)
             if (value === undefined)

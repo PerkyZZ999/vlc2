@@ -1,5 +1,6 @@
 import QtQuick
 import Vlc2.Ui
+import "Equalizer.js" as Equalizer
 
 // One settings page: the headings, rows and "Advanced Options" bar that
 // tools/figma-settings.py read from a Figma "Settings - …" frame, placed as
@@ -17,6 +18,7 @@ Flickable {
 
     // A control of `row` was set to `value` by the user.
     signal changed(var row, var value)
+    signal equalizerToggled()
 
     contentHeight: shown.reduce((bottom, item) => Math.max(bottom, item.y + item.h), 0) + 100
     clip: true
@@ -92,6 +94,9 @@ Flickable {
                     open: slot.modelData.open
                     bands: slot.modelData.bands
                     ticks: slot.modelData.ticks
+                    levelOf: label => root.valueOf({ key: Equalizer.key(label) })
+                    onToggleRequested: root.equalizerToggled()
+                    onLevelChanged: (label, level) => root.changed({ key: Equalizer.key(label) }, level)
                 }
             }
 
