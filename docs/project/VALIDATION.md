@@ -260,3 +260,8 @@
 - Isolated kwin-mcp session: Settings, Audio, "Replay gain" opened a list (Off ticked, Track, Album); choosing Track closed it, the row showed Track and mpv reported `replaygain = track`.
 - Headless start with a seeded `settings.toml` (Repeat All, Deinterlacing On, Aspect ratio 4:3, Format JPEG, Replay gain Album): mpv reported `loop-file = no`, `loop-playlist = inf`, `deinterlace = yes`, `video-aspect-override = 1.333`, `screenshot-format = jpg`, `replaygain = album`.
 - Not covered: only the replay gain list was clicked; the open list has no Figma reference (Figma draws dropdowns closed), so its look follows the app's other menus; no keyboard navigation in the list.
+
+## Settings Browse buttons (2026-10-13)
+- 19 settings visual cases pass unchanged.
+- Isolated kwin-mcp session: Browse on General > Log file opened a file picker titled "Log file"; Browse on Recording > Save recordings to opened a folder picker, and choosing a folder wrote its path to `recording/recording/save-recordings-to` in the session's `settings.toml`.
+- Not covered: accepting a file in the file picker; `screenshot-dir` was not read back from mpv; the picker is Qt's own dialog, not a Figma design.

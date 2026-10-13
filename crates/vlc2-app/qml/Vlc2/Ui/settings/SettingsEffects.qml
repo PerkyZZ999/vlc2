@@ -18,6 +18,7 @@ QtObject {
         "audio/loudness/replay-gain": choice => ["replaygain", ({ Track: "track", Album: "album" })[choice] ?? "no"],
         "video/deinterlacing/deinterlacing": choice => ["deinterlace", ({ On: "yes", Off: "no" })[choice] ?? "auto"],
         "video/framing/aspect-ratio": choice => ["video-aspect-override", choice === "Automatic" ? "-1" : choice],
+        "video/snapshots/save-to": folder => ["screenshot-dir", folder],
         "video/snapshots/format": choice => ["screenshot-format", ({ JPEG: "jpg", WebP: "webp" })[choice] ?? "png"],
         "audio/loudness/normalize-loudness": on => ["af", on ? "loudnorm" : ""],
         "audio/tracks/audio-delay": seconds => ["audio-delay", Number(seconds) || 0],

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import Vlc2.Ui
 import "SettingsOptions.js" as SettingsOptions
 
@@ -272,6 +273,27 @@ Item {
         id: file
 
         Item {
+            id: picker
+
+            readonly property bool picksFile: root.row.key.endsWith("-file")
+
+            function choose(url) {
+                root.changed(decodeURIComponent(url.toString().replace(/^file:\/\//, "")))
+            }
+
+            FileDialog {
+                id: fileDialog
+
+                title: root.row.label
+                fileMode: root.row.key.endsWith("/log-file") ? FileDialog.SaveFile : FileDialog.OpenFile
+                onAccepted: picker.choose(selectedFile)
+            }
+            FolderDialog {
+                id: folderDialog
+
+                title: root.row.label
+                onAccepted: picker.choose(selectedFolder)
+            }
             InputField {
                 id: path
 
@@ -286,6 +308,7 @@ Item {
                 width: 100
                 height: 32
                 text: root.control.button
+                onClicked: picker.picksFile ? fileDialog.open() : folderDialog.open()
             }
         }
     }
