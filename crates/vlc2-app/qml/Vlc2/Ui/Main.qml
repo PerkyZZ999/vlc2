@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import QtQuick.Dialogs
 import Vlc2.Ui
 import vlc2_app
 
@@ -52,6 +53,10 @@ ApplicationWindow {
                 visible: window.view === "library"
                 onPlayerRequested: window.view = "player"
                 onPlayRequested: paths => window.play(paths)
+                onNewPlaylistRequested: files => {
+                    playlistDialog.files = files
+                    playlistDialog.show()
+                }
             }
 
             Connections {
@@ -84,11 +89,58 @@ ApplicationWindow {
                 focus: true
                 onMoveRequested: networkDialog.startSystemMove()
                 onCloseRequested: networkDialog.close()
-                onAccepted: urls => {
+                onAccepted: (urls, playlistName) => {
+                    if (playlistName !== "")
+                        LibraryBridge.createPlaylist(playlistName, JSON.stringify(urls))
                     window.play(urls)
                     networkDialog.close()
                 }
                 Keys.onEscapePressed: networkDialog.close()
+            }
+        }
+    }
+
+    Window {
+        id: playlistDialog
+
+        // Files the dialog starts with.
+        property var files: []
+
+        width: 713
+        height: 589
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        title: qsTr("New Playlist")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: playlistDialog.visible
+            focus: true
+            onLoaded: item.focusName()
+            sourceComponent: NewPlaylist {
+                id: playlistForm
+
+                focus: true
+                files: playlistDialog.files
+                onMoveRequested: playlistDialog.startSystemMove()
+                onCloseRequested: playlistDialog.close()
+                onFilesRequested: playlistFiles.open()
+                onAccepted: (name, files) => {
+                    LibraryBridge.createPlaylist(name, JSON.stringify(files))
+                    playlistDialog.close()
+                }
+                Keys.onEscapePressed: playlistDialog.close()
+
+                FileDialog {
+                    id: playlistFiles
+
+                    title: qsTr("Add files to the playlist")
+                    fileMode: FileDialog.OpenFiles
+                    onAccepted: playlistForm.add(selectedFiles)
+                }
             }
         }
     }

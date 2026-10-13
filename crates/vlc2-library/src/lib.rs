@@ -39,6 +39,14 @@ const MIGRATIONS: &[&str] = &[
     // v4: file modification time (Unix seconds) for sorting by age; "Mark as Watched".
     "ALTER TABLE media ADD COLUMN modified INTEGER;
      ALTER TABLE media ADD COLUMN watched INTEGER NOT NULL DEFAULT 0;",
+    // v5: playlists; entries are paths or URLs and need not be indexed.
+    "CREATE TABLE playlists (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+     CREATE TABLE playlist_items (
+        playlist INTEGER NOT NULL REFERENCES playlists (id) ON DELETE CASCADE,
+        position INTEGER NOT NULL,
+        path TEXT NOT NULL,
+        PRIMARY KEY (playlist, position)
+     );",
 ];
 
 const VIDEO_EXTENSIONS: &[&str] = &[
@@ -120,6 +128,21 @@ impl MediaItem {
         })
     }
 
+    /// A file or URL the index has no row for.
+    fn unindexed(path: String) -> Self {
+        Self {
+            kind: MediaKind::of(Path::new(&path)).unwrap_or(MediaKind::Video),
+            path,
+            position: 0.0,
+            duration: None,
+            last_played: None,
+            title: None,
+            artist: None,
+            modified: None,
+            watched: false,
+        }
+    }
+
     fn name(&self) -> String {
         self.path.rsplit('/').next().unwrap_or(&self.path).to_lowercase()
     }
@@ -174,6 +197,14 @@ impl SortOrder {
             }
         }
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Playlist {
+    pub id: i64,
+    pub name: String,
+    /// Number of entries.
+    pub length: usize,
 }
 
 /// One row of a folder listing.
@@ -323,6 +354,61 @@ impl Library {
             params![path, position, unix_time],
         )?;
         Ok(())
+    }
+
+    /// Saves a new playlist with these entries (paths or URLs, in order) and returns its id.
+    pub fn create_playlist(&mut self, name: &str, paths: &[String]) -> Result<i64> {
+        let tx = self.db.transaction()?;
+        tx.execute("INSERT INTO playlists (name) VALUES (?1)", [name])?;
+        let id = tx.last_insert_rowid();
+        for (position, path) in paths.iter().enumerate() {
+            tx.execute(
+                "INSERT INTO playlist_items (playlist, position, path) VALUES (?1, ?2, ?3)",
+                params![id, position as i64, path],
+            )?;
+        }
+        tx.commit()?;
+        Ok(id)
+    }
+
+    /// Appends `path` to a playlist.
+    pub fn add_to_playlist(&self, id: i64, path: &str) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO playlist_items (playlist, position, path)
+             SELECT id, (SELECT COALESCE(MAX(position) + 1, 0) FROM playlist_items WHERE playlist = ?1), ?2
+             FROM playlists WHERE id = ?1",
+            params![id, path],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_playlist(&self, id: i64) -> Result<()> {
+        self.db.execute("DELETE FROM playlists WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
+    /// All playlists by name.
+    pub fn playlists(&self) -> Result<Vec<Playlist>> {
+        let mut query = self.db.prepare(
+            "SELECT id, name, (SELECT COUNT(*) FROM playlist_items WHERE playlist = id) FROM playlists
+             ORDER BY lower(name), id",
+        )?;
+        let rows = query.query_map([], |row| {
+            Ok(Playlist { id: row.get(0)?, name: row.get(1)?, length: row.get::<_, i64>(2)? as usize })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The entries of a playlist in order, with what the index knows about each.
+    pub fn playlist_items(&self, id: i64) -> Result<Vec<MediaItem>> {
+        let paths = self.strings("SELECT path FROM playlist_items WHERE playlist = ?1 ORDER BY position", [id])?;
+        paths
+            .into_iter()
+            .map(|path| {
+                let known = self.media("WHERE path = ?1", [&path])?.pop();
+                Ok(known.unwrap_or_else(|| MediaItem::unindexed(path)))
+            })
+            .collect()
     }
 
     /// Marks `path` as watched to the end: it starts from the beginning next time.
@@ -509,17 +595,7 @@ mod tests {
     }
 
     fn item(path: &str) -> MediaItem {
-        MediaItem {
-            path: path.to_owned(),
-            kind: MediaKind::Video,
-            position: 0.0,
-            duration: None,
-            last_played: None,
-            title: None,
-            artist: None,
-            modified: None,
-            watched: false,
-        }
+        MediaItem::unindexed(path.to_owned())
     }
 
     fn sorted(order: &str, mut items: Vec<MediaItem>) -> Vec<String> {
@@ -565,6 +641,38 @@ mod tests {
 
         lib.save_position(&path, 10.0, 2).unwrap();
         assert_eq!(top(&lib).progress(), 0.1);
+    }
+
+    #[test]
+    fn playlists_keep_their_entries_in_order() {
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.save_position("/v/b.mkv", 12.0, 1).unwrap();
+        let paths = ["/v/b.mkv".to_owned(), "https://example.com/a.mp3".to_owned()];
+        let zed = lib.create_playlist("zed", &paths).unwrap();
+        let abc = lib.create_playlist("Abc", &[]).unwrap();
+        lib.add_to_playlist(zed, "/v/a.mkv").unwrap();
+        lib.add_to_playlist(abc, "/v/a.mkv").unwrap();
+        lib.add_to_playlist(999, "/v/a.mkv").unwrap();
+
+        let listed = lib.playlists().unwrap();
+        assert_eq!(
+            listed,
+            [Playlist { id: abc, name: "Abc".into(), length: 1 }, Playlist { id: zed, name: "zed".into(), length: 3 }]
+        );
+        let items = lib.playlist_items(zed).unwrap();
+        let entries: Vec<_> = items.iter().map(|item| (item.path.as_str(), item.kind, item.position)).collect();
+        assert_eq!(
+            entries,
+            [
+                ("/v/b.mkv", MediaKind::Video, 12.0),
+                ("https://example.com/a.mp3", MediaKind::Audio, 0.0),
+                ("/v/a.mkv", MediaKind::Video, 0.0)
+            ]
+        );
+
+        lib.delete_playlist(zed).unwrap();
+        assert_eq!(lib.playlists().unwrap().len(), 1);
+        assert!(lib.playlist_items(zed).unwrap().is_empty());
     }
 
     #[test]

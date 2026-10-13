@@ -5,13 +5,13 @@ import Vlc2.Ui
 // Library card (Figma screens 970:2703 and 6261:15078): a rounded picture with
 // the name underneath. Videos are 16:9 with the watch progress along the bottom
 // edge and a dimmed name once started; songs are square with the artist as a
-// second line; folders show a folder icon instead of a picture.
+// second line; folders and playlists show an icon instead of a picture.
 Item {
     id: root
 
     property string title
     property string subtitle
-    // "folder", "video" or "audio"
+    // "folder", "playlist", "video" or "audio"
     property string kind: "video"
     property url thumbnail
     // Watched share, 0..1; 0 = not started.
@@ -19,7 +19,7 @@ Item {
     property real pictureHeight: width * 177.75 / 316
     // On the Home shelf "Continue Watching" every card is started; Figma keeps their names bright there.
     property bool resuming: false
-    readonly property bool folder: kind === "folder"
+    readonly property bool folder: kind === "folder" || kind === "playlist"
 
     signal activated()
     // `position` is in this item's coordinates.
@@ -113,7 +113,7 @@ Item {
         width: 48
         height: 48
         visible: root.thumbnail.toString() === ""
-        name: root.folder ? "folder" : root.kind === "audio" ? "songs" : "video"
+        name: root.kind === "playlist" ? "playlist" : root.folder ? "folder" : root.kind === "audio" ? "songs" : "video"
         color: root.folder ? figmaColor : Theme.fgA3
     }
 

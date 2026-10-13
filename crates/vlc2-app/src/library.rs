@@ -136,6 +136,40 @@ impl LibraryBridge {
         });
     }
 
+    /// JSON array of the playlists: `{ kind: "playlist", id, title, length }`.
+    #[qslot]
+    fn playlists(&mut self) -> String {
+        let playlists = self.library().and_then(|lib| lib.playlists().ok()).unwrap_or_default();
+        serde_json::Value::from_iter(playlists.iter().map(
+            |list| json!({ "kind": "playlist", "id": list.id, "title": list.name, "length": list.length, "progress": 0 }),
+        ))
+        .to_string()
+    }
+
+    /// JSON array (as `folder`) of the entries of a playlist.
+    #[qslot]
+    fn playlist(&mut self, id: i32) -> String {
+        let items = self.library().and_then(|lib| lib.playlist_items(id.into()).ok()).unwrap_or_default();
+        serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
+    }
+
+    /// Saves a playlist with these entries (a JSON array of paths or URLs).
+    #[qslot]
+    fn create_playlist(&mut self, name: String, paths: String) {
+        let paths: Vec<String> = serde_json::from_str(&paths).unwrap_or_default();
+        self.change(|lib| lib.create_playlist(&name, &paths).map(drop));
+    }
+
+    #[qslot]
+    fn add_to_playlist(&mut self, id: i32, path: String) {
+        self.change(|lib| lib.add_to_playlist(id.into(), &path));
+    }
+
+    #[qslot]
+    fn delete_playlist(&mut self, id: i32) {
+        self.change(|lib| lib.delete_playlist(id.into()));
+    }
+
     /// Length of `path` in seconds; 0 until it has been played once.
     #[qslot]
     fn duration(&mut self, path: String) -> f64 {
@@ -221,10 +255,15 @@ impl LibraryBridge {
 
     /// Runs a write for a local file and tells QML that the index changed.
     fn update(&mut self, path: &str, write: impl FnOnce(&Library) -> vlc2_library::Result<()>) {
-        if !path.starts_with('/') {
-            return;
+        if path.starts_with('/') {
+            self.change(|lib| write(lib));
         }
-        let Some(library) = self.library() else {
+    }
+
+    /// Runs a write and tells QML that the index changed.
+    fn change(&mut self, write: impl FnOnce(&mut Library) -> vlc2_library::Result<()>) {
+        self.library();
+        let Some(library) = self.library.as_mut() else {
             return;
         };
         match write(library) {
@@ -232,7 +271,7 @@ impl LibraryBridge {
                 self.revision += 1;
                 self.changed();
             }
-            Err(err) => tracing::warn!("library update for {path} failed: {err}"),
+            Err(err) => tracing::warn!("library update failed: {err}"),
         }
     }
 }

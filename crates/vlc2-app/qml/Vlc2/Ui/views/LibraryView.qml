@@ -11,6 +11,9 @@ LibraryScreen {
     readonly property Window window: Window.window
     // Sidebar section; all but "home" show the folder browser for now. Home comes first once there is something on it.
     property string section: "videos"
+    // The open playlist `{ id, title }` of the "playlists" section; null lists them all.
+    property var playlist: null
+    readonly property bool inPlaylists: section === "playlists"
     readonly property var shelves: LibraryBridge.revision >= 0 ? JSON.parse(LibraryBridge.home()) : ({})
     // Current folder; "" lists the library folders themselves.
     property string folder
@@ -44,6 +47,8 @@ LibraryScreen {
         let found
         if (toolbar.searchText !== "")
             found = JSON.parse(LibraryBridge.search(toolbar.searchText, sortOrder))
+        else if (inPlaylists)
+            found = JSON.parse(playlist ? LibraryBridge.playlist(playlist.id) : LibraryBridge.playlists())
         else if (folder === "")
             found = LibraryBridge.roots().map(path => ({ kind: "folder", path: path, title: name(path), progress: 0 }))
         else
@@ -54,9 +59,28 @@ LibraryScreen {
 
     signal playerRequested()
     signal playRequested(var paths)
+    // Asks for the "new playlist" dialog, starting with these files.
+    signal newPlaylistRequested(var files)
 
     function name(path) {
         return path.substring(path.lastIndexOf("/") + 1)
+    }
+
+    // "Add" makes a playlist in the playlists section and adds a library folder elsewhere.
+    function add() {
+        inPlaylists ? newPlaylistRequested([]) : folderDialog.open()
+    }
+
+    function playlistPaths(id) {
+        return JSON.parse(LibraryBridge.playlist(id)).map(entry => entry.path)
+    }
+
+    function shuffled(list) {
+        for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]]
+        }
+        return list
     }
 
     function show(path) {
@@ -79,6 +103,11 @@ LibraryScreen {
 
     // Opens a folder, or plays a file followed by the rest of `siblings`.
     function activate(entry, siblings) {
+        if (entry.kind === "playlist") {
+            toolbar.searchText = ""
+            playlist = entry
+            return
+        }
         if (entry.kind === "folder") {
             toolbar.searchText = ""
             section = "videos"
@@ -105,32 +134,44 @@ LibraryScreen {
     home.onActivated: entry => activate(entry, entry.kind === "audio" ? shelves.listening : [entry])
 
     sidebar.current: section
-    sidebar.atRoot: showHome || folder === ""
+    sidebar.atRoot: showHome || (inPlaylists ? !playlist : folder === "")
     sidebar.onSelected: name => {
         toolbar.searchText = ""
         section = name
+        playlist = null
         if (name !== "home")
             show("")
     }
-    sidebar.onAddRequested: folderDialog.open()
+    sidebar.onAddRequested: add()
 
-    toolbar.crumbs: showHome ? [qsTr("Home")] : folder === "" ? [qsTr("Library")] : [qsTr("Library"), name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
-    toolbar.canGoBack: backStack.length > 0
-    toolbar.canGoForward: forwardStack.length > 0
-    toolbar.onBackRequested: [backStack, forwardStack] = step(backStack, forwardStack)
+    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [qsTr("Playlists")].concat(playlist ? [playlist.title] : []) : folder === "" ? [qsTr("Library")] : [qsTr("Library"), name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
+    toolbar.canGoBack: inPlaylists ? !!playlist : backStack.length > 0
+    toolbar.canGoForward: !inPlaylists && forwardStack.length > 0
+    toolbar.onBackRequested: {
+        if (inPlaylists)
+            playlist = null
+        else
+            [backStack, forwardStack] = step(backStack, forwardStack)
+    }
     toolbar.onForwardRequested: [forwardStack, backStack] = step(forwardStack, backStack)
-    toolbar.onCrumbSelected: index => showHome || show(index === 0 ? "" : root + folder.substring(root.length).split("/").slice(0, index).join("/"))
-    toolbar.onAddRequested: folderDialog.open()
+    toolbar.onCrumbSelected: index => {
+        if (inPlaylists && index === 0)
+            playlist = null
+        else if (!inPlaylists && !showHome)
+            show(index === 0 ? "" : root + folder.substring(root.length).split("/").slice(0, index).join("/"))
+    }
+    toolbar.onAddRequested: add()
     toolbar.canAdd: !showHome
     toolbar.sorted: sortOrder !== "title"
     toolbar.onSortRequested: sortMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 413, 44))
     toolbar.onViewRequested: viewMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 369, 44))
     toolbar.onMoreRequested: folderMenu.openAt(toolbar.mapToItem(view, toolbar.width - 265, 44))
     onItemMenuRequested: (index, position) => {
-        if (entries[index].kind === "folder")
+        const menu = entries[index].kind === "playlist" ? playlistMenu : entries[index].kind === "folder" ? null : fileMenu
+        if (!menu)
             return
-        fileMenu.entry = entries[index]
-        fileMenu.openAt(position)
+        menu.entry = entries[index]
+        menu.openAt(position)
     }
 
     items: showHome ? shelves.watching.concat(shelves.listening, shelves.folders) : entries
@@ -175,9 +216,39 @@ LibraryScreen {
             { label: qsTr("Stream"), icon: "streaming-twotone" },
             { label: qsTr("Convert"), icon: "swap-twotone" },
             { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => PlayerBridge.enqueue(entry.path) },
-            { label: qsTr("Add to Playlist"), icon: "playlist-twotone" },
+            { label: qsTr("Add to Playlist"), icon: "playlist-twotone", run: () => playlistPicker.openAt(Qt.point(fileMenu.x, fileMenu.y)) },
             { label: qsTr("Show in File Explorer"), icon: "folder-twotone", run: () => Qt.openUrlExternally("file://" + entry.path.substring(0, entry.path.lastIndexOf("/"))) },
             { label: qsTr("Go to Source"), icon: "arrow-right-twotone" },
+            { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone" },
+            { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
+            { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
+        ]
+
+        options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))
+        onChosen: index => actions[index].run()
+    }
+
+    // Not in Figma: where "Add to Playlist" asks which playlist, built from the same menu rows.
+    OptionMenu {
+        id: playlistPicker
+
+        readonly property var lists: LibraryBridge.revision >= 0 ? JSON.parse(LibraryBridge.playlists()) : []
+
+        options: lists.map(list => ({ label: list.title, icon: "playlist" })).concat([{ label: qsTr("New Playlist"), icon: "add" }])
+        onChosen: index => index < lists.length ? LibraryBridge.addToPlaylist(lists[index].id, fileMenu.entry.path) : view.newPlaylistRequested([fileMenu.entry.path])
+    }
+
+    // Figma `playlist context menu` 2459:9389; rows without an action wait for their feature.
+    OptionMenu {
+        id: playlistMenu
+
+        property var entry: ({})
+        readonly property var actions: [
+            { label: qsTr("Play"), icon: "playback-twotone", run: () => view.playRequested(view.playlistPaths(entry.id)) },
+            { label: qsTr("Favorite"), icon: "favorite-twotone" },
+            { label: qsTr("Shuffle"), icon: "shuffle-right-twotone", run: () => view.playRequested(view.shuffled(view.playlistPaths(entry.id))) },
+            { label: qsTr("Export Playlist"), icon: "save-twotone" },
+            { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => view.playlistPaths(entry.id).forEach(path => PlayerBridge.enqueue(path)) },
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone" },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone" },

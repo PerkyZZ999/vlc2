@@ -184,3 +184,9 @@
 - Isolated kwin-mcp session with three queued files: the queue button opened the list (current entry in the accent colour); double-click on the third entry made mpv play it; selecting the second and pressing "remove" took it out of mpv's playlist; dragging the second entry's grip above the first swapped them (all read back over mpv IPC); lengths and the total appeared for played files.
 - Found on the way: a double-click on a queue row also opened the player (the mini-player's double-click handler covered the whole panel); it is now limited to the picture.
 - Not covered: the "add" file dialog; a queue longer than the list (scrolling); a double-click right after the queue opens was once not taken.
+
+## Slice S5, part 3: playlists (2026-10-13)
+- `tests/visual/run.sh`: 18 cases pass. New: `NewPlaylist` vs 6259:14954, 0.281 %, with the 2 px dashed ring of the file box masked (unmasked 0.60 to 0.74 % depending on the dash phase; Figma's phase differs per side).
+- `cargo test --workspace`: 36 pass; clippy clean. New `playlists_keep_their_entries_in_order` (fails with the seeded bug "append reuses the last position").
+- Isolated kwin-mcp session: "Playlists" → "+" opened the dialog with the name focused; typing a name and Enter saved it and the card appeared; in a folder, right-click → "Add to Playlist" listed the playlist and "New Playlist"; choosing it added the file; opening the playlist showed the file with its thumbnail under the crumb "Playlists ▸ Jellies".
+- Not covered: playing / shuffling / queueing a playlist from its menu, the picker's "New Playlist" path, saving a network stream as a playlist, the file dialog and dropping files into the dialog.

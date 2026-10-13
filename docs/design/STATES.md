@@ -29,6 +29,8 @@ Figma defines the rest state of each component. Everything below is derived, use
 | MediaRow (`media`) | 2404:9167 | hover is Figma's (bright name, "more" button); the playing file follows 970:3792 (accent name, play icon on a darkened picture); files without a picture show a 24 px kind icon |
 | MiniPlayer | 970:3091 | hover is Figma's Variant3; shown bottom-right whenever something plays (Figma shows both bottom corners); double-click opens the player; the folder and artist tags are hidden when unknown; the play icon becomes `pause` while playing |
 | QueueList (Miniplayer "Queue") | 970:3180 | the playing entry is in the accent colour; a clicked row gets a `bgA1` backing and is what "remove" takes out; lengths are hidden until known; in a short window the list shrinks (never below 180 px) and scrolls |
+| Playlists section | none (only the `playlist` row 2459:9352, the dialog and the context menu exist) | playlists are shown with the folder card / row and the `playlist` icon; an open playlist is browsed like a folder under "Playlists ▸ name"; "Add to Playlist" opens a second menu of the same rows listing the playlists and "New Playlist" |
+| NewPlaylist | 6259:14954 | chosen files are listed by name inside the box; the dashed border turns `accentDim` while files are dragged over it; Save is Figma's disabled look until there is a name |
 | BrowserToolbar | 970:2703 "Frame 55" | back/forward at 30 % opacity when there is no history (Figma shows forward that way); search field takes text in `fg2` |
 | SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
 | VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |

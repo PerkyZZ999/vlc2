@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S5 part 2 (queue), 2026-10-13
+- Latest validation entry: slice S5 part 3 (playlists), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -25,8 +25,12 @@
 ## Blockers
 - None
 
+## Questions for the maintainer
+- Playlists: Figma has no delete / rename / remove-entry anywhere. Where should they go (extra rows in the playlist context menu)?
+- Menu rows without a feature are shown dimmed and inert; hide them instead?
+
 ## Next action
-- Slice S5: W-052 playlists and W-053 recent. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- Slice S5: W-053 recent, then S6 settings. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

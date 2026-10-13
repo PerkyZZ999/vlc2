@@ -9,7 +9,7 @@ Item {
     id: root
 
     property string title
-    // "folder", "video" or "audio"
+    // "folder", "playlist", "video" or "audio"
     property string kind: "video"
     property url thumbnail
     // Watched share, 0..1; 0 = not started.
@@ -93,7 +93,7 @@ Item {
         x: 4
         y: 4
         visible: root.playing || root.thumbnail.toString() === ""
-        name: root.playing ? "playback" : root.kind === "folder" ? "folder" : root.kind === "audio" ? "songs" : "video"
+        name: root.playing ? "playback" : root.kind === "folder" || root.kind === "playlist" ? root.kind : root.kind === "audio" ? "songs" : "video"
         color: root.playing ? Theme.accentMain : Theme.fgA3
     }
 
