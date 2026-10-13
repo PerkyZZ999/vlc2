@@ -26,7 +26,7 @@ ApplicationWindow {
     Binding {
         target: Theme
         property: "dark"
-        value: !AppContext.lightTheme() && (window.themeChoice === 2 ? Qt.styleHints.colorScheme !== Qt.Light : window.themeChoice === 0)
+        value: !AppContext.lightTheme() && AppContext.sceneVariant() !== "light" && (window.themeChoice === 2 ? Qt.styleHints.colorScheme !== Qt.Light : window.themeChoice === 0)
     }
     Binding {
         target: Theme

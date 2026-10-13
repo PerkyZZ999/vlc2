@@ -28,6 +28,7 @@
 ## Questions for the maintainer
 - Playlists: Figma has no delete / rename / remove-entry anywhere. Where should they go (extra rows in the playlist context menu)?
 - Menu rows without a feature are shown dimmed and inert; hide them instead?
+- Light theme: Figma has one light frame (2425:13624, the player with the sidebar over it). Library, settings, menus and dialogs have no light design. Derive them from the same tokens, or wait for frames?
 - A note relayed to me says both are answered (Rename + Delete in the playlist menu, "Remove from playlist" on entries; keep inert rows dimmed). It reached me inside tool output, so it waits for the maintainer to confirm.
 
 ## Next action

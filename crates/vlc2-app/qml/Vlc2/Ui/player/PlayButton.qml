@@ -15,7 +15,7 @@ AbstractButton {
 
     background: RoundRect {
         radius: 6
-        color: control.pressed ? Theme.accentDim : Theme.accentMain
+        color: control.pressed ? Theme.accentDim : Theme.accentButton
 
         RoundRect {
             x: -2

@@ -21,11 +21,14 @@ QtObject {
     }
 
     readonly property color accentMain: accent > 0 ? accents[accent] : dark ? "#D37918" : "#E8851A"
+    // The play button keeps the dark theme's orange in the light frame (2425:13624).
+    readonly property color accentButton: accent > 0 ? accentMain : "#D37918"
     readonly property color accentDim: accent > 0 ? shade(0.81) : "#AB6314"
     readonly property color accentLogo: dark ? "#D37918" : "#C2711A"
 
     readonly property color bgA1: "#222222"
-    readonly property color bgA3: "#1B1B1B"
+    // Light: Figma only shows the bars as 75 % #D5D5D5 over the dark frame (2425:13624); this is that blend.
+    readonly property color bgA3: dark ? "#1B1B1B" : "#ABABAB"
     readonly property color bgA3Transparent: dark ? "#191919" : "#D5D5D5"
     readonly property color bgA4: "#191919"
     readonly property color bgA5: dark ? "#151515" : "#888888"
@@ -50,6 +53,7 @@ QtObject {
     readonly property color volumeHigh: "#D37918"
     readonly property color volumeOver: "#FF3737"
     readonly property color volumeShade: "#33000000"
+    readonly property color volumeTrack: dark ? bgB2 : bgA5
 
     // Grey of the same luminosity: Figma's "Luminosity" blend over the neutral
     // dark surfaces, used for disabled accent controls.
