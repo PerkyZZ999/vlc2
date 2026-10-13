@@ -11,10 +11,13 @@ Item {
 
     property alias topBar: topBar
     property alias controls: controls
+    property alias tracksPanel: tracksPanel
     default property alias video: videoArea.data
     property bool immersive: false
     property bool barsShown: true
     property int hideDelay: 3000
+    // Track panel tab shown above the control bar: "" (closed), "video", "audio" or "subtitle".
+    property string panel
     readonly property bool barsVisible: !immersive || barsShown
 
     // Shows the floating bars and restarts the hide countdown.
@@ -31,7 +34,7 @@ Item {
         id: idle
 
         interval: root.hideDelay
-        running: root.immersive && root.barsShown && !topHover.hovered && !controlsHover.hovered
+        running: root.immersive && root.barsShown && root.panel === "" && !topHover.hovered && !controlsHover.hovered
         onTriggered: root.barsShown = false
     }
 
@@ -93,8 +96,21 @@ Item {
         y: root.barsVisible ? root.height - height : root.height
         width: root.width
         overlay: root.immersive
+        openPanel: root.panel
+        onAudioRequested: root.panel = root.panel === "audio" ? "" : "audio"
+        onSubtitlesRequested: root.panel = root.panel === "subtitle" ? "" : "subtitle"
 
         Behavior on y { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
         HoverHandler { id: controlsHover }
+    }
+
+    TracksPanel {
+        id: tracksPanel
+
+        x: root.width - width - 20
+        y: controls.y - height - 20
+        visible: root.panel !== ""
+        tab: root.panel || "subtitle"
+        onTabRequested: kind => root.panel = kind
     }
 }

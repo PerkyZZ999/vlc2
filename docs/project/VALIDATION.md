@@ -110,3 +110,14 @@
   - `cargo test --workspace`: 18 pass (new: `unpacks_and_repairs_fonts`); clippy clean; 5 visual cases pass.
 - **Waiver:** dialog drop shadow and backdrop blur not implemented.
 - **Follow-up:** W-022 (track menus) is the last S2 item.
+
+### 2026-10-12 — Slice S2, part 4: track panel
+- **Phase:** 6 (slice S2)
+- **Result:** pass for W-022; S2 acceptance met except the items in W-027
+- **Evidence (private KWin sessions):**
+  - Visual: `TracksSubtitles` vs the subtitles variant of Controls 491:1780: 772 of 209,600 px (0.368 %, limit 0.5 %); `TracksAudio`: 862 px (0.411 %). Differences are text ink only.
+  - Function (kwin-mcp, `tests/media/tracks.mkv` with 2 audio + 2 subtitle tracks): the subtitles button opens the panel and turns orange; the panel lists None / English ✓ / Japanese and the video shows "English line"; clicking Japanese → mpv `sid=2`; None → `sid=no`; Audio tab → Japanese → `aid=2`; the output devices of this machine are listed; playback keeps running and the panel stays open.
+  - Bug found and fixed: presses on the panel and the floating bars fell through to the video and toggled pause.
+  - `vlc2-core`: new tests `external_subtitle_is_listed_selected_and_can_be_turned_off`, `language_codes_become_names`. `cargo test --workspace`: 20 pass; clippy clean; 7 visual cases pass.
+- **Waiver:** the "add subtitle" file dialog was not exercised (portal dialog in a headless session); `sub-add` itself is covered by the core test.
+- **Follow-up:** W-027, then S3.

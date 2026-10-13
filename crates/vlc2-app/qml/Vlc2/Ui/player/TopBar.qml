@@ -29,7 +29,11 @@ Rectangle {
         target: null
         onActiveChanged: if (active) root.moveRequested()
     }
-    TapHandler { onDoubleTapped: root.maximizeRequested() }
+    // Takes the press so it does not fall through to the video underneath.
+    TapHandler {
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        onDoubleTapped: root.maximizeRequested()
+    }
 
     Icon { x: 13; y: 8; name: "vlc" }
 

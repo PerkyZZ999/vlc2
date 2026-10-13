@@ -16,7 +16,7 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S2 — Full player controls
 - **Acceptance:** fullscreen, keyboard shortcuts (`Keyboard Shortcuts` screen), hide-UI + auto-hide, audio and subtitle track menus, external subtitles, Current Time/Duration popovers, drag-and-drop, Open network stream dialog.
 - **Requirements:** R-010, R-012, R-013 (part), R-015, R-032 (part)
-- **Status:** todo
+- **Status:** done (2026-10-12) with leftovers in W-027; demo to the maintainer pending
 
 ## Slice S3 — Music mode
 - **Acceptance:** `Player - Music` frames: art, blurred backdrop, waveform seek bar, ±10 s.

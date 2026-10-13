@@ -15,6 +15,8 @@ Rectangle {
     property alias seekBar: seekBar
     // Floating over the video (hide-UI mode) instead of docked below it.
     property bool overlay: false
+    // Track panel tab that is open above the bar: "", "video", "audio" or "subtitle".
+    property string openPanel
 
     signal previousRequested()
     signal nextRequested()
@@ -32,6 +34,9 @@ Rectangle {
     color: overlay ? Theme.overlay(Theme.bgA3Transparent) : Theme.bgA3
     border.width: overlay ? 1 : 0
     border.color: Theme.dividerDim
+
+    // Takes the press so it does not fall through to the video underneath.
+    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
 
     IconButton {
         x: 20
@@ -106,8 +111,8 @@ Rectangle {
 
     Repeater {
         model: [
-            { right: 184, icon: "audio", name: qsTr("Audio"), action: () => root.audioRequested() },
-            { right: 142, icon: "subtitles", name: qsTr("Subtitles"), action: () => root.subtitlesRequested() },
+            { right: 184, icon: root.openPanel === "audio" ? "audio-active" : "audio", name: qsTr("Audio"), action: () => root.audioRequested() },
+            { right: 142, icon: root.openPanel === "subtitle" ? "subtitles-active" : "subtitles", name: qsTr("Subtitles"), action: () => root.subtitlesRequested() },
             { right: 100, icon: "playback-settings", name: qsTr("Playback settings"), action: () => root.settingsRequested() },
             { right: 50, icon: "lists", name: qsTr("Playlist"), action: () => root.playlistRequested() },
         ]

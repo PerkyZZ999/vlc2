@@ -50,6 +50,46 @@ impl Default for PlayerConfig {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TrackKind {
+    Video,
+    Audio,
+    Subtitle,
+}
+
+impl TrackKind {
+    /// mpv property that selects the track of this kind.
+    fn selector(self) -> &'static str {
+        match self {
+            Self::Video => "vid",
+            Self::Audio => "aid",
+            Self::Subtitle => "sid",
+        }
+    }
+}
+
+/// A video, audio or subtitle track of the current file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Track {
+    /// mpv track id, unique per kind.
+    pub id: i64,
+    pub kind: TrackKind,
+    /// Display name: the file name for external tracks, else the track title,
+    /// the language, or "Track N".
+    pub title: String,
+    pub selected: bool,
+    /// Loaded from a separate file (e.g. an `.srt`).
+    pub external: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AudioDevice {
+    /// mpv device name, e.g. `pipewire/alsa_output…`; `auto` picks the default.
+    pub name: String,
+    pub description: String,
+    pub selected: bool,
+}
+
 /// State changes reported by mpv.
 #[derive(Debug, Clone, PartialEq)]
 pub enum PlayerEvent {
@@ -61,6 +101,10 @@ pub enum PlayerEvent {
     Title(String),
     /// mpv is idle: nothing loaded.
     Idle(bool),
+    /// The track list or the selection changed.
+    Tracks(Vec<Track>),
+    /// The audio output devices or the selected one changed.
+    AudioDevices(Vec<AudioDevice>),
     FileLoaded,
     /// Playback stopped; `error` is set when the file could not be played.
     EndFile {
@@ -78,6 +122,9 @@ const OBSERVED: &[(&str, Format, u64)] = &[
     ("mute", Format::Flag, 5),
     ("media-title", Format::String, 6),
     ("idle-active", Format::Flag, 7),
+    ("track-list", Format::String, 8),
+    ("audio-device-list", Format::String, 9),
+    ("audio-device", Format::String, 10),
 ];
 
 enum Command {
@@ -92,6 +139,9 @@ enum Command {
     SeekBy(f64),
     SetVolume(f64),
     SetMuted(bool),
+    SelectTrack(TrackKind, Option<i64>),
+    AddSubtitle(String),
+    SetAudioDevice(String),
     Quit,
 }
 
@@ -197,6 +247,20 @@ impl Player {
         self.send(Command::SetMuted(muted));
     }
 
+    /// Switches to a track of the given kind; `None` turns that kind off.
+    pub fn select_track(&self, kind: TrackKind, id: Option<i64>) {
+        self.send(Command::SelectTrack(kind, id));
+    }
+
+    /// Loads a subtitle file and selects it.
+    pub fn add_subtitle(&self, path: &str) {
+        self.send(Command::AddSubtitle(path.to_owned()));
+    }
+
+    pub fn set_audio_device(&self, name: &str) {
+        self.send(Command::SetAudioDevice(name.to_owned()));
+    }
+
     fn send(&self, command: Command) {
         // The receiver lives until `drop` joins the command thread.
         let _ = self.commands.send(command);
@@ -228,6 +292,11 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
             Command::SeekBy(seconds) => mpv.command("seek", &[&seconds.to_string(), "relative+exact"]),
             Command::SetVolume(percent) => mpv.set_property("volume", percent),
             Command::SetMuted(muted) => mpv.set_property("mute", muted),
+            Command::SelectTrack(kind, id) => {
+                mpv.set_property(kind.selector(), id.map_or_else(|| "no".to_owned(), |id| id.to_string()))
+            }
+            Command::AddSubtitle(path) => mpv.command("sub-add", &[&path, "select"]),
+            Command::SetAudioDevice(name) => mpv.set_property("audio-device", name),
             Command::Quit => mpv.command("quit", &[]),
         };
         if let Err(err) = result {
@@ -254,6 +323,10 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
             // libmpv2 reports an end-file with an error code as `Err(Raw(code))`.
             Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => {
                 Some(PlayerEvent::EndFile { error: Some(playback_error_message(code).to_owned()) })
+            }
+            Ok(Event::PropertyChange { name: "track-list", .. }) => Some(PlayerEvent::Tracks(read_tracks(mpv))),
+            Ok(Event::PropertyChange { name: "audio-device-list" | "audio-device", .. }) => {
+                Some(PlayerEvent::AudioDevices(read_audio_devices(mpv)))
             }
             Ok(Event::PropertyChange { name, change, .. }) => property_event(name, change),
             Ok(_) => None,
@@ -298,6 +371,86 @@ fn property_event(name: &str, change: PropertyData<'_>) -> Option<PlayerEvent> {
         ("idle-active", PropertyData::Flag(v)) => PlayerEvent::Idle(v),
         _ => return None,
     })
+}
+
+fn read_tracks(mpv: &Mpv) -> Vec<Track> {
+    let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
+    (0..count)
+        .filter_map(|i| {
+            let text = |key: &str| mpv.get_property::<String>(&format!("track-list/{i}/{key}")).ok();
+            let flag = |key: &str| mpv.get_property::<bool>(&format!("track-list/{i}/{key}")).unwrap_or(false);
+            let kind = match text("type")?.as_str() {
+                "video" => TrackKind::Video,
+                "audio" => TrackKind::Audio,
+                "sub" => TrackKind::Subtitle,
+                _ => return None,
+            };
+            let id = mpv.get_property::<i64>(&format!("track-list/{i}/id")).ok()?;
+            let external = flag("external");
+            let file_name = text("external-filename").filter(|_| external).map(|path| base_name(&path).to_owned());
+            let title = file_name
+                .or_else(|| text("title"))
+                .or_else(|| text("lang").map(|code| language_name(&code).to_owned()))
+                .unwrap_or_else(|| format!("Track {id}"));
+            Some(Track { id, kind, title, selected: flag("selected"), external })
+        })
+        .collect()
+}
+
+fn read_audio_devices(mpv: &Mpv) -> Vec<AudioDevice> {
+    let current = mpv.get_property::<String>("audio-device").unwrap_or_default();
+    let count = mpv.get_property::<i64>("audio-device-list/count").unwrap_or(0);
+    (0..count)
+        .filter_map(|i| {
+            let text = |key: &str| mpv.get_property::<String>(&format!("audio-device-list/{i}/{key}")).ok();
+            let name = text("name")?;
+            Some(AudioDevice {
+                description: text("description").unwrap_or_else(|| name.clone()),
+                selected: name == current,
+                name,
+            })
+        })
+        .collect()
+}
+
+fn base_name(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// English name for an ISO 639 language code; unknown codes are returned as they are.
+fn language_name(code: &str) -> &str {
+    const NAMES: &[(&[&str], &str)] = &[
+        (&["en", "eng"], "English"),
+        (&["fr", "fre", "fra"], "French"),
+        (&["de", "ger", "deu"], "German"),
+        (&["es", "spa"], "Spanish"),
+        (&["it", "ita"], "Italian"),
+        (&["pt", "por"], "Portuguese"),
+        (&["nl", "dut", "nld"], "Dutch"),
+        (&["sv", "swe"], "Swedish"),
+        (&["no", "nor", "nob"], "Norwegian"),
+        (&["da", "dan"], "Danish"),
+        (&["fi", "fin"], "Finnish"),
+        (&["pl", "pol"], "Polish"),
+        (&["cs", "cze", "ces"], "Czech"),
+        (&["hu", "hun"], "Hungarian"),
+        (&["ro", "rum", "ron"], "Romanian"),
+        (&["el", "gre", "ell"], "Greek"),
+        (&["tr", "tur"], "Turkish"),
+        (&["ru", "rus"], "Russian"),
+        (&["uk", "ukr"], "Ukrainian"),
+        (&["ar", "ara"], "Arabic"),
+        (&["he", "heb"], "Hebrew"),
+        (&["hi", "hin"], "Hindi"),
+        (&["th", "tha"], "Thai"),
+        (&["vi", "vie"], "Vietnamese"),
+        (&["id", "ind"], "Indonesian"),
+        (&["ja", "jpn"], "Japanese"),
+        (&["ko", "kor"], "Korean"),
+        (&["zh", "chi", "zho"], "Chinese"),
+    ];
+    let lower = code.to_ascii_lowercase();
+    NAMES.iter().find(|(codes, _)| codes.contains(&lower.as_str())).map_or(code, |(_, name)| name)
 }
 
 /// libmpv refuses to initialize unless `LC_NUMERIC` is "C". Qt sets the
@@ -400,6 +553,48 @@ mod tests {
         player.next();
         player.previous();
         assert!(playing(&rx, "440"));
+    }
+
+    #[test]
+    fn external_subtitle_is_listed_selected_and_can_be_turned_off() {
+        let dir = std::env::temp_dir().join(format!("vlc2-core-subs-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let srt = dir.join("Episode_EN.srt");
+        std::fs::write(&srt, "1\n00:00:01,000 --> 00:00:02,000\nHello\n").unwrap();
+
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=duration=30");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        let subtitles =
+            |tracks: &[Track]| tracks.iter().filter(|t| t.kind == TrackKind::Subtitle).cloned().collect::<Vec<_>>();
+
+        player.add_subtitle(srt.to_str().unwrap());
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks)
+            == [Track { id: 1, kind: TrackKind::Subtitle, title: "Episode_EN.srt".into(), selected: true, external: true }])));
+
+        player.select_track(TrackKind::Subtitle, None);
+        assert!(wait_for(
+            &rx,
+            |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().all(|t| !t.selected))
+        ));
+        player.select_track(TrackKind::Subtitle, Some(1));
+        assert!(wait_for(
+            &rx,
+            |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().any(|t| t.selected))
+        ));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn language_codes_become_names() {
+        assert_eq!(language_name("eng"), "English");
+        assert_eq!(language_name("JA"), "Japanese");
+        assert_eq!(language_name("tlh"), "tlh");
+        assert_eq!(base_name("/media/subs/The_Wand_S01_EN.srt"), "The_Wand_S01_EN.srt");
     }
 
     #[test]

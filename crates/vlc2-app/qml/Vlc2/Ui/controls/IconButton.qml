@@ -8,7 +8,7 @@ AbstractButton {
     id: control
 
     required property string iconName
-    property color iconColor: Theme.fgA2
+    property color iconColor: icon.figmaColor
     property real radius: 4
 
     implicitWidth: 30
@@ -25,6 +25,8 @@ AbstractButton {
 
     contentItem: Item {
         Icon {
+            id: icon
+
             x: (parent.width - width) / 2
             y: (parent.height - height) / 2
             name: control.iconName

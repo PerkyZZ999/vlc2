@@ -1,6 +1,7 @@
 use crossbeam_channel::{Receiver, unbounded};
 use qtbridge::{QmlObject, qobject};
-use vlc2_core::{Player, PlayerConfig, PlayerEvent};
+use serde_json::json;
+use vlc2_core::{Player, PlayerConfig, PlayerEvent, TrackKind};
 
 /// The playback engine as the `PlayerBridge` QML singleton.
 ///
@@ -19,6 +20,10 @@ pub struct PlayerBridge {
     muted: bool,
     title: String,
     error: String,
+    /// JSON array of `{ id, kind: "video" | "audio" | "subtitle", title, selected, external }`.
+    tracks: String,
+    /// JSON array of `{ name, description, selected }`.
+    audio_devices: String,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -31,6 +36,8 @@ impl PlayerBridge {
     qproperty!("muted", Member = muted, Notify = audio_changed);
     qproperty!("title", Member = title, Notify = media_changed);
     qproperty!("error", Member = error, Notify = media_changed);
+    qproperty!("tracks", Member = tracks, Notify = tracks_changed);
+    qproperty!("audioDevices", Member = audio_devices, Notify = tracks_changed);
 
     #[qsignal]
     fn time_changed(&mut self);
@@ -40,6 +47,8 @@ impl PlayerBridge {
     fn audio_changed(&mut self);
     #[qsignal]
     fn media_changed(&mut self);
+    #[qsignal]
+    fn tracks_changed(&mut self);
 
     /// Raw `mpv_handle*` for `MpvVideoItem.mpvHandle`; creates the player on
     /// first use. Returns 0 if mpv could not be created.
@@ -130,6 +139,34 @@ impl PlayerBridge {
         }
     }
 
+    /// Selects a track by `kind` ("video", "audio", "subtitle"); a negative id turns that kind off.
+    #[qslot]
+    fn select_track(&mut self, kind: String, id: i64) {
+        let kind = match kind.as_str() {
+            "video" => TrackKind::Video,
+            "audio" => TrackKind::Audio,
+            _ => TrackKind::Subtitle,
+        };
+        if let Some(p) = &self.player {
+            p.select_track(kind, (id >= 0).then_some(id));
+        }
+    }
+
+    /// Loads a subtitle file (path or `file://` URL) and selects it.
+    #[qslot]
+    fn add_subtitle(&mut self, url: String) {
+        if let Some(p) = &self.player {
+            p.add_subtitle(url.strip_prefix("file://").unwrap_or(&url));
+        }
+    }
+
+    #[qslot]
+    fn set_audio_device(&mut self, name: String) {
+        if let Some(p) = &self.player {
+            p.set_audio_device(&name);
+        }
+    }
+
     /// Applies queued mpv events. Scheduled by the event thread.
     #[qslot]
     fn pump_events(&mut self) {
@@ -202,6 +239,27 @@ impl PlayerBridge {
             PlayerEvent::Title(t) => {
                 self.title = t;
                 self.media_changed();
+            }
+            PlayerEvent::Tracks(tracks) => {
+                let kind = |kind| match kind {
+                    TrackKind::Video => "video",
+                    TrackKind::Audio => "audio",
+                    TrackKind::Subtitle => "subtitle",
+                };
+                self.tracks = serde_json::Value::from_iter(tracks.iter().map(|t| {
+                    json!({ "id": t.id, "kind": kind(t.kind), "title": t.title, "selected": t.selected, "external": t.external })
+                }))
+                .to_string();
+                self.tracks_changed();
+            }
+            PlayerEvent::AudioDevices(devices) => {
+                self.audio_devices = serde_json::Value::from_iter(
+                    devices
+                        .iter()
+                        .map(|d| json!({ "name": d.name, "description": d.description, "selected": d.selected })),
+                )
+                .to_string();
+                self.tracks_changed();
             }
             PlayerEvent::EndFile { error: Some(e) } => {
                 self.error = e;

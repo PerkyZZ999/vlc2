@@ -10,8 +10,9 @@ Item {
 
     required property string name
     readonly property var icon: IconData.icons[name] ?? { c: "fgA2", p: [] }
-    // Main colour; secondary colours of two-tone icons stay on their tokens.
-    property color color: Theme[icon.c]
+    // Main colour as drawn in Figma; secondary colours of two-tone icons stay on their tokens.
+    readonly property color figmaColor: Theme[icon.c]
+    property color color: figmaColor
 
     implicitWidth: 24
     implicitHeight: 24
@@ -31,6 +32,9 @@ Item {
 
             required property var modelData
 
+            // The outlines are in a 24 px box; other sizes scale them.
+            scale: root.width / 24
+            transformOrigin: Item.TopLeft
             preferredRendererType: Shape.CurveRenderer
 
             ShapePath {
