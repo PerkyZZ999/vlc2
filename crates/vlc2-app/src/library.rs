@@ -136,6 +136,13 @@ impl LibraryBridge {
         });
     }
 
+    /// JSON array (as `folder`) of what was played, most recent first.
+    #[qslot]
+    fn recent(&mut self) -> String {
+        let items = self.library().and_then(|lib| lib.recent(200).ok()).unwrap_or_default();
+        serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
+    }
+
     /// JSON array of the playlists: `{ kind: "playlist", id, title, length }`.
     #[qslot]
     fn playlists(&mut self) -> String {

@@ -316,6 +316,11 @@ impl Library {
         self.media("WHERE kind = 'video' AND position > 0 ORDER BY last_played DESC LIMIT ?1", [limit as i64])
     }
 
+    /// Everything played before, most recent first, whether or not it is in a library folder.
+    pub fn recent(&self, limit: usize) -> Result<Vec<MediaItem>> {
+        self.media("WHERE last_played IS NOT NULL ORDER BY last_played DESC, path LIMIT ?1", [limit as i64])
+    }
+
     /// Music played before, most recent first.
     pub fn listen_again(&self, limit: usize) -> Result<Vec<MediaItem>> {
         self.media(
@@ -673,6 +678,22 @@ mod tests {
         lib.delete_playlist(zed).unwrap();
         assert_eq!(lib.playlists().unwrap().len(), 1);
         assert!(lib.playlist_items(zed).unwrap().is_empty());
+    }
+
+    #[test]
+    fn recent_lists_played_files_newest_first() {
+        let dir = sample_tree();
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.scan(dir.path()).unwrap();
+        lib.save_position("/elsewhere/old.mkv", 1.0, 10).unwrap();
+        lib.save_position("https://example.com/live", 0.0, 30).unwrap();
+        lib.save_position(&dir.path().join("top.webm").to_string_lossy(), 5.0, 20).unwrap();
+        let paths = |limit| lib.recent(limit).unwrap().into_iter().map(|item| item.path).collect::<Vec<_>>();
+        assert_eq!(
+            paths(2),
+            ["https://example.com/live".to_owned(), dir.path().join("top.webm").to_string_lossy().into_owned()]
+        );
+        assert_eq!(paths(10).len(), 3);
     }
 
     #[test]

@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S5 part 3 (playlists), 2026-10-13
+- Latest validation entry: slice S5 part 4 (recent), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -30,7 +30,7 @@
 - Menu rows without a feature are shown dimmed and inert; hide them instead?
 
 ## Next action
-- Slice S5: W-053 recent, then S6 settings. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- S5 is functionally done (leftovers in W-051/W-052/W-053). Next: S6 settings window. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

@@ -190,3 +190,8 @@
 - `cargo test --workspace`: 36 pass; clippy clean. New `playlists_keep_their_entries_in_order` (fails with the seeded bug "append reuses the last position").
 - Isolated kwin-mcp session: "Playlists" → "+" opened the dialog with the name focused; typing a name and Enter saved it and the card appeared; in a folder, right-click → "Add to Playlist" listed the playlist and "New Playlist"; choosing it added the file; opening the playlist showed the file with its thumbnail under the crumb "Playlists ▸ Jellies".
 - Not covered: playing / shuffling / queueing a playlist from its menu, the picker's "New Playlist" path, saving a network stream as a playlist, the file dialog and dropping files into the dialog.
+
+## Slice S5, part 4: recent (2026-10-13)
+- `cargo test --workspace`: 37 pass (new `recent_lists_played_files_newest_first`); clippy clean; 18 visual cases pass.
+- Isolated kwin-mcp session with a video and a song on the command line (no library folder): after "next", the library's "Recent" section listed the song first and the video second; the mini-player showed the song's cover, title, folder and artist.
+- Not covered: thumbnails had not arrived within 2.5 s in that run (cards showed the kind icons); no seeded-bug run for the recent query.

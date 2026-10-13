@@ -49,6 +49,8 @@ LibraryScreen {
             found = JSON.parse(LibraryBridge.search(toolbar.searchText, sortOrder))
         else if (inPlaylists)
             found = JSON.parse(playlist ? LibraryBridge.playlist(playlist.id) : LibraryBridge.playlists())
+        else if (section === "recent")
+            found = JSON.parse(LibraryBridge.recent())
         else if (folder === "")
             found = LibraryBridge.roots().map(path => ({ kind: "folder", path: path, title: name(path), progress: 0 }))
         else
@@ -134,7 +136,7 @@ LibraryScreen {
     home.onActivated: entry => activate(entry, entry.kind === "audio" ? shelves.listening : [entry])
 
     sidebar.current: section
-    sidebar.atRoot: showHome || (inPlaylists ? !playlist : folder === "")
+    sidebar.atRoot: showHome || section === "recent" || (inPlaylists ? !playlist : folder === "")
     sidebar.onSelected: name => {
         toolbar.searchText = ""
         section = name
@@ -144,9 +146,9 @@ LibraryScreen {
     }
     sidebar.onAddRequested: add()
 
-    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [qsTr("Playlists")].concat(playlist ? [playlist.title] : []) : folder === "" ? [qsTr("Library")] : [qsTr("Library"), name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
-    toolbar.canGoBack: inPlaylists ? !!playlist : backStack.length > 0
-    toolbar.canGoForward: !inPlaylists && forwardStack.length > 0
+    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [qsTr("Playlists")].concat(playlist ? [playlist.title] : []) : section === "recent" ? [qsTr("Recent")] : folder === "" ? [qsTr("Library")] : [qsTr("Library"), name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
+    toolbar.canGoBack: inPlaylists ? !!playlist : section !== "recent" && backStack.length > 0
+    toolbar.canGoForward: !inPlaylists && section !== "recent" && forwardStack.length > 0
     toolbar.onBackRequested: {
         if (inPlaylists)
             playlist = null
@@ -157,11 +159,11 @@ LibraryScreen {
     toolbar.onCrumbSelected: index => {
         if (inPlaylists && index === 0)
             playlist = null
-        else if (!inPlaylists && !showHome)
+        else if (!inPlaylists && !showHome && section !== "recent")
             show(index === 0 ? "" : root + folder.substring(root.length).split("/").slice(0, index).join("/"))
     }
     toolbar.onAddRequested: add()
-    toolbar.canAdd: !showHome
+    toolbar.canAdd: !showHome && section !== "recent"
     toolbar.sorted: sortOrder !== "title"
     toolbar.onSortRequested: sortMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 413, 44))
     toolbar.onViewRequested: viewMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 369, 44))
