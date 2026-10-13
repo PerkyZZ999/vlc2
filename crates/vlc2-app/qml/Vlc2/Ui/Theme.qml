@@ -1,5 +1,6 @@
 pragma Singleton
 import QtQuick
+import vlc2_app
 
 // Figma variables of "VLC Redesign (Community)" (docs/project/DESIGN_INVENTORY.md).
 // Light values the Figma frames do not define yet fall back to the dark value
@@ -40,6 +41,13 @@ QtObject {
     readonly property color volumeOver: "#FF3737"
     readonly property color volumeShade: "#33000000"
 
+    // Grey of the same luminosity: Figma's "Luminosity" blend over the neutral
+    // dark surfaces, used for disabled accent controls.
+    function luminosity(color) {
+        const y = 0.3 * color.r + 0.59 * color.g + 0.11 * color.b
+        return Qt.rgba(y, y, y, color.a)
+    }
+
     // Floating panels are 95 % opaque over a blurred backdrop.
     function overlay(color) {
         return Qt.alpha(color, 0.95)
@@ -51,12 +59,13 @@ QtObject {
     readonly property int shadowOffsetY: 8
     readonly property int shadowRadius: 15
 
-    // Typography: Inter 4.1 (bundled, SIL OFL 1.1), as used by the Figma file.
-    readonly property FontLoader interRegular: FontLoader { source: "fonts/Inter-Regular.ttf" }
-    readonly property FontLoader interMedium: FontLoader { source: "fonts/Inter-Medium.ttf" }
-    readonly property FontLoader interSemiBold: FontLoader { source: "fonts/Inter-SemiBold.ttf" }
-    readonly property FontLoader interBold: FontLoader { source: "fonts/Inter-Bold.ttf" }
-    readonly property string fontFamily: interRegular.name || "Inter"
+    // Typography: Inter 3.19 (SIL OFL 1.1), which the Figma renders match, bundled
+    // under the family name "Vlc2 Inter" so a system Inter 4 cannot replace it (D-014).
+    readonly property FontLoader interRegular: FontLoader { source: AppContext.fontUrl("Inter-Regular.ttf") }
+    readonly property FontLoader interMedium: FontLoader { source: AppContext.fontUrl("Inter-Medium.ttf") }
+    readonly property FontLoader interSemiBold: FontLoader { source: AppContext.fontUrl("Inter-SemiBold.ttf") }
+    readonly property FontLoader interBold: FontLoader { source: AppContext.fontUrl("Inter-Bold.ttf") }
+    readonly property string fontFamily: interRegular.name
     // Curve rendering tracks Figma's unhinted, fractional-baseline text best
     // (Toggle: ~45 % fewer differing pixels than the default).
     readonly property int textRenderType: Text.CurveRendering

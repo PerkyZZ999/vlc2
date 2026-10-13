@@ -89,3 +89,12 @@ Owner of all decisions: The maintainer.
 - **Consequences:** more frequent upgrade work, and pre-1.0 crates (`qtbridge`) may break. If the newest version breaks the build, pin the last working version temporarily, record it here with a revisit note, and file an upstream issue if relevant.
 - **Reopen criteria:** a release-stability phase (e.g. a freeze before public release).
 - **Confirmed by / date:** the maintainer, 2026-10-12
+
+## D-014 — Bundle Inter 3.19, not Inter 4
+- **Status:** assumption (agent decision, reversible)
+- **Date:** 2026-10-12
+- **Context:** S0 bundled Inter 4.1 (latest, D-013). On real screens its text was ~10 % heavier and ~0.5 % wider than the Figma renders.
+- **Decision:** bundle Inter 3.19 (`Inter Hinted for Windows/Desktop/*.ttf` from the rsms/inter v3.19 release, drawn unhinted).
+- **Evidence:** same scenes, same renderer, only the font swapped: Player 247:445 max ΔE00 12.4 → 7.9 and text ink error +10 % → +2…6 %; Toggle max ΔE00 2.11 → 1.60; Open network stream 0.67 % → 0.17 % of pixels (after the button fix both ways). Figma's built-in "Inter" is the 3.x family.
+- **Consequences:** an exception to D-013 for this one asset; pixel fidelity (D-007) wins. The bundled files are renamed to the family "Vlc2 Inter" (`tools/rename-font.py`): this machine has Inter 4 installed as "Inter", and Qt silently used it instead of the bundled files whenever they were loaded from resources or an absolute path. Every earlier embedded render was therefore drawn with the system font.
+- **Reopen criteria:** the Figma file is switched to Inter 4 / Inter Variable.

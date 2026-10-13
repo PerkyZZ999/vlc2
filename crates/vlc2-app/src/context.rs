@@ -41,6 +41,16 @@ impl AppContext {
         crate::settings().shortcuts.get(&action).unwrap_or_default().to_owned()
     }
 
+    /// URL of a bundled font file (see `fonts`); empty if the fonts could not be unpacked.
+    #[qslot]
+    fn font_url(&self, name: String) -> String {
+        static DIR: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+        let dir = DIR.get_or_init(|| {
+            crate::fonts::unpack().inspect_err(|err| tracing::error!("cannot unpack fonts: {err}")).ok()
+        });
+        dir.as_ref().map(|dir| format!("file://{}", dir.join(name).display())).unwrap_or_default()
+    }
+
     #[qslot]
     fn light_theme(&self) -> bool {
         args::get().light

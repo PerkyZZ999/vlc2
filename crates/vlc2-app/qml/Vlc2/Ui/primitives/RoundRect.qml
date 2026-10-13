@@ -9,6 +9,8 @@ Shape {
 
     property color color: "transparent"
     property real radius: 0
+    property real topRadius: radius
+    property real bottomRadius: radius
     property real borderWidth: 0
     property color borderColor: "transparent"
 
@@ -26,7 +28,10 @@ Shape {
             y: root.borderWidth / 2
             width: root.width - root.borderWidth
             height: root.height - root.borderWidth
-            radius: Math.max(0, root.radius - root.borderWidth / 2)
+            topLeftRadius: Math.max(0, root.topRadius - root.borderWidth / 2)
+            topRightRadius: topLeftRadius
+            bottomLeftRadius: Math.max(0, root.bottomRadius - root.borderWidth / 2)
+            bottomRightRadius: bottomLeftRadius
         }
     }
 }

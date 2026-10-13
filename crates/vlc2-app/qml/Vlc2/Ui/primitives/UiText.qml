@@ -16,6 +16,8 @@ Item {
     property alias elide: label.elide
     property alias horizontalAlignment: label.horizontalAlignment
 
+    // Fixed line box height (Figma "line height"); 0 = the font's own.
+    property real lineHeight: 0
     readonly property int supersampling: 4
     readonly property real baselineY: Math.round(metrics.ascent + (implicitHeight - metrics.height) / 2)
     // Fractional part of the scene position, removed when drawing.
@@ -27,7 +29,7 @@ Item {
     }
 
     implicitWidth: Math.ceil(label.implicitWidth)
-    implicitHeight: Math.round(metrics.height)
+    implicitHeight: lineHeight > 0 ? lineHeight : Math.round(metrics.height)
 
     onXChanged: updateSubpixel()
     onYChanged: updateSubpixel()

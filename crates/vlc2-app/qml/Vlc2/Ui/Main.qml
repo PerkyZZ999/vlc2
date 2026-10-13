@@ -69,6 +69,7 @@ ApplicationWindow {
                 onDropped: drop => drop.urls.forEach((url, i) => i === 0 ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
             }
 
+            Shortcut { sequence: AppContext.shortcut("open_network"); onActivated: networkDialog.show() }
             Shortcut { sequence: AppContext.shortcut("toggle_fullscreen"); onActivated: player.toggleFullscreen() }
             Shortcut { sequence: AppContext.shortcut("exit_fullscreen"); enabled: player.immersive; onActivated: window.showNormal() }
             Shortcut { sequences: [AppContext.shortcut("show_time"), AppContext.shortcut("show_controls")]; onActivated: player.wake() }
@@ -85,6 +86,35 @@ ApplicationWindow {
     }
 
     ResizeBorder { enabled: !window.scene }
+
+    Window {
+        id: networkDialog
+
+        width: 1048
+        height: 631
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        title: qsTr("Open Network Stream")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: networkDialog.visible
+            focus: true
+            sourceComponent: OpenNetworkStream {
+                focus: true
+                onMoveRequested: networkDialog.startSystemMove()
+                onCloseRequested: networkDialog.close()
+                onAccepted: urls => {
+                    urls.forEach((url, i) => i === 0 ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
+                    networkDialog.close()
+                }
+                Keys.onEscapePressed: networkDialog.close()
+            }
+        }
+    }
 
     // Single-component scenes for visual diffs (`vlc2 --scene X --screenshot out.png`).
     Rectangle {

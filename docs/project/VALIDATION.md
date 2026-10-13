@@ -99,3 +99,14 @@
   - Queue: `vlc2 a.mp4 b.mp4` → mpv `playlist-count=2`, first file playing. New test `queue_next_and_previous` (fails when `next` is made a no-op). `cargo test --workspace`: 17 pass; clippy clean; all 4 visual cases pass.
 - **Waiver:** the hover/edit states of the time labels have no visual-diff case yet.
 - **Follow-up:** S2 still needs W-022 (audio/subtitle menus, external subtitles) and W-025 (Open network stream dialog).
+
+### 2026-10-12 — Slice S2, part 3: Open network stream dialog; bundled font was not being used
+- **Phase:** 6 (slice S2)
+- **Result:** pass for W-025; W-014 largely resolved
+- **Evidence (private KWin sessions):**
+  - Visual: scene `OpenNetworkStream` vs Figma 6216:13614: 1115 of 661,288 px (0.169 %, limit 0.5 %), max ΔE00 10.9. The disabled Save button reproduces Figma's luminosity blend.
+  - Function (kwin-mcp): `Ctrl+N` opens the dialog over the player, the URL box takes the keyboard, Save is disabled while empty, and Save with a path loads it (mpv `path` = the typed file, `video-format=hevc`, playing).
+  - Root cause of the heavy text (W-014): this machine has Inter 4 installed as "Inter"; Qt used it instead of the bundled files. With Inter 3.19 bundled under its own family name (D-014): Player 0.060 % → 0.038 % (798 px, max ΔE00 12.4 → 6.9); Toggle max ΔE00 2.11 → 1.27.
+  - `cargo test --workspace`: 18 pass (new: `unpacks_and_repairs_fonts`); clippy clean; 5 visual cases pass.
+- **Waiver:** dialog drop shadow and backdrop blur not implemented.
+- **Follow-up:** W-022 (track menus) is the last S2 item.

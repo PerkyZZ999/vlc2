@@ -143,6 +143,7 @@ pub struct Shortcuts {
     pub volume_up: String,
     pub volume_down: String,
     pub mute: String,
+    pub open_network: String,
 }
 
 impl Default for Shortcuts {
@@ -162,6 +163,7 @@ impl Default for Shortcuts {
             volume_up: "Up".into(),
             volume_down: "Down".into(),
             mute: "M".into(),
+            open_network: "Ctrl+N".into(),
         }
     }
 }
@@ -184,6 +186,7 @@ impl Shortcuts {
             "volume_up" => &self.volume_up,
             "volume_down" => &self.volume_down,
             "mute" => &self.mute,
+            "open_network" => &self.open_network,
             _ => return None,
         })
     }

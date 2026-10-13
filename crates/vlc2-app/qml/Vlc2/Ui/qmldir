@@ -14,3 +14,7 @@ VolumeMeter 1.0 player/VolumeMeter.qml
 TopBar 1.0 player/TopBar.qml
 ControlBar 1.0 player/ControlBar.qml
 PlayerScreen 1.0 screens/PlayerScreen.qml
+TextButton 1.0 controls/TextButton.qml
+InputField 1.0 controls/InputField.qml
+DialogFrame 1.0 dialogs/DialogFrame.qml
+OpenNetworkStream 1.0 dialogs/OpenNetworkStream.qml

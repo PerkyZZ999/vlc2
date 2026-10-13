@@ -3,6 +3,7 @@
 
 mod args;
 mod context;
+mod fonts;
 mod player;
 
 use std::sync::OnceLock;

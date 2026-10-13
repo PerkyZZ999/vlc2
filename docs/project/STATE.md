@@ -14,20 +14,19 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S2 part 2 (time labels, play queue), 2026-10-12
+- Latest validation entry: slice S2 part 3 (network stream dialog, font fix), 2026-10-12
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
 - 4K60 start-up frame drops (4 in the first ~1.6 s) vs N-001: measure in W-010.
 - Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
-- Text is ~10 % heavier than Figma's (W-014).
 - S1 demo to the maintainer pending.
 
 ## Blockers
 - None
 
 ## Next action
-- Slice S2: W-022 audio/subtitle track menus + external subtitles (needs the Figma menu/dropdown components), then W-025 Open network stream dialog (6216:13614). Then S3.
+- Slice S2: W-022 audio/subtitle track menus + external subtitles (needs the Figma menu/dropdown components; track lists from mpv `track-list`). Then S3 (music mode).
 
 ## Slices
 See ROADMAP.md (S0–S9).
