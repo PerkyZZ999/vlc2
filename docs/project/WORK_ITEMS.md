@@ -5,8 +5,8 @@ S4 — Library: sidebar, Home, folder browser (next). S2 and S3 are complete exc
 
 ## Queue
 - [x] W-040 — `vlc2-library`: folder scanner (walkdir), schema v2, folder listing, search, Home queries, play counting. Still to do here: wire it to the app (scan on a worker thread, record plays and resume positions), durations/titles, live watching with `notify`, thumbnails
-- [x] W-041 — Sidebar and library screen (970:2703, 970:4028) with `LibraryBridge`; the app starts in the library when no file is given, the player's sidebar button opens it, Esc returns to what is playing. Sidebar sections are not wired yet (all show the folder browser); the collapsed sidebar and the sidebar over the player are not built
-- [ ] W-042 — Home: Continue Watching, Listen Again, Frequently Visited Folders
+- [x] W-041 — Sidebar and library screen (970:2703, 970:4028) with `LibraryBridge`; the app starts in the library when no file is given, the player's sidebar button opens it, Esc returns to what is playing. Home is wired (W-042); the other sidebar sections all show the folder browser; the collapsed sidebar and the sidebar over the player are not built
+- [x] W-042 — Home (6261:15078): Continue Watching, Listen Again, Frequently Visited Folders from the play history; the app opens on Home once there is history; song titles and artists are stored when a file plays. The shelf headings only navigate for folders; "Recent" comes in S5
 - [ ] W-043 — Folder browser. Done: breadcrumb, back/forward, grid, search, item count, play a file with the rest of its folder queued, watch progress and resume, `--add-folder` / "Add item" folder dialog. Missing: list view, sort and view-option menus, context menus
 - [x] W-044 — Thumbnails: one JPEG frame (or the cover art) per file through a private mpv on a worker thread, cached in `~/.cache/vlc2/thumbnails` under a name that changes with the file. Folder cards keep the placeholder icon (derived design, see STATES.md)
 

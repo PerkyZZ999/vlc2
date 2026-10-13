@@ -1,0 +1,62 @@
+{
+ "watching": [
+  {
+   "title": "The_Wand_S01E05.mp4",
+   "progress": 0.08227848101265822,
+   "thumbnail": "library/w00.png"
+  },
+  {
+   "title": "The_Wand_S01E06.mp4",
+   "progress": 0.028481012658227847,
+   "thumbnail": "library/w01.png"
+  },
+  {
+   "title": "The_Wand_S01E07.mp4",
+   "progress": 0.028481012658227847,
+   "thumbnail": "library/w02.png"
+  },
+  {
+   "title": "DON\u2019T BLINK.mp4",
+   "progress": 0.04113924050632911,
+   "thumbnail": "library/w03.png"
+  }
+ ],
+ "listening": [
+  {
+   "title": "untangle",
+   "progress": 0,
+   "thumbnail": "library/l00.png",
+   "subtitle": "juxtopposed"
+  },
+  {
+   "title": "moonlight",
+   "progress": 0,
+   "thumbnail": "library/l01.png",
+   "subtitle": "juxtopposed"
+  },
+  {
+   "title": "black bird",
+   "progress": 0,
+   "thumbnail": "library/l02.png",
+   "subtitle": "juxtopposed"
+  }
+ ],
+ "folders": [
+  {
+   "title": "Shows",
+   "progress": 0
+  },
+  {
+   "title": "Shows",
+   "progress": 0
+  },
+  {
+   "title": "Shows",
+   "progress": 0
+  },
+  {
+   "title": "Shows",
+   "progress": 0
+  }
+ ]
+}

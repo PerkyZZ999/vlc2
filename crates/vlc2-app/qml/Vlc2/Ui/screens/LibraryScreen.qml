@@ -9,6 +9,9 @@ Rectangle {
     property alias topBar: topBar
     property alias sidebar: sidebar
     property alias toolbar: toolbar
+    property alias home: home
+    // Shows the Home shelves instead of the folder grid.
+    property bool showHome: false
     // [{ title, kind?, thumbnail?, progress }]
     property var items: []
 
@@ -50,7 +53,18 @@ Rectangle {
         color: Theme.dividerDim
     }
 
+    HomeShelves {
+        id: home
+
+        x: toolbar.x
+        y: toolbar.y + 51 + 17
+        width: toolbar.width
+        height: root.height - y
+        visible: root.showHome
+    }
+
     GridView {
+        visible: !root.showHome
         x: toolbar.x
         y: toolbar.y + 51
         // One column gap wider than the toolbar, so the last column needs no gap after it.

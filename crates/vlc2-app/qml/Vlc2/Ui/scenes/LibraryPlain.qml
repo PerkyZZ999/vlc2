@@ -6,6 +6,7 @@ import vlc2_app
 LibraryScreen {
     topBar.title: "VLC Media Player"
     sidebar.current: "videos"
+    sidebar.atRoot: false
     toolbar.crumbs: ["Videos", "Shows", "The Wand", "S01"]
     toolbar.canGoBack: true
     toolbar.canAdd: false

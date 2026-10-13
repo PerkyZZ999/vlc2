@@ -69,15 +69,17 @@ Item {
                 required property string modelData
                 required property int index
                 readonly property bool last: index === root.crumbs.length - 1
+                // The folder you are in is emphasised, unless it is the only crumb.
+                readonly property bool strong: last && root.crumbs.length > 1
 
                 spacing: 6
 
                 UiText {
                     text: crumb.modelData
                     lineHeight: 19
-                    color: crumb.last ? Theme.fgA1 : Theme.fgA2
+                    color: crumb.strong ? Theme.fgA1 : Theme.fgA2
                     font.pixelSize: 16
-                    font.weight: crumb.last ? Font.DemiBold : Font.Normal
+                    font.weight: crumb.strong ? Font.DemiBold : Font.Normal
 
                     TapHandler { onTapped: root.crumbSelected(crumb.index) }
                 }

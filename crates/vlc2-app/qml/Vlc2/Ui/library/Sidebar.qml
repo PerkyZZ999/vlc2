@@ -1,5 +1,6 @@
 import QtQuick
 import Vlc2.Ui
+import "../icons/IconData.js" as IconData
 
 // Expanded library sidebar (Figma `sidebar` 848:1996, as placed in screen
 // 970:2703): a rounded panel with the library sections.
@@ -8,6 +9,9 @@ Rectangle {
 
     // "home", "videos", "music", "network", "playlists" or "recent"
     property string current: "home"
+    // At the top of the current section (Figma: accent icon, bright label) or in
+    // a folder below it (filled grey icon).
+    property bool atRoot: true
 
     signal selected(string section)
     signal addRequested()
@@ -42,8 +46,9 @@ Rectangle {
             required property var modelData
             required property int index
             readonly property bool current: modelData.section !== "" && root.current === modelData.section
-            // Figma's selected icons sit in a 32 px wrapper, the others in a 30 px one.
-            readonly property real wrapper: current ? 32 : 30
+            readonly property string state: !current ? "" : root.atRoot ? "-active" : "-selected"
+            // In Figma the Videos icon sits in a 32 px wrapper, the others in 30 px ones.
+            readonly property real wrapper: modelData.section === "videos" ? 32 : 30
 
             x: 24
             y: 60 - 40 + index * 46
@@ -60,13 +65,13 @@ Rectangle {
             Icon {
                 x: (item.wrapper - 24) / 2
                 y: 4
-                name: item.current ? item.modelData.icon + "-selected" : item.modelData.icon
+                name: IconData.icons[item.modelData.icon + item.state] ? item.modelData.icon + item.state : item.modelData.icon
             }
             UiText {
                 x: item.wrapper + 8
                 y: 7.5
                 text: item.modelData.label
-                color: Theme.fgA2
+                color: item.current && root.atRoot ? Theme.fg2 : Theme.fgA2
                 font.pixelSize: 14
             }
             HoverHandler { id: hover }

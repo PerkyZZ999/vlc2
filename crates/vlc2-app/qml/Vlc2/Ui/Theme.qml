@@ -56,6 +56,7 @@ QtObject {
     // Media thumbnails: backing colour and the 20 % shade Figma lays over the picture.
     readonly property color thumbnailBack: "#171717"
     readonly property color thumbnailShade: "#33000000"
+    readonly property color folderBack: "#1E1E1E"
 
     // Glow around the cover art in music mode.
     readonly property color coverGlow: "#08FFFFFF"

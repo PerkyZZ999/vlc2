@@ -2,32 +2,38 @@ import QtQuick
 import QtQuick.Effects
 import Vlc2.Ui
 
-// Grid card of the folder browser (Figma screen 970:2703, "Frame 43"):
-// 16:9 thumbnail with rounded corners, watch progress along its bottom edge and
-// the file name underneath, dimmed once the file has been started.
+// Library card (Figma screens 970:2703 and 6261:15078): a rounded picture with
+// the name underneath. Videos are 16:9 with the watch progress along the bottom
+// edge and a dimmed name once started; songs are square with the artist as a
+// second line; folders show a folder icon instead of a picture.
 Item {
     id: root
 
     property string title
+    property string subtitle
     // "folder", "video" or "audio"
     property string kind: "video"
     property url thumbnail
     // Watched share, 0..1; 0 = not started.
     property real progress: 0
+    property real pictureHeight: width * 177.75 / 316
+    // On the Home shelf "Continue Watching" every card is started; Figma keeps their names bright there.
+    property bool resuming: false
+    readonly property bool folder: kind === "folder"
 
     signal activated()
 
     implicitWidth: 316
-    implicitHeight: 216.75
+    implicitHeight: pictureHeight + 39 + (subtitle !== "" ? 29 : 0)
 
-    // The thumbnail is composed in a 4x texture with a 1 px transparent margin:
+    // The picture is composed in a 4x texture with a 1 px transparent margin:
     // cards sit on fractional pixels (16:9 heights), and the margin lets the
     // texture filter anti-alias the edges the way Figma does.
     Item {
         id: picture
 
         width: root.width + 2
-        height: root.width * 177.75 / 316 + 2
+        height: root.pictureHeight + 2
         visible: false
         layer.enabled: true
         layer.smooth: true
@@ -43,7 +49,7 @@ Item {
 
             Rectangle {
                 anchors.fill: parent
-                color: Theme.thumbnailBack
+                color: root.folder ? Theme.folderBack : Theme.thumbnailBack
             }
             Image {
                 anchors.fill: parent
@@ -51,13 +57,15 @@ Item {
                 mipmap: true
                 source: root.thumbnail
             }
+            // Figma shades video stills by 20 %; covers and folders are left as they are.
             Rectangle {
                 anchors.fill: parent
+                visible: root.kind === "video"
                 color: Theme.thumbnailShade
             }
             Rectangle {
-                y: 174
-                width: root.progress * parent.width
+                y: parent.height - 3.75
+                width: root.kind === "video" ? root.progress * parent.width : 0
                 height: 4
                 color: Theme.accentMain
             }
@@ -96,22 +104,32 @@ Item {
         maskSource: mask
     }
 
-    // Until thumbnails exist (W-044), an icon tells folders, videos and music apart.
+    // Folders, and files whose picture is not ready yet, show an icon.
     Icon {
         x: (root.width - width) / 2
-        y: (root.width * 177.75 / 316 - height) / 2
+        y: Math.round((root.pictureHeight - height) / 2)
         width: 48
         height: 48
         visible: root.thumbnail.toString() === ""
-        name: root.kind === "folder" ? "folder" : root.kind === "audio" ? "songs" : "video"
-        color: Theme.fgA3
+        name: root.folder ? "folder" : root.kind === "audio" ? "songs" : "video"
+        color: root.folder ? figmaColor : Theme.fgA3
     }
 
     UiText {
-        y: 197.75
+        y: root.pictureHeight + 20
         width: Math.min(implicitWidth, root.width)
         text: root.title
-        color: root.progress > 0 ? Theme.fgA3 : Theme.fgA1
+        color: root.progress > 0 && root.kind === "video" && !root.resuming ? Theme.fgA3 : Theme.fgA1
+        elide: Text.ElideRight
+        font.pixelSize: 16
+    }
+
+    UiText {
+        y: root.pictureHeight + 49
+        width: Math.min(implicitWidth, root.width)
+        visible: root.subtitle !== ""
+        text: root.subtitle
+        color: Theme.fgA3
         elide: Text.ElideRight
         font.pixelSize: 16
     }

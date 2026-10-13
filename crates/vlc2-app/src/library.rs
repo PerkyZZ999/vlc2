@@ -58,6 +58,33 @@ impl LibraryBridge {
         serde_json::Value::from_iter(found.iter().map(|item| self.media_json(item))).to_string()
     }
 
+    /// JSON object for the Home view: `{ watching, listening, folders }`, each an
+    /// array as `folder` returns; songs also carry `subtitle` (the artist).
+    #[qslot]
+    fn home(&mut self) -> String {
+        const SHELF: usize = 12;
+        let (watching, listening, folders) = match self.library() {
+            Some(lib) => (
+                lib.continue_watching(SHELF).unwrap_or_default(),
+                lib.listen_again(SHELF).unwrap_or_default(),
+                lib.frequent_folders(SHELF).unwrap_or_default(),
+            ),
+            None => Default::default(),
+        };
+        json!({
+            "watching": watching.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
+            "listening": listening.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
+            "folders": folders.iter().map(|path| json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 })).collect::<Vec<_>>(),
+        })
+        .to_string()
+    }
+
+    /// Stores the title and artist tags of a local file that is playing.
+    #[qslot]
+    fn save_tags(&mut self, path: String, title: String, artist: String) {
+        self.update(&path, |lib| lib.set_tags(&path, &title, &artist));
+    }
+
     /// Makes a folder (path or `file://` URL) part of the library and indexes it in the background.
     #[qslot]
     fn add_folder(&mut self, url: String) {
@@ -137,7 +164,8 @@ impl LibraryBridge {
         json!({
             "kind": kind,
             "path": item.path,
-            "title": file_name(&item.path),
+            "title": item.title.as_deref().filter(|_| item.kind == MediaKind::Audio).unwrap_or_else(|| file_name(&item.path)),
+            "subtitle": item.artist.as_deref().unwrap_or_default(),
             "progress": item.progress(),
             "thumbnail": self.thumbnail_url(&item.path).unwrap_or_default(),
         })

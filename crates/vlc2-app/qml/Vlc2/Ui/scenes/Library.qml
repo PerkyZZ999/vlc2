@@ -6,6 +6,7 @@ import vlc2_app
 LibraryScreen {
     topBar.title: "The Wand S01E04"
     sidebar.current: "videos"
+    sidebar.atRoot: false
     toolbar.crumbs: ["Videos", "Shows", "The Wand", "S01"]
     toolbar.canGoBack: true
     toolbar.sorted: true

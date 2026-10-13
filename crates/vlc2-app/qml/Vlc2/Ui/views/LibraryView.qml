@@ -3,12 +3,15 @@ import QtQuick.Dialogs
 import Vlc2.Ui
 import vlc2_app
 
-// The library screen bound to the media index: folder navigation with
-// history, search, and playing a file together with the ones after it.
+// The library screen bound to the media index: the Home shelves, folder
+// navigation with history, search, and playing a file together with the ones after it.
 LibraryScreen {
     id: view
 
     readonly property Window window: Window.window
+    // Sidebar section; all but "home" show the folder browser for now. Home comes first once there is something on it.
+    property string section: "videos"
+    readonly property var shelves: LibraryBridge.revision >= 0 ? JSON.parse(LibraryBridge.home()) : ({})
     // Current folder; "" lists the library folders themselves.
     property string folder
     property var backStack: []
@@ -49,13 +52,15 @@ LibraryScreen {
         return result
     }
 
-    function activate(entry) {
+    // Opens a folder, or plays a file followed by the rest of `siblings`.
+    function activate(entry, siblings) {
         if (entry.kind === "folder") {
             toolbar.searchText = ""
+            section = "videos"
             show(entry.path)
             return
         }
-        const media = entries.filter(e => e.kind !== "folder")
+        const media = siblings.filter(e => e.kind !== "folder")
         playRequested(media.slice(media.indexOf(entry)).map(e => e.path))
     }
 
@@ -67,20 +72,39 @@ LibraryScreen {
     topBar.onFullscreenRequested: window.visibility === Window.FullScreen ? window.showNormal() : window.showFullScreen()
     topBar.onCloseRequested: window.close()
 
-    sidebar.current: "videos"
+    showHome: section === "home" && toolbar.searchText === ""
+    home.watching: shelves.watching
+    home.listening: shelves.listening
+    home.folders: shelves.folders
+    home.onShelfRequested: shelf => shelf === "folders" && sidebar.selected("videos")
+    home.onActivated: entry => activate(entry, entry.kind === "audio" ? shelves.listening : [entry])
+
+    sidebar.current: section
+    sidebar.atRoot: showHome || folder === ""
+    sidebar.onSelected: name => {
+        toolbar.searchText = ""
+        section = name
+        if (name !== "home")
+            show("")
+    }
     sidebar.onAddRequested: folderDialog.open()
 
-    toolbar.crumbs: folder === "" ? [qsTr("Library")] : [qsTr("Library"), name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
+    toolbar.crumbs: showHome ? [qsTr("Home")] : folder === "" ? [qsTr("Library")] : [qsTr("Library"), name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
     toolbar.canGoBack: backStack.length > 0
     toolbar.canGoForward: forwardStack.length > 0
     toolbar.onBackRequested: [backStack, forwardStack] = step(backStack, forwardStack)
     toolbar.onForwardRequested: [forwardStack, backStack] = step(forwardStack, backStack)
-    toolbar.onCrumbSelected: index => show(index === 0 ? "" : root + folder.substring(root.length).split("/").slice(0, index).join("/"))
+    toolbar.onCrumbSelected: index => showHome || show(index === 0 ? "" : root + folder.substring(root.length).split("/").slice(0, index).join("/"))
     toolbar.onAddRequested: folderDialog.open()
+    toolbar.canAdd: !showHome
 
-    items: entries
-    Component.onCompleted: AppContext.foldersToAdd().forEach(path => LibraryBridge.addFolder(path))
-    onItemActivated: index => activate(entries[index])
+    items: showHome ? shelves.watching.concat(shelves.listening, shelves.folders) : entries
+    Component.onCompleted: {
+        AppContext.foldersToAdd().forEach(path => LibraryBridge.addFolder(path))
+        if (shelves.watching.length + shelves.listening.length + shelves.folders.length > 0)
+            section = "home"
+    }
+    onItemActivated: index => activate(entries[index], entries)
 
     FolderDialog {
         id: folderDialog
@@ -104,7 +128,11 @@ LibraryScreen {
 
         function onMediaChanged() {
             const path = PlayerBridge.path
-            if (path === counted || !path.startsWith("/"))
+            if (!path.startsWith("/"))
+                return
+            if (PlayerBridge.music)
+                LibraryBridge.saveTags(path, PlayerBridge.title, PlayerBridge.artist)
+            if (path === counted)
                 return
             counted = path
             const resume = LibraryBridge.resumePosition(path)

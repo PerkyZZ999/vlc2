@@ -24,6 +24,7 @@ Figma defines the rest state of each component. Everything below is derived, use
 | Music layout | 4767:23726 | cover, caption and gaps scale with the window in Figma's 1080p proportions |
 | Sidebar item | 848:1996 | hover `bgA1` behind the row; the selected section uses Figma's `-selected` icon |
 | MediaCard without a thumbnail | 970:2703 "Frame 43" | Figma only shows cards with pictures; folders, and files whose thumbnail is not ready, show a 48 px `folder` / `video` / `songs` icon in `fgA3` on the thumbnail backing colour |
+| Home shelves | 6261:15078 | a shelf without entries is hidden; with no play history at all the app opens on the folder browser instead of an empty Home; watch progress is drawn on videos only (Figma's song covers have none); a shelf longer than the window is cut off, not scrolled sideways |
 | BrowserToolbar | 970:2703 "Frame 55" | back/forward at 30 % opacity when there is no history (Figma shows forward that way); search field takes text in `fg2` |
 | SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
 | VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |

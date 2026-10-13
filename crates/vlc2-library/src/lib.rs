@@ -33,6 +33,8 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE media ADD COLUMN indexed INTEGER NOT NULL DEFAULT 0;
      CREATE INDEX media_folder ON media (folder);
      CREATE TABLE roots (path TEXT PRIMARY KEY);",
+    // v3: tags read during playback (`title` exists since v1).
+    "ALTER TABLE media ADD COLUMN artist TEXT;",
 ];
 
 const VIDEO_EXTENSIONS: &[&str] = &[
@@ -78,10 +80,13 @@ pub struct MediaItem {
     pub duration: Option<f64>,
     /// Unix time of the last playback.
     pub last_played: Option<i64>,
+    /// Title and artist tags, known once the file has been played.
+    pub title: Option<String>,
+    pub artist: Option<String>,
 }
 
 impl MediaItem {
-    const COLUMNS: &str = "path, kind, position, duration, last_played";
+    const COLUMNS: &str = "path, kind, position, duration, last_played, title, artist";
 
     /// Watched share, 0 to 1; 0 while the length is unknown.
     pub fn progress(&self) -> f64 {
@@ -99,6 +104,8 @@ impl MediaItem {
             position: row.get(2)?,
             duration: row.get(3)?,
             last_played: row.get(4)?,
+            title: row.get(5)?,
+            artist: row.get(6)?,
         })
     }
 }
@@ -253,6 +260,16 @@ impl Library {
         Ok(())
     }
 
+    /// Stores the title and artist tags of `path`; empty strings clear them.
+    pub fn set_tags(&self, path: &str, title: &str, artist: &str) -> Result<()> {
+        let tag = |text: &str| Some(text).filter(|text| !text.is_empty()).map(str::to_owned);
+        self.db.execute(
+            "UPDATE media SET title = ?2, artist = ?3 WHERE path = ?1",
+            params![path, tag(title), tag(artist)],
+        )?;
+        Ok(())
+    }
+
     /// Stores the length of `path` in seconds, once playback has reported it.
     pub fn set_duration(&self, path: &str, duration: f64) -> Result<()> {
         self.db.execute("UPDATE media SET duration = ?2 WHERE path = ?1", params![path, duration])?;
@@ -381,6 +398,12 @@ mod tests {
         let watching = lib.continue_watching(10).unwrap();
         assert_eq!((watching[0].duration, watching[0].progress()), (Some(1200.0), 0.25));
         assert_eq!(lib.listen_again(1).unwrap()[0].progress(), 0.0);
+
+        lib.set_tags("/m/x.flac", "untangle", "juxtopposed").unwrap();
+        lib.set_tags("/m/y.mp3", "", "").unwrap();
+        let songs = lib.listen_again(10).unwrap();
+        assert_eq!((songs[0].title.as_deref(), songs[0].artist.as_deref()), (Some("untangle"), Some("juxtopposed")));
+        assert_eq!((songs[1].title.as_deref(), songs[1].artist.as_deref()), (None, None));
 
         let paths = |items: Vec<MediaItem>| items.into_iter().map(|m| m.path).collect::<Vec<_>>();
         assert_eq!(paths(lib.continue_watching(10).unwrap()), ["/v/a.mkv"]);

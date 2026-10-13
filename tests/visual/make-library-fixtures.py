@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the fixtures of the `Library` scene from the Figma export.
 
-Reads the grid of screen 970:2703 in design/figma/file.json and writes
-tests/visual/fixtures/library/: one 632x356 (2x) thumbnail per card, cropped from the
-card's image fill the way Figma does (FILL = centred cover, STRETCH = the
-fill's own scale and offset), and library.json with titles and watch progress.
+Reads the grid of screen 970:2703 and the shelves of the Home screen
+6261:15078 in design/figma/file.json and writes tests/visual/fixtures/library/:
+one 2x picture per card, cropped from the card's image fill the way Figma does (FILL = centred cover, STRETCH = the
+fill's own scale and offset), and library.json / home.json with titles and watch progress.
 Needs Pillow.
 """
 
@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FIGMA = ROOT / "design" / "figma"
 OUT = ROOT / "tests" / "visual" / "fixtures" / "library"
 GRID = "6841:14980"
+HOME_WATCHING, HOME_LISTENING, HOME_FOLDERS = "6272:13818", "6272:13897", "6284:13940"
 SIZE = (632, 356)
 
 
@@ -30,7 +31,11 @@ def find(node: dict, node_id: str) -> dict | None:
     return None
 
 
-def thumbnail(fill: dict, back: tuple, box: dict) -> Image.Image:
+def rgb(color: dict) -> tuple:
+    return tuple(round(color[k] * 255) for k in "rgb")
+
+
+def thumbnail(fill: dict, back: tuple, box: dict, size: tuple) -> Image.Image:
     source = Image.open(next((FIGMA / "images").glob(fill["imageRef"] + ".*"))).convert("RGB")
     w, h = box["width"], box["height"]
     if fill["scaleMode"] == "STRETCH":
@@ -45,28 +50,47 @@ def thumbnail(fill: dict, back: tuple, box: dict) -> Image.Image:
     margin = math.ceil(max(0, -crop[0], -crop[1], crop[2] - source.width, crop[3] - source.height))
     canvas = Image.new("RGB", (source.width + 2 * margin, source.height + 2 * margin), back)
     canvas.paste(source, (margin, margin))
-    return canvas.resize(SIZE, Image.Resampling.LANCZOS, box=tuple(v + margin for v in crop))
+    return canvas.resize(size, Image.Resampling.LANCZOS, box=tuple(v + margin for v in crop))
+
+
+def cards(shelf: dict, size: tuple, prefix: str) -> list:
+    """Fixture entries for the cards of a Figma shelf frame, pictures written at twice `size`."""
+    items = []
+    for index, card in enumerate(shelf["children"]):
+        frame, label = card["children"][0], card["children"][1]
+        texts = [label] if label["type"] == "TEXT" else label["children"]
+        solids = [rgb(p["color"]) for p in frame["fills"] if p["type"] == "SOLID" and p.get("opacity", 1) == 1]
+        images = [p for p in frame["fills"] if p["type"] == "IMAGE" and p.get("visible", True)]
+        entry = {"title": texts[0]["characters"], "progress": 0}
+        picture = OUT / f"{prefix}{index:02}.png"
+        if images:
+            thumbnail(images[-1], solids[0], frame["absoluteBoundingBox"], size).save(picture)
+        elif len(solids) > 1:
+            # A second solid fill stands in for a picture (a black still on the Home screen).
+            Image.new("RGB", size, solids[-1]).save(picture)
+        if images or len(solids) > 1:
+            entry["thumbnail"] = f"library/{picture.name}"
+        if len(texts) > 1:
+            entry["subtitle"] = texts[1]["characters"]
+        bars = [child for child in frame.get("children", []) if child["type"] == "RECTANGLE"]
+        if bars:
+            entry["progress"] = bars[0]["absoluteBoundingBox"]["width"] / frame["absoluteBoundingBox"]["width"]
+        items.append(entry)
+    return items
 
 
 def main() -> None:
-    grid = find(json.loads((FIGMA / "file.json").read_text())["document"], GRID)
+    document = json.loads((FIGMA / "file.json").read_text())["document"]
     OUT.mkdir(parents=True, exist_ok=True)
-    items = []
-    for index, card in enumerate(grid["children"]):
-        frame, label = card["children"]
-        fill = next(paint for paint in reversed(frame["fills"]) if paint["type"] == "IMAGE" and paint.get("visible", True))
-        name = f"{index:02}.png"
-        colour = next(paint["color"] for paint in frame["fills"] if paint["type"] == "SOLID")
-        back = tuple(round(colour[k] * 255) for k in "rgb")
-        thumbnail(fill, back, frame["absoluteBoundingBox"]).save(OUT / name)
-        bar = frame.get("children") or []
-        items.append({
-            "title": label["characters"],
-            "thumbnail": f"library/{name}",
-            "progress": bar[0]["absoluteBoundingBox"]["width"] / frame["absoluteBoundingBox"]["width"] if bar else 0,
-        })
-    (OUT / "library.json").write_text(json.dumps(items, indent=1))
-    print(f"{len(items)} cards -> {OUT.relative_to(ROOT)}")
+    grid = cards(find(document, GRID), SIZE, "")
+    (OUT / "library.json").write_text(json.dumps(grid, indent=1))
+    home = {
+        "watching": cards(find(document, HOME_WATCHING), SIZE, "w"),
+        "listening": cards(find(document, HOME_LISTENING), (400, 400), "l"),
+        "folders": cards(find(document, HOME_FOLDERS), (400, 400), "f"),
+    }
+    (OUT / "home.json").write_text(json.dumps(home, indent=1))
+    print(f"{len(grid)} grid cards, {sum(map(len, home.values()))} home cards -> {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

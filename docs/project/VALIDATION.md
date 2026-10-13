@@ -157,3 +157,9 @@
 - **Evidence:** `vlc2-core::thumbnail` tests: a 1280x720 source gives a JPEG whose header says 320x180 and leaves no scratch files; audio without cover art and a missing file give none. `vlc2-app` tests: FNV-1a reference vectors; the cache name is stable per file and changes with the path and the content. kwin-mcp (isolated home): searching "." lists the three library files with their pictures (two video frames, the mp3's cover art); three files appear in `.cache/vlc2/thumbnails`. `cargo test --workspace`: 32 pass; clippy clean; 10 visual cases pass.
 - **Waiver:** none
 - **Follow-up:** old cache files are never removed; thumbnails of very long folders are made in listing order, not visible-first.
+
+## Slice S4, part 4: Home (2026-10-13)
+- `tests/visual/run.sh`: 11 cases pass. New: `Home` vs 6261:15078, 0.316 % (limit 0.5 %; picture interiors masked as in `Library`). Library 0.488 %, LibraryPlain 0.460 %.
+- `cargo test --workspace`: 32 pass; clippy clean. Seeded bug (title and artist swapped in `set_tags`) fails `home_rows_follow_playback_history`.
+- Isolated kwin-mcp session with `--add-folder`: played `Music/song.mp3` from the folder browser, returned to the library, Home showed the song under "Listen Again" with its cover, title and artist and its folder under "Frequently Visited Folders"; double-clicking the folder card opened it in the browser.
+- Not covered: "Continue Watching" in the interactive run (only by the library unit test and the visual case); text rows on fractional pixels are still slightly off Figma (rounding the absolute baseline made Library fail at 1.8 %, so the rule stays).

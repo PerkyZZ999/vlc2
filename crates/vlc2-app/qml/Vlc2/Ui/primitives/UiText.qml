@@ -25,21 +25,19 @@ Item {
 
     function updateSubpixel() {
         const p = mapToItem(null, 0, 0)
-        subpixel = Qt.point(p.x - Math.floor(p.x), p.y - Math.floor(p.y))
+        const offset = Qt.point(p.x - Math.floor(p.x), p.y - Math.floor(p.y))
+        if (offset !== subpixel)
+            subpixel = offset
     }
 
     implicitWidth: Math.ceil(label.implicitWidth)
     implicitHeight: lineHeight > 0 ? lineHeight : Math.round(metrics.height)
 
-    onXChanged: updateSubpixel()
-    onYChanged: updateSubpixel()
-    onWindowChanged: updateSubpixel()
-    Component.onCompleted: Qt.callLater(updateSubpixel)
-
+    // Any ancestor can move this item (layouts, scrolling), so the offset is
+    // checked before every frame; it only changes when the position does.
     Connections {
         target: root.Window.window
-        function onWidthChanged() { Qt.callLater(root.updateSubpixel) }
-        function onHeightChanged() { Qt.callLater(root.updateSubpixel) }
+        function onAfterAnimating() { root.updateSubpixel() }
     }
 
     Item {
