@@ -171,3 +171,9 @@
 - `cargo test --workspace`: 34 pass; clippy clean. Seeded bugs (oldest-first reversed; `mark_watched` not resetting the position; a new play not clearing the mark) fail `sort_orders` and `marking_as_watched_fills_the_progress_until_played_again`.
 - Isolated kwin-mcp session: View Options switched grid → list; right-click on a row opened the file menu, moved up to fit the window; "Mark as Watched" dimmed the row and filled its bar; Sorting Options (scrolls inside a 720 px window) → "Unwatched First" put the unwatched file first and lit the sort dot.
 - Not covered: "Add to Queue", "Show in File Explorer", "Resync" and the folder menu were not clicked in the interactive run; menus have no backdrop blur yet (W-027).
+
+## Slice S5, part 1: mini-player (2026-10-13)
+- `tests/visual/run.sh`: 16 cases pass. New: `MiniPlayer` vs the Default variant of 970:3091, 0.093 %. `Library` (0.449 %) and `LibraryList` (0.123 %) now compare the mini-player and its shadow too; only the inside of its picture is masked.
+- Isolated kwin-mcp session, two files on the command line: the sidebar button showed the library with the video running in the mini-player; hover showed the controls over the dimmed picture and the seek handle (as Variant3); "next" switched mpv to the second file, "play/pause" paused it (both read back over mpv IPC), "open" returned to the player with the video back in its frame.
+- Regression found and fixed on the way: moving the video item imperatively orphaned it during start-up and nothing played; its parent is now a binding. Checked by starting with a file and reading `idle-active = false` over IPC.
+- Not covered: stop, seek and double-click on the mini-player; music (cover art) in the mini-player; the hover variant has no visual case (its Figma frame sits on a fractional pixel); the queue button does nothing yet (W-051).

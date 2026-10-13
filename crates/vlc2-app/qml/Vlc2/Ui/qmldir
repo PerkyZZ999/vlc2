@@ -30,3 +30,4 @@ LibraryView 1.0 views/LibraryView.qml
 HomeShelves 1.0 library/HomeShelves.qml
 OptionList 1.0 controls/OptionList.qml
 OptionMenu 1.0 controls/OptionMenu.qml
+MiniPlayer 1.0 player/MiniPlayer.qml

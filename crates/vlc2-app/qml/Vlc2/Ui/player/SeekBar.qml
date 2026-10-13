@@ -7,6 +7,7 @@ Item {
     id: root
 
     property real value: 0
+    property bool handleVisible: true
     readonly property real shown: drag.active ? drag.fraction : Math.max(0, Math.min(1, value))
 
     signal seekRequested(real fraction)
@@ -38,6 +39,7 @@ Item {
         height: root.height - 4
         radius: 4
         color: Theme.accentMain
+        visible: root.handleVisible
     }
 
     MouseArea {

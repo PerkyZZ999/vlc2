@@ -63,6 +63,10 @@ QtObject {
     // Hovered or checked row of a menu (Figma `option` 2107:5935).
     readonly property color optionBack: "#1F1F1F"
 
+    // Mini-player: its shadow and the shade over the picture while hovered.
+    readonly property color miniPlayerShadow: "#61000000"
+    readonly property color miniPlayerShade: "#99000000"
+
     // Glow around the cover art in music mode.
     readonly property color coverGlow: "#08FFFFFF"
 

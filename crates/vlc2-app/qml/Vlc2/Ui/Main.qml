@@ -40,11 +40,14 @@ ApplicationWindow {
 
                 anchors.fill: parent
                 visible: window.view === "player"
+                videoHost: libraryView.miniPlayer.visible ? libraryView.miniPlayer.videoSlot : null
                 onLibraryRequested: window.view = "library"
                 onNetworkStreamRequested: networkDialog.show()
             }
 
             LibraryView {
+                id: libraryView
+
                 anchors.fill: parent
                 visible: window.view === "library"
                 onPlayerRequested: window.view = "player"

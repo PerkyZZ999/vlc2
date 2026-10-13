@@ -16,6 +16,7 @@ Item {
     property alias controls: controls
     property alias tracksPanel: tracksPanel
     default property alias video: videoArea.data
+    readonly property Item videoFrame: videoArea
     property bool immersive: false
     property bool music: false
     property string caption

@@ -20,6 +20,7 @@ OUT = ROOT / "tests" / "visual" / "fixtures" / "library"
 GRID = "6841:14980"
 LIST = "6841:16096"
 PLAYING_MARK = "999:4802"
+MINI_PLAYER_PICTURE = "970:3056"
 HOME_WATCHING, HOME_LISTENING, HOME_FOLDERS = "6272:13818", "6272:13897", "6284:13940"
 SIZE = (632, 356)
 
@@ -107,6 +108,9 @@ def main() -> None:
     (OUT / "library.json").write_text(json.dumps(grid, indent=1))
     listing = rows(find(document, LIST))
     (OUT / "list.json").write_text(json.dumps(listing, indent=1))
+    still = find(document, MINI_PLAYER_PICTURE)
+    image = next(p for p in still["fills"] if p["type"] == "IMAGE")
+    thumbnail(image, rgb(still["fills"][0]["color"]), still["absoluteBoundingBox"], (750, 422)).save(OUT / "mini.png")
     home = {
         "watching": cards(find(document, HOME_WATCHING), SIZE, "w"),
         "listening": cards(find(document, HOME_LISTENING), (400, 400), "l"),

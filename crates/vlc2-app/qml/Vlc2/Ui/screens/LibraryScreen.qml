@@ -10,6 +10,9 @@ Rectangle {
     property alias sidebar: sidebar
     property alias toolbar: toolbar
     property alias home: home
+    property alias miniPlayer: miniPlayer
+    // The mini-player sits in the bottom-right corner, or the bottom-left one (Figma 970:3792).
+    property bool miniPlayerOnLeft: false
     // Shows the Home shelves instead of the folder grid.
     property bool showHome: false
     // Rows instead of cards (Figma 970:3792).
@@ -82,6 +85,14 @@ Rectangle {
         boundsBehavior: Flickable.StopAtBounds
         model: root.items
         delegate: root.listView ? row : card
+    }
+
+    MiniPlayer {
+        id: miniPlayer
+
+        x: root.miniPlayerOnLeft ? 6 : root.width - width - 6
+        y: root.height - height - 6
+        visible: false
     }
 
     Component {

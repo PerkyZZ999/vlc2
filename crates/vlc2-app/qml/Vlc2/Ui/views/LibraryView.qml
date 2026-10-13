@@ -211,12 +211,18 @@ LibraryScreen {
         onAccepted: LibraryBridge.addFolder(selectedFolder)
     }
 
-    // Until the mini-player exists (S5), Esc returns to what is playing.
-    Shortcut {
-        sequence: AppContext.shortcut("exit_fullscreen")
-        enabled: view.visible && !PlayerBridge.idle
-        onActivated: view.playerRequested()
-    }
+    miniPlayer.visible: view.visible && !PlayerBridge.idle
+    miniPlayer.title: PlayerBridge.title
+    miniPlayer.folder: PlayerBridge.path.startsWith("/") ? name(PlayerBridge.path.substring(0, PlayerBridge.path.lastIndexOf("/"))) : ""
+    miniPlayer.artist: PlayerBridge.artist
+    miniPlayer.progress: PlayerBridge.duration > 0 ? PlayerBridge.position / PlayerBridge.duration : 0
+    miniPlayer.playing: !PlayerBridge.paused
+    miniPlayer.onCloseRequested: PlayerBridge.stop()
+    miniPlayer.onExpandRequested: view.playerRequested()
+    miniPlayer.onPreviousRequested: PlayerBridge.previous()
+    miniPlayer.onNextRequested: PlayerBridge.next()
+    miniPlayer.onPlayPauseRequested: PlayerBridge.togglePause()
+    miniPlayer.onSeekRequested: fraction => PlayerBridge.seek(fraction * PlayerBridge.duration)
 
     // Playback history: count each local file once per load, remember where it is, resume there.
     Connections {

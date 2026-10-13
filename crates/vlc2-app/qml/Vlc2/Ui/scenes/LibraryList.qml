@@ -13,5 +13,15 @@ LibraryScreen {
     toolbar.canAdd: false
     toolbar.sorted: true
     toolbar.itemCount: 110
+    miniPlayerOnLeft: true
+    miniPlayer.visible: true
+    miniPlayer.title: "The Wand_S01E04.mp4"
+    miniPlayer.folder: "S01"
+    miniPlayer.artist: "S01"
+    miniPlayer.progress: 88 / 363
+    miniPlayer.video: Image {
+        anchors.fill: parent
+        source: AppContext.fixture("library/mini.png")
+    }
     items: JSON.parse(AppContext.fixtureText("library/list.json") || "[]").map(item => Object.assign(item, { thumbnail: AppContext.fixture(item.thumbnail) }))
 }

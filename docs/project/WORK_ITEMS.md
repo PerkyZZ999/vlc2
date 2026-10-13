@@ -1,11 +1,15 @@
 # Work items (current slice)
 
 ## Current slice
-S4 — Library: sidebar, Home, folder browser (next). S2 and S3 are complete except the leftovers under "Carried over".
+S5 — Playlists, recent, resume, mini-player. S4 is complete except W-045.
 
 ## Queue
+- [x] W-050 — Mini-player (970:3091, variants Default and hover): while something plays, the library shows it in its bottom-right corner with the live video (the one video item moves between the player and the mini-player); stop, open the player (button or double-click), previous, play/pause, next, seek. Replaces the "Esc returns to the player" stopgap
+- [ ] W-051 — Mini-player queue (variants 2 and 4) and the queue panel of the player (shared list)
+- [ ] W-052 — Playlists: storage, sidebar section, `new playlist` dialog (6259:14954), playlist context menu (2459:9389), "Add to Playlist"
+- [ ] W-053 — Recent: sidebar section and "Open Recent"
 - [x] W-040 — `vlc2-library`: folder scanner (walkdir), schema v2, folder listing, search, Home queries, play counting. Still to do here: wire it to the app (scan on a worker thread, record plays and resume positions), durations/titles, live watching with `notify`, thumbnails
-- [x] W-041 — Sidebar and library screen (970:2703, 970:4028) with `LibraryBridge`; the app starts in the library when no file is given, the player's sidebar button opens it, Esc returns to what is playing. Home is wired (W-042); the other sidebar sections all show the folder browser; the collapsed sidebar and the sidebar over the player are not built
+- [x] W-041 — Sidebar and library screen (970:2703, 970:4028) with `LibraryBridge`; the app starts in the library when no file is given, the player's sidebar button opens it, the mini-player (W-050) returns to what is playing. Home is wired (W-042); the other sidebar sections all show the folder browser; the collapsed sidebar and the sidebar over the player are not built
 - [x] W-042 — Home (6261:15078): Continue Watching, Listen Again, Frequently Visited Folders from the play history; the app opens on Home once there is history; song titles and artists are stored when a file plays. The shelf headings only navigate for folders; "Recent" comes in S5
 - [x] W-043 — Folder browser: breadcrumb, back/forward, grid and list view (970:3792), search, item count, play a file with the rest of its folder queued, watch progress and resume, `--add-folder` / "Add item" folder dialog, View Options (858:3290), Sorting Options (856:2215), file context menu (2404:13340, right-click or the row's "more" button) and the folder menu (2139:8935) on the toolbar's "more" button
 - [ ] W-045 — Browser leftovers: menu rows without a feature behind them are dimmed and inert (Favorite, Stream, Convert, Add to Playlist, Go to Source, Add Subtitle/Audio Tracks, Properties, Add File, Edit tracks, Info; album/track/disc sort orders need tags in the index); the chosen view and sort order are not saved across restarts (S6 settings); no context menu on folder cards; sidebar sections Videos/Music/Network/Playlists/Recent all show the folder browser; collapsed sidebar and sidebar over the player

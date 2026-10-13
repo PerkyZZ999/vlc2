@@ -13,6 +13,8 @@ PlayerScreen {
     // mpv accepts media only once the video item has its render context.
     property bool videoReady: false
     property var pending: AppContext.startMedia()
+    // Another place to show the video in (the mini-player); null keeps it in this screen.
+    property Item videoHost: null
 
     signal libraryRequested()
     signal networkStreamRequested()
@@ -63,6 +65,9 @@ PlayerScreen {
     tracksPanel.onAddSubtitleRequested: subtitleDialog.open()
 
     MpvVideoItem {
+        id: video
+
+        parent: view.videoHost ?? view.videoFrame
         anchors.fill: parent
         mpvHandle: PlayerBridge.handle()
         onReady: {
@@ -71,6 +76,7 @@ PlayerScreen {
         }
 
         TapHandler {
+            enabled: !view.videoHost
             gesturePolicy: TapHandler.ReleaseWithinBounds
             onTapped: view.panel !== "" ? view.panel = "" : PlayerBridge.togglePause()
             onDoubleTapped: view.toggleFullscreen()
