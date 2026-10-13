@@ -1,7 +1,8 @@
 import QtQuick
 import Vlc2.Ui
 
-// Bottom bar of the Figma "Player" screens ("Controls" 491:1780).
+// Bottom bar of the Figma "Player" screens ("Controls" 491:1780). The "music"
+// variant adds ±15 s buttons, shows the waveform and drops the video buttons.
 Rectangle {
     id: root
 
@@ -17,11 +18,17 @@ Rectangle {
     property bool overlay: false
     // Track panel tab that is open above the bar: "", "video", "audio" or "subtitle".
     property string openPanel
+    property bool music: false
+    // Loudness samples for the waveform (see WaveformSeekBar).
+    property var peaks: []
+    readonly property real seekX: music ? 330 : 254
+    readonly property real seekRight: music ? 344 : 428
 
     signal previousRequested()
     signal nextRequested()
     signal playPauseRequested()
     signal seekRequested(real seconds)
+    signal skipRequested(real seconds)
     signal volumeRequested(real percent)
     signal muteRequested()
     signal audioRequested()
@@ -47,8 +54,28 @@ Rectangle {
         onClicked: root.previousRequested()
     }
 
-    PlayButton {
+    IconButton {
         x: 58
+        y: 13
+        height: 28
+        visible: root.music
+        iconName: "backward-15-sec"
+        Accessible.name: qsTr("Back 15 seconds")
+        onClicked: root.skipRequested(-15)
+    }
+
+    IconButton {
+        x: 158
+        y: 13
+        height: 28
+        visible: root.music
+        iconName: "forward-15-sec"
+        Accessible.name: qsTr("Forward 15 seconds")
+        onClicked: root.skipRequested(15)
+    }
+
+    PlayButton {
+        x: root.music ? 96 : 58
         y: 13
         playing: root.playing
         Accessible.name: root.playing ? qsTr("Pause") : qsTr("Play")
@@ -56,7 +83,7 @@ Rectangle {
     }
 
     IconButton {
-        x: 120
+        x: root.music ? 196 : 120
         y: 13
         height: 28
         iconName: "next"
@@ -65,7 +92,7 @@ Rectangle {
     }
 
     TimeLabel {
-        x: 170
+        x: root.seekX - 84
         y: 13
         seconds: root.position
         hoverable: true
@@ -77,15 +104,26 @@ Rectangle {
     SeekBar {
         id: seekBar
 
-        x: 254
+        x: root.seekX
         y: 13
-        width: root.width - 254 - 428
+        width: root.width - root.seekX - root.seekRight
+        visible: !root.music
         value: root.duration > 0 ? root.position / root.duration : 0
         onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
     }
 
+    WaveformSeekBar {
+        x: root.seekX
+        y: 13
+        width: seekBar.width
+        visible: root.music
+        value: seekBar.value
+        peaks: root.peaks
+        onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
+    }
+
     TimeLabel {
-        x: root.width - 420
+        x: root.width - root.seekRight + 8
         y: 13
         textY: 5
         seconds: root.showRemaining ? root.duration - root.position : root.duration
@@ -95,7 +133,7 @@ Rectangle {
     }
 
     IconButton {
-        x: root.width - 327
+        x: root.width - (root.music ? 243 : 327)
         y: 11
         iconName: root.muted || root.volume <= 0 ? "close-none" : root.volume < 25 ? "close-low" : root.volume < 50 ? "close-medium" : "volume-high"
         Accessible.name: root.muted ? qsTr("Unmute") : qsTr("Mute")
@@ -103,7 +141,7 @@ Rectangle {
     }
 
     VolumeMeter {
-        x: root.width - 292
+        x: root.width - (root.music ? 208 : 292)
         y: 13
         volume: root.muted ? 0 : root.volume
         onVolumeRequested: percent => root.volumeRequested(percent)
@@ -111,9 +149,9 @@ Rectangle {
 
     Repeater {
         model: [
-            { right: 184, icon: root.openPanel === "audio" ? "audio-active" : "audio", name: qsTr("Audio"), action: () => root.audioRequested() },
-            { right: 142, icon: root.openPanel === "subtitle" ? "subtitles-active" : "subtitles", name: qsTr("Subtitles"), action: () => root.subtitlesRequested() },
-            { right: 100, icon: "playback-settings", name: qsTr("Playback settings"), action: () => root.settingsRequested() },
+            { right: root.music ? 100 : 184, icon: root.openPanel === "audio" ? "audio-active" : "audio", name: qsTr("Audio"), action: () => root.audioRequested() },
+            { right: 142, video: true, icon: root.openPanel === "subtitle" ? "subtitles-active" : "subtitles", name: qsTr("Subtitles"), action: () => root.subtitlesRequested() },
+            { right: 100, video: true, icon: "playback-settings", name: qsTr("Playback settings"), action: () => root.settingsRequested() },
             { right: 50, icon: "lists", name: qsTr("Playlist"), action: () => root.playlistRequested() },
         ]
 
@@ -122,6 +160,7 @@ Rectangle {
 
             x: root.width - modelData.right
             y: 11
+            visible: !(root.music && modelData.video)
             iconName: modelData.icon
             Accessible.name: modelData.name
             onClicked: modelData.action()

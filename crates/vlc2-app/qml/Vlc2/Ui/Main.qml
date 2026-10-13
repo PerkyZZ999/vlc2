@@ -33,6 +33,8 @@ ApplicationWindow {
             }
 
             immersive: window.visibility === Window.FullScreen
+            music: PlayerBridge.music
+            caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
             topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
             topBar.fullscreen: window.visibility === Window.FullScreen
             topBar.onMoveRequested: window.startSystemMove()
@@ -46,6 +48,8 @@ ApplicationWindow {
             controls.playing: !PlayerBridge.paused && !PlayerBridge.idle
             controls.volume: PlayerBridge.volume
             controls.muted: PlayerBridge.muted
+            controls.peaks: JSON.parse(PlayerBridge.waveform || "[]")
+            controls.onSkipRequested: seconds => PlayerBridge.seekBy(seconds)
             controls.onPlayPauseRequested: PlayerBridge.togglePause()
             controls.onPreviousRequested: PlayerBridge.previous()
             controls.onNextRequested: PlayerBridge.next()

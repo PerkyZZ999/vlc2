@@ -1,11 +1,14 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Vlc2.Ui
 
-// Figma screens "Player" (247:445) and "Player - hide UI" (3328:11554): video
-// inside a rounded frame. Docked, the bars sit above and below the frame;
-// immersive, the frame fills the window and the bars float over it, sliding
-// away after `hideDelay` without pointer activity.
+// Figma screens "Player" (247:445), "Player - hide UI" (3328:11554) and
+// "Player - Music" (4767:23726). Video sits in a rounded frame: docked, the bars
+// are above and below the frame; immersive, the frame fills the window and the
+// bars float over it, sliding away after `hideDelay` without pointer activity.
+// Music shows the `video` item (the cover art) as a rounded square over a
+// blurred copy of itself, with `caption` underneath.
 Item {
     id: root
 
@@ -14,6 +17,8 @@ Item {
     property alias tracksPanel: tracksPanel
     default property alias video: videoArea.data
     property bool immersive: false
+    property bool music: false
+    property string caption
     property bool barsShown: true
     property int hideDelay: 3000
     // Track panel tab shown above the control bar: "" (closed), "video", "audio" or "subtitle".
@@ -53,14 +58,15 @@ Item {
     Item {
         id: videoArea
 
-        x: 10
-        y: root.immersive ? 10 : topBar.height + 1
-        width: root.width - 20
-        height: root.height - y - (root.immersive ? 10 : controls.height)
+        x: root.music ? art.x : 10
+        y: root.music ? art.y : root.immersive ? 10 : topBar.height + 1
+        width: root.music ? art.width : root.width - 20
+        height: root.music ? art.height : root.height - y - (root.immersive ? 10 : controls.height)
     }
 
     // "Frame 312": everything around the video, with 9 px inner corners.
     Shape {
+        visible: !root.music
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -76,6 +82,94 @@ Item {
                 height: videoArea.height
                 radius: 9
             }
+        }
+    }
+
+    Item {
+        id: musicView
+
+        // Figma: cover, caption and the three gaps around them share the space
+        // between the bars; at 1080p the cover is 738x737 and the gaps 73.3 px.
+        readonly property real space: controls.y - topBar.height - captionText.height
+        readonly property real side: space * 737 / 957
+        readonly property real gap: (space - side) / 3
+
+        anchors.fill: parent
+        visible: root.music
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.bgA3
+        }
+
+        ShaderEffectSource {
+            id: cover
+
+            sourceItem: videoArea
+            hideSource: root.music
+            visible: false
+        }
+
+        ShaderEffectSource {
+            x: -16
+            y: (root.height - height) / 2
+            width: root.width + 32
+            height: width
+            sourceItem: videoArea
+            layer.enabled: true
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blur: 1
+                blurMax: 40
+            }
+        }
+
+        RoundRect {
+            id: artMask
+
+            width: art.width
+            height: art.height
+            radius: 20
+            color: "black"
+            visible: false
+            layer.enabled: true
+        }
+
+        // Figma: drop shadow, white 3 %, blur 90.5, no offset. Measured on the
+        // Figma render, it reaches as far as a shadow spread by that radius.
+        RectangularShadow {
+            x: art.x
+            y: art.y
+            width: art.width
+            height: art.height
+            radius: 20
+            spread: 90.5
+            blur: 120
+            color: Theme.coverGlow
+        }
+
+        MultiEffect {
+            id: art
+
+            x: Math.round((root.width - width) / 2)
+            y: topBar.height + musicView.gap
+            width: Math.round(musicView.side * 738 / 737)
+            height: musicView.side
+            source: cover
+            autoPaddingEnabled: false
+            maskEnabled: true
+            maskSource: artMask
+        }
+
+        UiText {
+            id: captionText
+
+            x: (root.width - width) / 2
+            y: art.y + art.height + musicView.gap
+            text: root.caption
+            color: Theme.fgA1
+            font.pixelSize: 24
+            font.weight: Font.Medium
         }
     }
 
@@ -95,7 +189,8 @@ Item {
 
         y: root.barsVisible ? root.height - height : root.height
         width: root.width
-        overlay: root.immersive
+        overlay: root.immersive || root.music
+        music: root.music
         openPanel: root.panel
         onAudioRequested: root.panel = root.panel === "audio" ? "" : "audio"
         onSubtitlesRequested: root.panel = root.panel === "subtitle" ? "" : "subtitle"

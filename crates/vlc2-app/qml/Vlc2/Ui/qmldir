@@ -19,3 +19,4 @@ InputField 1.0 controls/InputField.qml
 DialogFrame 1.0 dialogs/DialogFrame.qml
 OpenNetworkStream 1.0 dialogs/OpenNetworkStream.qml
 TracksPanel 1.0 player/TracksPanel.qml
+WaveformSeekBar 1.0 player/WaveformSeekBar.qml

@@ -8,6 +8,8 @@
 //! completes once the UI's render thread has drawn a frame, so a synchronous
 //! mpv call from the UI thread would stall playback.
 
+mod waveform;
+
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread::JoinHandle;
@@ -15,10 +17,14 @@ use std::thread::JoinHandle;
 use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
+pub use waveform::waveform;
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("mpv: {0}")]
     Mpv(#[from] libmpv2::Error),
+    #[error("waveform: {0}")]
+    Io(#[from] std::io::Error),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -80,6 +86,18 @@ pub struct Track {
     pub selected: bool,
     /// Loaded from a separate file (e.g. an `.srt`).
     pub external: bool,
+    /// A still picture, such as the cover art of a music file.
+    pub image: bool,
+}
+
+/// What kind of file is playing, sent whenever the track list changes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Media {
+    /// mpv `path` of the file (path or URL).
+    pub path: String,
+    /// Audio without moving pictures: at most a cover image.
+    pub music: bool,
+    pub artist: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -103,6 +121,8 @@ pub enum PlayerEvent {
     Idle(bool),
     /// The track list or the selection changed.
     Tracks(Vec<Track>),
+    /// Follows every `Tracks` event while a file is loaded.
+    Media(Media),
     /// The audio output devices or the selected one changed.
     AudioDevices(Vec<AudioDevice>),
     FileLoaded,
@@ -324,7 +344,12 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
             Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => {
                 Some(PlayerEvent::EndFile { error: Some(playback_error_message(code).to_owned()) })
             }
-            Ok(Event::PropertyChange { name: "track-list", .. }) => Some(PlayerEvent::Tracks(read_tracks(mpv))),
+            Ok(Event::PropertyChange { name: "track-list", .. }) => {
+                let tracks = read_tracks(mpv);
+                let media = read_media(mpv, &tracks);
+                on_event(PlayerEvent::Tracks(tracks));
+                media.map(PlayerEvent::Media)
+            }
             Ok(Event::PropertyChange { name: "audio-device-list" | "audio-device", .. }) => {
                 Some(PlayerEvent::AudioDevices(read_audio_devices(mpv)))
             }
@@ -392,9 +417,24 @@ fn read_tracks(mpv: &Mpv) -> Vec<Track> {
                 .or_else(|| text("title"))
                 .or_else(|| text("lang").map(|code| language_name(&code).to_owned()))
                 .unwrap_or_else(|| format!("Track {id}"));
-            Some(Track { id, kind, title, selected: flag("selected"), external })
+            Some(Track {
+                id,
+                kind,
+                title,
+                selected: flag("selected"),
+                external,
+                image: flag("image") || flag("albumart"),
+            })
         })
         .collect()
+}
+
+fn read_media(mpv: &Mpv, tracks: &[Track]) -> Option<Media> {
+    let path = mpv.get_property::<String>("path").ok()?;
+    let has_audio = tracks.iter().any(|t| t.kind == TrackKind::Audio);
+    let has_video = tracks.iter().any(|t| t.kind == TrackKind::Video && !t.image);
+    let artist = mpv.get_property::<String>("metadata/by-key/artist").ok().filter(|artist| !artist.is_empty());
+    Some(Media { path, music: has_audio && !has_video, artist })
 }
 
 fn read_audio_devices(mpv: &Mpv) -> Vec<AudioDevice> {
@@ -574,7 +614,7 @@ mod tests {
 
         player.add_subtitle(srt.to_str().unwrap());
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks)
-            == [Track { id: 1, kind: TrackKind::Subtitle, title: "Episode_EN.srt".into(), selected: true, external: true }])));
+            == [Track { id: 1, kind: TrackKind::Subtitle, title: "Episode_EN.srt".into(), selected: true, external: true, image: false }])));
 
         player.select_track(TrackKind::Subtitle, None);
         assert!(wait_for(

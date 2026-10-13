@@ -35,6 +35,12 @@ impl AppContext {
         format!("file://{}", dir.join(name).display())
     }
 
+    /// Contents of a text file in the `--fixtures` directory; empty if it cannot be read.
+    #[qslot]
+    fn fixture_text(&self, name: String) -> String {
+        args::get().fixtures.as_ref().and_then(|dir| std::fs::read_to_string(dir.join(name)).ok()).unwrap_or_default()
+    }
+
     /// Key sequence for a `vlc2_settings::Shortcuts` action; empty if unknown.
     #[qslot]
     fn shortcut(&self, action: String) -> String {

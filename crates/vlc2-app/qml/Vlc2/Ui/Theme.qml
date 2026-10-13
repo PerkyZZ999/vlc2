@@ -53,6 +53,9 @@ QtObject {
         return Qt.alpha(color, 0.95)
     }
 
+    // Glow around the cover art in music mode.
+    readonly property color coverGlow: "#08FFFFFF"
+
     // Effects "bg blur" / "bg blur + shadow".
     readonly property int blurRadius: 50
     readonly property color shadowColor: "#75000000"

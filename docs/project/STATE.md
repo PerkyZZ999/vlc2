@@ -3,7 +3,7 @@
 - **Name:** VLC v2 (working name, see D-011)
 - **Artifact root:** docs/project/
 - **Workflow profile:** product. Rationale: a long-lived app with a public release planned; no regulated data.
-- **Current phase:** 6 Implement, slice S3
+- **Current phase:** 6 Implement, slice S4
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
 - **Last updated:** 2026-10-12
@@ -14,19 +14,19 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S2 part 4 (track panel), 2026-10-12
+- Latest validation entry: slice S3 (music mode), 2026-10-12
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
 - 4K60 start-up frame drops (4 in the first ~1.6 s) vs N-001: measure in W-010.
 - Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
-- S1 and S2 demos to the maintainer pending.
+- S1, S2 and S3 demos to the maintainer pending.
 
 ## Blockers
 - None
 
 ## Next action
-- Slice S3 (music mode, `Player - Music` 4767:23726 and 4778:25123; control bar variants "music" and "waveform" in Controls 491:1780). S2 leftovers are in W-027.
+- Slice S4 (library: scanner in `vlc2-library`, sidebar 848:1996, Home, folder browser; W-040…W-043). Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

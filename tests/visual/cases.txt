@@ -11,3 +11,4 @@ OpenNetworkStream figma/open-network-stream.png 000000 1.0 0.005
 # Track panels: crops of the Controls board 491:1780 (variants subtitles and audio).
 TracksSubtitles figma/tracks-subtitles.png 000000 1.0 0.005
 TracksAudio  figma/tracks-audio.png 000000  1.0   0.005
+PlayerMusic  figma/player-music.png 000000  1.0   0.005

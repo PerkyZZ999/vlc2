@@ -19,9 +19,9 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 - **Status:** done (2026-10-12) with leftovers in W-027; demo to the maintainer pending
 
 ## Slice S3 — Music mode
-- **Acceptance:** `Player - Music` frames: art, blurred backdrop, waveform seek bar, ±10 s.
+- **Acceptance:** `Player - Music` frames: art, blurred backdrop, waveform seek bar, ±15 s (Figma draws 15 s skip buttons, so 15 replaces the 10 of R-014).
 - **Requirements:** R-014
-- **Status:** todo
+- **Status:** done (2026-10-12) for 4767:23726; the second frame 4778:25123 is not compared yet; demo to the maintainer pending
 
 ## Slice S4 — Library: sidebar, Home, folder browser
 - **Acceptance:** add a folder → scanned; Home rows; browser grid and list, sort, view options, search, breadcrumbs, thumbnails, context menus.

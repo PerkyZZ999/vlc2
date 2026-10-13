@@ -20,6 +20,8 @@ Figma defines the rest state of each component. Everything below is derived, use
 | TracksPanel | 491:1780 (video / audio / subtitles) | tabs and rows react to click only; "Show Preferences" hover `bgA4` + `fgA2`; lists scroll when longer than Figma's three rows; long names elide |
 | TextButton (dialog footer) | 6216:13614 | hover/pressed `bgA1`; primary pressed 20 % darker; disabled primary is Figma's luminosity grey at 50 % |
 | InputField | 6216:13614 "Frame 86" | focused border `accentDim`; accent caret |
+| WaveformSeekBar (Controls, variant "music") | 491:1780 | bars resampled from the decoded audio to the bar count that fits; empty (2 px dots) until the waveform is ready |
+| Music layout | 4767:23726 | cover, caption and gaps scale with the window in Figma's 1080p proportions |
 | SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
 | VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |
 | Volume icon | 42:356 | muted or 0 % → `close-none`, < 25 % → `close-low`, < 50 % → `close-medium`, else `volume-high` (Figma shows `volume-high` at 50 %) |

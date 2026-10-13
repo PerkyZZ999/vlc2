@@ -121,3 +121,14 @@
   - `vlc2-core`: new tests `external_subtitle_is_listed_selected_and_can_be_turned_off`, `language_codes_become_names`. `cargo test --workspace`: 20 pass; clippy clean; 7 visual cases pass.
 - **Waiver:** the "add subtitle" file dialog was not exercised (portal dialog in a headless session); `sub-add` itself is covered by the core test.
 - **Follow-up:** W-027, then S3.
+
+### 2026-10-12 — Slice S3: music mode
+- **Phase:** 6 (slice S3)
+- **Result:** pass
+- **Evidence (private KWin sessions):**
+  - Visual: scene `PlayerMusic` vs Figma 4767:23726 at 1920x1080, whole frame, no masks: 4555 of 2,073,600 px over ΔE00 2.3 (0.220 %, limit 0.5 %). Control bar (±15 s icons with their "15", 244 waveform bars, handle) matches to a few pixels; the rest is the backdrop blur and glow approximation.
+  - Function (kwin-mcp, `tests/media/song.mp3`: 40 s tone with a loudness envelope, embedded cover, title/artist tags): the app switches to the music layout by itself, shows the cover from the file over its blurred copy, the caption "untangle - juxtopposed", and a waveform that follows the envelope; "+15" moved `time-pos` from about 11 s to 26.5 s. No scratch file left behind.
+  - `vlc2-core`: `waveform()` decodes through a private mpv (`ao=pcm`, 4 kHz mono) and returns normalised peaks; tests `peaks_follow_the_envelope`, `decodes_a_quiet_then_loud_tone`, `missing_file_has_no_waveform`. `cargo test --workspace`: 23 pass; clippy clean; 8 visual cases pass.
+  - Icon text: the "15" in the skip icons is not in the Figma vector export, so `tools/figma-icons.py` sets it from the bundled font.
+- **Waiver:** the second music frame (4778:25123) is not compared.
+- **Follow-up:** W-030; then S4.

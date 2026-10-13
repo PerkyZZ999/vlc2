@@ -11,8 +11,11 @@ is the centred outline still to be clipped by the shape. Both are resolved here
 with QPainterPath booleans, one clean outline per colour, because Qt Quick
 Shapes cannot clip and mis-renders abutting sub-paths.
 
+Text inside icons (the "15" of the skip buttons) has no outline in the export,
+so it is set here from the bundled font, on Figma's whole-pixel baseline.
+
 Each icon has a main colour (its most used one, overridable from QML); other
-colours are stored as Theme token names. Needs PySide6.
+colours are stored as Theme token names. Needs PySide6 and fontTools.
 """
 
 import json
@@ -20,6 +23,8 @@ import re
 import sys
 from pathlib import Path
 
+from fontTools.pens.basePen import BasePen
+from fontTools.ttLib import TTFont
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QPainterPath
 
@@ -27,6 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FILE_JSON = ROOT / "design" / "figma" / "file.json"
 THEME = ROOT / "crates" / "vlc2-app" / "qml" / "Vlc2" / "Ui" / "Theme.qml"
 OUT = ROOT / "crates" / "vlc2-app" / "qml" / "Vlc2" / "Ui" / "icons" / "IconData.js"
+FONTS = ROOT / "crates" / "vlc2-app" / "fonts"
+FONT_WEIGHTS = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
 ICON_SET = "42:356"
 IDENTITY = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
 ARITY = {"M": 2, "L": 2, "C": 6, "Q": 4, "H": 1, "V": 1, "Z": 0}
@@ -114,6 +121,54 @@ def geometry(node: dict, name: str, matrix) -> QPainterPath:
     return out
 
 
+class PathPen(BasePen):
+    """Draws glyphs into a QPainterPath: scaled, y flipped, moved to an origin."""
+
+    def __init__(self, glyphs, path: QPainterPath, scale: float, matrix):
+        super().__init__(glyphs)
+        self.path, self.scale, self.matrix, self.origin = path, scale, matrix, (0.0, 0.0)
+
+    def point(self, pt) -> QPointF:
+        x, y = self.origin[0] + pt[0] * self.scale, self.origin[1] - pt[1] * self.scale
+        m = self.matrix
+        return QPointF(m[0][0] * x + m[0][1] * y + m[0][2], m[1][0] * x + m[1][1] * y + m[1][2])
+
+    def _moveTo(self, pt):
+        self.path.moveTo(self.point(pt))
+
+    def _lineTo(self, pt):
+        self.path.lineTo(self.point(pt))
+
+    def _curveToOne(self, a, b, c):
+        self.path.cubicTo(self.point(a), self.point(b), self.point(c))
+
+    def _qCurveToOne(self, a, b):
+        self.path.quadTo(self.point(a), self.point(b))
+
+    def _closePath(self):
+        self.path.closeSubpath()
+
+
+def text_geometry(node: dict, matrix) -> QPainterPath:
+    """Outline of a single-line, left-aligned TEXT node set in the bundled font."""
+    style = node["style"]
+    font = TTFont(FONTS / f"Inter-{FONT_WEIGHTS[style['fontWeight']]}.ttf")
+    scale = style["fontSize"] / font["head"].unitsPerEm
+    ascent, height = font["hhea"].ascent * scale, (font["hhea"].ascent - font["hhea"].descent) * scale
+    # Figma: line box = rounded font height, baseline on a whole pixel (see UiText.qml).
+    baseline = round(ascent + (round(height) - height) / 2)
+    glyphs, cmap, advances = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
+    path = QPainterPath()
+    path.setFillRule(Qt.FillRule.WindingFill)
+    pen, x = PathPen(glyphs, path, scale, matrix), 0.0
+    for char in node["characters"]:
+        name = cmap[ord(char)]
+        pen.origin = (x, baseline)
+        glyphs[name].draw(pen)
+        x += advances[name][0] * scale
+    return path.simplified()
+
+
 def solid(paints: list) -> str | None:
     """Hex colour of the top visible solid paint, if any."""
     for paint in reversed(paints or []):
@@ -127,7 +182,7 @@ def collect(node: dict, matrix, out: dict) -> None:
     """Adds the node tree's outlines to `out` (colour -> QPainterPath, paint order kept)."""
     if node.get("visible") is False:
         return
-    fill = geometry(node, "fillGeometry", matrix)
+    fill = text_geometry(node, matrix) if node["type"] == "TEXT" else geometry(node, "fillGeometry", matrix)
     stroke = geometry(node, "strokeGeometry", matrix)
     if node.get("strokeAlign") == "INSIDE":
         stroke = stroke.intersected(fill)

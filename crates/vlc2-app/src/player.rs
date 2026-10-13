@@ -1,7 +1,20 @@
-use crossbeam_channel::{Receiver, unbounded};
+use crossbeam_channel::{Receiver, Sender, unbounded};
 use qtbridge::{QmlObject, qobject};
 use serde_json::json;
 use vlc2_core::{Player, PlayerConfig, PlayerEvent, TrackKind};
+
+/// Number of loudness samples computed per music file; the seek bar resamples them.
+const WAVEFORM_BARS: usize = 1024;
+
+/// What the worker threads hand to the Qt thread.
+enum Message {
+    Player(PlayerEvent),
+    /// Loudness overview of the file at `path` (see `vlc2_core::waveform`).
+    Waveform {
+        path: String,
+        peaks: Vec<f32>,
+    },
+}
 
 /// The playback engine as the `PlayerBridge` QML singleton.
 ///
@@ -11,7 +24,9 @@ use vlc2_core::{Player, PlayerConfig, PlayerEvent, TrackKind};
 #[derive(Default)]
 pub struct PlayerBridge {
     player: Option<Player>,
-    events: Option<Receiver<PlayerEvent>>,
+    events: Option<(Sender<Message>, Receiver<Message>)>,
+    /// mpv path of the current file.
+    path: String,
     position: f64,
     duration: f64,
     paused: bool,
@@ -24,6 +39,11 @@ pub struct PlayerBridge {
     tracks: String,
     /// JSON array of `{ name, description, selected }`.
     audio_devices: String,
+    /// Audio without video (cover art at most): QML shows the music layout.
+    music: bool,
+    artist: String,
+    /// JSON array of loudness levels 0..1 over the file; empty until computed.
+    waveform: String,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -38,6 +58,9 @@ impl PlayerBridge {
     qproperty!("error", Member = error, Notify = media_changed);
     qproperty!("tracks", Member = tracks, Notify = tracks_changed);
     qproperty!("audioDevices", Member = audio_devices, Notify = tracks_changed);
+    qproperty!("music", Member = music, Notify = media_changed);
+    qproperty!("artist", Member = artist, Notify = media_changed);
+    qproperty!("waveform", Member = waveform, Notify = media_changed);
 
     #[qsignal]
     fn time_changed(&mut self);
@@ -170,11 +193,18 @@ impl PlayerBridge {
     /// Applies queued mpv events. Scheduled by the event thread.
     #[qslot]
     fn pump_events(&mut self) {
-        let Some(rx) = self.events.clone() else {
+        let Some((_, rx)) = self.events.clone() else {
             return;
         };
-        for event in rx.try_iter() {
-            self.apply(event);
+        for message in rx.try_iter() {
+            match message {
+                Message::Player(event) => self.apply(event),
+                Message::Waveform { path, peaks } if path == self.path => {
+                    self.waveform = serde_json::Value::from(peaks).to_string();
+                    self.media_changed();
+                }
+                Message::Waveform { .. } => {}
+            }
         }
     }
 }
@@ -189,8 +219,9 @@ impl PlayerBridge {
         };
         let (tx, rx) = unbounded();
         let invoker = self.get_qml_method_invoker();
+        let events = tx.clone();
         let on_event = move |event| {
-            if tx.send(event).is_ok() {
+            if events.send(Message::Player(event)).is_ok() {
                 invoker.invoke_method("pumpEvents");
             }
         };
@@ -199,7 +230,7 @@ impl PlayerBridge {
                 player.set_volume(settings.audio.volume);
                 player.set_muted(settings.audio.muted);
                 self.player = Some(player);
-                self.events = Some(rx);
+                self.events = Some((tx, rx));
             }
             Err(err) => {
                 tracing::error!("cannot start player: {err}");
@@ -207,6 +238,22 @@ impl PlayerBridge {
                 self.media_changed();
             }
         }
+    }
+
+    /// Decodes the current file on a worker thread; the result arrives as a `Message::Waveform`.
+    fn compute_waveform(&mut self) {
+        let Some((tx, _)) = self.events.clone() else {
+            return;
+        };
+        let (path, invoker) = (self.path.clone(), self.get_qml_method_invoker());
+        std::thread::spawn(move || match vlc2_core::waveform(&path, WAVEFORM_BARS) {
+            Ok(peaks) => {
+                if tx.send(Message::Waveform { path, peaks }).is_ok() {
+                    invoker.invoke_method("pumpEvents");
+                }
+            }
+            Err(err) => tracing::warn!("no waveform for {path}: {err}"),
+        });
     }
 
     fn apply(&mut self, event: PlayerEvent) {
@@ -251,6 +298,19 @@ impl PlayerBridge {
                 }))
                 .to_string();
                 self.tracks_changed();
+            }
+            PlayerEvent::Media(media) => {
+                let new_file = media.path != self.path;
+                self.path = media.path;
+                self.music = media.music;
+                self.artist = media.artist.unwrap_or_default();
+                if new_file {
+                    self.waveform.clear();
+                    if self.music {
+                        self.compute_waveform();
+                    }
+                }
+                self.media_changed();
             }
             PlayerEvent::AudioDevices(devices) => {
                 self.audio_devices = serde_json::Value::from_iter(
