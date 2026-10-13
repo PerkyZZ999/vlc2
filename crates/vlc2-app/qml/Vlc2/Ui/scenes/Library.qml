@@ -1,0 +1,18 @@
+import QtQuick
+import Vlc2.Ui
+import vlc2_app
+
+// Figma library screen 970:2703 with its mock content (tests/visual/make-library-fixtures.py).
+LibraryScreen {
+    topBar.title: "The Wand S01E04"
+    sidebar.current: "videos"
+    toolbar.crumbs: ["Videos", "Shows", "The Wand", "S01"]
+    toolbar.canGoBack: true
+    toolbar.sorted: true
+    toolbar.itemCount: 110
+    items: JSON.parse(AppContext.fixtureText("library/library.json") || "[]").map(item => ({
+        title: item.title,
+        thumbnail: AppContext.fixture(item.thumbnail),
+        progress: item.progress,
+    }))
+}

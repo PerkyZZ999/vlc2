@@ -184,7 +184,8 @@ def collect(node: dict, matrix, out: dict) -> None:
         return
     fill = text_geometry(node, matrix) if node["type"] == "TEXT" else geometry(node, "fillGeometry", matrix)
     stroke = geometry(node, "strokeGeometry", matrix)
-    if node.get("strokeAlign") == "INSIDE":
+    # Open paths have no inside: Figma strokes them centred and exports no fill outline.
+    if node.get("strokeAlign") == "INSIDE" and not fill.isEmpty():
         stroke = stroke.intersected(fill)
     elif node.get("strokeAlign") == "OUTSIDE":
         stroke = stroke.subtracted(fill)
@@ -195,6 +196,9 @@ def collect(node: dict, matrix, out: dict) -> None:
                 if other != colour:
                     out[other] = out[other].subtracted(path)
             out[colour] = out.get(colour, QPainterPath()).united(path)
+    # A boolean operation carries the finished outline; its operands must not be drawn again.
+    if node["type"] == "BOOLEAN_OPERATION":
+        return
     for child in node.get("children", []):
         collect(child, compose(matrix, child["relativeTransform"]), out)
 

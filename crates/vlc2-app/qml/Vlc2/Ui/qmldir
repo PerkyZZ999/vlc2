@@ -20,3 +20,7 @@ DialogFrame 1.0 dialogs/DialogFrame.qml
 OpenNetworkStream 1.0 dialogs/OpenNetworkStream.qml
 TracksPanel 1.0 player/TracksPanel.qml
 WaveformSeekBar 1.0 player/WaveformSeekBar.qml
+Sidebar 1.0 library/Sidebar.qml
+BrowserToolbar 1.0 library/BrowserToolbar.qml
+MediaCard 1.0 library/MediaCard.qml
+LibraryScreen 1.0 screens/LibraryScreen.qml

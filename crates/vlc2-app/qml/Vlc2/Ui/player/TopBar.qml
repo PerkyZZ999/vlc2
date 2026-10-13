@@ -11,6 +11,8 @@ Rectangle {
     property bool fullscreen: false
     // Floating over the video (hide-UI mode) instead of docked above it.
     property bool overlay: false
+    // Library screens drop the sidebar toggle and the breadcrumb (they have their own).
+    property bool compact: false
 
     signal menuRequested()
     signal sidebarRequested()
@@ -55,11 +57,12 @@ Rectangle {
         height: 28
         radius: 6
         iconName: "sidebar-left"
+        visible: !root.compact
         Accessible.name: qsTr("Toggle sidebar")
         onClicked: root.sidebarRequested()
     }
 
-    Icon { x: 117; y: 8; name: "divider" }
+    Icon { x: 117; y: 8; name: "divider"; visible: !root.compact }
 
     IconButton {
         id: locationButton
@@ -70,7 +73,7 @@ Rectangle {
         height: 28
         radius: 6
         iconName: "folder"
-        visible: root.location !== ""
+        visible: !root.compact && root.location !== ""
         Accessible.name: root.location
         onClicked: root.locationRequested()
 
