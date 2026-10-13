@@ -9,6 +9,11 @@ Item {
 
     required property var row
     readonly property var control: row.control
+    // The stored value; undefined shows the one Figma draws.
+    property var value
+    function current(fallback) {
+        return value ?? fallback
+    }
 
     signal changed(var value)
 
@@ -79,7 +84,7 @@ Item {
         id: toggle
 
         Toggle {
-            checked: root.control.on
+            checked: root.current(root.control.on)
             onToggled: root.changed(checked)
         }
     }
@@ -98,7 +103,7 @@ Item {
                     x: 14
                     y: 7.5
                     width: Math.min(implicitWidth, parent.width - 62)
-                    text: root.control.value
+                    text: root.current(root.control.value)
                     color: Theme.fgA2
                     elide: Text.ElideRight
                     font.pixelSize: 14
@@ -124,7 +129,7 @@ Item {
 
                     required property string modelData
                     required property int index
-                    readonly property bool current: index === root.control.selected
+                    readonly property bool current: index === root.current(root.control.selected)
 
                     x: 2 + index * (bar.cell + 2)
                     y: 2
@@ -161,7 +166,7 @@ Item {
 
                     required property string modelData
                     required property int index
-                    readonly property bool current: index === root.control.selected
+                    readonly property bool current: index === root.current(root.control.selected)
 
                     x: 2 + index * (swatches.cell + 4)
                     y: 2
@@ -189,7 +194,7 @@ Item {
         id: field
 
         InputField {
-            text: root.control.text
+            text: root.current(root.control.text)
             onAccepted: root.changed(text)
         }
     }
@@ -203,7 +208,7 @@ Item {
 
                 width: parent.width - 110
                 height: parent.height
-                text: root.control.text
+                text: root.current(root.control.text)
                 onAccepted: root.changed(text)
             }
             Push {
@@ -229,6 +234,7 @@ Item {
             id: range
 
             readonly property real travel: width - 8
+            readonly property real position: drag.pressed ? drag.fraction : root.current(root.control.value)
 
             Well {
                 y: root.control.trackY
@@ -238,7 +244,7 @@ Item {
                 RoundRect {
                     x: 2
                     y: 2
-                    width: root.control.value * range.travel + 2
+                    width: range.position * range.travel + 2
                     height: 12
                     radius: 4
                     color: Theme.bgAccentBright
@@ -257,13 +263,23 @@ Item {
                     }
                 }
                 RoundRect {
-                    x: root.control.value * range.travel
+                    x: range.position * range.travel
                     y: -4
                     width: 8
                     height: 24
                     radius: 4
                     color: Theme.accentDim
                 }
+            }
+            MouseArea {
+                id: drag
+
+                readonly property real fraction: Math.max(0, Math.min(1, (mouseX - 4) / range.travel))
+
+                y: root.control.trackY - 4
+                width: parent.width
+                height: 24
+                onReleased: root.changed(fraction)
             }
             Repeater {
                 model: root.control.labels
@@ -290,7 +306,7 @@ Item {
             UiText {
                 x: 12
                 y: 7.5
-                text: root.control.text
+                text: root.current(root.control.text)
                 color: Theme.fgA2
                 font.pixelSize: 14
             }

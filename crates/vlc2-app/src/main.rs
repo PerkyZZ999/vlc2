@@ -6,6 +6,7 @@ mod context;
 mod fonts;
 mod library;
 mod player;
+mod settings;
 
 use std::sync::OnceLock;
 
@@ -16,6 +17,7 @@ use vlc2_settings::Settings;
 use crate::context::AppContext;
 use crate::library::LibraryBridge;
 use crate::player::PlayerBridge;
+use crate::settings::SettingsBridge;
 
 static UI_RCC: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/vlc2_ui.rcc"));
 static SETTINGS: OnceLock<Settings> = OnceLock::new();
@@ -41,7 +43,11 @@ fn main() {
     }
 
     let mut app = QApp::new();
-    app.application_name("vlc2").register::<PlayerBridge>().register::<LibraryBridge>().register::<AppContext>();
+    app.application_name("vlc2")
+        .register::<PlayerBridge>()
+        .register::<LibraryBridge>()
+        .register::<AppContext>()
+        .register::<SettingsBridge>();
     let main_url = match &args.qml_dir {
         Some(dir) => {
             let dir = std::fs::canonicalize(dir).expect("--qml-dir does not exist");

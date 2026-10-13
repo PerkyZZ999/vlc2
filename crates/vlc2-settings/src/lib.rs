@@ -4,6 +4,7 @@
 //! Unknown keys are ignored and missing keys take defaults, so older and
 //! newer files both load.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -31,6 +32,19 @@ pub struct Settings {
     pub audio: Audio,
     pub shortcuts: Shortcuts,
     pub onboarding_done: bool,
+    /// What was changed in the Settings window, by row key (`general/appearance/theme`).
+    /// Rows that were never touched are absent and show their default.
+    pub values: BTreeMap<String, Value>,
+}
+
+/// Value of one Settings window row: a switch, a number (slider position,
+/// chosen segment) or text (field, dropdown choice, colour).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Value {
+    Bool(bool),
+    Number(f64),
+    Text(String),
 }
 
 impl Default for Settings {
@@ -42,6 +56,7 @@ impl Default for Settings {
             audio: Audio::default(),
             shortcuts: Shortcuts::default(),
             onboarding_done: false,
+            values: BTreeMap::new(),
         }
     }
 }
@@ -144,6 +159,7 @@ pub struct Shortcuts {
     pub volume_down: String,
     pub mute: String,
     pub open_network: String,
+    pub open_settings: String,
 }
 
 impl Default for Shortcuts {
@@ -164,6 +180,7 @@ impl Default for Shortcuts {
             volume_down: "Down".into(),
             mute: "M".into(),
             open_network: "Ctrl+N".into(),
+            open_settings: "Ctrl+P".into(),
         }
     }
 }
@@ -187,6 +204,7 @@ impl Shortcuts {
             "volume_down" => &self.volume_down,
             "mute" => &self.mute,
             "open_network" => &self.open_network,
+            "open_settings" => &self.open_settings,
             _ => return None,
         })
     }
@@ -252,8 +270,23 @@ mod tests {
         s.general.theme = Theme::Light;
         s.general.accent = Accent::Teal;
         s.audio.volume = 55.0;
+        s.values.insert("general/theme".into(), Value::Number(1.0));
+        s.values.insert("general/save-a-log".into(), Value::Bool(true));
+        s.values.insert("subtitles/text-color".into(), Value::Text("#FFFFFF".into()));
         s.save(&path).unwrap();
         assert_eq!(Settings::load(&path).unwrap(), s);
+    }
+
+    #[test]
+    fn row_values_keep_their_type() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        fs::write(&path, "[values]\n\"general/theme\" = 2\n\"video/zoom\" = 0.25\n\"general/save-a-log\" = false\n\"general/log-file\" = \"a.log\"\n").unwrap();
+        let values = Settings::load(&path).unwrap().values;
+        assert_eq!(values["general/theme"], Value::Number(2.0));
+        assert_eq!(values["video/zoom"], Value::Number(0.25));
+        assert_eq!(values["general/save-a-log"], Value::Bool(false));
+        assert_eq!(values["general/log-file"], Value::Text("a.log".into()));
     }
 
     #[test]

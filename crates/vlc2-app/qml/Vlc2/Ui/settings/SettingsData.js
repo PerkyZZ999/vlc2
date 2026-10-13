@@ -87,6 +87,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/appearance/interface-language",
     "label": "Interface language",
     "labelY": 53.5,
     "x": 0.0,
@@ -104,6 +105,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/appearance/theme",
     "label": "Theme",
     "labelY": 99.5,
     "x": 0.0,
@@ -126,6 +128,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/appearance/accent-color",
     "label": "Accent color",
     "labelY": 145.5,
     "x": 0.0,
@@ -162,6 +165,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/startup/show-confirmation-and-error-dialogs",
     "label": "Show confirmation and error dialogs",
     "labelY": 248.5,
     "x": 0.0,
@@ -180,6 +184,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/startup/check-for-updates-automatically",
     "label": "Check for updates automatically",
     "labelY": 290.5,
     "x": 0.0,
@@ -206,6 +211,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/developer-mode",
     "label": "Developer mode",
     "labelY": 391.5,
     "x": 0.0,
@@ -224,6 +230,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/save-a-log",
     "label": "Save a log",
     "labelY": 433.5,
     "x": 0.0,
@@ -242,6 +249,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/log-file",
     "label": "Log file",
     "labelY": 477.5,
     "x": 0.0,
@@ -261,6 +269,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/log-details",
     "label": "Log details",
     "labelY": 523.5,
     "x": 0.0,
@@ -302,6 +311,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/appearance/interface-language",
     "label": "Interface language",
     "labelY": 53.5,
     "x": 0.0,
@@ -319,6 +329,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/appearance/theme",
     "label": "Theme",
     "labelY": 99.5,
     "x": 0.0,
@@ -341,6 +352,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/appearance/accent-color",
     "label": "Accent color",
     "labelY": 145.5,
     "x": 0.0,
@@ -377,6 +389,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/startup/show-confirmation-and-error-dialogs",
     "label": "Show confirmation and error dialogs",
     "labelY": 248.5,
     "x": 0.0,
@@ -395,6 +408,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/startup/check-for-updates-automatically",
     "label": "Check for updates automatically",
     "labelY": 290.5,
     "x": 0.0,
@@ -421,6 +435,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/developer-mode",
     "label": "Developer mode",
     "labelY": 391.5,
     "x": 0.0,
@@ -439,6 +454,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/save-a-log",
     "label": "Save a log",
     "labelY": 433.5,
     "x": 0.0,
@@ -457,6 +473,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/log-file",
     "label": "Log file",
     "labelY": 477.5,
     "x": 0.0,
@@ -476,6 +493,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/log-details",
     "label": "Log details",
     "labelY": 523.5,
     "x": 0.0,
@@ -502,6 +520,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/show-minor-warnings",
     "label": "Show minor warnings",
     "labelY": 645.5,
     "x": 0.0,
@@ -520,6 +539,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/additional-command-line-options",
     "label": "Additional command line options",
     "labelY": 689.5,
     "x": 0.0,
@@ -538,6 +558,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/log-format",
     "label": "Log format",
     "labelY": 735.5,
     "x": 0.0,
@@ -556,6 +577,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/collect-playback-statistics",
     "label": "Collect playback statistics",
     "labelY": 779.5,
     "x": 0.0,
@@ -574,6 +596,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/open-configurations-folder",
     "label": "Open configurations folder",
     "labelY": 821.5,
     "x": 0.0,
@@ -592,6 +615,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/diagnostics/reset-all-settings",
     "label": "Reset all settings",
     "labelY": 863.5,
     "x": 0.0,
@@ -618,6 +642,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/developer-options/write-to-the-system-log",
     "label": "Write to the system log",
     "labelY": 964.5,
     "x": 0.0,
@@ -636,6 +661,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/developer-options/include-debug-messages-in-the-system-log",
     "label": "Include debug messages in the system log",
     "labelY": 1006.5,
     "x": 0.0,
@@ -654,6 +680,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/developer-options/system-log-identity",
     "label": "System log identity",
     "labelY": 1048.5,
     "x": 0.0,
@@ -672,6 +699,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "general/developer-options/system-log-facility",
     "label": "System log facility",
     "labelY": 1092.5,
     "x": 0.0,
@@ -705,6 +733,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/skin/use-a-custom-skin",
     "label": "Use a custom skin",
     "labelY": 51.5,
     "x": 0.0,
@@ -723,6 +752,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/skin/skin-file",
     "label": "Skin file",
     "labelY": 95.5,
     "x": 0.0,
@@ -750,6 +780,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/play-video-inside-main-window",
     "label": "Play video inside main window",
     "labelY": 198.5,
     "x": 0.0,
@@ -768,6 +799,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/resize-window-to-fit-video",
     "label": "Resize window to fit video",
     "labelY": 242.5,
     "x": 0.0,
@@ -786,6 +818,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/remember-window-size-and-position",
     "label": "Remember window size and position",
     "labelY": 286.5,
     "x": 0.0,
@@ -803,6 +836,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/keep-window-above-other-windows",
     "label": "Keep window above other windows",
     "labelY": 328.5,
     "x": 0.0,
@@ -821,6 +855,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/show-window-decorations",
     "label": "Show window decorations",
     "labelY": 370.5,
     "x": 0.0,
@@ -839,6 +874,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/show-the-file-name-in-the-title-bar",
     "label": "Show the file name in the title bar",
     "labelY": 412.5,
     "x": 0.0,
@@ -857,6 +893,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/open-fullscreen-on",
     "label": "Open fullscreen on",
     "labelY": 456.5,
     "x": 0.0,
@@ -883,6 +920,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/start-in-compact-mode",
     "label": "Start in compact mode",
     "labelY": 559.5,
     "x": 0.0,
@@ -901,6 +939,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/auto-hide-the-controls",
     "label": "Auto-hide the controls",
     "labelY": 603.5,
     "x": 0.0,
@@ -919,6 +958,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/hide-after",
     "label": "Hide after",
     "labelY": 655.0,
     "x": 0.0,
@@ -958,6 +998,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/show-controls-in-fullscreen",
     "label": "Show controls in fullscreen",
     "labelY": 704.5,
     "x": 0.0,
@@ -984,6 +1025,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/show-a-system-tray-icon",
     "label": "Show a system tray icon",
     "labelY": 805.5,
     "x": 0.0,
@@ -1002,6 +1044,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/start-minimized-to-the-tray",
     "label": "Start minimized to the tray",
     "labelY": 847.5,
     "x": 0.0,
@@ -1020,6 +1063,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/show-a-popup-when-the-track-changew",
     "label": "Show a popup when the track changew",
     "labelY": 891.5,
     "x": 0.0,
@@ -1038,6 +1082,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/popup-duration",
     "label": "Popup duration",
     "labelY": 943.0,
     "x": 0.0,
@@ -1085,6 +1130,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/show-the-playlist-as-a-tree",
     "label": "Show the playlist as a tree",
     "labelY": 1051.5,
     "x": 0.0,
@@ -1126,6 +1172,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/skin/use-a-custom-skin",
     "label": "Use a custom skin",
     "labelY": 51.5,
     "x": 0.0,
@@ -1144,6 +1191,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/skin/skin-file",
     "label": "Skin file",
     "labelY": 95.5,
     "x": 0.0,
@@ -1171,6 +1219,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/play-video-inside-main-window",
     "label": "Play video inside main window",
     "labelY": 198.5,
     "x": 0.0,
@@ -1189,6 +1238,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/resize-window-to-fit-video",
     "label": "Resize window to fit video",
     "labelY": 242.5,
     "x": 0.0,
@@ -1207,6 +1257,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/remember-window-size-and-position",
     "label": "Remember window size and position",
     "labelY": 286.5,
     "x": 0.0,
@@ -1224,6 +1275,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/keep-window-above-other-windows",
     "label": "Keep window above other windows",
     "labelY": 328.5,
     "x": 0.0,
@@ -1242,6 +1294,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/show-window-decorations",
     "label": "Show window decorations",
     "labelY": 370.5,
     "x": 0.0,
@@ -1260,6 +1313,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/show-the-file-name-in-the-title-bar",
     "label": "Show the file name in the title bar",
     "labelY": 412.5,
     "x": 0.0,
@@ -1278,6 +1332,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/window/open-fullscreen-on",
     "label": "Open fullscreen on",
     "labelY": 456.5,
     "x": 0.0,
@@ -1304,6 +1359,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/start-in-compact-mode",
     "label": "Start in compact mode",
     "labelY": 559.5,
     "x": 0.0,
@@ -1322,6 +1378,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/auto-hide-the-controls",
     "label": "Auto-hide the controls",
     "labelY": 603.5,
     "x": 0.0,
@@ -1340,6 +1397,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/hide-after",
     "label": "Hide after",
     "labelY": 655.0,
     "x": 0.0,
@@ -1379,6 +1437,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playback-controls/show-controls-in-fullscreen",
     "label": "Show controls in fullscreen",
     "labelY": 704.5,
     "x": 0.0,
@@ -1405,6 +1464,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/show-a-system-tray-icon",
     "label": "Show a system tray icon",
     "labelY": 805.5,
     "x": 0.0,
@@ -1423,6 +1483,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/start-minimized-to-the-tray",
     "label": "Start minimized to the tray",
     "labelY": 847.5,
     "x": 0.0,
@@ -1441,6 +1502,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/show-a-popup-when-the-track-changew",
     "label": "Show a popup when the track changew",
     "labelY": 891.5,
     "x": 0.0,
@@ -1459,6 +1521,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/notifications-and-system-tray/popup-duration",
     "label": "Popup duration",
     "labelY": 943.0,
     "x": 0.0,
@@ -1506,6 +1569,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/show-the-playlist-as-a-tree",
     "label": "Show the playlist as a tree",
     "labelY": 1051.5,
     "x": 0.0,
@@ -1532,6 +1596,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/window-opacity",
     "label": "Window opacity",
     "labelY": 1179.0,
     "x": 0.0,
@@ -1565,6 +1630,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/pause-video-when-window-is-minimized",
     "label": "Pause video when window is minimized",
     "labelY": 1228.5,
     "x": 0.0,
@@ -1582,6 +1648,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/bring-vlc-to-the-front-when-playback-starts",
     "label": "Bring VLC to the front when playback starts",
     "labelY": 1272.5,
     "x": 0.0,
@@ -1600,6 +1667,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/show-cover-art-in-the-window-when-playing-audio",
     "label": "Show cover art in the window when playing audio",
     "labelY": 1316.5,
     "x": 0.0,
@@ -1617,6 +1685,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/show-the-file-browser-inside-the-open-dialog",
     "label": "Show the file browser inside the open dialog",
     "labelY": 1358.5,
     "x": 0.0,
@@ -1634,6 +1703,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/allow-the-app-icon-to-change",
     "label": "Allow the app icon to change",
     "labelY": 1400.5,
     "x": 0.0,
@@ -1651,6 +1721,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/fullscreen-controls-opacity",
     "label": "Fullscreen controls opacity",
     "labelY": 1450.0,
     "x": 0.0,
@@ -1684,6 +1755,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "interface/playlist/fullscreen-controls-sensitivity",
     "label": "Fullscreen controls sensitivity",
     "labelY": 1502.0,
     "x": 0.0,
@@ -1738,6 +1810,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/history/save-recently-played-items",
     "label": "Save recently played items",
     "labelY": 51.5,
     "x": 0.0,
@@ -1756,6 +1829,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/history/remember-the-playback-position",
     "label": "Remember the playback position",
     "labelY": 93.5,
     "x": 0.0,
@@ -1774,6 +1848,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/history/never-remember-items-matching",
     "label": "Never remember items matching",
     "labelY": 137.5,
     "x": 0.0,
@@ -1792,6 +1867,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/history/clear-history-now",
     "label": "Clear history now",
     "labelY": 181.5,
     "x": 0.0,
@@ -1818,6 +1894,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/network/fetch-titles-and-cover-art-from-the-internet",
     "label": "Fetch titles and cover art from the internet",
     "labelY": 282.5,
     "x": 0.0,
@@ -1836,6 +1913,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/network/submit-played-tracks-to-last-fm",
     "label": "Submit played tracks to last.fm",
     "labelY": 324.5,
     "x": 0.0,
@@ -1854,6 +1932,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/network/last-fm-username",
     "label": "Last.fm username",
     "labelY": 368.5,
     "x": 0.0,
@@ -1872,6 +1951,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/network/last-fm-username#2",
     "label": "Last.fm username",
     "labelY": 414.5,
     "x": 0.0,
@@ -1890,6 +1970,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "privacy/network/last-fm-submission-url",
     "label": "Last.fm submission URL",
     "labelY": 460.5,
     "x": 0.0,
@@ -1923,6 +2004,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/continue-where-you-left-off",
     "label": "Continue where you left off",
     "labelY": 53.5,
     "x": 0.0,
@@ -1941,6 +2023,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/start-playing-as-soon-as-a-file-opens",
     "label": "Start playing as soon as a file opens",
     "labelY": 97.5,
     "x": 0.0,
@@ -1959,6 +2042,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/default-playback-speed",
     "label": "Default playback speed",
     "labelY": 152.0,
     "x": 0.0,
@@ -2028,6 +2112,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/pause-when-another-app-uses-audio",
     "label": "Pause when another app uses audio",
     "labelY": 206.5,
     "x": 0.0,
@@ -2054,6 +2139,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/preferred-video-quality",
     "label": "Preferred video quality",
     "labelY": 309.5,
     "x": 0.0,
@@ -2072,6 +2158,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/preferred-menu-language",
     "label": "Preferred menu language",
     "labelY": 355.5,
     "x": 0.0,
@@ -2090,6 +2177,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/default-audio-track",
     "label": "Default audio track",
     "labelY": 401.5,
     "x": 0.0,
@@ -2108,6 +2196,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/default-subtitle-track",
     "label": "Default subtitle track",
     "labelY": 447.5,
     "x": 0.0,
@@ -2134,6 +2223,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/repeat",
     "label": "Repeat",
     "labelY": 552.5,
     "x": 0.0,
@@ -2152,6 +2242,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/shuffle",
     "label": "Shuffle",
     "labelY": 596.5,
     "x": 0.0,
@@ -2170,6 +2261,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/stop-after-each-item",
     "label": "Stop after each item",
     "labelY": 638.5,
     "x": 0.0,
@@ -2188,6 +2280,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/when-playback-finishes",
     "label": "When playback finishes",
     "labelY": 682.5,
     "x": 0.0,
@@ -2214,6 +2307,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/seeking/seek-precisely",
     "label": "Seek precisely",
     "labelY": 785.5,
     "x": 0.0,
@@ -2232,6 +2326,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/seeking/show-thumbnail-while-scrubbing",
     "label": "Show thumbnail while scrubbing",
     "labelY": 827.5,
     "x": 0.0,
@@ -2258,6 +2353,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/default-optical-drive",
     "label": "Default optical drive",
     "labelY": 930.5,
     "x": 0.0,
@@ -2276,6 +2372,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/repair-damaged-avi-files",
     "label": "Repair damaged AVI files",
     "labelY": 976.5,
     "x": 0.0,
@@ -2294,6 +2391,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/load-matching-mkv-files-from-the-same-folder",
     "label": "Load matching .mkv files from the same folder",
     "labelY": 1020.5,
     "x": 0.0,
@@ -2335,6 +2433,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/continue-where-you-left-off",
     "label": "Continue where you left off",
     "labelY": 53.5,
     "x": 0.0,
@@ -2353,6 +2452,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/start-playing-as-soon-as-a-file-opens",
     "label": "Start playing as soon as a file opens",
     "labelY": 97.5,
     "x": 0.0,
@@ -2371,6 +2471,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/default-playback-speed",
     "label": "Default playback speed",
     "labelY": 152.0,
     "x": 0.0,
@@ -2440,6 +2541,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/startup/pause-when-another-app-uses-audio",
     "label": "Pause when another app uses audio",
     "labelY": 206.5,
     "x": 0.0,
@@ -2466,6 +2568,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/preferred-video-quality",
     "label": "Preferred video quality",
     "labelY": 309.5,
     "x": 0.0,
@@ -2484,6 +2587,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/preferred-menu-language",
     "label": "Preferred menu language",
     "labelY": 355.5,
     "x": 0.0,
@@ -2502,6 +2606,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/default-audio-track",
     "label": "Default audio track",
     "labelY": 402.5,
     "x": 0.0,
@@ -2520,6 +2625,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/tracks/default-subtitle-track",
     "label": "Default subtitle track",
     "labelY": 449.5,
     "x": 0.0,
@@ -2546,6 +2652,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/repeat",
     "label": "Repeat",
     "labelY": 554.5,
     "x": 0.0,
@@ -2564,6 +2671,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/shuffle",
     "label": "Shuffle",
     "labelY": 598.5,
     "x": 0.0,
@@ -2582,6 +2690,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/stop-after-each-item",
     "label": "Stop after each item",
     "labelY": 640.5,
     "x": 0.0,
@@ -2600,6 +2709,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/order/when-playback-finishes",
     "label": "When playback finishes",
     "labelY": 684.5,
     "x": 0.0,
@@ -2626,6 +2736,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/seeking/seek-precisely",
     "label": "Seek precisely",
     "labelY": 787.5,
     "x": 0.0,
@@ -2644,6 +2755,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/seeking/show-thumbnail-while-scrubbing",
     "label": "Show thumbnail while scrubbing",
     "labelY": 829.5,
     "x": 0.0,
@@ -2670,6 +2782,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/default-optical-drive",
     "label": "Default optical drive",
     "labelY": 932.5,
     "x": 0.0,
@@ -2688,6 +2801,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/repair-damaged-avi-files",
     "label": "Repair damaged AVI files",
     "labelY": 978.5,
     "x": 0.0,
@@ -2706,6 +2820,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/load-matching-mkv-files-from-the-same-folder",
     "label": "Load matching .mkv files from the same folder",
     "labelY": 1022.5,
     "x": 0.0,
@@ -2732,6 +2847,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/time-shift-buffer-folder",
     "label": "Time-shift buffer folder",
     "labelY": 1142.5,
     "x": 0.0,
@@ -2751,6 +2867,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "playback/files-discs/time-shift-buffer-size",
     "label": "Time-shift buffer size",
     "labelY": 1186.5,
     "x": 0.0,
@@ -2784,6 +2901,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/enable-video",
     "label": "Enable video",
     "labelY": 51.5,
     "x": 0.0,
@@ -2802,6 +2920,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/start-videos-in-fullscreen",
     "label": "Start videos in fullscreen",
     "labelY": 93.5,
     "x": 0.0,
@@ -2820,6 +2939,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/stop-the-screensaver-during-playback",
     "label": "Stop the screensaver during playback",
     "labelY": 135.5,
     "x": 0.0,
@@ -2838,6 +2958,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/play-video-as-desktop-wallpaper",
     "label": "Play video as desktop wallpaper",
     "labelY": 177.5,
     "x": 0.0,
@@ -2864,6 +2985,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/hue",
     "label": "Hue",
     "labelY": 278.5,
     "x": 0.0,
@@ -2884,6 +3006,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/brightness",
     "label": "Brightness",
     "labelY": 320.5,
     "x": 0.0,
@@ -2904,6 +3027,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/contrast",
     "label": "Contrast",
     "labelY": 362.5,
     "x": 0.0,
@@ -2924,6 +3048,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/saturation",
     "label": "Saturation",
     "labelY": 404.5,
     "x": 0.0,
@@ -2944,6 +3069,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/gamma",
     "label": "Gamma",
     "labelY": 446.5,
     "x": 0.0,
@@ -2964,6 +3090,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/reset-picture",
     "label": "Reset picture",
     "labelY": 488.5,
     "x": 0.0,
@@ -2989,6 +3116,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/deinterlacing/deinterlacing",
     "label": "Deinterlacing",
     "labelY": 591.5,
     "x": 0.0,
@@ -3007,6 +3135,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/deinterlacing/method",
     "label": "Method",
     "labelY": 637.5,
     "x": 0.0,
@@ -3033,6 +3162,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/aspect-ratio",
     "label": "Aspect ratio",
     "labelY": 742.5,
     "x": 0.0,
@@ -3051,6 +3181,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/crop",
     "label": "Crop",
     "labelY": 788.5,
     "x": 0.0,
@@ -3069,6 +3200,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/scale-video-to-the-window",
     "label": "Scale video to the window",
     "labelY": 832.5,
     "x": 0.0,
@@ -3087,6 +3219,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/zoom",
     "label": "Zoom",
     "labelY": 876.5,
     "x": 0.0,
@@ -3105,6 +3238,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/position-in-the-window",
     "label": "Position in the window",
     "labelY": 922.5,
     "x": 0.0,
@@ -3131,6 +3265,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/save-to",
     "label": "Save to",
     "labelY": 1025.5,
     "x": 0.0,
@@ -3150,6 +3285,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/file-name-prefix",
     "label": "File name prefix",
     "labelY": 1067.5,
     "x": 0.0,
@@ -3168,6 +3304,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/format",
     "label": "Format",
     "labelY": 1111.5,
     "x": 0.0,
@@ -3186,6 +3323,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/size",
     "label": "Size",
     "labelY": 1157.5,
     "x": 0.0,
@@ -3204,6 +3342,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/number-files-sequentially",
     "label": "Number files sequentially",
     "labelY": 1201.5,
     "x": 0.0,
@@ -3222,6 +3361,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/show-a-preview-after-capture",
     "label": "Show a preview after capture",
     "labelY": 1243.5,
     "x": 0.0,
@@ -3263,6 +3403,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/enable-video",
     "label": "Enable video",
     "labelY": 51.5,
     "x": 0.0,
@@ -3281,6 +3422,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/start-videos-in-fullscreen",
     "label": "Start videos in fullscreen",
     "labelY": 93.5,
     "x": 0.0,
@@ -3299,6 +3441,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/stop-the-screensaver-during-playback",
     "label": "Stop the screensaver during playback",
     "labelY": 135.5,
     "x": 0.0,
@@ -3317,6 +3460,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/output/play-video-as-desktop-wallpaper",
     "label": "Play video as desktop wallpaper",
     "labelY": 177.5,
     "x": 0.0,
@@ -3343,6 +3487,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/hue",
     "label": "Hue",
     "labelY": 278.5,
     "x": 0.0,
@@ -3363,6 +3508,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/brightness",
     "label": "Brightness",
     "labelY": 320.5,
     "x": 0.0,
@@ -3383,6 +3529,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/contrast",
     "label": "Contrast",
     "labelY": 362.5,
     "x": 0.0,
@@ -3403,6 +3550,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/saturation",
     "label": "Saturation",
     "labelY": 404.5,
     "x": 0.0,
@@ -3423,6 +3571,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/gamma",
     "label": "Gamma",
     "labelY": 446.5,
     "x": 0.0,
@@ -3443,6 +3592,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/picture/reset-picture",
     "label": "Reset picture",
     "labelY": 488.5,
     "x": 0.0,
@@ -3468,6 +3618,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/deinterlacing/deinterlacing",
     "label": "Deinterlacing",
     "labelY": 591.5,
     "x": 0.0,
@@ -3486,6 +3637,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/deinterlacing/method",
     "label": "Method",
     "labelY": 637.5,
     "x": 0.0,
@@ -3512,6 +3664,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/aspect-ratio",
     "label": "Aspect ratio",
     "labelY": 742.5,
     "x": 0.0,
@@ -3530,6 +3683,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/crop",
     "label": "Crop",
     "labelY": 788.5,
     "x": 0.0,
@@ -3548,6 +3702,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/scale-video-to-the-window",
     "label": "Scale video to the window",
     "labelY": 832.5,
     "x": 0.0,
@@ -3566,6 +3721,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/zoom",
     "label": "Zoom",
     "labelY": 876.5,
     "x": 0.0,
@@ -3584,6 +3740,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/framing/position-in-the-window",
     "label": "Position in the window",
     "labelY": 922.5,
     "x": 0.0,
@@ -3610,6 +3767,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/save-to",
     "label": "Save to",
     "labelY": 1025.5,
     "x": 0.0,
@@ -3629,6 +3787,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/file-name-prefix",
     "label": "File name prefix",
     "labelY": 1067.5,
     "x": 0.0,
@@ -3647,6 +3806,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/format",
     "label": "Format",
     "labelY": 1111.5,
     "x": 0.0,
@@ -3665,6 +3825,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/size",
     "label": "Size",
     "labelY": 1157.5,
     "x": 0.0,
@@ -3683,6 +3844,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/number-files-sequentially",
     "label": "Number files sequentially",
     "labelY": 1201.5,
     "x": 0.0,
@@ -3701,6 +3863,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/show-a-preview-after-capture",
     "label": "Show a preview after capture",
     "labelY": 1243.5,
     "x": 0.0,
@@ -3727,6 +3890,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/custom-aspect-ratios",
     "label": "Custom aspect ratios",
     "labelY": 1363.5,
     "x": 0.0,
@@ -3745,6 +3909,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/custom-crop-ratios",
     "label": "Custom crop ratios",
     "labelY": 1405.5,
     "x": 0.0,
@@ -3763,6 +3928,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/monitor-pixel-aspect-ratio",
     "label": "Monitor pixel aspect ratio",
     "labelY": 1447.5,
     "x": 0.0,
@@ -3781,6 +3947,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "video/snapshots/time-shift-buffer-size",
     "label": "Time-shift buffer size",
     "labelY": 1491.5,
     "x": 0.0,
@@ -3814,6 +3981,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/output/enable-audio",
     "label": "Enable audio",
     "labelY": 51.5,
     "x": 0.0,
@@ -3832,6 +4000,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/output/output-device",
     "label": "Output device",
     "labelY": 95.5,
     "x": 0.0,
@@ -3850,6 +4019,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/output/speaker-setup",
     "label": "Speaker setup",
     "labelY": 141.5,
     "x": 0.0,
@@ -3876,6 +4046,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/volume/maximum-volume",
     "label": "Maximum volume",
     "labelY": 257.0,
     "x": 0.0,
@@ -3915,6 +4086,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/volume/startup-volume",
     "label": "Startup volume",
     "labelY": 339.5,
     "x": 0.0,
@@ -3938,6 +4110,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/volume/volume-step",
     "label": "Volume step",
     "labelY": 412.5,
     "x": 0.0,
@@ -3964,6 +4137,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/normalize-loudness",
     "label": "Normalize loudness",
     "labelY": 516.5,
     "x": 0.0,
@@ -3982,6 +4156,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/target-level",
     "label": "Target level",
     "labelY": 561.5,
     "x": 0.0,
@@ -4000,6 +4175,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/night-mode",
     "label": "Night mode",
     "labelY": 606.5,
     "x": 0.0,
@@ -4018,6 +4194,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/replay-gain",
     "label": "Replay gain",
     "labelY": 650.5,
     "x": 0.0,
@@ -4036,6 +4213,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/replay-gain-preamp",
     "label": "Replay gain preamp",
     "labelY": 697.5,
     "x": 0.0,
@@ -4062,6 +4240,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/effects/equalizer",
     "label": "Equalizer",
     "labelY": 801.5,
     "x": 0.0,
@@ -4080,6 +4259,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/effects/equalizer-preset",
     "label": "Equalizer preset",
     "labelY": 846.5,
     "x": 0.0,
@@ -4109,6 +4289,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/two-pass",
     "label": "Two-pass",
     "labelY": 937.5,
     "x": 0.0,
@@ -4127,6 +4308,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/spatial-audio",
     "label": "Spatial audio",
     "labelY": 979.5,
     "x": 0.0,
@@ -4145,6 +4327,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/spatial-audio-mode",
     "label": "Spatial audio mode",
     "labelY": 1023.5,
     "x": 0.0,
@@ -4163,6 +4346,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/stereo-widening",
     "label": "Stereo widening",
     "labelY": 1067.5,
     "x": 0.0,
@@ -4181,6 +4365,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/compressor",
     "label": "Compressor",
     "labelY": 1109.5,
     "x": 0.0,
@@ -4199,6 +4384,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/pitch-shift",
     "label": "Pitch shift",
     "labelY": 1151.5,
     "x": 0.0,
@@ -4217,6 +4403,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/chorus-flanger",
     "label": "Chorus/flanger",
     "labelY": 1193.5,
     "x": 0.0,
@@ -4235,6 +4422,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/open-equalizer/karaoke",
     "label": "Karaoke",
     "labelY": 1235.5,
     "x": 0.0,
@@ -4261,6 +4449,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/tracks/preferred-audio-language",
     "label": "Preferred audio language",
     "labelY": 1338.5,
     "x": 0.0,
@@ -4279,6 +4468,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/tracks/audio-delay",
     "label": "Audio delay",
     "labelY": 1384.5,
     "x": 0.0,
@@ -4305,6 +4495,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/visualization/visualizer",
     "label": "Visualizer",
     "labelY": 1489.5,
     "x": 0.0,
@@ -4349,6 +4540,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/output/enable-audio",
     "label": "Enable audio",
     "labelY": 51.5,
     "x": 0.0,
@@ -4367,6 +4559,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/output/output-device",
     "label": "Output device",
     "labelY": 95.5,
     "x": 0.0,
@@ -4385,6 +4578,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/output/speaker-setup",
     "label": "Speaker setup",
     "labelY": 141.5,
     "x": 0.0,
@@ -4411,6 +4605,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/volume/maximum-volume",
     "label": "Maximum volume",
     "labelY": 257.0,
     "x": 0.0,
@@ -4450,6 +4645,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/volume/startup-volume",
     "label": "Startup volume",
     "labelY": 339.5,
     "x": 0.0,
@@ -4473,6 +4669,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/volume/volume-step",
     "label": "Volume step",
     "labelY": 412.5,
     "x": 0.0,
@@ -4499,6 +4696,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/normalize-loudness",
     "label": "Normalize loudness",
     "labelY": 516.5,
     "x": 0.0,
@@ -4517,6 +4715,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/target-level",
     "label": "Target level",
     "labelY": 561.5,
     "x": 0.0,
@@ -4535,6 +4734,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/night-mode",
     "label": "Night mode",
     "labelY": 606.5,
     "x": 0.0,
@@ -4553,6 +4753,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/replay-gain",
     "label": "Replay gain",
     "labelY": 650.5,
     "x": 0.0,
@@ -4571,6 +4772,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/loudness/replay-gain-preamp",
     "label": "Replay gain preamp",
     "labelY": 697.5,
     "x": 0.0,
@@ -4597,6 +4799,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/effects/equalizer",
     "label": "Equalizer",
     "labelY": 801.5,
     "x": 0.0,
@@ -4615,6 +4818,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/effects/equalizer-preset",
     "label": "Equalizer preset",
     "labelY": 846.5,
     "x": 0.0,
@@ -4644,6 +4848,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/preamp",
     "label": "Preamp",
     "labelY": 1291.0,
     "x": 0.0,
@@ -4661,6 +4866,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/two-pass",
     "label": "Two-pass",
     "labelY": 1390.5,
     "x": 0.0,
@@ -4679,6 +4885,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/spatial-audio",
     "label": "Spatial audio",
     "labelY": 1432.5,
     "x": 0.0,
@@ -4697,6 +4904,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/spatial-audio-mode",
     "label": "Spatial audio mode",
     "labelY": 1476.5,
     "x": 0.0,
@@ -4715,6 +4923,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/stereo-widening",
     "label": "Stereo widening",
     "labelY": 1520.5,
     "x": 0.0,
@@ -4733,6 +4942,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/compressor",
     "label": "Compressor",
     "labelY": 1562.5,
     "x": 0.0,
@@ -4751,6 +4961,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/pitch-shift",
     "label": "Pitch shift",
     "labelY": 1604.5,
     "x": 0.0,
@@ -4769,6 +4980,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/chorus-flanger",
     "label": "Chorus/flanger",
     "labelY": 1646.5,
     "x": 0.0,
@@ -4787,6 +4999,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/close-equalizer/karaoke",
     "label": "Karaoke",
     "labelY": 1688.5,
     "x": 0.0,
@@ -4813,6 +5026,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/tracks/preferred-audio-language",
     "label": "Preferred audio language",
     "labelY": 1791.5,
     "x": 0.0,
@@ -4831,6 +5045,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/tracks/audio-delay",
     "label": "Audio delay",
     "labelY": 1837.5,
     "x": 0.0,
@@ -4857,6 +5072,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/visualization/visualizer",
     "label": "Visualizer",
     "labelY": 1942.5,
     "x": 0.0,
@@ -4886,6 +5102,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/visualization/pass-compressed-audio-to-the-receiver",
     "label": "Pass compressed audio to the receiver",
     "labelY": 2064.5,
     "x": 0.0,
@@ -4904,6 +5121,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/visualization/detect-dolby-surround",
     "label": "Detect Dolby Surround",
     "labelY": 2108.5,
     "x": 0.0,
@@ -4922,6 +5140,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/visualization/resampling-quality",
     "label": "Resampling quality",
     "labelY": 2154.5,
     "x": 0.0,
@@ -4940,6 +5159,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/visualization/media-role",
     "label": "Media role",
     "labelY": 2200.5,
     "x": 0.0,
@@ -4958,6 +5178,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "audio/visualization/visualization-size",
     "label": "Visualization size",
     "labelY": 2246.5,
     "x": 0.0,
@@ -4991,6 +5212,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/tracks-languages/enable-subtitles",
     "label": "Enable subtitles",
     "labelY": 51.5,
     "x": 0.0,
@@ -5009,6 +5231,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/tracks-languages/preferred-language",
     "label": "Preferred language",
     "labelY": 95.5,
     "x": 0.0,
@@ -5027,6 +5250,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/tracks-languages/text-encoding",
     "label": "Text encoding",
     "labelY": 141.5,
     "x": 0.0,
@@ -5053,6 +5277,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/loading-subtitles/load-subtitle-files-automatically",
     "label": "Load subtitle files automatically",
     "labelY": 244.5,
     "x": 0.0,
@@ -5071,6 +5296,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/loading-subtitles/file-name-matching",
     "label": "File name matching",
     "labelY": 288.5,
     "x": 0.0,
@@ -5097,6 +5323,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/font",
     "label": "Font",
     "labelY": 394.5,
     "x": 0.0,
@@ -5115,6 +5342,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/size-values",
     "label": "Size values",
     "labelY": 442.5,
     "x": 0.0,
@@ -5137,6 +5365,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/font-size",
     "label": "Font size",
     "labelY": 489.5,
     "x": 0.0,
@@ -5154,6 +5383,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/bold",
     "label": "Bold",
     "labelY": 533.5,
     "x": 0.0,
@@ -5171,6 +5401,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/text-color",
     "label": "Text color",
     "labelY": 575.5,
     "x": 0.0,
@@ -5189,6 +5420,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/text-opacity",
     "label": "Text opacity",
     "labelY": 630.0,
     "x": 0.0,
@@ -5228,6 +5460,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/outline-thickness",
     "label": "Outline thickness",
     "labelY": 686.5,
     "x": 0.0,
@@ -5245,6 +5478,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/outline-color",
     "label": "Outline color",
     "labelY": 730.5,
     "x": 0.0,
@@ -5263,6 +5497,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/shadow",
     "label": "Shadow",
     "labelY": 772.5,
     "x": 0.0,
@@ -5280,6 +5515,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/shadow-color",
     "label": "Shadow color",
     "labelY": 814.5,
     "x": 0.0,
@@ -5298,6 +5534,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/shadow-distance",
     "label": "Shadow distance",
     "labelY": 858.5,
     "x": 0.0,
@@ -5315,6 +5552,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/background",
     "label": "Background",
     "labelY": 904.5,
     "x": 0.0,
@@ -5332,6 +5570,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/background-color",
     "label": "Background color",
     "labelY": 948.5,
     "x": 0.0,
@@ -5350,6 +5589,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/background-opacity",
     "label": "Background opacity",
     "labelY": 1003.0,
     "x": 0.0,
@@ -5389,6 +5629,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/vertical-position",
     "label": "Vertical position",
     "labelY": 1059.5,
     "x": 0.0,
@@ -5414,6 +5655,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/timing/subtitle-delay",
     "label": "Subtitle delay",
     "labelY": 1175.0,
     "x": 0.0,
@@ -5461,6 +5703,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-feedback-for-shortcuts",
     "label": "Show feedback for shortcuts",
     "labelY": 1288.5,
     "x": 0.0,
@@ -5479,6 +5722,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-feedback-for",
     "label": "Show feedback for",
     "labelY": 1343.0,
     "x": 0.0,
@@ -5512,6 +5756,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-filename-when-a-video-starts",
     "label": "Show filename when a video starts",
     "labelY": 1397.5,
     "x": 0.0,
@@ -5530,6 +5775,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-filename-for",
     "label": "Show filename for",
     "labelY": 1452.0,
     "x": 0.0,
@@ -5586,6 +5832,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/tracks-languages/enable-subtitles",
     "label": "Enable subtitles",
     "labelY": 51.5,
     "x": 0.0,
@@ -5604,6 +5851,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/tracks-languages/preferred-language",
     "label": "Preferred language",
     "labelY": 95.5,
     "x": 0.0,
@@ -5622,6 +5870,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/tracks-languages/text-encoding",
     "label": "Text encoding",
     "labelY": 141.5,
     "x": 0.0,
@@ -5648,6 +5897,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/loading-subtitles/load-subtitle-files-automatically",
     "label": "Load subtitle files automatically",
     "labelY": 244.5,
     "x": 0.0,
@@ -5666,6 +5916,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/loading-subtitles/file-name-matching",
     "label": "File name matching",
     "labelY": 288.5,
     "x": 0.0,
@@ -5692,6 +5943,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/font",
     "label": "Font",
     "labelY": 394.5,
     "x": 0.0,
@@ -5710,6 +5962,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/size-values",
     "label": "Size values",
     "labelY": 442.5,
     "x": 0.0,
@@ -5732,6 +5985,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/font-size",
     "label": "Font size",
     "labelY": 489.5,
     "x": 0.0,
@@ -5749,6 +6003,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/bold",
     "label": "Bold",
     "labelY": 533.5,
     "x": 0.0,
@@ -5766,6 +6021,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/text-color",
     "label": "Text color",
     "labelY": 575.5,
     "x": 0.0,
@@ -5784,6 +6040,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/text-opacity",
     "label": "Text opacity",
     "labelY": 630.0,
     "x": 0.0,
@@ -5823,6 +6080,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/outline-thickness",
     "label": "Outline thickness",
     "labelY": 686.5,
     "x": 0.0,
@@ -5840,6 +6098,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/outline-color",
     "label": "Outline color",
     "labelY": 730.5,
     "x": 0.0,
@@ -5858,6 +6117,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/shadow",
     "label": "Shadow",
     "labelY": 772.5,
     "x": 0.0,
@@ -5875,6 +6135,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/shadow-color",
     "label": "Shadow color",
     "labelY": 814.5,
     "x": 0.0,
@@ -5893,6 +6154,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/shadow-distance",
     "label": "Shadow distance",
     "labelY": 858.5,
     "x": 0.0,
@@ -5910,6 +6172,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/background",
     "label": "Background",
     "labelY": 904.5,
     "x": 0.0,
@@ -5927,6 +6190,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/background-color",
     "label": "Background color",
     "labelY": 948.5,
     "x": 0.0,
@@ -5945,6 +6209,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/background-opacity",
     "label": "Background opacity",
     "labelY": 1003.0,
     "x": 0.0,
@@ -5984,6 +6249,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/appearance/vertical-position",
     "label": "Vertical position",
     "labelY": 1059.5,
     "x": 0.0,
@@ -6009,6 +6275,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/timing/subtitle-delay",
     "label": "Subtitle delay",
     "labelY": 1175.0,
     "x": 0.0,
@@ -6056,6 +6323,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-feedback-for-shortcuts",
     "label": "Show feedback for shortcuts",
     "labelY": 1288.5,
     "x": 0.0,
@@ -6074,6 +6342,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-feedback-for",
     "label": "Show feedback for",
     "labelY": 1343.0,
     "x": 0.0,
@@ -6107,6 +6376,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-filename-when-a-video-starts",
     "label": "Show filename when a video starts",
     "labelY": 1397.5,
     "x": 0.0,
@@ -6125,6 +6395,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/show-filename-for",
     "label": "Show filename for",
     "labelY": 1452.0,
     "x": 0.0,
@@ -6166,6 +6437,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/load-subtitles-from-these-folders",
     "label": "Load subtitles from these folders",
     "labelY": 1587.5,
     "x": 0.0,
@@ -6184,6 +6456,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles",
     "label": "Ignore styling in ASS and SSA subtitles",
     "labelY": 1632.5,
     "x": 0.0,
@@ -6202,6 +6475,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/shadow-angle",
     "label": "Shadow angle",
     "labelY": 1677.5,
     "x": 0.0,
@@ -6220,6 +6494,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/text-direction",
     "label": "Text direction",
     "labelY": 1724.5,
     "x": 0.0,
@@ -6238,6 +6513,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/monospace-font",
     "label": "Monospace font",
     "labelY": 1771.5,
     "x": 0.0,
@@ -6256,6 +6532,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "subtitles/on-screen-messages/visualization-size",
     "label": "Visualization size",
     "labelY": 1818.5,
     "x": 0.0,
@@ -6289,6 +6566,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/keyboard-shortcuts/defaults",
     "label": "Defaults",
     "labelY": 51.5,
     "x": 0.0,
@@ -6306,6 +6584,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/keyboard-shortcuts/reset-all-shortcuts",
     "label": "Reset all shortcuts",
     "labelY": 93.5,
     "x": 0.0,
@@ -6331,6 +6610,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/skip-amounts/very-short-skip",
     "label": "Very short skip",
     "labelY": 197.5,
     "x": 0.0,
@@ -6348,6 +6628,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/skip-amounts/short-skip",
     "label": "Short skip",
     "labelY": 245.5,
     "x": 0.0,
@@ -6365,6 +6646,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/skip-amounts/medium-skip",
     "label": "Medium skip",
     "labelY": 293.5,
     "x": 0.0,
@@ -6382,6 +6664,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/skip-amounts/long-skip",
     "label": "Long skip",
     "labelY": 341.5,
     "x": 0.0,
@@ -6407,6 +6690,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/mouse/single-click-on-the-video",
     "label": "Single click on the video",
     "labelY": 447.5,
     "x": 0.0,
@@ -6424,6 +6708,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/mouse/double-click-on-the-video",
     "label": "Double click on the video",
     "labelY": 493.5,
     "x": 0.0,
@@ -6441,6 +6726,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/mouse/scroll-wheel",
     "label": "Scroll wheel",
     "labelY": 539.5,
     "x": 0.0,
@@ -6458,6 +6744,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/mouse/horizontal-scroll",
     "label": "Horizontal scroll",
     "labelY": 585.5,
     "x": 0.0,
@@ -6475,6 +6762,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/mouse/reverse-scroll-direction",
     "label": "Reverse scroll direction",
     "labelY": 629.5,
     "x": 0.0,
@@ -6500,6 +6788,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/remotes/web-remote-control",
     "label": "Web remote control",
     "labelY": 730.5,
     "x": 0.0,
@@ -6517,6 +6806,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/remotes/port",
     "label": "Port",
     "labelY": 775.5,
     "x": 0.0,
@@ -6534,6 +6824,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/remotes/scroll-wheel",
     "label": "Scroll wheel",
     "labelY": 822.5,
     "x": 0.0,
@@ -6551,6 +6842,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/remotes/horizontal-scroll",
     "label": "Horizontal scroll",
     "labelY": 868.5,
     "x": 0.0,
@@ -6568,6 +6860,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "controls/remotes/reverse-scroll-direction",
     "label": "Reverse scroll direction",
     "labelY": 912.5,
     "x": 0.0,
@@ -6608,6 +6901,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "library/opening-files/only-allow-one-vlc-window",
     "label": "Only allow one VLC window",
     "labelY": 51.5,
     "x": 0.0,
@@ -6626,6 +6920,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "library/opening-files/apply-to-files-opened-from-the-file-manager",
     "label": "Apply to files opened from the file manager",
     "labelY": 93.5,
     "x": 0.0,
@@ -6645,6 +6940,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "library/opening-files/add-to-the-playlist-instead-of-replacing-it",
     "label": "Add to the playlist instead of replacing it",
     "labelY": 135.5,
     "x": 0.0,
@@ -6664,6 +6960,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "library/opening-files/when-opening-a-folder",
     "label": "When opening a folder",
     "labelY": 179.5,
     "x": 0.0,
@@ -6682,6 +6979,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "library/opening-files/show-hidden-files",
     "label": "Show hidden files",
     "labelY": 223.5,
     "x": 0.0,
@@ -6708,6 +7006,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "library/metadata-artwork/fetch-titles-and-artwork",
     "label": "Fetch titles and artwork",
     "labelY": 326.5,
     "x": 0.0,
@@ -6726,6 +7025,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "library/metadata-artwork/use-the-media-library",
     "label": "Use the media library",
     "labelY": 370.5,
     "x": 0.0,
@@ -6767,6 +7067,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/buffering/buffering",
     "label": "Buffering",
     "labelY": 53.5,
     "x": 0.0,
@@ -6785,6 +7086,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/buffering/local-files",
     "label": "Local files",
     "labelY": 100.5,
     "x": 0.0,
@@ -6803,6 +7105,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/buffering/discs",
     "label": "Discs",
     "labelY": 148.5,
     "x": 0.0,
@@ -6821,6 +7124,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/buffering/network-streams",
     "label": "Network streams",
     "labelY": 196.5,
     "x": 0.0,
@@ -6839,6 +7143,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/buffering/live-capture",
     "label": "Live capture",
     "labelY": 244.5,
     "x": 0.0,
@@ -6865,6 +7170,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/proxy/http-proxy",
     "label": "HTTP proxy",
     "labelY": 351.5,
     "x": 0.0,
@@ -6883,6 +7189,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/proxy/http-proxy-password",
     "label": "HTTP proxy password",
     "labelY": 399.5,
     "x": 0.0,
@@ -6909,6 +7216,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/security/verify-certificates-against-the-system-trust-store",
     "label": "Verify certificates against the system trust store",
     "labelY": 503.5,
     "x": 0.0,
@@ -6927,6 +7235,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "network/security/cipher-preference",
     "label": "Cipher preference",
     "labelY": 547.5,
     "x": 0.0,
@@ -6968,6 +7277,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/decoding/hardware-accelerated-decoding",
     "label": "Hardware-accelerated decoding",
     "labelY": 53.5,
     "x": 0.0,
@@ -6986,6 +7296,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/decoding/video-post-processing",
     "label": "Video post-processing",
     "labelY": 99.5,
     "x": 0.0,
@@ -7004,6 +7315,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/decoding/skip-the-h-264-loop-filter",
     "label": "Skip the H.264 loop filter",
     "labelY": 145.5,
     "x": 0.0,
@@ -7022,6 +7334,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/decoding/decoding-threads",
     "label": "Decoding threads",
     "labelY": 192.5,
     "x": 0.0,
@@ -7048,6 +7361,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/smooth-playback/drop-frames-when-the-system-can-t-keep-up",
     "label": "Drop frames when the system can't keep up",
     "labelY": 296.5,
     "x": 0.0,
@@ -7065,6 +7379,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/smooth-playback/give-vlc-real-time-priority",
     "label": "Give VLC real-time priority",
     "labelY": 338.5,
     "x": 0.0,
@@ -7082,6 +7397,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/smooth-playback/process-priority",
     "label": "Process priority",
     "labelY": 383.5,
     "x": 0.0,
@@ -7100,6 +7416,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/smooth-playback/rescan-plugins",
     "label": "Rescan plugins",
     "labelY": 428.5,
     "x": 0.0,
@@ -7133,6 +7450,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/developer/encoder",
     "label": "Encoder",
     "labelY": 589.5,
     "x": 0.0,
@@ -7151,6 +7469,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/developer/decoder",
     "label": "Decoder",
     "labelY": 635.5,
     "x": 0.0,
@@ -7169,6 +7488,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/developer/clock-synchronisation",
     "label": "Clock synchronisation",
     "labelY": 681.5,
     "x": 0.0,
@@ -7187,6 +7507,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/developer/clock-jitter",
     "label": "Clock jitter",
     "labelY": 728.5,
     "x": 0.0,
@@ -7205,6 +7526,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "performance/developer/clock-reference-averaging",
     "label": "Clock reference averaging",
     "labelY": 776.5,
     "x": 0.0,
@@ -7238,6 +7560,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/recording/save-recordings-to",
     "label": "Save recordings to",
     "labelY": 54.5,
     "x": 0.0,
@@ -7257,6 +7580,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/recording/record-without-re-encoding-when-possible",
     "label": "Record without re-encoding when possible",
     "labelY": 99.5,
     "x": 0.0,
@@ -7282,6 +7606,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/casting/discover-cast-devices",
     "label": "Discover cast devices",
     "labelY": 200.5,
     "x": 0.0,
@@ -7299,6 +7624,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/casting/cast-quality",
     "label": "Cast quality",
     "labelY": 244.5,
     "x": 0.0,
@@ -7325,6 +7651,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/streaming/play-locally-while-streaming",
     "label": "Play locally while streaming",
     "labelY": 347.5,
     "x": 0.0,
@@ -7342,6 +7669,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/streaming/include-audio",
     "label": "Include audio",
     "labelY": 389.5,
     "x": 0.0,
@@ -7359,6 +7687,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/streaming/include-video",
     "label": "Include video",
     "labelY": 431.5,
     "x": 0.0,
@@ -7376,6 +7705,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/streaming/include-subtitles",
     "label": "include subtitles",
     "labelY": 473.5,
     "x": 0.0,
@@ -7393,6 +7723,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/streaming/encoding-preset",
     "label": "Encoding preset",
     "labelY": 517.5,
     "x": 0.0,
@@ -7411,6 +7742,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "recording/streaming/tuning",
     "label": "Tuning",
     "labelY": 563.5,
     "x": 0.0,
@@ -7452,6 +7784,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "extensions/add-ons/search",
     "label": "Search",
     "labelY": 248.5,
     "x": 0.0,
@@ -7474,6 +7807,7 @@ const frames = {
    },
    {
     "type": "row",
+    "key": "extensions/add-ons/load-add-ons-on-startup",
     "label": "Load add-ons on startup",
     "labelY": 298.5,
     "x": 0.0,

@@ -19,7 +19,29 @@ ApplicationWindow {
     color: scene ? "transparent" : Theme.bgA3
     title: PlayerBridge.title ? PlayerBridge.title + " - VLC" : "VLC"
 
-    Component.onCompleted: Theme.dark = !AppContext.lightTheme()
+    // A stored Settings value, or `fallback` if the row was never changed.
+    function setting(key, fallback) {
+        const stored = SettingsBridge.revision >= 0 ? SettingsBridge.value(key) : ""
+        return stored === "" ? fallback : JSON.parse(stored)
+    }
+
+    // General settings: Dark, Light or System, and the accent preset. Scenes keep Figma's look.
+    readonly property int themeChoice: scene ? 0 : setting("general/appearance/theme", 0)
+    Binding {
+        target: Theme
+        property: "dark"
+        value: !AppContext.lightTheme() && (window.themeChoice === 2 ? Qt.styleHints.colorScheme !== Qt.Light : window.themeChoice === 0)
+    }
+    Binding {
+        target: Theme
+        property: "accent"
+        value: window.scene ? 0 : window.setting("general/appearance/accent-color", 0)
+    }
+    Shortcut {
+        enabled: !window.scene
+        sequence: AppContext.shortcut("open_settings")
+        onActivated: settingsDialog.show()
+    }
 
     signal playRequested(var urls)
 
@@ -96,6 +118,31 @@ ApplicationWindow {
                     networkDialog.close()
                 }
                 Keys.onEscapePressed: networkDialog.close()
+            }
+        }
+    }
+
+    Window {
+        id: settingsDialog
+
+        width: 1048
+        height: 865
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        transientParent: window
+        color: "transparent"
+        title: qsTr("Settings")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: settingsDialog.visible
+            focus: true
+            sourceComponent: SettingsWindow {
+                focus: true
+                live: true
+                onMoveRequested: settingsDialog.startSystemMove()
+                onCloseRequested: settingsDialog.close()
+                Keys.onEscapePressed: settingsDialog.close()
             }
         }
     }

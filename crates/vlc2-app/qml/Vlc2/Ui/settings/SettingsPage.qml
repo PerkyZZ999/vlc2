@@ -10,6 +10,8 @@ Flickable {
     // Items of SettingsData.frames[…].
     property var items: []
     property bool advanced: false
+    // Stored value of a row, or undefined for Figma's.
+    property var valueOf: row => undefined
     readonly property var bar: items.find(item => item.type === "advanced")
     readonly property var shown: items.filter(item => root.advanced || !root.bar || item.y <= root.bar.y)
 
@@ -75,6 +77,7 @@ Flickable {
 
                 SettingRow {
                     row: slot.modelData
+                    value: root.valueOf(slot.modelData)
                     onChanged: value => root.changed(slot.modelData, value)
                 }
             }

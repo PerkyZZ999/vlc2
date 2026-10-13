@@ -1,5 +1,6 @@
 import QtQuick
 import Vlc2.Ui
+import vlc2_app
 import "SettingsData.js" as SettingsData
 
 // Figma "Settings - …" frames (e.g. 999:5047): a search box and the page
@@ -12,6 +13,8 @@ Item {
     // Figma frame whose rows fill the page; by default the fullest frame of the category.
     property string frame: fullest(category)
     property alias page: page
+    // Reads and writes the settings file; off, the controls show Figma's values.
+    property bool live: false
     readonly property var pageData: SettingsData.frames[frame]
 
     signal closeRequested()
@@ -160,5 +163,10 @@ Item {
         width: 784
         height: root.height - y
         items: root.pageData.items
+        valueOf: row => {
+            const stored = root.live && SettingsBridge.revision >= 0 ? SettingsBridge.value(row.key) : ""
+            return stored === "" ? undefined : JSON.parse(stored)
+        }
+        onChanged: (row, value) => root.live && SettingsBridge.setValue(row.key, JSON.stringify(value))
     }
 }

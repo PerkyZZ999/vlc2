@@ -201,3 +201,9 @@
 - Each frame shows only the top 795 px of its page; rows further down exist in the data (and render) but have no reference to compare with. Collapsed and expanded frames of a page mostly show the same visible part.
 - Nothing is wired: controls show Figma's mock values; the window cannot be opened from the app yet (W-062). No unit tests yet for this slice.
 - Incident: to clear a stuck run of these scenes I ran `pkill -x kwin_wayland`, which also killed the maintainer's desktop compositor. Stuck runs are now stopped by PID only; the per-scene timeout in `run.sh` is 20 s (was 60 s).
+
+## Slice S6, part 2: settings store, theme and accent (2026-10-13)
+- `cargo test --workspace`: 38 pass (new `row_values_keep_their_type`; removing `untagged` from `Value` fails it and `round_trip`); clippy clean. 34 visual cases pass.
+- Isolated kwin-mcp session (own HOME): Ctrl+P opened the window; choosing the blue accent recoloured the app at once (sidebar, switches, selected segment); a switch and "System" were set; `settings.toml` then held `general/appearance/accent-color = 5.0`, `general/appearance/theme = 2.0` and the switch as `true`.
+- Not covered: restarting and seeing the values come back; the Light choice (only System was clicked); sliders and fields in the live window; `SettingsBridge` has no unit test (its logic is the JSON-to-value mapping).
+- Derived, not designed: accent presets other than orange get their dim and dark companions by scaling (0.81 and 0.26, orange's own ratios); the logo follows the accent.

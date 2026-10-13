@@ -9,9 +9,19 @@ QtObject {
     id: theme
 
     property bool dark: true
+    // Index into `accents`, the presets of General settings (Figma 3046:9873).
+    property int accent: 0
+    readonly property var accents: ["#D37918", "#E15032", "#C49E23", "#19A234", "#18AAD3", "#185DD3", "#8E42FF", "#F052B3", "#AFAFAF"]
 
-    readonly property color accentMain: dark ? "#D37918" : "#E8851A"
-    readonly property color accentDim: "#AB6314"
+    // Figma defines the dim and dark companions for orange only; the other
+    // presets get theirs in the same proportions (W-006).
+    function shade(factor) {
+        const c = Qt.color(accents[accent])
+        return Qt.rgba(c.r * factor, c.g * factor, c.b * factor, 1)
+    }
+
+    readonly property color accentMain: accent > 0 ? accents[accent] : dark ? "#D37918" : "#E8851A"
+    readonly property color accentDim: accent > 0 ? shade(0.81) : "#AB6314"
     readonly property color accentLogo: dark ? "#D37918" : "#C2711A"
 
     readonly property color bgA1: "#222222"
@@ -19,7 +29,7 @@ QtObject {
     readonly property color bgA3Transparent: dark ? "#191919" : "#D5D5D5"
     readonly property color bgA4: "#191919"
     readonly property color bgA5: dark ? "#151515" : "#888888"
-    readonly property color bgAccentBright: dark ? "#371F06" : "#D8BA9A"
+    readonly property color bgAccentBright: accent > 0 && dark ? shade(0.26) : dark ? "#371F06" : "#D8BA9A"
     readonly property color bgB1Transparent: dark ? "#0E0E0E" : "#E7E7E7"
     readonly property color bgB2: dark ? "#090909" : "#DEDEDE"
 

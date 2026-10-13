@@ -9,12 +9,14 @@ crates/vlc2-app/qml/Vlc2/Ui/settings/SettingsData.js:
 
 `items` are the headings, rows and "Advanced Options" bars of a page, top to
 bottom, placed as in Figma relative to the page's top-left corner (240,70 in
-the frame). A row carries its label, whether it has an info icon, its opacity
+the frame). A row carries its key in the settings file
+(`category/section/label`), its label, whether it has an info icon, its opacity
 when Figma dims it, and its control: toggle, dropdown, segments, accents, field, file, button, slider,
 color, or `custom` for the few one-off widgets.
 """
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +45,10 @@ def fill(node: dict) -> dict | None:
     return next((p for p in node.get("fills", []) if p["type"] == "SOLID" and p.get("visible", True)), None)
 
 
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
 def find_named(node: dict, name: str) -> dict | None:
     if node["name"] == name:
         return node
@@ -59,8 +65,10 @@ def icon_name(component: dict) -> str:
 
 
 class Page:
-    def __init__(self, frame: dict, components: dict):
+    def __init__(self, frame: dict, components: dict, category: str):
         self.components = components
+        self.category = category
+        self.section = ""
         column = frame["children"][1]["children"][1]["children"][0]
         self.origin = column["absoluteBoundingBox"]
         self.items = []
@@ -78,6 +86,7 @@ class Page:
     def walk(self, node: dict, opacity: float = 1.0) -> None:
         opacity *= node.get("opacity", 1.0)
         if node["type"] == "TEXT":
+            self.section = node["characters"]
             self.items.append({"type": "heading", "text": node["characters"], **self.place(node)})
         elif self.is_row(node):
             self.row(node, opacity)
@@ -104,7 +113,12 @@ class Page:
             self.items.append({"type": "advanced", "expanded": "direction=down" in chevron, **self.place(node)})
             return
         info = next((c for c in head.get("children", []) if c["type"] == "INSTANCE"), None)
-        item = {"type": "row", "label": label["characters"], "labelY": self.place(label)["y"], **self.place(node)}
+        key = "/".join(slug(part) for part in (self.category, self.section, label["characters"]))
+        # Figma repeats a label here and there ("Last.fm username" twice): number the repeats.
+        repeats = sum(1 for item in self.items if item.get("key", "").split("#")[0] == key)
+        if repeats:
+            key += f"#{repeats + 1}"
+        item = {"type": "row", "key": key, "label": label["characters"], "labelY": self.place(label)["y"], **self.place(node)}
         if info:
             item["infoX"] = self.place(info)["x"]
         if opacity < 1:
@@ -183,7 +197,7 @@ def main() -> None:
             continue
         groups, category = sidebar(frame, components)
         title = texts(frame["children"][0]["children"][1])[0]["characters"]
-        page = Page(frame, components)
+        page = Page(frame, components, category)
         # A frame may show its page scrolled; items are stored unscrolled (the first heading sits at y 10).
         scroll = 10 - min(item["y"] for item in page.items)
         for item in page.items:
@@ -201,6 +215,10 @@ def main() -> None:
     )
     custom = sorted({i["control"]["name"] for f in frames.values() for i in f["items"] if i["type"] == "row" and i["control"]["type"] == "custom"})
     rows = sum(1 for f in frames.values() for i in f["items"] if i["type"] == "row")
+    for frame_id, frame in frames.items():
+        keys = [i["key"] for i in frame["items"] if i["type"] == "row"]
+        dupes = sorted({k for k in keys if keys.count(k) > 1})
+        assert not dupes, f"duplicate row keys in {frame_id}: {dupes}"
     print(f"{len(frames)} frames, {rows} rows, custom controls: {custom} -> {OUT.relative_to(ROOT)}")
 
 
