@@ -175,6 +175,7 @@ enum Command {
     TogglePause,
     SeekTo(f64),
     SeekBy(f64),
+    SetOption(String, String),
     SetVolume(f64),
     SetMuted(bool),
     SelectTrack(TrackKind, Option<i64>),
@@ -202,6 +203,8 @@ impl Player {
             init.set_property("terminal", "yes")?;
             init.set_property("idle", "yes")?;
             init.set_property("keep-open", "yes")?;
+            // Seeks are exact unless `set_option("hr-seek", "no")` asks for keyframes.
+            init.set_property("hr-seek", "yes")?;
             if let Some(ao) = &config.audio_output {
                 init.set_property("ao", ao.as_str())?;
             }
@@ -281,6 +284,12 @@ impl Player {
         self.send(Command::TogglePause);
     }
 
+    /// Sets an mpv option or property by name (`sub-delay`, `hue`, …), as a preference would.
+    /// mpv parses the text itself; a name or value it rejects is logged and ignored.
+    pub fn set_option(&self, name: &str, value: &str) {
+        self.send(Command::SetOption(name.to_owned(), value.to_owned()));
+    }
+
     /// Seeks to an absolute position in seconds.
     pub fn seek_to(&self, seconds: f64) {
         self.send(Command::SeekTo(seconds));
@@ -347,8 +356,9 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
             Command::Stop => mpv.command("stop", &[]),
             Command::SetPaused(paused) => mpv.set_property("pause", paused),
             Command::TogglePause => mpv.command("cycle", &["pause"]),
-            Command::SeekTo(seconds) => mpv.command("seek", &[&seconds.to_string(), "absolute+exact"]),
-            Command::SeekBy(seconds) => mpv.command("seek", &[&seconds.to_string(), "relative+exact"]),
+            Command::SeekTo(seconds) => mpv.command("seek", &[&seconds.to_string(), "absolute"]),
+            Command::SeekBy(seconds) => mpv.command("seek", &[&seconds.to_string(), "relative"]),
+            Command::SetOption(name, value) => mpv.set_property(&name, value),
             Command::SetVolume(percent) => mpv.set_property("volume", percent),
             Command::SetMuted(muted) => mpv.set_property("mute", muted),
             Command::SelectTrack(kind, id) => {
@@ -609,6 +619,24 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Paused(true)));
         player.set_volume(42.0);
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Volume(42.0)));
+    }
+
+    #[test]
+    fn options_reach_mpv_and_bad_ones_are_ignored() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=duration=5");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        // Rejected names and values must not stop later ones from arriving.
+        player.set_option("no-such-option", "1");
+        player.set_option("mute", "not a flag");
+        player.set_option("mute", "yes");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::Muted(true)));
+        player.set_option("volume", "37");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::Volume(37.0)));
     }
 
     #[test]

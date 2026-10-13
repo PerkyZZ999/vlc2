@@ -15,6 +15,8 @@ PlayerScreen {
     property var pending: AppContext.startMedia()
     // Another place to show the video in (the mini-player); null keeps it in this screen.
     property Item videoHost: null
+    // Percent per press of the volume shortcuts.
+    property real volumeStep: 5
 
     signal libraryRequested()
     signal networkStreamRequested()
@@ -111,7 +113,7 @@ PlayerScreen {
     Shortcut { enabled: view.visible; sequence: AppContext.shortcut("previous"); onActivated: PlayerBridge.previous() }
     Shortcut { enabled: view.visible; sequence: AppContext.shortcut("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
     Shortcut { enabled: view.visible; sequence: AppContext.shortcut("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + 5)) }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - 5)) }
+    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + view.volumeStep)) }
+    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - view.volumeStep)) }
     Shortcut { enabled: view.visible; sequence: AppContext.shortcut("mute"); onActivated: PlayerBridge.setMuted(!PlayerBridge.muted) }
 }

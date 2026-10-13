@@ -19,14 +19,10 @@ ApplicationWindow {
     color: scene ? "transparent" : Theme.bgA3
     title: PlayerBridge.title ? PlayerBridge.title + " - VLC" : "VLC"
 
-    // A stored Settings value, or `fallback` if the row was never changed.
-    function setting(key, fallback) {
-        const stored = SettingsBridge.revision >= 0 ? SettingsBridge.value(key) : ""
-        return stored === "" ? fallback : JSON.parse(stored)
-    }
+    SettingsEffects { id: effects }
 
     // General settings: Dark, Light or System, and the accent preset. Scenes keep Figma's look.
-    readonly property int themeChoice: scene ? 0 : setting("general/appearance/theme", 0)
+    readonly property int themeChoice: scene ? 0 : effects.stored("general/appearance/theme", 0)
     Binding {
         target: Theme
         property: "dark"
@@ -35,7 +31,7 @@ ApplicationWindow {
     Binding {
         target: Theme
         property: "accent"
-        value: window.scene ? 0 : window.setting("general/appearance/accent-color", 0)
+        value: window.scene ? 0 : effects.stored("general/appearance/accent-color", 0)
     }
     Shortcut {
         enabled: !window.scene
@@ -64,6 +60,25 @@ ApplicationWindow {
                 anchors.fill: parent
                 visible: window.view === "player"
                 videoHost: libraryView.miniPlayer.visible ? libraryView.miniPlayer.videoSlot : null
+                volumeStep: Math.max(1, Number(effects.stored("audio/volume/volume-step", 5)) || 5)
+                // The "Hide after" slider runs from 0 to 10 s.
+                hideDelay: Math.max(500, effects.stored("interface/playback-controls/hide-after", 0.3) * 10000)
+                onVideoReadyChanged: effects.apply()
+
+                // "Start videos in fullscreen": once per file.
+                Connections {
+                    target: PlayerBridge
+
+                    property string started
+
+                    function onMediaChanged() {
+                        if (PlayerBridge.path === started || PlayerBridge.music || PlayerBridge.idle)
+                            return
+                        started = PlayerBridge.path
+                        if (effects.stored("video/output/start-videos-in-fullscreen", false) && window.view === "player")
+                            window.showFullScreen()
+                    }
+                }
                 onLibraryRequested: window.view = "library"
                 onNetworkStreamRequested: networkDialog.show()
             }

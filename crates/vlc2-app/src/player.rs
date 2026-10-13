@@ -105,6 +105,14 @@ impl PlayerBridge {
         }
     }
 
+    /// Sets an mpv option by name; used to apply settings.
+    #[qslot]
+    fn set_option(&mut self, name: String, value: String) {
+        if let Some(p) = &self.player {
+            p.set_option(&name, &value);
+        }
+    }
+
     #[qslot]
     fn play_queued(&mut self, index: i32) {
         if let (Some(p), Ok(index)) = (&self.player, usize::try_from(index)) {

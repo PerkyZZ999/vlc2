@@ -1,0 +1,53 @@
+import QtQuick
+import vlc2_app
+
+// Makes stored settings act on playback: each key below maps its value to an
+// mpv option. Only rows the user changed are applied; untouched ones leave
+// mpv's own defaults alone. Sliders store 0..1 along their Figma scale.
+QtObject {
+    id: root
+
+    readonly property var mpvOptions: ({
+        "playback/seeking/seek-precisely": on => ["hr-seek", on ? "yes" : "no"],
+        "video/picture/hue": position => ["hue", root.centred(position, 100)],
+        "video/picture/brightness": position => ["brightness", root.centred(position, 100)],
+        "video/picture/contrast": position => ["contrast", root.centred(position, 100)],
+        "video/picture/saturation": position => ["saturation", root.centred(position, 100)],
+        "video/picture/gamma": position => ["gamma", root.centred(position, 100)],
+        "audio/volume/maximum-volume": position => ["volume-max", Math.round(100 + position * 200)],
+        "audio/loudness/normalize-loudness": on => ["af", on ? "loudnorm" : ""],
+        "audio/tracks/audio-delay": seconds => ["audio-delay", Number(seconds) || 0],
+        "subtitles/tracks-languages/enable-subtitles": on => ["sub-visibility", on ? "yes" : "no"],
+        "subtitles/loading-subtitles/load-subtitle-files-automatically": on => ["sub-auto", on ? "fuzzy" : "no"],
+        "subtitles/appearance/bold": on => ["sub-bold", on ? "yes" : "no"],
+        "subtitles/timing/subtitle-delay": position => ["sub-delay", root.centred(position, 5)],
+        "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles": on => ["sub-ass-override", on ? "strip" : "scale"],
+    })
+
+    // A slider position 0..1 as a value from -range to +range.
+    function centred(position, range) {
+        return Math.round((position * 2 - 1) * range * 100) / 100
+    }
+
+    // A stored value, or `fallback` if the row was never changed.
+    function stored(key, fallback) {
+        const text = SettingsBridge.revision >= 0 ? SettingsBridge.value(key) : ""
+        return text === "" ? fallback : JSON.parse(text)
+    }
+
+    // Sends every changed setting to mpv; call once the player exists and after each change.
+    function apply() {
+        for (const key in mpvOptions) {
+            const value = stored(key)
+            if (value === undefined)
+                continue
+            const [name, text] = mpvOptions[key](value)
+            PlayerBridge.setOption(name, String(text))
+        }
+    }
+
+    property Connections changes: Connections {
+        target: SettingsBridge
+        function onChanged() { root.apply() }
+    }
+}

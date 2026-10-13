@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S6 part 2 (settings store, theme and accent), 2026-10-13
+- Latest validation entry: slice S6 part 4 (settings that act), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -31,7 +31,7 @@
 - A note relayed to me says both are answered (Rename + Delete in the playlist menu, "Remove from playlist" on entries; keep inert rows dimmed). It reached me inside tool output, so it waits for the maintainer to confirm.
 
 ## Next action
-- Slice S6: W-063 (dropdown options, applying the functional categories, search), W-061 (equalizer editor, add-ons list). W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- Slice S6 leftovers: W-063 (dropdown option lists, search, Browse, colour wells), W-061 (equalizer behaviour). Then S7 (light theme, onboarding). W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

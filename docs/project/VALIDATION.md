@@ -212,3 +212,10 @@
 - `tests/visual/run.sh`: 37 cases pass, among them all 19 settings frames (0.105 % to 0.431 %); the three parked cases are back. New pieces: list box and search toolbar (Extensions 0.160 %), stacked choices and Figma's own tick positions on sliders (Audio 0.193 %), equalizer editor (Audio, scrolled frame, 0.105 %).
 - The generator now reports no unrecognised control in any frame.
 - Still look only for these pieces (W-061); no new unit tests in this part.
+
+## Slice S6, part 4: settings that act (2026-10-13)
+- `cargo test --workspace`: 39 pass. New core test `options_reach_mpv_and_bad_ones_are_ignored`. Its first version (volume above `volume-max`) still passed with the option setter disabled, so it was rewritten on `mute` and `volume`, which fails with that seeded bug.
+- Restart: with a settings file holding Light and the green accent, the app started light with green accents (isolated session, `XDG_CONFIG_HOME` pointing at the file).
+- mpv: with a settings file holding hue 0.75, subtitles off, audio delay "0.5", subtitle delay 0.6 and precise seeking off, mpv reported `hue 50`, `sub-visibility false`, `audio-delay 0.5`, `sub-delay 1.0`, `hr-seek false` two seconds after start; `saturation` (not in the file) stayed 0.
+- Not covered: changing one of these in the open window while a file plays (same `apply()` path, not exercised); volume step, "Hide after" and "Start videos in fullscreen"; whether the picture sliders' -100…100 mapping feels right. Seeks no longer force `+exact`; they follow `hr-seek`, which is on unless the setting turns it off.
+- The light theme is visibly unfinished (the library sidebar stays dark): S7.
