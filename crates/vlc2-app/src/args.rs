@@ -26,6 +26,10 @@ pub struct Args {
     #[arg(long, requires = "scene")]
     pub fixtures: Option<PathBuf>,
 
+    /// Add this folder to the library and index it. Repeatable.
+    #[arg(long, value_name = "DIR")]
+    pub add_folder: Vec<PathBuf>,
+
     /// Use the light theme (default: dark).
     #[arg(long)]
     pub light: bool,

@@ -95,7 +95,7 @@ Item {
     UiText {
         x: root.toolsRight - 433 - width
         y: 8.5
-        text: qsTr("%n items", "", root.itemCount)
+        text: root.itemCount === 1 ? qsTr("1 item") : qsTr("%1 items").arg(root.itemCount)
         color: Theme.fgA3
         font.pixelSize: 14
     }

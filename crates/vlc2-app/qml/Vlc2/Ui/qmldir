@@ -24,3 +24,5 @@ Sidebar 1.0 library/Sidebar.qml
 BrowserToolbar 1.0 library/BrowserToolbar.qml
 MediaCard 1.0 library/MediaCard.qml
 LibraryScreen 1.0 screens/LibraryScreen.qml
+PlayerView 1.0 views/PlayerView.qml
+LibraryView 1.0 views/LibraryView.qml

@@ -83,6 +83,14 @@ pub struct MediaItem {
 impl MediaItem {
     const COLUMNS: &str = "path, kind, position, duration, last_played";
 
+    /// Watched share, 0 to 1; 0 while the length is unknown.
+    pub fn progress(&self) -> f64 {
+        match self.duration {
+            Some(duration) if duration > 0.0 => (self.position / duration).clamp(0.0, 1.0),
+            _ => 0.0,
+        }
+    }
+
     fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
         let kind: String = row.get(1)?;
         Ok(Self {
@@ -245,6 +253,12 @@ impl Library {
         Ok(())
     }
 
+    /// Stores the length of `path` in seconds, once playback has reported it.
+    pub fn set_duration(&self, path: &str, duration: f64) -> Result<()> {
+        self.db.execute("UPDATE media SET duration = ?2 WHERE path = ?1", params![path, duration])?;
+        Ok(())
+    }
+
     pub fn position(&self, path: &str) -> Result<Option<f64>> {
         Ok(self.db.query_row("SELECT position FROM media WHERE path = ?1", [path], |r| r.get(0)).optional()?)
     }
@@ -363,6 +377,10 @@ mod tests {
         }
         lib.save_position("/v/a.mkv", 300.0, 60).unwrap();
         lib.save_position("/v/b.mkv", 0.0, 70).unwrap();
+        lib.set_duration("/v/a.mkv", 1200.0).unwrap();
+        let watching = lib.continue_watching(10).unwrap();
+        assert_eq!((watching[0].duration, watching[0].progress()), (Some(1200.0), 0.25));
+        assert_eq!(lib.listen_again(1).unwrap()[0].progress(), 0.0);
 
         let paths = |items: Vec<MediaItem>| items.into_iter().map(|m| m.path).collect::<Vec<_>>();
         assert_eq!(paths(lib.continue_watching(10).unwrap()), ["/v/a.mkv"]);

@@ -13,6 +13,13 @@ impl AppContext {
         args::get().media.clone()
     }
 
+    /// Folders given with `--add-folder`, as absolute paths.
+    #[qslot]
+    fn folders_to_add(&self) -> Vec<String> {
+        let folders = args::get().add_folder.iter();
+        folders.filter_map(|dir| std::fs::canonicalize(dir).ok()).map(|dir| dir.display().to_string()).collect()
+    }
+
     #[qslot]
     fn scene(&self) -> String {
         args::get().scene.clone().unwrap_or_default()

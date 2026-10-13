@@ -58,6 +58,7 @@ impl PlayerBridge {
     qproperty!("error", Member = error, Notify = media_changed);
     qproperty!("tracks", Member = tracks, Notify = tracks_changed);
     qproperty!("audioDevices", Member = audio_devices, Notify = tracks_changed);
+    qproperty!("path", Member = path, Notify = media_changed);
     qproperty!("music", Member = music, Notify = media_changed);
     qproperty!("artist", Member = artist, Notify = media_changed);
     qproperty!("waveform", Member = waveform, Notify = media_changed);

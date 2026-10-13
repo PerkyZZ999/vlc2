@@ -9,7 +9,7 @@ Rectangle {
     property alias topBar: topBar
     property alias sidebar: sidebar
     property alias toolbar: toolbar
-    // [{ title, thumbnail, progress }]
+    // [{ title, kind?, thumbnail?, progress }]
     property var items: []
 
     signal itemActivated(int index)
@@ -67,7 +67,8 @@ Rectangle {
             required property int index
 
             title: modelData.title
-            thumbnail: modelData.thumbnail
+            kind: modelData.kind ?? "video"
+            thumbnail: modelData.thumbnail ?? ""
             progress: modelData.progress
             onActivated: root.itemActivated(index)
         }

@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Dialogs
 import Vlc2.Ui
-import Vlc2.Video
 import vlc2_app
 
 ApplicationWindow {
@@ -22,90 +20,41 @@ ApplicationWindow {
 
     Component.onCompleted: Theme.dark = !AppContext.lightTheme()
 
+    signal playRequested(var urls)
+
+    // Shows the player and plays `urls` there.
+    function play(urls) {
+        view = "player"
+        playRequested(urls)
+    }
+
+    // "player" or "library"
+    property string view: AppContext.startMedia().length > 0 ? "player" : "library"
+
     Loader {
         anchors.fill: parent
         active: !window.scene
-        sourceComponent: PlayerScreen {
-            id: player
+        sourceComponent: Item {
+            PlayerView {
+                id: playerView
 
-            function toggleFullscreen() {
-                window.visibility === Window.FullScreen ? window.showNormal() : window.showFullScreen()
-            }
-
-            immersive: window.visibility === Window.FullScreen
-            music: PlayerBridge.music
-            caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
-            topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
-            topBar.fullscreen: window.visibility === Window.FullScreen
-            topBar.onMoveRequested: window.startSystemMove()
-            topBar.onMinimizeRequested: window.showMinimized()
-            topBar.onMaximizeRequested: window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
-            topBar.onFullscreenRequested: toggleFullscreen()
-            topBar.onCloseRequested: window.close()
-
-            controls.position: PlayerBridge.position
-            controls.duration: PlayerBridge.duration
-            controls.playing: !PlayerBridge.paused && !PlayerBridge.idle
-            controls.volume: PlayerBridge.volume
-            controls.muted: PlayerBridge.muted
-            controls.peaks: JSON.parse(PlayerBridge.waveform || "[]")
-            controls.onSkipRequested: seconds => PlayerBridge.seekBy(seconds)
-            controls.onPlayPauseRequested: PlayerBridge.togglePause()
-            controls.onPreviousRequested: PlayerBridge.previous()
-            controls.onNextRequested: PlayerBridge.next()
-            controls.onSeekRequested: seconds => PlayerBridge.seek(seconds)
-            controls.onVolumeRequested: percent => PlayerBridge.setVolume(percent)
-            controls.onMuteRequested: PlayerBridge.setMuted(!PlayerBridge.muted)
-
-            tracksPanel.tracks: JSON.parse(PlayerBridge.tracks || "[]")
-            tracksPanel.audioDevices: JSON.parse(PlayerBridge.audioDevices || "[]")
-            tracksPanel.onTrackSelected: (kind, id) => PlayerBridge.selectTrack(kind, id)
-            tracksPanel.onAudioDeviceSelected: name => PlayerBridge.setAudioDevice(name)
-            tracksPanel.onAddSubtitleRequested: subtitleDialog.open()
-
-            MpvVideoItem {
                 anchors.fill: parent
-                mpvHandle: PlayerBridge.handle()
-                onReady: AppContext.startMedia().forEach(url => PlayerBridge.enqueue(url))
-
-                TapHandler {
-                    gesturePolicy: TapHandler.ReleaseWithinBounds
-                    onTapped: player.panel !== "" ? player.panel = "" : PlayerBridge.togglePause()
-                    onDoubleTapped: player.toggleFullscreen()
-                }
+                visible: window.view === "player"
+                onLibraryRequested: window.view = "library"
+                onNetworkStreamRequested: networkDialog.show()
             }
 
-            DropArea {
+            LibraryView {
                 anchors.fill: parent
-                keys: ["text/uri-list"]
-                onDropped: drop => drop.urls.forEach((url, i) => i === 0 ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
+                visible: window.view === "library"
+                onPlayerRequested: window.view = "player"
+                onPlayRequested: paths => window.play(paths)
             }
 
-            Shortcut { sequence: AppContext.shortcut("open_network"); onActivated: networkDialog.show() }
-            Shortcut { sequence: AppContext.shortcut("toggle_fullscreen"); onActivated: player.toggleFullscreen() }
-            Shortcut {
-                sequence: AppContext.shortcut("exit_fullscreen")
-                enabled: player.immersive || player.panel !== ""
-                onActivated: player.panel !== "" ? player.panel = "" : window.showNormal()
+            Connections {
+                target: window
+                function onPlayRequested(urls) { playerView.play(urls) }
             }
-
-            FileDialog {
-                id: subtitleDialog
-
-                title: qsTr("Add subtitle file")
-                nameFilters: [qsTr("Subtitles (*.srt *.ass *.ssa *.vtt *.sub *.idx *.sup)"), qsTr("All files (*)")]
-                onAccepted: PlayerBridge.addSubtitle(selectedFile)
-            }
-            Shortcut { sequences: [AppContext.shortcut("show_time"), AppContext.shortcut("show_controls")]; onActivated: player.wake() }
-            Shortcut { sequence: AppContext.shortcut("play_pause"); onActivated: PlayerBridge.togglePause() }
-            Shortcut { sequence: AppContext.shortcut("stop"); onActivated: PlayerBridge.stop() }
-            Shortcut { sequence: AppContext.shortcut("next"); onActivated: PlayerBridge.next() }
-            Shortcut { sequence: AppContext.shortcut("previous"); onActivated: PlayerBridge.previous() }
-            Shortcut { sequence: AppContext.shortcut("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
-            Shortcut { sequence: AppContext.shortcut("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
-            Shortcut { sequence: AppContext.shortcut("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + 5)) }
-            Shortcut { sequence: AppContext.shortcut("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - 5)) }
-            Shortcut { sequence: AppContext.shortcut("mute"); onActivated: PlayerBridge.setMuted(!PlayerBridge.muted) }
         }
     }
 
@@ -133,7 +82,7 @@ ApplicationWindow {
                 onMoveRequested: networkDialog.startSystemMove()
                 onCloseRequested: networkDialog.close()
                 onAccepted: urls => {
-                    urls.forEach((url, i) => i === 0 ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
+                    window.play(urls)
                     networkDialog.close()
                 }
                 Keys.onEscapePressed: networkDialog.close()

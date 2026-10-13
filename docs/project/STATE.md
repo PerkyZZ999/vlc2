@@ -6,7 +6,7 @@
 - **Current phase:** 6 Implement, slice S4
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-10-12
+- **Last updated:** 2026-10-13
 
 ## Authority boundaries
 - Agent may decide: stack-local, reversible details consistent with the locks (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S4 part 1 (library index), 2026-10-12
+- Latest validation entry: slice S4 part 2 (library screen and navigation), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -26,7 +26,7 @@
 - None
 
 ## Next action
-- Slice S4: the index (W-040) is done in `vlc2-library`; next is W-041, the sidebar (848:1996) and library shell around the player, with a `LibraryBridge` that scans on a worker thread and records plays/resume positions. Leftovers of S2/S3 are W-027 and W-030.
+- Slice S4: W-044 thumbnails (mpv on a worker thread, cached), W-042 Home rows and the sidebar sections, then the rest of W-043 (list view, sort/view menus, context menus). Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

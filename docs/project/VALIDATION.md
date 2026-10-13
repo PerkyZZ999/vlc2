@@ -139,3 +139,14 @@
 - **Evidence:** `vlc2-library` tests on temporary folder trees: `scan_indexes_media_and_lists_folders`, `rescan_adds_new_files_and_drops_deleted_ones`, `search_matches_file_names_only`, `home_rows_follow_playback_history`, `media_kind_comes_from_the_extension`. Seeded bugs (deleted files not dropped; wrong order of frequent folders) each fail a test. `cargo test --workspace`: 28 pass; clippy clean.
 - **Waiver:** not wired into the app; schema v1 → v2 migration is exercised only through `reopening_keeps_schema_version`.
 - **Follow-up:** W-041…W-043.
+
+### 2026-10-13 — Slice S4, part 2: library screen and navigation (W-041, part of W-043)
+- **Phase:** 6 (slice S4)
+- **Result:** pass for what is built; S4 is not complete
+- **Evidence (private KWin sessions):**
+  - Visual: scene `Library` vs Figma 970:2703: 5747 of 1,174,821 unmasked px (0.489 %, limit 0.5 %); `LibraryPlain` vs 970:4028: 5937 px (0.460 %). Masked: the inside of each thumbnail (picture resampling; a 4 px rim, corners and progress bars are compared) and, in the first, the mini-player (S5). Both are close to the limit; the remaining differences are label text and the left end of the progress bars.
+  - Function (kwin-mcp, isolated home, `vlc2 --add-folder` on a folder with Shows/S01/{e1,e2}.mp4 and Music/song.mp3): the scan logs `added: 3`; the library opens on "Library" with the folder; double-clicks walk Library ▸ vlc2-lib ▸ Shows ▸ S01 with the breadcrumb and "2 items"; double-clicking e1.mp4 switches to the player and plays it with e2 queued (mpv `playlist-count=2`); the database row for e1 gets `play_count=1`, the position and the duration; the player's sidebar button returns to the library; typing "song" in Search lists song.mp3 from the whole library.
+  - Text placement: tried the unsnapped sub-pixel rule suggested by the library labels; every case got worse, so the snapping rule stays.
+  - `cargo test --workspace`: 28 pass; clippy clean; 10 visual cases pass.
+- **Waiver:** resume-on-reopen and the folder dialog were not exercised.
+- **Follow-up:** W-042 Home, rest of W-043, W-044 thumbnails.

@@ -5,9 +5,10 @@ S4 — Library: sidebar, Home, folder browser (next). S2 and S3 are complete exc
 
 ## Queue
 - [x] W-040 — `vlc2-library`: folder scanner (walkdir), schema v2, folder listing, search, Home queries, play counting. Still to do here: wire it to the app (scan on a worker thread, record plays and resume positions), durations/titles, live watching with `notify`, thumbnails
-- [ ] W-041 — Sidebar (`sidebar` 848:1996) and the library shell around the player (Player frames 970:2703 … 6261:15078)
+- [x] W-041 — Sidebar and library screen (970:2703, 970:4028) with `LibraryBridge`; the app starts in the library when no file is given, the player's sidebar button opens it, Esc returns to what is playing. Sidebar sections are not wired yet (all show the folder browser); the collapsed sidebar and the sidebar over the player are not built
 - [ ] W-042 — Home: Continue Watching, Listen Again, Frequently Visited Folders
-- [ ] W-043 — Folder browser: breadcrumb, grid/list, sort and view options, search, thumbnails, context menus
+- [ ] W-043 — Folder browser. Done: breadcrumb, back/forward, grid, search, item count, play a file with the rest of its folder queued, watch progress and resume, `--add-folder` / "Add item" folder dialog. Missing: list view, sort and view-option menus, context menus
+- [ ] W-044 — Thumbnails: generate with mpv on a worker thread, cache under XDG cache; folder cards (Figma has no folder card in the grid: a derived design, see STATES.md)
 
 ## Done in S2
 - [x] W-020 — (the nine Figma defaults plus seek/volume/mute; next/previous/next-program wait for W-026) Keyboard shortcuts from the `Keyboard Shortcuts` screen (2437:14832): shortcut map in `vlc2-settings`, bound in QML

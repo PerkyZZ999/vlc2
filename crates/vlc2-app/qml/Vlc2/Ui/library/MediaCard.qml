@@ -9,6 +9,8 @@ Item {
     id: root
 
     property string title
+    // "folder", "video" or "audio"
+    property string kind: "video"
     property url thumbnail
     // Watched share, 0..1; 0 = not started.
     property real progress: 0
@@ -94,6 +96,17 @@ Item {
         maskSource: mask
     }
 
+    // Until thumbnails exist (W-044), an icon tells folders, videos and music apart.
+    Icon {
+        x: (root.width - width) / 2
+        y: (root.width * 177.75 / 316 - height) / 2
+        width: 48
+        height: 48
+        visible: root.thumbnail.toString() === ""
+        name: root.kind === "folder" ? "folder" : root.kind === "audio" ? "songs" : "video"
+        color: Theme.fgA3
+    }
+
     UiText {
         y: 197.75
         width: Math.min(implicitWidth, root.width)
@@ -104,6 +117,7 @@ Item {
     }
 
     TapHandler { onDoubleTapped: root.activated() }
+    Keys.onReturnPressed: root.activated()
     Accessible.role: Accessible.ListItem
     Accessible.name: root.title
 }

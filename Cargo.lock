@@ -1400,6 +1400,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "vlc2-core",
+ "vlc2-library",
  "vlc2-settings",
  "vlc2-video",
 ]
