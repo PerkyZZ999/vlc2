@@ -194,4 +194,4 @@
 ## Slice S5, part 4: recent (2026-10-13)
 - `cargo test --workspace`: 37 pass (new `recent_lists_played_files_newest_first`); clippy clean; 18 visual cases pass.
 - Isolated kwin-mcp session with a video and a song on the command line (no library folder): after "next", the library's "Recent" section listed the song first and the video second; the mini-player showed the song's cover, title, folder and artist.
-- Not covered: thumbnails had not arrived within 2.5 s in that run (cards showed the kind icons); no seeded-bug run for the recent query.
+- Not covered: thumbnails had not arrived within 2.5 s in that run (cards showed the kind icons). Seeded bug (ascending order) fails the new test.
