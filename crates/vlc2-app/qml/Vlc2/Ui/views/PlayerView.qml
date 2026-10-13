@@ -21,6 +21,16 @@ PlayerScreen {
     signal libraryRequested()
     signal networkStreamRequested()
     signal menuRequested()
+    signal settingsRequested()
+    signal playlistsRequested()
+    signal openMediaRequested()
+
+    // Bars hidden in a window, as in fullscreen ("Hide UI").
+    property bool hideUi: false
+
+    function spelled(action) {
+        return Hotkeys.of(action).split("+").join(" + ")
+    }
 
     // Plays the first URL and queues the rest, as soon as the video item is ready.
     function play(urls) {
@@ -35,7 +45,8 @@ PlayerScreen {
         view.window.visibility === Window.FullScreen ? view.window.showNormal() : view.window.showFullScreen()
     }
 
-    immersive: view.window.visibility === Window.FullScreen
+    onContextMenuRequested: position => contextMenu.openAt(position)
+    immersive: view.window.visibility === Window.FullScreen || hideUi
     music: PlayerBridge.music
     caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
     topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
@@ -98,7 +109,42 @@ PlayerScreen {
     Shortcut {
         sequence: Hotkeys.of("exit_fullscreen")
         enabled: view.immersive || view.panel !== ""
-        onActivated: view.panel !== "" ? view.panel = "" : view.window.showNormal()
+        onActivated: {
+            if (view.panel !== "")
+                view.panel = ""
+            else if (view.hideUi)
+                view.hideUi = false
+            else
+                view.window.showNormal()
+        }
+    }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("hide_ui"); onActivated: view.hideUi = !view.hideUi }
+    Shortcut { sequence: Hotkeys.of("quit"); onActivated: Qt.quit() }
+
+    // Figma `right-click menu` 6065:13616; rows without an action wait for their feature.
+    OptionMenu {
+        id: contextMenu
+
+        readonly property var actions: [
+            { label: PlayerBridge.paused ? qsTr("Play") : qsTr("Pause"), icon: "playback-twotone", shortcut: view.spelled("play_pause"), run: () => PlayerBridge.togglePause() },
+            { label: qsTr("Stop"), icon: "stop-twotone", shortcut: view.spelled("stop"), run: () => PlayerBridge.stop() },
+            { label: qsTr("Previous Item"), icon: "previous-twotone", shortcut: view.spelled("previous"), run: () => PlayerBridge.previous() },
+            { label: qsTr("Next Item"), icon: "next-twotone", shortcut: view.spelled("next"), run: () => PlayerBridge.next() },
+            { label: qsTr("Record"), icon: "record-twotone", shortcut: "R" },
+            { label: view.hideUi ? qsTr("Show UI") : qsTr("Hide UI"), icon: "ui", shortcut: view.spelled("hide_ui"), spaceBefore: 1, run: () => view.hideUi = !view.hideUi },
+            { label: qsTr("Playback"), icon: "playback-selected-twotone", more: true, spaceBefore: 1 },
+            { label: qsTr("Video"), icon: "video-twotone", more: true, run: () => view.panel = "video" },
+            { label: qsTr("Audio"), icon: "audio-twotone", more: true, run: () => view.panel = "audio" },
+            { label: qsTr("Subtitle"), icon: "subtitles-twotone", more: true, run: () => view.panel = "subtitle" },
+            { label: qsTr("More Settings"), icon: "settings-twotone", more: true, spaceBefore: 1, run: () => view.settingsRequested() },
+            { label: qsTr("Playlist"), icon: "playlist-twotone", more: true, run: () => view.playlistsRequested() },
+            { label: qsTr("Open Media"), icon: "file-twotone", more: true, run: () => view.openMediaRequested() },
+            { label: qsTr("Quit VLC"), icon: "quit-twotone", shortcut: view.spelled("quit"), run: () => Qt.quit() },
+        ]
+
+        menuWidth: 292
+        options: actions.map(action => Object.assign({ enabled: !!action.run }, action))
+        onChosen: index => actions[index].run()
     }
 
     FileDialog {

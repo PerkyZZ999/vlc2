@@ -79,3 +79,4 @@ AppMenu      figma/app-menu.png     000000    1.0   0.005
 # AddSubtitles@folder figma/add-subtitles-folder.png 000000 1.0 0.005
 AddSubtitles@file figma/add-subtitles-file.png 000000 1.0 0.005
 AddSubtitles@online figma/add-subtitles-online.png 000000 1.0 0.005
+PlayerMenu   figma/player-menu.png  000000    1.0   0.005

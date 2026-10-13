@@ -242,3 +242,9 @@
 - Isolated kwin-mcp session on a folder with e1.mp4, e2.mp4, e1.srt, e1_Spanish.srt, e2.en.srt: the folder dialog paired e1.mp4 with e1.srt and e2.mp4 with e2.en.srt; Save stored both rows; the file dialog for e1.mp4 showed e1.srt ticked and e1_Spanish.srt; ticking it and saving stored both in order.
 - Playback, checked over mpv IPC: e1.mp4 then had e1.srt once and e1_Spanish.srt selected. A first version listed e1.srt twice (mpv had loaded it by itself); the player now selects an already loaded file instead of adding it again, and attachments are applied when the file has finished opening.
 - Not covered: Browse (folder dialog), Cancel, a folder with no matches, files with several candidates in folder mode (the first match is taken; no way to choose yet).
+
+## Slice S8, part 3: player right-click menu (2026-10-13)
+- `tests/visual/run.sh`: 53 cases pass. New: `PlayerMenu` vs 6065:13616, 0.233 %.
+- Isolated kwin-mcp session with a song: a right-click beside the cover art opened the menu ("Pause" while playing, the shortcut labels from the settings); "Hide UI" removed both bars and the cover re-centred; Esc brought the bars back.
+- Found on the way: handlers declared inside `PlayerView` land in the video area (the screen's default property), so the first version only reacted on the cover art; the right-click is now taken by the screen itself.
+- Not covered: the other rows of the menu, Ctrl+\ and Ctrl+Q as keys, the menu over a video.

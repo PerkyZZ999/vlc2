@@ -130,6 +130,12 @@ ApplicationWindow {
                     }
                 }
                 onLibraryRequested: window.view = "library"
+                onSettingsRequested: settingsDialog.show()
+                onOpenMediaRequested: openFiles.open()
+                onPlaylistsRequested: {
+                    libraryView.section = "playlists"
+                    window.view = "library"
+                }
                 onNetworkStreamRequested: networkDialog.show()
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
             }

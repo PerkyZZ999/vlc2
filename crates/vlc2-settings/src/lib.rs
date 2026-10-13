@@ -128,6 +128,8 @@ pub struct Shortcuts {
     pub open_settings: String,
     pub open_file: String,
     pub open_folder: String,
+    pub hide_ui: String,
+    pub quit: String,
 }
 
 impl Default for Shortcuts {
@@ -151,6 +153,8 @@ impl Default for Shortcuts {
             open_settings: "Ctrl+P".into(),
             open_file: "Ctrl+O".into(),
             open_folder: "Ctrl+F".into(),
+            hide_ui: "Ctrl+\\".into(),
+            quit: "Ctrl+Q".into(),
         }
     }
 }
@@ -176,6 +180,8 @@ impl Shortcuts {
         "open_settings",
         "open_file",
         "open_folder",
+        "hide_ui",
+        "quit",
     ];
 
     /// Key sequence for an action named like its field (`play_pause`).
@@ -199,6 +205,8 @@ impl Shortcuts {
             "open_settings" => &self.open_settings,
             "open_file" => &self.open_file,
             "open_folder" => &self.open_folder,
+            "hide_ui" => &self.hide_ui,
+            "quit" => &self.quit,
             _ => return None,
         })
     }
@@ -224,6 +232,8 @@ impl Shortcuts {
             "open_settings" => &mut self.open_settings,
             "open_file" => &mut self.open_file,
             "open_folder" => &mut self.open_folder,
+            "hide_ui" => &mut self.hide_ui,
+            "quit" => &mut self.quit,
             _ => return false,
         };
         *slot = keys.to_owned();
@@ -317,7 +327,7 @@ mod tests {
             assert!(shortcuts.set(action, "Ctrl+J"));
             assert_eq!(shortcuts.get(action), Some("Ctrl+J"));
         }
-        assert_eq!(Shortcuts::ACTIONS.len(), 18);
+        assert_eq!(Shortcuts::ACTIONS.len(), 20);
         assert!(!shortcuts.set("no_such_action", "A"));
         assert_eq!(shortcuts.get("no_such_action"), None);
     }

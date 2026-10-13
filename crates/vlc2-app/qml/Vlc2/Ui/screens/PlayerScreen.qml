@@ -26,6 +26,9 @@ Item {
     property string panel
     readonly property bool barsVisible: !immersive || barsShown
 
+    // A right-click anywhere on the screen, also beside the cover art of a song.
+    signal contextMenuRequested(point position)
+
     // Shows the floating bars and restarts the hide countdown.
     function wake() {
         barsShown = true
@@ -42,6 +45,11 @@ Item {
         interval: root.hideDelay
         running: root.immersive && root.barsShown && root.panel === "" && !topHover.hovered && !controlsHover.hovered
         onTriggered: root.barsShown = false
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: point => root.contextMenuRequested(point.position)
     }
 
     HoverHandler {
