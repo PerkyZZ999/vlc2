@@ -22,6 +22,10 @@ pub struct Args {
     #[arg(long, default_value = "000000")]
     pub scene_background: String,
 
+    /// Directory with fixture files for `--scene` (see `tests/visual/fixtures`).
+    #[arg(long, requires = "scene")]
+    pub fixtures: Option<PathBuf>,
+
     /// Use the light theme (default: dark).
     #[arg(long)]
     pub light: bool,

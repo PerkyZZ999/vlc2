@@ -1,0 +1,101 @@
+import QtQuick
+import QtQuick.Shapes
+import Vlc2.Ui
+
+// Figma component "volume" (244:184): a wedge that fills up to 200 %.
+// The outlines and the fill width of each variant (`stops`) are Figma's.
+Item {
+    id: root
+
+    property real volume: 100
+    // [percent, fill width in px]
+    readonly property var stops: [[0, 1], [10, 7], [20, 14], [30, 20], [40, 26], [50, 33], [60, 41], [70, 48], [80, 53], [90, 58], [100, 63], [150, 75], [200, 88]]
+    readonly property real fillWidth: interpolate(Math.max(0, Math.min(200, volume)), 0, 1)
+
+    // Piecewise-linear lookup in `stops` from column `from` to column `to`.
+    function interpolate(value, from, to) {
+        const i = Math.max(1, stops.findIndex(stop => stop[from] >= value))
+        const a = stops[i - 1], b = stops[i]
+        return a[to] + (value - a[from]) / (b[from] - a[from]) * (b[to] - a[to])
+    }
+
+    signal volumeRequested(real percent)
+
+    implicitWidth: 88
+    implicitHeight: 28
+
+    // Drawn at 4x and box-filtered down for Figma's edge coverage (see Icon).
+    // The wedge overhangs the 88x28 box by 1 px on three sides.
+    Item {
+        y: -1
+        width: 92
+        height: 32
+
+        layer.enabled: true
+        layer.smooth: true
+        layer.mipmap: true
+        layer.textureSize: Qt.size(width * 4, height * 4)
+
+        Shape {
+            y: 1
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+                strokeWidth: -1
+                fillColor: Theme.bgB2
+
+                PathSvg { path: "M3.59756 19.3638C1.55468 19.1572 0 17.4374 0 15.3841L0 12.6159C0 10.5626 1.55467 8.84279 3.59756 8.6362L85.6982 0.333893C87.4654 0.155189 89 1.54247 89 3.31867L89 24.6813C89 26.4575 87.4654 27.8448 85.6982 27.6661L3.59756 19.3638Z" }
+            }
+        }
+
+        Item {
+            width: root.fillWidth
+            height: 30
+            clip: true
+
+            Shape {
+                x: 1.5
+                y: 2.5
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    id: level
+
+                    readonly property string outline: "M1.79183 16.1875C0.773415 16.0809 0 15.2223 0 14.1984L0 10.8016C0 9.77762 0.773416 8.91904 1.79183 8.81246L83.7918 0.231086C84.9723 0.107549 86 1.03331 86 2.22022L86 22.7798C86 23.9667 84.9723 24.8924 83.7918 24.7689L1.79183 16.1875Z"
+
+                    strokeWidth: -1
+                    fillGradient: LinearGradient {
+                        x1: -2.5
+                        y1: 12.5
+                        x2: 87.5
+                        y2: 12.5
+
+                        GradientStop { position: 0; color: Theme.volumeLow }
+                        GradientStop { position: 0.5788; color: Theme.volumeMid }
+                        GradientStop { position: 0.7924; color: Theme.volumeHigh }
+                        GradientStop { position: 1; color: Theme.volumeOver }
+                    }
+
+                    PathSvg { path: level.outline }
+                }
+
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: Theme.volumeShade
+
+                    PathSvg { path: level.outline }
+                }
+            }
+        }
+    }
+
+    MouseArea {
+        function request(x) {
+            root.volumeRequested(root.interpolate(Math.max(1, Math.min(root.width, x)), 1, 0))
+        }
+
+        anchors.fill: parent
+        onPressed: mouse => request(mouse.x)
+        onPositionChanged: mouse => request(mouse.x)
+    }
+}

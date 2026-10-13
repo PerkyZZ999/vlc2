@@ -4,3 +4,5 @@
 # Toggle refs are crops of the 536:1014 component-set render (canvas #292929).
 ToggleOn     figma/toggle-on.png    292929    1.0   0.01
 ToggleOff    figma/toggle-off.png   292929    1.0   0.01
+# Player 247:445: whole frame; the Figma picture stands in for the video.
+Player       figma/player.png       000000    1.0   0.005

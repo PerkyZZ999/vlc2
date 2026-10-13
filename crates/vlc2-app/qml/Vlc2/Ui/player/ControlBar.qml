@@ -1,0 +1,112 @@
+import QtQuick
+import Vlc2.Ui
+
+// Bottom bar of the Figma "Player" screens ("Controls" 491:1780).
+Rectangle {
+    id: root
+
+    property real position: 0
+    property real duration: 0
+    property bool playing: false
+    property real volume: 100
+    property bool muted: false
+    property alias seekBar: seekBar
+
+    signal previousRequested()
+    signal nextRequested()
+    signal playPauseRequested()
+    signal seekRequested(real seconds)
+    signal volumeRequested(real percent)
+    signal muteRequested()
+    signal audioRequested()
+    signal subtitlesRequested()
+    signal settingsRequested()
+    signal playlistRequested()
+
+    implicitWidth: 1920
+    implicitHeight: 54
+    color: Theme.bgA3
+
+    IconButton {
+        x: 20
+        y: 13
+        height: 28
+        iconName: "previous"
+        Accessible.name: qsTr("Previous")
+        onClicked: root.previousRequested()
+    }
+
+    PlayButton {
+        x: 58
+        y: 13
+        playing: root.playing
+        Accessible.name: root.playing ? qsTr("Pause") : qsTr("Play")
+        onClicked: root.playPauseRequested()
+    }
+
+    IconButton {
+        x: 120
+        y: 13
+        height: 28
+        iconName: "next"
+        Accessible.name: qsTr("Next")
+        onClicked: root.nextRequested()
+    }
+
+    TimeLabel {
+        x: 170
+        y: 13
+        seconds: root.position
+    }
+
+    SeekBar {
+        id: seekBar
+
+        x: 254
+        y: 13
+        width: root.width - 254 - 428
+        value: root.duration > 0 ? root.position / root.duration : 0
+        onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
+    }
+
+    TimeLabel {
+        x: root.width - 420
+        y: 13
+        textY: 5
+        seconds: root.duration
+    }
+
+    IconButton {
+        x: root.width - 327
+        y: 11
+        iconName: root.muted || root.volume <= 0 ? "close-none" : root.volume < 25 ? "close-low" : root.volume < 50 ? "close-medium" : "volume-high"
+        Accessible.name: root.muted ? qsTr("Unmute") : qsTr("Mute")
+        onClicked: root.muteRequested()
+    }
+
+    VolumeMeter {
+        x: root.width - 292
+        y: 13
+        volume: root.muted ? 0 : root.volume
+        onVolumeRequested: percent => root.volumeRequested(percent)
+    }
+
+    Repeater {
+        model: [
+            { right: 184, icon: "audio", name: qsTr("Audio"), action: () => root.audioRequested() },
+            { right: 142, icon: "subtitles", name: qsTr("Subtitles"), action: () => root.subtitlesRequested() },
+            { right: 100, icon: "playback-settings", name: qsTr("Playback settings"), action: () => root.settingsRequested() },
+            { right: 50, icon: "lists", name: qsTr("Playlist"), action: () => root.playlistRequested() },
+        ]
+
+        IconButton {
+            required property var modelData
+
+            x: root.width - modelData.right
+            y: 11
+            iconName: modelData.icon
+            Accessible.name: modelData.name
+            onClicked: modelData.action()
+        }
+    }
+}

@@ -33,6 +33,13 @@ QtObject {
     readonly property color fgA4: "#404040"
     readonly property color fgB1: "#161616"
 
+    // Volume meter gradient (component "volume" 244:184), under a 20 % black shade.
+    readonly property color volumeLow: "#95D318"
+    readonly property color volumeMid: "#B2A918"
+    readonly property color volumeHigh: "#D37918"
+    readonly property color volumeOver: "#FF3737"
+    readonly property color volumeShade: "#33000000"
+
     // Effects "bg blur" / "bg blur + shadow".
     readonly property int blurRadius: 50
     readonly property color shadowColor: "#75000000"

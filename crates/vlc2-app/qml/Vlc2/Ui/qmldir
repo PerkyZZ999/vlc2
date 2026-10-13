@@ -3,4 +3,13 @@ singleton Theme 1.0 Theme.qml
 Main 1.0 Main.qml
 RoundRect 1.0 primitives/RoundRect.qml
 UiText 1.0 primitives/UiText.qml
+Icon 1.0 primitives/Icon.qml
 Toggle 1.0 controls/Toggle.qml
+IconButton 1.0 controls/IconButton.qml
+PlayButton 1.0 player/PlayButton.qml
+TimeLabel 1.0 player/TimeLabel.qml
+SeekBar 1.0 player/SeekBar.qml
+VolumeMeter 1.0 player/VolumeMeter.qml
+TopBar 1.0 player/TopBar.qml
+ControlBar 1.0 player/ControlBar.qml
+PlayerScreen 1.0 screens/PlayerScreen.qml

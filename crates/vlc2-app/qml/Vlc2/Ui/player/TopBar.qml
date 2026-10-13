@@ -1,0 +1,116 @@
+import QtQuick
+import Vlc2.Ui
+
+// Title bar of the Figma "Player" screens ("topbar" 247:447): logo, menu,
+// sidebar toggle, breadcrumb, centred title and the window buttons.
+Rectangle {
+    id: root
+
+    property string title
+    property string location
+    property bool fullscreen: false
+
+    signal menuRequested()
+    signal sidebarRequested()
+    signal locationRequested()
+    signal minimizeRequested()
+    signal maximizeRequested()
+    signal fullscreenRequested()
+    signal closeRequested()
+    signal moveRequested()
+
+    implicitWidth: 1920
+    implicitHeight: 40
+    color: Theme.bgA3
+
+    DragHandler {
+        target: null
+        onActiveChanged: if (active) root.moveRequested()
+    }
+    TapHandler { onDoubleTapped: root.maximizeRequested() }
+
+    Icon { x: 13; y: 8; name: "vlc" }
+
+    IconButton {
+        x: 51
+        y: 6
+        width: 28
+        height: 28
+        radius: 6
+        iconName: "more"
+        Accessible.name: qsTr("Menu")
+        onClicked: root.menuRequested()
+    }
+
+    IconButton {
+        x: 89
+        y: 6
+        width: 28
+        height: 28
+        radius: 6
+        iconName: "sidebar-left"
+        Accessible.name: qsTr("Toggle sidebar")
+        onClicked: root.sidebarRequested()
+    }
+
+    Icon { x: 117; y: 8; name: "divider" }
+
+    IconButton {
+        id: locationButton
+
+        x: 141
+        y: 6
+        width: 28 + 4 + locationText.width + 4
+        height: 28
+        radius: 6
+        iconName: "folder"
+        visible: root.location !== ""
+        Accessible.name: root.location
+        onClicked: root.locationRequested()
+
+        contentItem: Item {
+            Icon { x: 2; y: 2; name: "folder" }
+            UiText {
+                id: locationText
+
+                x: 32
+                y: 5.5
+                text: root.location
+                color: Theme.fgA2
+                font.pixelSize: 14
+            }
+        }
+    }
+
+    UiText {
+        x: (root.width - width) / 2
+        y: 11.5
+        text: root.title
+        color: Theme.fgA2
+        font.pixelSize: 14
+    }
+
+    Row {
+        x: root.width - width - 6
+        y: 8
+
+        Repeater {
+            model: [
+                { icon: "minimize", name: qsTr("Minimize"), action: () => root.minimizeRequested() },
+                { icon: "maximize", name: qsTr("Maximize"), action: () => root.maximizeRequested() },
+                { icon: root.fullscreen ? "fullscreen-active" : "fullscreen", name: qsTr("Fullscreen"), action: () => root.fullscreenRequested() },
+                { icon: "close", name: qsTr("Close"), action: () => root.closeRequested() },
+            ]
+
+            IconButton {
+                required property var modelData
+
+                width: 36
+                height: 24
+                iconName: modelData.icon
+                Accessible.name: modelData.name
+                onClicked: modelData.action()
+            }
+        }
+    }
+}

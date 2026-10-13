@@ -28,6 +28,13 @@ impl AppContext {
         args::get().screenshot.as_ref().map(|p| p.display().to_string()).unwrap_or_default()
     }
 
+    /// URL of a file in the `--fixtures` directory.
+    #[qslot]
+    fn fixture(&self, name: String) -> String {
+        let dir = args::get().fixtures.as_deref().and_then(|dir| std::fs::canonicalize(dir).ok()).unwrap_or_default();
+        format!("file://{}", dir.join(name).display())
+    }
+
     #[qslot]
     fn light_theme(&self) -> bool {
         args::get().light
