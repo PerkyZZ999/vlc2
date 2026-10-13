@@ -258,4 +258,5 @@
 ## Settings dropdowns (2026-10-13)
 - 54 visual cases and 43 unit tests pass, clippy clean; the closed dropdowns are unchanged (`Settings@999:5047` 0.168 %).
 - Isolated kwin-mcp session: Settings, Audio, "Replay gain" opened a list (Off ticked, Track, Album); choosing Track closed it, the row showed Track and mpv reported `replaygain = track`.
-- Not covered: the other five mapped dropdowns were not exercised live; the open list has no Figma reference (Figma draws dropdowns closed), so its look follows the app's other menus; no keyboard navigation in the list.
+- Headless start with a seeded `settings.toml` (Repeat All, Deinterlacing On, Aspect ratio 4:3, Format JPEG, Replay gain Album): mpv reported `loop-file = no`, `loop-playlist = inf`, `deinterlace = yes`, `video-aspect-override = 1.333`, `screenshot-format = jpg`, `replaygain = album`.
+- Not covered: only the replay gain list was clicked; the open list has no Figma reference (Figma draws dropdowns closed), so its look follows the app's other menus; no keyboard navigation in the list.
