@@ -7,12 +7,13 @@ crates/vlc2-app/qml/Vlc2/Ui/settings/SettingsData.js:
   groups  the sidebar: [{ label, categories: [{ label, icon }] }]
   frames  one entry per Figma frame id: { category, title, scroll, items }
 
-`items` are the headings, rows and "Advanced Options" bars of a page, top to
+`items` are the headings, rows, list boxes, toolbars (a search box with
+buttons) and "Advanced Options" bars of a page, top to
 bottom, placed as in Figma relative to the page's top-left corner (240,70 in
 the frame). A row carries its key in the settings file
 (`category/section/label`), its label, whether it has an info icon, its opacity
-when Figma dims it, and its control: toggle, dropdown, segments, accents, field, file, button, slider,
-color, or `custom` for the few one-off widgets.
+when Figma dims it, and its control: toggle, dropdown, segments, choices, accents, field, file, button,
+slider, color, or `custom` for the few one-off widgets.
 """
 
 import json
@@ -88,6 +89,8 @@ class Page:
         if node["type"] == "TEXT":
             self.section = node["characters"]
             self.items.append({"type": "heading", "text": node["characters"], **self.place(node)})
+        elif node["name"] == "Frame 86" and abs(node["absoluteBoundingBox"]["width"] - ROW_WIDTH) < 1:
+            self.items.append({"type": "list", **self.place(node)})
         elif self.is_row(node):
             self.row(node, opacity)
         else:
@@ -112,6 +115,12 @@ class Page:
             chevron = self.components[controls[0]["componentId"]]["name"]
             self.items.append({"type": "advanced", "expanded": "direction=down" in chevron, **self.place(node)})
             return
+        if head["name"] == "Frame 86":
+            # A search box with buttons beside it instead of a labelled control.
+            buttons = [{"text": texts(b)[0]["characters"], **self.place(b)} for b in controls[0]["children"]]
+            field = {"placeholder": label["characters"], **self.place(head)}
+            self.items.append({"type": "toolbar", "field": field, "buttons": buttons, **self.place(node)})
+            return
         info = next((c for c in head.get("children", []) if c["type"] == "INSTANCE"), None)
         key = "/".join(slug(part) for part in (self.category, self.section, label["characters"]))
         # Figma repeats a label here and there ("Last.fm username" twice): number the repeats.
@@ -135,8 +144,19 @@ class Page:
             return {"type": "custom", "name": "eq-bands", **at}
         if name == "Toggle":
             return {"type": "toggle", "on": node["componentId"] == TOGGLE_ON, **at}
-        if name == "Dropdown":
+        if name == "Dropdown" or find_named(node, "option"):
             return {"type": "dropdown", "value": words[0] if words else "", **at}
+        if name == "Values" and node.get("layoutMode") == "VERTICAL":
+            # Stacked choices; one may end in a small field ("Always starts at: 200%").
+            options = []
+            for child in node["children"]:
+                field = find_named(child, "Frame 265")
+                option = {"text": texts(child)[0]["characters"], "y": self.place(child)["y"] - at["y"], "h": self.place(child)["h"]}
+                if field:
+                    option["field"] = {"text": texts(field)[0]["characters"], "x": self.place(field)["x"] - at["x"], "w": self.place(field)["w"]}
+                options.append(option)
+            selected = [i for i, c in enumerate(node["children"]) if rgb(fill(c)) == SELECTED]
+            return {"type": "choices", "options": options, "selected": selected[0] if selected else -1, **at}
         if name == "Values" and kind == "INSTANCE":
             selected = [i for i, c in enumerate(node["children"]) if rgb(fill(c)) == SELECTED]
             return {"type": "segments", "options": words, "selected": selected[0] if selected else -1, **at}
@@ -162,6 +182,11 @@ class Page:
                 "type": "slider",
                 "value": round((thumb_box["x"] - box["x"]) / (box["width"] - thumb_box["width"]), 4),
                 "trackY": self.place(track)["y"] - at["y"],
+                "ticks": [
+                    round(tick["absoluteBoundingBox"]["x"] - box["x"], 3)
+                    for tick in find_named(track, "degrees")["children"]
+                    if tick.get("opacity", 1) > 0
+                ],
                 "labelY": self.place(texts(node)[0])["y"] - at["y"] if labels else 0,
                 "labels": labels,
                 **at,

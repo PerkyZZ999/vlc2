@@ -42,7 +42,7 @@ Item {
         width: root.control.w
         height: root.control.h
         sourceComponent: ({
-            toggle: toggle, dropdown: dropdown, segments: segments, accents: accents, field: field,
+            toggle: toggle, dropdown: dropdown, segments: segments, choices: choices, accents: accents, field: field,
             file: file, button: button, slider: slider, color: colorWell,
         })[root.control.type] ?? null
     }
@@ -151,6 +151,57 @@ Item {
     }
 
     Component {
+        id: choices
+
+        Well {
+            Repeater {
+                model: root.control.options
+
+                Chip {
+                    id: choice
+
+                    required property var modelData
+                    required property int index
+                    readonly property bool current: index === root.current(root.control.selected)
+
+                    x: 2
+                    y: modelData.y
+                    width: parent.width - 4
+                    height: modelData.h
+                    color: current ? Theme.bgAccentBright : Theme.bgA4
+
+                    UiText {
+                        x: 12
+                        y: 9.5
+                        text: choice.modelData.text
+                        color: choice.current ? Theme.accentMain : Theme.fgA3
+                        font.pixelSize: 14
+                    }
+                    RoundRect {
+                        x: (choice.modelData.field?.x ?? 0) - 2
+                        y: 2
+                        width: choice.modelData.field?.w ?? 0
+                        height: parent.height - 4
+                        radius: 2
+                        color: Theme.bgB2
+                        visible: !!choice.modelData.field
+
+                        UiText {
+                            x: 12
+                            y: 7.5
+                            text: choice.modelData.field?.text ?? ""
+                            color: Theme.fgA2
+                            opacity: choice.current ? 1 : 0.4
+                            font.pixelSize: 14
+                        }
+                    }
+                    TapHandler { onTapped: root.changed(choice.index) }
+                }
+            }
+        }
+    }
+
+    Component {
         id: accents
 
         Well {
@@ -250,12 +301,12 @@ Item {
                     color: Theme.bgAccentBright
                 }
                 Repeater {
-                    model: 19
+                    model: root.control.ticks
 
                     Rectangle {
-                        required property int index
+                        required property real modelData
 
-                        x: 1.951 + (index + 1) * 15.8049 - 1
+                        x: modelData - 1
                         y: 5
                         width: 2
                         height: 6

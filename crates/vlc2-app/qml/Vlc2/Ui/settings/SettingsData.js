@@ -969,6 +969,27 @@ const frames = {
      "type": "slider",
      "value": 0.0449,
      "trackY": 4.0,
+     "ticks": [
+      17.756,
+      33.561,
+      49.366,
+      65.171,
+      80.976,
+      96.78,
+      112.585,
+      128.391,
+      144.195,
+      160.0,
+      175.805,
+      191.609,
+      207.414,
+      223.22,
+      239.024,
+      254.829,
+      270.634,
+      286.438,
+      302.244
+     ],
      "labelY": 28.0,
      "labels": [
       {
@@ -1093,6 +1114,27 @@ const frames = {
      "type": "slider",
      "value": 0.3974,
      "trackY": 4.0,
+     "ticks": [
+      17.756,
+      33.561,
+      49.366,
+      65.171,
+      80.976,
+      96.78,
+      112.585,
+      128.391,
+      144.195,
+      160.0,
+      175.805,
+      191.609,
+      207.414,
+      223.22,
+      239.024,
+      254.829,
+      270.634,
+      286.438,
+      302.244
+     ],
      "labelY": 28.0,
      "labels": [
       {
@@ -1408,6 +1450,27 @@ const frames = {
      "type": "slider",
      "value": 0.0449,
      "trackY": 4.0,
+     "ticks": [
+      17.756,
+      33.561,
+      49.366,
+      65.171,
+      80.976,
+      96.78,
+      112.585,
+      128.391,
+      144.195,
+      160.0,
+      175.805,
+      191.609,
+      207.414,
+      223.22,
+      239.024,
+      254.829,
+      270.634,
+      286.438,
+      302.244
+     ],
      "labelY": 28.0,
      "labels": [
       {
@@ -1532,6 +1595,27 @@ const frames = {
      "type": "slider",
      "value": 0.3974,
      "trackY": 4.0,
+     "ticks": [
+      17.756,
+      33.561,
+      49.366,
+      65.171,
+      80.976,
+      96.78,
+      112.585,
+      128.391,
+      144.195,
+      160.0,
+      175.805,
+      191.609,
+      207.414,
+      223.22,
+      239.024,
+      254.829,
+      270.634,
+      286.438,
+      302.244
+     ],
      "labelY": 28.0,
      "labels": [
       {
@@ -1607,6 +1691,16 @@ const frames = {
      "type": "slider",
      "value": 0.9904,
      "trackY": 4.0,
+     "ticks": [
+      37.073,
+      72.195,
+      107.317,
+      142.439,
+      177.561,
+      212.683,
+      247.805,
+      282.927
+     ],
      "labelY": 28.0,
      "labels": [
       {
@@ -1732,6 +1826,16 @@ const frames = {
      "type": "slider",
      "value": 0.9904,
      "trackY": 4.0,
+     "ticks": [
+      37.073,
+      72.195,
+      107.317,
+      142.439,
+      177.561,
+      212.683,
+      247.805,
+      282.927
+     ],
      "labelY": 28.0,
      "labels": [
       {
@@ -1766,6 +1870,9 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 4.0,
+     "ticks": [
+      160.0
+     ],
      "labelY": 28.0,
      "labels": [
       {
@@ -2053,6 +2160,14 @@ const frames = {
      "type": "slider",
      "value": 0.4263,
      "trackY": 8.0,
+     "ticks": [
+      47.108,
+      92.265,
+      137.422,
+      182.578,
+      227.735,
+      272.892
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -2482,6 +2597,14 @@ const frames = {
      "type": "slider",
      "value": 0.4263,
      "trackY": 8.0,
+     "ticks": [
+      47.108,
+      92.265,
+      137.422,
+      182.578,
+      227.735,
+      272.892
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -2996,6 +3119,9 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 4.0,
+     "ticks": [
+      160.0
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3017,6 +3143,9 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 4.0,
+     "ticks": [
+      160.0
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3038,6 +3167,9 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 4.0,
+     "ticks": [
+      160.0
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3059,6 +3191,10 @@ const frames = {
      "type": "slider",
      "value": 0.3269,
      "trackY": 4.0,
+     "ticks": [
+      107.317,
+      212.683
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3080,6 +3216,17 @@ const frames = {
      "type": "slider",
      "value": 0.0833,
      "trackY": 4.0,
+     "ticks": [
+      33.561,
+      65.171,
+      96.78,
+      128.391,
+      160.0,
+      191.609,
+      223.22,
+      254.829,
+      286.439
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3498,6 +3645,9 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 4.0,
+     "ticks": [
+      160.0
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3519,6 +3669,9 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 4.0,
+     "ticks": [
+      160.0
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3540,6 +3693,9 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 4.0,
+     "ticks": [
+      160.0
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3561,6 +3717,10 @@ const frames = {
      "type": "slider",
      "value": 0.3269,
      "trackY": 4.0,
+     "ticks": [
+      107.317,
+      212.683
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -3582,6 +3742,17 @@ const frames = {
      "type": "slider",
      "value": 0.0833,
      "trackY": 4.0,
+     "ticks": [
+      33.561,
+      65.171,
+      96.78,
+      128.391,
+      160.0,
+      191.609,
+      223.22,
+      254.829,
+      286.439
+     ],
      "labelY": 0,
      "labels": [],
      "x": 464.0,
@@ -4057,6 +4228,15 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      41.463,
+      80.975,
+      120.488,
+      160.0,
+      199.512,
+      239.023,
+      278.537
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -4095,11 +4275,23 @@ const frames = {
     "h": 78.0,
     "infoX": 111.0,
     "control": {
-     "type": "segments",
+     "type": "choices",
      "options": [
-      "Remember last volume",
-      "Always starts at:",
-      "200%"
+      {
+       "text": "Remember last volume",
+       "y": 2.0,
+       "h": 36.0
+      },
+      {
+       "text": "Always starts at:",
+       "y": 40.0,
+       "h": 36.0,
+       "field": {
+        "text": "200%",
+        "x": 134.0,
+        "w": 182.0
+       }
+      }
      ],
      "selected": 0,
      "x": 464.0,
@@ -4268,11 +4460,8 @@ const frames = {
     "h": 38.0,
     "infoX": 117.0,
     "control": {
-     "type": "custom",
-     "name": "EQ",
-     "words": [
-      "None"
-     ],
+     "type": "dropdown",
+     "value": "None",
      "x": 464.0,
      "y": 837.0,
      "w": 320.0,
@@ -4504,11 +4693,8 @@ const frames = {
     "h": 36.0,
     "infoX": 74.0,
     "control": {
-     "type": "custom",
-     "name": "Audio Visualizer",
-     "words": [
-      "Disabled"
-     ],
+     "type": "dropdown",
+     "value": "Disabled",
      "x": 464.0,
      "y": 1480.0,
      "w": 320.0,
@@ -4616,6 +4802,15 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      41.463,
+      80.975,
+      120.488,
+      160.0,
+      199.512,
+      239.023,
+      278.537
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -4654,11 +4849,23 @@ const frames = {
     "h": 78.0,
     "infoX": 111.0,
     "control": {
-     "type": "segments",
+     "type": "choices",
      "options": [
-      "Remember last volume",
-      "Always starts at:",
-      "200%"
+      {
+       "text": "Remember last volume",
+       "y": 2.0,
+       "h": 36.0
+      },
+      {
+       "text": "Always starts at:",
+       "y": 40.0,
+       "h": 36.0,
+       "field": {
+        "text": "200%",
+        "x": 134.0,
+        "w": 182.0
+       }
+      }
      ],
      "selected": 0,
      "x": 464.0,
@@ -4827,11 +5034,8 @@ const frames = {
     "h": 38.0,
     "infoX": 117.0,
     "control": {
-     "type": "custom",
-     "name": "EQ",
-     "words": [
-      "None"
-     ],
+     "type": "dropdown",
+     "value": "None",
      "x": 464.0,
      "y": 837.0,
      "w": 320.0,
@@ -5081,11 +5285,8 @@ const frames = {
     "h": 36.0,
     "infoX": 74.0,
     "control": {
-     "type": "custom",
-     "name": "Audio Visualizer",
-     "words": [
-      "Disabled"
-     ],
+     "type": "dropdown",
+     "value": "Disabled",
      "x": 464.0,
      "y": 1933.0,
      "w": 320.0,
@@ -5431,6 +5632,17 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      33.561,
+      65.17,
+      96.781,
+      128.391,
+      160.0,
+      191.609,
+      223.219,
+      254.83,
+      286.439
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -5600,6 +5812,17 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      33.561,
+      65.17,
+      96.781,
+      128.391,
+      160.0,
+      191.609,
+      223.219,
+      254.83,
+      286.439
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -5666,6 +5889,17 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      33.561,
+      65.17,
+      96.781,
+      128.391,
+      160.0,
+      191.609,
+      223.219,
+      254.83,
+      286.439
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -5733,6 +5967,16 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      37.072,
+      72.195,
+      107.316,
+      142.439,
+      177.561,
+      212.684,
+      247.805,
+      282.926
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -5786,6 +6030,16 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      37.072,
+      72.195,
+      107.316,
+      142.439,
+      177.561,
+      212.684,
+      247.805,
+      282.926
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -6051,6 +6305,17 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      33.561,
+      65.17,
+      96.781,
+      128.391,
+      160.0,
+      191.609,
+      223.219,
+      254.83,
+      286.439
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -6220,6 +6485,17 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      33.561,
+      65.17,
+      96.781,
+      128.391,
+      160.0,
+      191.609,
+      223.219,
+      254.83,
+      286.439
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -6286,6 +6562,17 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      33.561,
+      65.17,
+      96.781,
+      128.391,
+      160.0,
+      191.609,
+      223.219,
+      254.83,
+      286.439
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -6353,6 +6640,16 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      37.072,
+      72.195,
+      107.316,
+      142.439,
+      177.561,
+      212.684,
+      247.805,
+      282.926
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -6406,6 +6703,16 @@ const frames = {
      "type": "slider",
      "value": 0.5,
      "trackY": 8.0,
+     "ticks": [
+      37.072,
+      72.195,
+      107.316,
+      142.439,
+      177.561,
+      212.684,
+      247.805,
+      282.926
+     ],
      "labelY": 38.0,
      "labels": [
       {
@@ -7783,27 +8090,48 @@ const frames = {
     "h": 19.0
    },
    {
-    "type": "row",
-    "key": "extensions/add-ons/search",
-    "label": "Search",
-    "labelY": 248.5,
+    "type": "list",
+    "x": 0.0,
+    "y": 39.0,
+    "w": 784.0,
+    "h": 194.0
+   },
+   {
+    "type": "toolbar",
+    "field": {
+     "placeholder": "Search",
+     "x": 0.0,
+     "y": 239.0,
+     "w": 210.0,
+     "h": 36.0
+    },
+    "buttons": [
+     {
+      "text": "Find more extensions",
+      "x": 379.0,
+      "y": 241.0,
+      "w": 185.0,
+      "h": 32.0
+     },
+     {
+      "text": "Add",
+      "x": 574.0,
+      "y": 241.0,
+      "w": 100.0,
+      "h": 32.0
+     },
+     {
+      "text": "Remove",
+      "x": 684.0,
+      "y": 241.0,
+      "w": 100.0,
+      "h": 32.0
+     }
+    ],
     "x": 0.0,
     "y": 239.0,
     "w": 784.0,
-    "h": 36.0,
-    "control": {
-     "type": "custom",
-     "name": "Frame 505",
-     "words": [
-      "Find more extensions",
-      "Add",
-      "Remove"
-     ],
-     "x": 379.0,
-     "y": 241.0,
-     "w": 405.0,
-     "h": 32.0
-    }
+    "h": 36.0
    },
    {
     "type": "row",

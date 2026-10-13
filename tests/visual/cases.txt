@@ -43,8 +43,7 @@ Settings@3062:12552 figma/settings-playback-3062-12552.png 000000 1.0 0.005
 Settings@3072:13408 figma/settings-playback-3072-13408.png 000000 1.0 0.005
 Settings@3073:14187 figma/settings-video-3073-14187.png 000000 1.0 0.005
 Settings@3073:15375 figma/settings-video-3073-15375.png 000000 1.0 0.005
-# Not built yet (the "EQ" preset control and the visualizer picker, W-061):
-# Settings@3073:15879 figma/settings-audio-3073-15879.png 000000 1.0 0.005
+Settings@3073:15879 figma/settings-audio-3073-15879.png 000000 1.0 0.005
 # Not built yet (the equalizer editor, W-061):
 # Settings@3180:17398 figma/settings-audio-3180-17398.png 000000 1.0 0.005
 Settings@3180:17989 figma/settings-subtitles-3180-17989.png 000000 1.0 0.005
@@ -54,5 +53,4 @@ Settings@6542:15251 figma/settings-library-6542-15251.png 000000 1.0 0.005
 Settings@6543:15649 figma/settings-network-6543-15649.png 000000 1.0 0.005
 Settings@6571:15958 figma/settings-performance-6571-15958.png 000000 1.0 0.005
 Settings@6571:16429 figma/settings-recording-6571-16429.png 000000 1.0 0.005
-# Not built yet (the add-ons list with its search box and buttons, W-061):
-# Settings@6575:17137 figma/settings-extensions-6575-17137.png 000000 1.0 0.005
+Settings@6575:17137 figma/settings-extensions-6575-17137.png 000000 1.0 0.005

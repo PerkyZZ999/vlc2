@@ -34,7 +34,7 @@ Flickable {
             y: modelData.y
             width: modelData.w
             height: modelData.h
-            sourceComponent: modelData.type === "heading" ? heading : modelData.type === "advanced" ? advancedBar : row
+            sourceComponent: ({ heading: heading, advanced: advancedBar, list: listBox, toolbar: toolbar })[modelData.type] ?? row
 
             Component {
                 id: heading
@@ -69,6 +69,47 @@ Flickable {
                     TapHandler { onTapped: root.advanced = !root.advanced }
                     Accessible.role: Accessible.Button
                     Accessible.name: caption.text
+                }
+            }
+
+            // Lists (the add-ons) have nothing to show yet.
+            Component {
+                id: listBox
+
+                RoundRect {
+                    radius: 6
+                    color: Theme.bgB2
+                    borderWidth: 2
+                    borderColor: Theme.bgA4
+                }
+            }
+
+            Component {
+                id: toolbar
+
+                Item {
+                    InputField {
+                        x: slot.modelData.field.x - slot.modelData.x
+                        y: slot.modelData.field.y - slot.modelData.y
+                        width: slot.modelData.field.w
+                        height: slot.modelData.field.h
+                        placeholder: slot.modelData.field.placeholder
+                    }
+                    Repeater {
+                        model: slot.modelData.buttons
+
+                        TextButton {
+                            required property var modelData
+
+                            x: modelData.x - slot.modelData.x
+                            y: modelData.y - slot.modelData.y
+                            width: modelData.w
+                            height: modelData.h
+                            text: modelData.text
+                            enabled: false
+                            opacity: 1
+                        }
+                    }
                 }
             }
 
