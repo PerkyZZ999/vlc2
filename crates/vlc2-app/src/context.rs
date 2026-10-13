@@ -57,12 +57,6 @@ impl AppContext {
         args::get().fixtures.as_ref().and_then(|dir| std::fs::read_to_string(dir.join(name)).ok()).unwrap_or_default()
     }
 
-    /// Key sequence for a `vlc2_settings::Shortcuts` action; empty if unknown.
-    #[qslot]
-    fn shortcut(&self, action: String) -> String {
-        crate::settings().shortcuts.get(&action).unwrap_or_default().to_owned()
-    }
-
     /// URL of a bundled font file (see `fonts`); empty if the fonts could not be unpacked.
     #[qslot]
     fn font_url(&self, name: String) -> String {

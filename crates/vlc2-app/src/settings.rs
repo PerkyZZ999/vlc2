@@ -26,6 +26,22 @@ impl SettingsBridge {
         self.save();
     }
 
+    /// Key sequence of a `vlc2_settings::Shortcuts` action; empty if unknown.
+    #[qslot]
+    fn shortcut(&mut self, action: String) -> String {
+        self.settings().shortcuts.get(&action).unwrap_or_default().to_owned()
+    }
+
+    /// Rebinds an action and saves; QML shortcuts follow through `revision`.
+    #[qslot]
+    fn set_shortcut(&mut self, action: String, keys: String) {
+        if self.settings().shortcuts.set(&action, &keys) {
+            self.save();
+            self.revision += 1;
+            self.changed();
+        }
+    }
+
     /// The folder the first-run page proposes: the user's videos directory.
     #[qslot]
     fn default_media_folder(&self) -> String {

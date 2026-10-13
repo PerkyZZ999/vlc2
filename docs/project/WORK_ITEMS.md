@@ -1,9 +1,13 @@
 # Work items (current slice)
 
 ## Current slice
-S7 — Theming and onboarding. S6 leftovers: W-061, W-063.
+S8 — Remaining dialogs and the subtitle flow. Open from earlier slices: W-061, W-063, W-071, W-072.
 
 ## Queue
+- [x] W-080 — Keyboard Shortcuts dialog (2437:14832): lists the app's 18 actions (Figma's nine in "Basic" and "Playback", the rest in the same form), search, click a hotkey and press a key to rebind, Save writes them; every shortcut in the app follows at once (`Hotkeys` singleton). DM Mono bundled for the key names. Global hotkeys and the "All Fields" filter are inert
+- [x] W-081 — App menu (6062:13354) on the title bar's "more" button: Open File(s), Open Folder, Open Network Stream, Open Recent, Keyboard Shortcuts, Settings act; the rest is dimmed. Ctrl+O and Ctrl+F added. Takes this part out of W-027
+- [ ] W-082 — Add Subtitles to Playlist/Folder: the four-step flow (1911:7545, 3336:11929, 1919:8707, 1919:9278)
+- [ ] W-083 — Profiles (6648:20666), "Open Recent" as a submenu, the player's right-click menu (6065:13616)
 - [x] W-070 — Onboarding (1899:3055, 1902:3670 and its eight accent variants, 1902:6770): welcome page with the media folder, theme and accent page over a live 55 % player, shortcuts page. Shown on the first run (`onboarding_done` in settings.toml; `--no-onboarding` skips it), stores theme and accent as they are picked, adds the folder on Finish. Inter Light is bundled for it
 - [ ] W-071 — Onboarding leftovers: the shortcuts page lists Figma's keys (< > for items, V, B, Q, L, Shift+S, Shift+R), which differ from the bindings the app has (N / P) or lacks; the Browse folder dialog is untested; with no videos folder the field starts empty
 - [ ] W-072 — Light theme: only the bar, volume track and play button colours come from Figma's one light frame; everything else falls back to dark tokens (needs designs or a go-ahead to derive)

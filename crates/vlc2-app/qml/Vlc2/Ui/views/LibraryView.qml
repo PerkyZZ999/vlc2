@@ -61,6 +61,7 @@ LibraryScreen {
 
     signal playerRequested()
     signal playRequested(var paths)
+    signal menuRequested()
     // Asks for the "new playlist" dialog, starting with these files.
     signal newPlaylistRequested(var files)
 
@@ -127,6 +128,7 @@ LibraryScreen {
     topBar.onMaximizeRequested: window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
     topBar.onFullscreenRequested: window.visibility === Window.FullScreen ? window.showNormal() : window.showFullScreen()
     topBar.onCloseRequested: window.close()
+    topBar.onMenuRequested: view.menuRequested()
 
     showHome: section === "home" && toolbar.searchText === ""
     home.watching: shelves.watching

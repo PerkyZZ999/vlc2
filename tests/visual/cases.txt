@@ -70,3 +70,5 @@ Onboarding@theme-6 figma/onboarding-theme-6.png 000000 1.0 0.005 818,669,104,36
 Onboarding@theme-7 figma/onboarding-theme-7.png 000000 1.0 0.005 818,669,104,36
 # The grey frame sets its caption in Regular where the orange one uses Light: caption masked too.
 Onboarding@theme-8 figma/onboarding-theme-8.png 000000 1.0 0.005 818,669,104,36 325,173,440,42
+KeyboardShortcuts figma/keyboard-shortcuts.png 000000 1.0 0.005
+AppMenu      figma/app-menu.png     000000    1.0   0.005

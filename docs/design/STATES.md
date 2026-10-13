@@ -33,6 +33,7 @@ Figma defines the rest state of each component. Everything below is derived, use
 | NewPlaylist | 6259:14954 | chosen files are listed by name inside the box; the dashed border turns `accentDim` while files are dragged over it; Save is Figma's disabled look until there is a name |
 | Settings rows | 999:5047 and the other "Settings - …" frames | untouched rows show the value Figma draws (taken as the default); category rows hover `bgA4`; buttons hover `bgA1`; the slider thumb follows the pointer while pressed; rows Figma dims are disabled |
 | Onboarding | 1899:3055, 1902:3670, 1902:6770 | Back is shown on pages 2 and 3 (Figma: orange theme frame and shortcuts); Browse hovers `bgA1`; the preview is the real player screen at 55 % and follows the theme and accent as they are picked |
+| KeyboardShortcuts | 2437:14832 | a hotkey being recorded shows "Press a key" with an `accentDim` border; Save is Figma's disabled look until something changed; sections "Audio" and "Application" continue Figma's two |
 | BrowserToolbar | 970:2703 "Frame 55" | back/forward at 30 % opacity when there is no history (Figma shows forward that way); search field takes text in `fg2` |
 | SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
 | VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |

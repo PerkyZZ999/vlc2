@@ -36,11 +36,60 @@ ApplicationWindow {
     }
     Shortcut {
         enabled: !window.scene
-        sequence: AppContext.shortcut("open_settings")
+        sequence: Hotkeys.of("open_settings")
         onActivated: settingsDialog.show()
     }
 
     signal playRequested(var urls)
+    signal recentRequested()
+
+    // "Ctrl+O" as the menus write it: "Ctrl + O".
+    function spelled(action) {
+        return Hotkeys.of(action).split("+").join(" + ")
+    }
+
+    // Figma `menu` 6062:13354, behind the title bar's "more" button; rows without an action wait for their feature.
+    OptionMenu {
+        id: appMenu
+
+        readonly property var actions: [
+            { label: qsTr("Open File(s)"), icon: "file-twotone", shortcut: window.spelled("open_file"), run: () => openFiles.open() },
+            { label: qsTr("Open Folder"), icon: "folder-twotone", shortcut: window.spelled("open_folder"), run: () => openFolder.open() },
+            { label: qsTr("Open Network Stream"), icon: "streaming-twotone", shortcut: window.spelled("open_network"), run: () => networkDialog.show() },
+            { label: qsTr("Open Disc"), icon: "disc-twotone", shortcut: "Ctrl + D" },
+            { label: qsTr("Open Capture Device"), icon: "capture-device-twotone", shortcut: "Ctrl + C" },
+            { label: qsTr("Convert"), icon: "swap-twotone", shortcut: "Ctrl + R" },
+            { label: qsTr("Open Recent"), icon: "recent-twotone", more: true, run: () => window.recentRequested() },
+            { label: qsTr("Profile (Movies)"), icon: "profile-twotone", more: true, spaceBefore: 1 },
+            { label: qsTr("Keyboard Shortcuts"), icon: "hotkeys-twotone", run: () => shortcutsDialog.show() },
+            { label: qsTr("Customize Player"), icon: "paint-twotone" },
+            { label: qsTr("Settings"), icon: "settings-twotone", shortcut: window.spelled("open_settings"), run: () => settingsDialog.show() },
+            { label: qsTr("About VLC"), icon: "info-twotone", shortcut: "Shift + F1" },
+        ]
+
+        menuWidth: 375
+        options: actions.map(action => Object.assign({ enabled: !!action.run }, action))
+        onChosen: index => actions[index].run()
+    }
+
+    FileDialog {
+        id: openFiles
+
+        title: qsTr("Open files")
+        fileMode: FileDialog.OpenFiles
+        onAccepted: window.play(selectedFiles)
+    }
+    FolderDialog {
+        id: openFolder
+
+        title: qsTr("Open a folder")
+        onAccepted: {
+            LibraryBridge.addFolder(selectedFolder)
+            window.view = "library"
+        }
+    }
+    Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_file"); onActivated: openFiles.open() }
+    Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_folder"); onActivated: openFolder.open() }
 
     // Shows the player and plays `urls` there.
     function play(urls) {
@@ -82,6 +131,7 @@ ApplicationWindow {
                 }
                 onLibraryRequested: window.view = "library"
                 onNetworkStreamRequested: networkDialog.show()
+                onMenuRequested: appMenu.openAt(Qt.point(47, 40))
             }
 
             LibraryView {
@@ -91,6 +141,7 @@ ApplicationWindow {
                 visible: window.view === "library"
                 onPlayerRequested: window.view = "player"
                 onPlayRequested: paths => window.play(paths)
+                onMenuRequested: appMenu.openAt(Qt.point(47, 40))
                 onNewPlaylistRequested: files => {
                     playlistDialog.files = files
                     playlistDialog.show()
@@ -100,6 +151,10 @@ ApplicationWindow {
             Connections {
                 target: window
                 function onPlayRequested(urls) { playerView.play(urls) }
+                function onRecentRequested() {
+                    libraryView.section = "recent"
+                    window.view = "library"
+                }
             }
         }
     }
@@ -182,6 +237,46 @@ ApplicationWindow {
 
                     title: qsTr("Choose a media folder")
                     onAccepted: firstRun.folder = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
+                }
+            }
+        }
+    }
+
+    Window {
+        id: shortcutsDialog
+
+        width: 1048
+        height: 800
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        title: qsTr("Keyboard Shortcuts")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: shortcutsDialog.visible
+            focus: true
+            sourceComponent: KeyboardShortcuts {
+                focus: true
+                // The first two sections are Figma's; the others list the rest of the app's shortcuts the same way.
+                sections: [
+                    [qsTr("Basic"), [["toggle_fullscreen", qsTr("Toggle fullscreen")], ["exit_fullscreen", qsTr("Exit fullscreen / close dialog")],
+                        ["show_time", qsTr("Show playback position and time")], ["show_controls", qsTr("Show interface controls in fullscreen")]]],
+                    [qsTr("Playback"), [["play_pause", qsTr("Play / pause")], ["stop", qsTr("Stop playback")], ["next", qsTr("Next track")],
+                        ["previous", qsTr("Previous track")], ["next_program", qsTr("Next program / Service ID")],
+                        ["seek_forward", qsTr("Seek forward")], ["seek_backward", qsTr("Seek backward")]]],
+                    [qsTr("Audio"), [["volume_up", qsTr("Volume up")], ["volume_down", qsTr("Volume down")], ["mute", qsTr("Mute")]]],
+                    [qsTr("Application"), [["open_file", qsTr("Open files")], ["open_folder", qsTr("Open a folder")],
+                        ["open_network", qsTr("Open a network stream")], ["open_settings", qsTr("Settings")]]],
+                ].map(([title, actions]) => ({ title: title, actions: actions.map(([id, label]) => ({ id: id, label: label, keys: Hotkeys.of(id) })) }))
+                onMoveRequested: shortcutsDialog.startSystemMove()
+                onCloseRequested: shortcutsDialog.close()
+                onSaved: edits => {
+                    for (const action in edits)
+                        SettingsBridge.setShortcut(action, edits[action])
+                    shortcutsDialog.close()
                 }
             }
         }

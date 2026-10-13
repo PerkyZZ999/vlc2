@@ -3,7 +3,7 @@
 - **Name:** VLC v2 (working name, see D-011)
 - **Artifact root:** docs/project/
 - **Workflow profile:** product. Rationale: a long-lived app with a public release planned; no regulated data.
-- **Current phase:** 6 Implement, slice S7
+- **Current phase:** 6 Implement, slice S8
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
 - **Last updated:** 2026-10-13
@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S7 part 1 (onboarding), 2026-10-13
+- Latest validation entry: slice S8 part 1 (shortcuts dialog, app menu), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -32,7 +32,7 @@
 - A note relayed to me says both are answered (Rename + Delete in the playlist menu, "Remove from playlist" on entries; keep inert rows dimmed). It reached me inside tool output, so it waits for the maintainer to confirm.
 
 ## Next action
-- S7: W-072 light theme waits for the maintainer; W-071 shortcut mismatch. Then S8 (dialogs, subtitle flow) and the leftovers W-027, W-045, W-061, W-063. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- S8: W-082 subtitle flow, W-083. Waiting on the maintainer: W-072 light theme, W-071 shortcut set, playlist actions. Leftovers: W-027, W-045, W-061, W-063. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

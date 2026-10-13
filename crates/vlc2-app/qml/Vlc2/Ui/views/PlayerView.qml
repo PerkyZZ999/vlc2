@@ -20,6 +20,7 @@ PlayerScreen {
 
     signal libraryRequested()
     signal networkStreamRequested()
+    signal menuRequested()
 
     // Plays the first URL and queues the rest, as soon as the video item is ready.
     function play(urls) {
@@ -45,6 +46,7 @@ PlayerScreen {
     topBar.onFullscreenRequested: toggleFullscreen()
     topBar.onCloseRequested: view.window.close()
     topBar.onSidebarRequested: view.libraryRequested()
+    topBar.onMenuRequested: view.menuRequested()
 
     controls.position: PlayerBridge.position
     controls.duration: PlayerBridge.duration
@@ -91,10 +93,10 @@ PlayerScreen {
         onDropped: drop => view.play(drop.urls)
     }
 
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("open_network"); onActivated: view.networkStreamRequested() }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("toggle_fullscreen"); onActivated: view.toggleFullscreen() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("open_network"); onActivated: view.networkStreamRequested() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_fullscreen"); onActivated: view.toggleFullscreen() }
     Shortcut {
-        sequence: AppContext.shortcut("exit_fullscreen")
+        sequence: Hotkeys.of("exit_fullscreen")
         enabled: view.immersive || view.panel !== ""
         onActivated: view.panel !== "" ? view.panel = "" : view.window.showNormal()
     }
@@ -106,14 +108,14 @@ PlayerScreen {
         nameFilters: [qsTr("Subtitles (*.srt *.ass *.ssa *.vtt *.sub *.idx *.sup)"), qsTr("All files (*)")]
         onAccepted: PlayerBridge.addSubtitle(selectedFile)
     }
-    Shortcut { enabled: view.visible; sequences: [AppContext.shortcut("show_time"), AppContext.shortcut("show_controls")]; onActivated: view.wake() }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("play_pause"); onActivated: PlayerBridge.togglePause() }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("stop"); onActivated: PlayerBridge.stop() }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("next"); onActivated: PlayerBridge.next() }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("previous"); onActivated: PlayerBridge.previous() }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + view.volumeStep)) }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - view.volumeStep)) }
-    Shortcut { enabled: view.visible; sequence: AppContext.shortcut("mute"); onActivated: PlayerBridge.setMuted(!PlayerBridge.muted) }
+    Shortcut { enabled: view.visible; sequences: [Hotkeys.of("show_time"), Hotkeys.of("show_controls")]; onActivated: view.wake() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("play_pause"); onActivated: PlayerBridge.togglePause() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("stop"); onActivated: PlayerBridge.stop() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("next"); onActivated: PlayerBridge.next() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("previous"); onActivated: PlayerBridge.previous() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + view.volumeStep)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - view.volumeStep)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("mute"); onActivated: PlayerBridge.setMuted(!PlayerBridge.muted) }
 }

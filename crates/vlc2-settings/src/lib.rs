@@ -126,6 +126,8 @@ pub struct Shortcuts {
     pub mute: String,
     pub open_network: String,
     pub open_settings: String,
+    pub open_file: String,
+    pub open_folder: String,
 }
 
 impl Default for Shortcuts {
@@ -147,11 +149,35 @@ impl Default for Shortcuts {
             mute: "M".into(),
             open_network: "Ctrl+N".into(),
             open_settings: "Ctrl+P".into(),
+            open_file: "Ctrl+O".into(),
+            open_folder: "Ctrl+F".into(),
         }
     }
 }
 
 impl Shortcuts {
+    /// The actions, named like their fields.
+    pub const ACTIONS: &[&str] = &[
+        "toggle_fullscreen",
+        "exit_fullscreen",
+        "show_time",
+        "show_controls",
+        "play_pause",
+        "stop",
+        "next",
+        "previous",
+        "next_program",
+        "seek_forward",
+        "seek_backward",
+        "volume_up",
+        "volume_down",
+        "mute",
+        "open_network",
+        "open_settings",
+        "open_file",
+        "open_folder",
+    ];
+
     /// Key sequence for an action named like its field (`play_pause`).
     pub fn get(&self, action: &str) -> Option<&str> {
         Some(match action {
@@ -171,8 +197,37 @@ impl Shortcuts {
             "mute" => &self.mute,
             "open_network" => &self.open_network,
             "open_settings" => &self.open_settings,
+            "open_file" => &self.open_file,
+            "open_folder" => &self.open_folder,
             _ => return None,
         })
+    }
+
+    /// Binds an action to a key sequence; `false` if there is no such action.
+    pub fn set(&mut self, action: &str, keys: &str) -> bool {
+        let slot = match action {
+            "toggle_fullscreen" => &mut self.toggle_fullscreen,
+            "exit_fullscreen" => &mut self.exit_fullscreen,
+            "show_time" => &mut self.show_time,
+            "show_controls" => &mut self.show_controls,
+            "play_pause" => &mut self.play_pause,
+            "stop" => &mut self.stop,
+            "next" => &mut self.next,
+            "previous" => &mut self.previous,
+            "next_program" => &mut self.next_program,
+            "seek_forward" => &mut self.seek_forward,
+            "seek_backward" => &mut self.seek_backward,
+            "volume_up" => &mut self.volume_up,
+            "volume_down" => &mut self.volume_down,
+            "mute" => &mut self.mute,
+            "open_network" => &mut self.open_network,
+            "open_settings" => &mut self.open_settings,
+            "open_file" => &mut self.open_file,
+            "open_folder" => &mut self.open_folder,
+            _ => return false,
+        };
+        *slot = keys.to_owned();
+        true
     }
 }
 
@@ -252,6 +307,19 @@ mod tests {
         assert_eq!(values["video/zoom"], Value::Number(0.25));
         assert_eq!(values["general/save-a-log"], Value::Bool(false));
         assert_eq!(values["general/log-file"], Value::Text("a.log".into()));
+    }
+
+    #[test]
+    fn every_shortcut_can_be_read_and_rebound() {
+        let mut shortcuts = Shortcuts::default();
+        for action in Shortcuts::ACTIONS {
+            assert!(shortcuts.get(action).is_some_and(|keys| !keys.is_empty()), "{action}");
+            assert!(shortcuts.set(action, "Ctrl+J"));
+            assert_eq!(shortcuts.get(action), Some("Ctrl+J"));
+        }
+        assert_eq!(Shortcuts::ACTIONS.len(), 18);
+        assert!(!shortcuts.set("no_such_action", "A"));
+        assert_eq!(shortcuts.get("no_such_action"), None);
     }
 
     #[test]

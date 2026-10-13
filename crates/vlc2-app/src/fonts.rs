@@ -1,4 +1,4 @@
-//! Bundled fonts (Inter 3.19, SIL OFL 1.1; see D-014).
+//! Bundled fonts (Inter 3.19 and DM Mono for key names, both SIL OFL 1.1; see D-014).
 //!
 //! The files carry the family name "Vlc2 Inter" (`tools/rename-font.py`): Qt
 //! picks fonts by family name, and an installed Inter 4 would otherwise replace
@@ -14,6 +14,7 @@ const FONTS: &[(&str, &[u8])] = &[
     ("Inter-SemiBold.ttf", include_bytes!("../fonts/Inter-SemiBold.ttf")),
     ("Inter-Bold.ttf", include_bytes!("../fonts/Inter-Bold.ttf")),
     ("Inter-Light.ttf", include_bytes!("../fonts/Inter-Light.ttf")),
+    ("DMMono-Regular.ttf", include_bytes!("../fonts/DMMono-Regular.ttf")),
 ];
 
 /// Unpacks the fonts into the user's cache directory and returns that directory.

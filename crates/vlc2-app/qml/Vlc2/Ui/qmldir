@@ -1,5 +1,6 @@
 module Vlc2.Ui
 singleton Theme 1.0 Theme.qml
+singleton Hotkeys 1.0 Hotkeys.qml
 Main 1.0 Main.qml
 RoundRect 1.0 primitives/RoundRect.qml
 UiText 1.0 primitives/UiText.qml
@@ -39,3 +40,4 @@ SettingRow 1.0 settings/SettingRow.qml
 EqualizerEditor 1.0 settings/EqualizerEditor.qml
 SettingsEffects 1.0 settings/SettingsEffects.qml
 Onboarding 1.0 onboarding/Onboarding.qml
+KeyboardShortcuts 1.0 dialogs/KeyboardShortcuts.qml

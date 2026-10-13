@@ -226,3 +226,11 @@
 - `cargo test --workspace`: 39 pass; clippy clean. The unused typed `theme` / `accent` settings fields were removed (the window's values are the one source); old files with those keys still load.
 - Isolated kwin-mcp session, fresh HOME: the welcome page came up over the library; Next; picking green recoloured the preview, the buttons and the app behind at once; Next; Finish closed it; `settings.toml` then had `onboarding_done = true` and the accent value 3.
 - Not covered: the Light and System tiles, Back, the Browse dialog, adding the chosen folder (a fresh HOME has no videos folder, so none was added), and that a second start skips the pages.
+
+## Slice S8, part 1: Keyboard Shortcuts dialog and app menu (2026-10-13)
+- `tests/visual/run.sh`: 50 cases pass. New: `KeyboardShortcuts` vs 2437:14832, 0.092 %; `AppMenu` vs 6062:13354, 0.318 %.
+- `cargo test --workspace`: 40 pass (new `every_shortcut_can_be_read_and_rebound`); clippy clean.
+- Isolated kwin-mcp session with a 40 s song playing: the "more" button opened the app menu; "Keyboard Shortcuts" opened the dialog; clicking the Play / pause hotkey and pressing K, then Save, wrote `play_pause = "K"`; afterwards Space left playback running and K paused it (mpv `pause` read over IPC).
+- Two earlier attempts at this run were invalid and are not counted: one ran against a clip that had already ended (mpv stays paused at the end), one clicked before the dialog had opened.
+- Not covered: search in the dialog, recording modifier combinations or Escape, Cancel; Open File(s) / Open Folder (file dialogs); "Open Recent" from the menu. Seeded bug ("mute" rebinding the volume-down slot) fails the new test.
+- Derived: the dialog lists nine more actions than Figma's frame, in two extra sections.

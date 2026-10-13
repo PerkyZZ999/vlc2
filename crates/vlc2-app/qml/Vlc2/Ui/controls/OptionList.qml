@@ -3,7 +3,9 @@ import Vlc2.Ui
 
 // Body of a Figma menu (`View Options` 858:3290, `Sorting Options` 856:2215,
 // the context menus): a rounded panel of `option` rows (2107:5935).
-// Options are `{ label, icon?, checked?, enabled? }`.
+// Options are `{ label, icon?, checked?, enabled?, shortcut?, more?, spaceBefore? }`;
+// the app menu (6062:13354) shows a key sequence or a chevron (`more`) on the
+// right and sets its second group 1 px lower (`spaceBefore`).
 Item {
     id: root
 
@@ -13,7 +15,8 @@ Item {
     signal chosen(int index)
 
     implicitWidth: 265
-    implicitHeight: 8 + options.length * 48
+    readonly property var tops: options.reduce((tops, option, i) => tops.concat([(i ? tops[i - 1] + 48 : 4) + (option.spaceBefore ?? 0)]), [])
+    implicitHeight: (tops.length ? tops[tops.length - 1] + 48 : 4) + 4
 
     RoundRect {
         anchors.fill: parent
@@ -32,7 +35,7 @@ Item {
             readonly property bool available: modelData.enabled ?? true
 
             x: 4
-            y: 4 + index * 48
+            y: root.tops[index]
             width: root.width - 8
             height: 48
             opacity: available ? 1 : 0.5
@@ -61,8 +64,18 @@ Item {
             Icon {
                 x: row.width - 38
                 y: 12
-                visible: !!row.modelData.checked
-                name: "check-active"
+                visible: !!row.modelData.checked || !!row.modelData.more
+                name: row.modelData.more ? "chevron-right" : "check-active"
+            }
+            UiText {
+                x: row.width - 14 - width
+                y: 15.5
+                width: 148
+                horizontalAlignment: Text.AlignRight
+                visible: !!row.modelData.shortcut
+                text: row.modelData.shortcut ?? ""
+                color: Theme.fgA3
+                font.pixelSize: 14
             }
             HoverHandler { id: hover }
             TapHandler {

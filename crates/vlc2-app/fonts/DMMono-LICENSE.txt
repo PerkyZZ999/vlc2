@@ -1,0 +1,7 @@
+Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+
+The bundled file is DMMono-Regular.ttf with its family renamed to "Vlc2 DM Mono"
+(tools/rename-font.py), as the Open Font License asks of modified versions.

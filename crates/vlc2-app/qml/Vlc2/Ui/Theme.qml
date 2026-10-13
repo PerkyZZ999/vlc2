@@ -109,7 +109,10 @@ QtObject {
     readonly property FontLoader interMedium: FontLoader { source: AppContext.fontUrl("Inter-Medium.ttf") }
     readonly property FontLoader interSemiBold: FontLoader { source: AppContext.fontUrl("Inter-SemiBold.ttf") }
     readonly property FontLoader interBold: FontLoader { source: AppContext.fontUrl("Inter-Bold.ttf") }
+    readonly property FontLoader dmMono: FontLoader { source: AppContext.fontUrl("DMMono-Regular.ttf") }
     readonly property string fontFamily: interRegular.name
+    // Key names in the Keyboard Shortcuts dialog.
+    readonly property string monoFamily: dmMono.name
     // Curve rendering tracks Figma's unhinted, fractional-baseline text best
     // (Toggle: ~45 % fewer differing pixels than the default).
     readonly property int textRenderType: Text.CurveRendering

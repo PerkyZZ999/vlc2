@@ -23,7 +23,10 @@ Popup {
     readonly property real margin: 8
 
     parent: Overlay.overlay
-    width: list.implicitWidth
+    // Figma's menus are 265 px wide, the app menu 375.
+    property real menuWidth: 265
+
+    width: menuWidth
     height: Math.min(list.implicitHeight, parent.height - 2 * margin)
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
@@ -42,6 +45,8 @@ Popup {
 
         OptionList {
             id: list
+
+            width: root.menuWidth
 
             onChosen: index => {
                 root.close()
