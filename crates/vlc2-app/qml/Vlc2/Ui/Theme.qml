@@ -40,6 +40,11 @@ QtObject {
     readonly property color volumeOver: "#FF3737"
     readonly property color volumeShade: "#33000000"
 
+    // Floating panels are 95 % opaque over a blurred backdrop.
+    function overlay(color) {
+        return Qt.alpha(color, 0.95)
+    }
+
     // Effects "bg blur" / "bg blur + shadow".
     readonly property int blurRadius: 50
     readonly property color shadowColor: "#75000000"

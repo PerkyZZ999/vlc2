@@ -11,6 +11,8 @@ Rectangle {
     property real volume: 100
     property bool muted: false
     property alias seekBar: seekBar
+    // Floating over the video (hide-UI mode) instead of docked below it.
+    property bool overlay: false
 
     signal previousRequested()
     signal nextRequested()
@@ -25,7 +27,9 @@ Rectangle {
 
     implicitWidth: 1920
     implicitHeight: 54
-    color: Theme.bgA3
+    color: overlay ? Theme.overlay(Theme.bgA3Transparent) : Theme.bgA3
+    border.width: overlay ? 1 : 0
+    border.color: Theme.dividerDim
 
     IconButton {
         x: 20

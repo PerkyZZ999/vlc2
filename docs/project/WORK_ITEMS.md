@@ -4,11 +4,11 @@
 S2 — Full player controls
 
 ## Queue
-- [ ] W-020 — Keyboard shortcuts from the `Keyboard Shortcuts` screen (2437:14832): shortcut map in `vlc2-settings`, bound in QML
-- [ ] W-021 — Hide-UI mode + auto-hide of the bars (`Player - hide UI` 3328:11554)
+- [x] W-020 — (the nine Figma defaults plus seek/volume/mute; next/previous/next-program wait for W-026) Keyboard shortcuts from the `Keyboard Shortcuts` screen (2437:14832): shortcut map in `vlc2-settings`, bound in QML
+- [x] W-021 — (fullscreen is immersive: frame fills the window, bars float and hide after 3 s; backdrop blur under the bars not done yet) Hide-UI mode + auto-hide of the bars (`Player - hide UI` 3328:11554)
 - [ ] W-022 — Audio and subtitle track menus; external subtitle file
 - [ ] W-023 — Current Time / Duration popovers (1904:7238, 1905:7312)
-- [ ] W-024 — Drag-and-drop of files onto the player
+- [x] W-024 — (first dropped URL opens; not yet exercised by a test, kwin-mcp cannot drag files in) Drag-and-drop of files onto the player
 - [ ] W-025 — Open network stream dialog (6216:13614)
 - [ ] W-026 — Previous / next (needs the play queue; minimal queue from CLI arguments)
 

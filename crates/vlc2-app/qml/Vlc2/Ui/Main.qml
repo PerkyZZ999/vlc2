@@ -25,12 +25,19 @@ ApplicationWindow {
         anchors.fill: parent
         active: !window.scene
         sourceComponent: PlayerScreen {
+            id: player
+
+            function toggleFullscreen() {
+                window.visibility === Window.FullScreen ? window.showNormal() : window.showFullScreen()
+            }
+
+            immersive: window.visibility === Window.FullScreen
             topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
             topBar.fullscreen: window.visibility === Window.FullScreen
             topBar.onMoveRequested: window.startSystemMove()
             topBar.onMinimizeRequested: window.showMinimized()
             topBar.onMaximizeRequested: window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
-            topBar.onFullscreenRequested: window.visibility === Window.FullScreen ? window.showNormal() : window.showFullScreen()
+            topBar.onFullscreenRequested: toggleFullscreen()
             topBar.onCloseRequested: window.close()
 
             controls.position: PlayerBridge.position
@@ -52,8 +59,31 @@ ApplicationWindow {
                         PlayerBridge.open(media)
                 }
 
-                TapHandler { onTapped: PlayerBridge.togglePause() }
+                TapHandler {
+                    onTapped: PlayerBridge.togglePause()
+                    onDoubleTapped: player.toggleFullscreen()
+                }
             }
+
+            DropArea {
+                anchors.fill: parent
+                keys: ["text/uri-list"]
+                onDropped: drop => {
+                    if (drop.urls.length > 0)
+                        PlayerBridge.open(drop.urls[0])
+                }
+            }
+
+            Shortcut { sequence: AppContext.shortcut("toggle_fullscreen"); onActivated: player.toggleFullscreen() }
+            Shortcut { sequence: AppContext.shortcut("exit_fullscreen"); enabled: player.immersive; onActivated: window.showNormal() }
+            Shortcut { sequences: [AppContext.shortcut("show_time"), AppContext.shortcut("show_controls")]; onActivated: player.wake() }
+            Shortcut { sequence: AppContext.shortcut("play_pause"); onActivated: PlayerBridge.togglePause() }
+            Shortcut { sequence: AppContext.shortcut("stop"); onActivated: PlayerBridge.stop() }
+            Shortcut { sequence: AppContext.shortcut("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
+            Shortcut { sequence: AppContext.shortcut("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
+            Shortcut { sequence: AppContext.shortcut("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + 5)) }
+            Shortcut { sequence: AppContext.shortcut("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - 5)) }
+            Shortcut { sequence: AppContext.shortcut("mute"); onActivated: PlayerBridge.setMuted(!PlayerBridge.muted) }
         }
     }
 

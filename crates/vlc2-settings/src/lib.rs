@@ -29,6 +29,7 @@ pub struct Settings {
     pub general: General,
     pub playback: Playback,
     pub audio: Audio,
+    pub shortcuts: Shortcuts,
     pub onboarding_done: bool,
 }
 
@@ -39,6 +40,7 @@ impl Default for Settings {
             general: General::default(),
             playback: Playback::default(),
             audio: Audio::default(),
+            shortcuts: Shortcuts::default(),
             onboarding_done: false,
         }
     }
@@ -121,6 +123,72 @@ impl Default for Audio {
     }
 }
 
+/// Key sequences (Qt portable text, e.g. `Ctrl+Right`) per action. The first
+/// nine are the defaults of the Figma "Keyboard Shortcuts" screen; the rest
+/// follow VLC.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Shortcuts {
+    pub toggle_fullscreen: String,
+    pub exit_fullscreen: String,
+    pub show_time: String,
+    pub show_controls: String,
+    pub play_pause: String,
+    pub stop: String,
+    pub next: String,
+    pub previous: String,
+    pub next_program: String,
+    pub seek_forward: String,
+    pub seek_backward: String,
+    pub volume_up: String,
+    pub volume_down: String,
+    pub mute: String,
+}
+
+impl Default for Shortcuts {
+    fn default() -> Self {
+        Self {
+            toggle_fullscreen: "F".into(),
+            exit_fullscreen: "Esc".into(),
+            show_time: "T".into(),
+            show_controls: "I".into(),
+            play_pause: "Space".into(),
+            stop: "S".into(),
+            next: "N".into(),
+            previous: "P".into(),
+            next_program: "X".into(),
+            seek_forward: "Right".into(),
+            seek_backward: "Left".into(),
+            volume_up: "Up".into(),
+            volume_down: "Down".into(),
+            mute: "M".into(),
+        }
+    }
+}
+
+impl Shortcuts {
+    /// Key sequence for an action named like its field (`play_pause`).
+    pub fn get(&self, action: &str) -> Option<&str> {
+        Some(match action {
+            "toggle_fullscreen" => &self.toggle_fullscreen,
+            "exit_fullscreen" => &self.exit_fullscreen,
+            "show_time" => &self.show_time,
+            "show_controls" => &self.show_controls,
+            "play_pause" => &self.play_pause,
+            "stop" => &self.stop,
+            "next" => &self.next,
+            "previous" => &self.previous,
+            "next_program" => &self.next_program,
+            "seek_forward" => &self.seek_forward,
+            "seek_backward" => &self.seek_backward,
+            "volume_up" => &self.volume_up,
+            "volume_down" => &self.volume_down,
+            "mute" => &self.mute,
+            _ => return None,
+        })
+    }
+}
+
 impl Settings {
     /// `~/.config/vlc2/settings.toml` (or the platform equivalent).
     pub fn default_path() -> Option<PathBuf> {
@@ -194,6 +262,18 @@ mod tests {
         assert_eq!(s.general.accent, Accent::Pink);
         assert_eq!(s.general.theme, Theme::Dark);
         assert_eq!(s.playback, Playback::default());
+    }
+
+    #[test]
+    fn shortcuts_default_to_figma_and_can_be_overridden() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        fs::write(&path, "[shortcuts]\nplay_pause = \"K\"\n").unwrap();
+        let shortcuts = Settings::load(&path).unwrap().shortcuts;
+        assert_eq!(shortcuts.get("play_pause"), Some("K"));
+        assert_eq!(shortcuts.get("toggle_fullscreen"), Some("F"));
+        assert_eq!(shortcuts.get("stop"), Some("S"));
+        assert_eq!(shortcuts.get("no_such_action"), None);
     }
 
     #[test]

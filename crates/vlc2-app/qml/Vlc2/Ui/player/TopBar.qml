@@ -9,6 +9,8 @@ Rectangle {
     property string title
     property string location
     property bool fullscreen: false
+    // Floating over the video (hide-UI mode) instead of docked above it.
+    property bool overlay: false
 
     signal menuRequested()
     signal sidebarRequested()
@@ -21,7 +23,7 @@ Rectangle {
 
     implicitWidth: 1920
     implicitHeight: 40
-    color: Theme.bgA3
+    color: overlay ? Theme.overlay(Theme.bgA3Transparent) : Theme.bgA3
 
     DragHandler {
         target: null

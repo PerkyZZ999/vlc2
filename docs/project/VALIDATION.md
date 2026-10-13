@@ -80,3 +80,13 @@
   - `cargo test --workspace`: 15 pass; clippy clean.
 - **Waiver:** none
 - **Follow-up:** W-014 text weight; previous/next, menus and shortcuts are S2.
+
+### 2026-10-12 — Slice S2, part 1: shortcuts, hide-UI, drag-and-drop
+- **Phase:** 6 (slice S2)
+- **Result:** pass for W-020 and W-021; W-024 implemented but untested
+- **Evidence (private KWin sessions):**
+  - Visual: scene `PlayerHidden` vs Figma 3328:11554: 0 of 2,073,600 px over ΔE00 2.3 (max 1.22). `Player` unchanged at 0.060 %.
+  - kwin-mcp run: `F` enters fullscreen with floating bars; 4.5 s later the bars are gone; moving the pointer brings them back; `Space` → `pause=true`; `M` → `mute=true`; `Down` → `volume=95`; `Left` seeks back; `Esc` leaves fullscreen.
+  - `vlc2-settings`: `[shortcuts]` table with defaults, new test `shortcuts_default_to_figma_and_can_be_overridden`. `cargo test --workspace`: 16 pass.
+- **Waiver:** none
+- **Follow-up:** backdrop blur under the floating bars (95 % opaque, so barely visible); a drop test.

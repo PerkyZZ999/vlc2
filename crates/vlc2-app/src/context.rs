@@ -35,6 +35,12 @@ impl AppContext {
         format!("file://{}", dir.join(name).display())
     }
 
+    /// Key sequence for a `vlc2_settings::Shortcuts` action; empty if unknown.
+    #[qslot]
+    fn shortcut(&self, action: String) -> String {
+        crate::settings().shortcuts.get(&action).unwrap_or_default().to_owned()
+    }
+
     #[qslot]
     fn light_theme(&self) -> bool {
         args::get().light
