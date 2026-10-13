@@ -21,6 +21,9 @@ Item {
     readonly property int supersampling: 4
     readonly property real baselineY: Math.round(metrics.ascent + (implicitHeight - metrics.height) / 2)
     // Fractional part of the scene position, removed when drawing.
+    // Measured, not derived: Figma's glyphs sit this much above the whole-pixel
+    // baseline (sweep over the menu and library references, see VALIDATION.md).
+    readonly property real figmaLift: 0.1
     property point subpixel: Qt.point(0, 0)
 
     function updateSubpixel() {
@@ -54,7 +57,7 @@ Item {
         Text {
             id: label
 
-            y: root.baselineY - metrics.ascent
+            y: root.baselineY - metrics.ascent - root.figmaLift
             width: root.width
             font.family: Theme.fontFamily
             font.hintingPreference: Font.PreferNoHinting

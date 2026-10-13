@@ -19,30 +19,40 @@ Item {
 
     // Drawn at 4x and box-filtered down: thin strokes get Figma's exact pixel
     // coverage, which the shape renderer's own anti-aliasing does not give.
-    layer.enabled: true
-    layer.smooth: true
-    layer.mipmap: true
-    layer.textureSize: Qt.size(width * 4, height * 4)
+    // The texture is 2 px larger on each side: some outlines (the dot of
+    // "sort-active") reach past the 24 px box.
+    Item {
+        x: -2
+        y: -2
+        width: root.width + 4
+        height: root.height + 4
+        layer.enabled: true
+        layer.smooth: true
+        layer.mipmap: true
+        layer.textureSize: Qt.size(width * 4, height * 4)
 
-    Repeater {
-        model: root.icon.p
+        Repeater {
+            model: root.icon.p
 
-        Shape {
-            id: shape
+            Shape {
+                id: shape
 
-            required property var modelData
+                required property var modelData
 
-            // The outlines are in a 24 px box; other sizes scale them.
-            scale: root.width / 24
-            transformOrigin: Item.TopLeft
-            preferredRendererType: Shape.CurveRenderer
+                x: 2
+                y: 2
+                // The outlines are in a 24 px box; other sizes scale them.
+                scale: root.width / 24
+                transformOrigin: Item.TopLeft
+                preferredRendererType: Shape.CurveRenderer
 
-            ShapePath {
-                strokeWidth: -1
-                fillColor: shape.modelData.c ? Theme[shape.modelData.c] : root.color
-                fillRule: ShapePath.OddEvenFill
+                ShapePath {
+                    strokeWidth: -1
+                    fillColor: shape.modelData.c ? Theme[shape.modelData.c] : root.color
+                    fillRule: ShapePath.OddEvenFill
 
-                PathSvg { path: shape.modelData.d }
+                    PathSvg { path: shape.modelData.d }
+                }
             }
         }
     }

@@ -22,6 +22,8 @@ Item {
     readonly property bool folder: kind === "folder"
 
     signal activated()
+    // `position` is in this item's coordinates.
+    signal menuRequested(point position)
 
     implicitWidth: 316
     implicitHeight: pictureHeight + 39 + (subtitle !== "" ? 29 : 0)
@@ -135,6 +137,10 @@ Item {
     }
 
     TapHandler { onDoubleTapped: root.activated() }
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: point => root.menuRequested(point.position)
+    }
     Keys.onReturnPressed: root.activated()
     Accessible.role: Accessible.ListItem
     Accessible.name: root.title

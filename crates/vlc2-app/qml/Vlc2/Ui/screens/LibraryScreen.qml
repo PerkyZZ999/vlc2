@@ -12,10 +12,14 @@ Rectangle {
     property alias home: home
     // Shows the Home shelves instead of the folder grid.
     property bool showHome: false
-    // [{ title, kind?, thumbnail?, progress }]
+    // Rows instead of cards (Figma 970:3792).
+    property bool listView: false
+    // [{ title, kind?, thumbnail?, progress, playing? }]
     property var items: []
 
     signal itemActivated(int index)
+    // `position` is in this screen's coordinates.
+    signal itemMenuRequested(int index, point position)
 
     implicitWidth: 1920
     implicitHeight: 1080
@@ -43,6 +47,7 @@ Rectangle {
         y: topBar.height + 20
         width: root.width - x - 20
         itemCount: root.items.length
+        listView: root.listView
     }
 
     RoundRect {
@@ -68,15 +73,21 @@ Rectangle {
         x: toolbar.x
         y: toolbar.y + 51
         // One column gap wider than the toolbar, so the last column needs no gap after it.
-        width: toolbar.width + 20
+        width: toolbar.width + (root.listView ? 10 : 20)
         height: root.height - y - 20
-        topMargin: 20
+        topMargin: root.listView ? 30 : 20
         clip: true
-        cellWidth: 336
-        cellHeight: 256.75
+        cellWidth: root.listView ? 416 : 336
+        cellHeight: root.listView ? 42 : 256.75
         boundsBehavior: Flickable.StopAtBounds
         model: root.items
-        delegate: MediaCard {
+        delegate: root.listView ? row : card
+    }
+
+    Component {
+        id: card
+
+        MediaCard {
             required property var modelData
             required property int index
 
@@ -85,6 +96,24 @@ Rectangle {
             thumbnail: modelData.thumbnail ?? ""
             progress: modelData.progress
             onActivated: root.itemActivated(index)
+            onMenuRequested: position => root.itemMenuRequested(index, mapToItem(root, position))
+        }
+    }
+
+    Component {
+        id: row
+
+        MediaRow {
+            required property var modelData
+            required property int index
+
+            title: modelData.title
+            kind: modelData.kind ?? "video"
+            thumbnail: modelData.thumbnail ?? ""
+            progress: modelData.progress
+            playing: modelData.playing ?? false
+            onActivated: root.itemActivated(index)
+            onMenuRequested: position => root.itemMenuRequested(index, mapToItem(root, position))
         }
     }
 }

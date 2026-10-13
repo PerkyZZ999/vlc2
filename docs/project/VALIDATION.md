@@ -163,3 +163,11 @@
 - `cargo test --workspace`: 32 pass; clippy clean. Seeded bug (title and artist swapped in `set_tags`) fails `home_rows_follow_playback_history`.
 - Isolated kwin-mcp session with `--add-folder`: played `Music/song.mp3` from the folder browser, returned to the library, Home showed the song under "Listen Again" with its cover, title and artist and its folder under "Frequently Visited Folders"; double-clicking the folder card opened it in the browser.
 - Not covered: "Continue Watching" in the interactive run (only by the library unit test and the visual case); text rows on fractional pixels are still slightly off Figma (rounding the absolute baseline made Library fail at 1.8 %, so the rule stays).
+
+## Slice S4, part 5: list view and menus (2026-10-13)
+- `tests/visual/run.sh`: 15 cases pass. New: `LibraryList` vs 970:3792 0.122 % (mini-player and the 32 px pictures masked), `ViewOptions` vs 858:3290 0.167 %, `SortOptions` vs 856:2215 0.464 %, `FileMenu` vs 2404:13340 0.447 %.
+- Text: a sweep of the vertical glyph offset against the file-menu reference (-0.25 … +0.75 px) had its minimum near -0.1 px (0.704 % → 0.452 %). Applied to every text as `UiText.figmaLift`; 13 of the 14 other cases improved or stayed equal, Home went from 0.316 % to 0.355 %. It is a measured constant, not an explained rule.
+- Icons are drawn into a texture 2 px larger than their box, so the dot of `sort-active` is no longer cut off.
+- `cargo test --workspace`: 34 pass; clippy clean. Seeded bugs (oldest-first reversed; `mark_watched` not resetting the position; a new play not clearing the mark) fail `sort_orders` and `marking_as_watched_fills_the_progress_until_played_again`.
+- Isolated kwin-mcp session: View Options switched grid → list; right-click on a row opened the file menu, moved up to fit the window; "Mark as Watched" dimmed the row and filled its bar; Sorting Options (scrolls inside a 720 px window) → "Unwatched First" put the unwatched file first and lit the sort dot.
+- Not covered: "Add to Queue", "Show in File Explorer", "Resync" and the folder menu were not clicked in the interactive run; menus have no backdrop blur yet (W-027).

@@ -12,6 +12,7 @@ Item {
     property bool canGoBack: false
     property bool canGoForward: false
     property bool sorted: false
+    property bool listView: false
     // Whether the "add" button is offered (Figma shows the toolbar with and without it).
     property bool canAdd: true
     // Right edge of everything left of the add/more buttons.
@@ -111,7 +112,7 @@ Item {
 
     ToolButton {
         x: root.toolsRight - 369
-        iconName: "grid"
+        iconName: root.listView ? "list" : "grid"
         Accessible.name: qsTr("View options")
         onClicked: root.viewRequested()
     }

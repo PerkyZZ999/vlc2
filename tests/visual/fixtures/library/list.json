@@ -1,0 +1,92 @@
+[
+ {
+  "title": "The_Wand_S01E05.mp4",
+  "thumbnail": "library/r00.png",
+  "progress": 0,
+  "playing": true
+ },
+ {
+  "title": "The_Wand_S01E06.mp4",
+  "thumbnail": "library/r01.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E07.mp4",
+  "thumbnail": "library/r02.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E08.mp4",
+  "thumbnail": "library/r03.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E09.mp4",
+  "thumbnail": "library/r04.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E10.mp4",
+  "thumbnail": "library/r05.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E11.mp4",
+  "thumbnail": "library/r06.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E12.mp4",
+  "thumbnail": "library/r07.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E13mp4",
+  "thumbnail": "library/r08.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E14.mp4",
+  "thumbnail": "library/r09.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E15.mp4",
+  "thumbnail": "library/r10.png",
+  "progress": 0,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E01.mp4",
+  "thumbnail": "library/r11.png",
+  "progress": 0.875,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E02.mp4",
+  "thumbnail": "library/r12.png",
+  "progress": 0.875,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E03.mp4",
+  "thumbnail": "library/r13.png",
+  "progress": 0.875,
+  "playing": false
+ },
+ {
+  "title": "The_Wand_S01E04.mp4",
+  "thumbnail": "library/r14.png",
+  "progress": 0.875,
+  "playing": false
+ }
+]

@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use walkdir::WalkDir;
@@ -35,6 +36,9 @@ const MIGRATIONS: &[&str] = &[
      CREATE TABLE roots (path TEXT PRIMARY KEY);",
     // v3: tags read during playback (`title` exists since v1).
     "ALTER TABLE media ADD COLUMN artist TEXT;",
+    // v4: file modification time (Unix seconds) for sorting by age; "Mark as Watched".
+    "ALTER TABLE media ADD COLUMN modified INTEGER;
+     ALTER TABLE media ADD COLUMN watched INTEGER NOT NULL DEFAULT 0;",
 ];
 
 const VIDEO_EXTENSIONS: &[&str] = &[
@@ -83,14 +87,19 @@ pub struct MediaItem {
     /// Title and artist tags, known once the file has been played.
     pub title: Option<String>,
     pub artist: Option<String>,
+    /// Unix time the file was last modified, as of the last scan.
+    pub modified: Option<i64>,
+    /// Marked as watched by hand; playing it again clears the mark.
+    pub watched: bool,
 }
 
 impl MediaItem {
-    const COLUMNS: &str = "path, kind, position, duration, last_played, title, artist";
+    const COLUMNS: &str = "path, kind, position, duration, last_played, title, artist, modified, watched";
 
     /// Watched share, 0 to 1; 0 while the length is unknown.
     pub fn progress(&self) -> f64 {
         match self.duration {
+            _ if self.watched => 1.0,
             Some(duration) if duration > 0.0 => (self.position / duration).clamp(0.0, 1.0),
             _ => 0.0,
         }
@@ -106,7 +115,64 @@ impl MediaItem {
             last_played: row.get(4)?,
             title: row.get(5)?,
             artist: row.get(6)?,
+            modified: row.get(7)?,
+            watched: row.get(8)?,
         })
+    }
+
+    fn name(&self) -> String {
+        self.path.rsplit('/').next().unwrap_or(&self.path).to_lowercase()
+    }
+}
+
+/// Orders of the "Sorting Options" menu that the index can serve.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SortOrder {
+    UnwatchedFirst,
+    WatchedFirst,
+    NewestFirst,
+    OldestFirst,
+    #[default]
+    TitleAscending,
+    TitleDescending,
+    ArtistAscending,
+    ArtistDescending,
+}
+
+impl SortOrder {
+    /// The order called `name` ("unwatched", "watched", "newest", "oldest", "title", "title-desc", "artist",
+    /// "artist-desc"); anything else is by title.
+    pub fn from_name(name: &str) -> Self {
+        match name {
+            "unwatched" => Self::UnwatchedFirst,
+            "watched" => Self::WatchedFirst,
+            "newest" => Self::NewestFirst,
+            "oldest" => Self::OldestFirst,
+            "title-desc" => Self::TitleDescending,
+            "artist" => Self::ArtistAscending,
+            "artist-desc" => Self::ArtistDescending,
+            _ => Self::TitleAscending,
+        }
+    }
+
+    /// Sorts by this order; ties, and files the order knows nothing about, stay in file-name order.
+    pub fn sort(self, items: &mut [MediaItem]) {
+        items.sort_by_cached_key(MediaItem::name);
+        let watched = |item: &MediaItem| item.watched || item.position > 0.0;
+        let artist = |item: &MediaItem| item.artist.as_deref().unwrap_or_default().to_lowercase();
+        match self {
+            Self::UnwatchedFirst => items.sort_by_key(watched),
+            Self::WatchedFirst => items.sort_by_key(|item| !watched(item)),
+            Self::NewestFirst => items.sort_by_key(|item| std::cmp::Reverse(item.modified)),
+            Self::OldestFirst => items.sort_by_key(|item| item.modified),
+            Self::TitleAscending => {}
+            Self::TitleDescending => items.reverse(),
+            Self::ArtistAscending => items.sort_by_cached_key(artist),
+            Self::ArtistDescending => {
+                items.reverse();
+                items.sort_by_cached_key(|item| std::cmp::Reverse(artist(item)));
+            }
+        }
     }
 }
 
@@ -169,10 +235,11 @@ impl Library {
                 .query_row("SELECT indexed FROM media WHERE path = ?1", [file.path().to_string_lossy()], |r| r.get(0))
                 .optional()?;
             added += usize::from(!matches!(known, Some(1 | 2)));
+            let modified = file.metadata().ok().and_then(|data| data.modified().ok()).and_then(unix_seconds);
             tx.execute(
-                "INSERT INTO media (path, kind, folder, indexed) VALUES (?1, ?2, ?3, 1)
-                 ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1",
-                params![file.path().to_string_lossy(), kind.as_str(), folder],
+                "INSERT INTO media (path, kind, folder, indexed, modified) VALUES (?1, ?2, ?3, 1, ?4)
+                 ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1, modified = ?4",
+                params![file.path().to_string_lossy(), kind.as_str(), folder, modified],
             )?;
         }
         let removed = tx.execute("DELETE FROM media WHERE indexed = 2", [])?;
@@ -185,8 +252,8 @@ impl Library {
         self.strings("SELECT path FROM roots ORDER BY path", [])
     }
 
-    /// Sub-folders with media below them, then the media directly in `folder`, each by name.
-    pub fn folder(&self, folder: &str) -> Result<Vec<Entry>> {
+    /// Sub-folders with media below them by name, then the media directly in `folder` in `order`.
+    pub fn folder(&self, folder: &str, order: SortOrder) -> Result<Vec<Entry>> {
         let folder = folder.trim_end_matches('/');
         let prefix = format!("{folder}/");
         let below = self.strings(
@@ -199,20 +266,18 @@ impl Library {
             .map(|name| format!("{prefix}{name}"))
             .collect();
         let mut entries: Vec<Entry> = children.into_iter().map(Entry::Folder).collect();
-        entries.extend(
-            self.media("WHERE indexed = 1 AND folder = ?1 ORDER BY lower(path)", [folder])?
-                .into_iter()
-                .map(Entry::Media),
-        );
+        let mut media = self.media("WHERE indexed = 1 AND folder = ?1", [folder])?;
+        order.sort(&mut media);
+        entries.extend(media.into_iter().map(Entry::Media));
         Ok(entries)
     }
 
-    /// Indexed media whose file name contains `text`, ignoring case.
-    pub fn search(&self, text: &str) -> Result<Vec<MediaItem>> {
-        self.media(
-            "WHERE indexed = 1 AND instr(lower(substr(path, length(folder) + 2)), lower(?1)) > 0 ORDER BY lower(path)",
-            [text],
-        )
+    /// Indexed media whose file name contains `text`, ignoring case, in `order`.
+    pub fn search(&self, text: &str, order: SortOrder) -> Result<Vec<MediaItem>> {
+        let mut found =
+            self.media("WHERE indexed = 1 AND instr(lower(substr(path, length(folder) + 2)), lower(?1)) > 0", [text])?;
+        order.sort(&mut found);
+        Ok(found)
     }
 
     /// Videos stopped part-way, most recent first.
@@ -254,9 +319,15 @@ impl Library {
     pub fn save_position(&self, path: &str, position: f64, unix_time: i64) -> Result<()> {
         self.db.execute(
             "INSERT INTO media (path, position, last_played) VALUES (?1, ?2, ?3)
-             ON CONFLICT(path) DO UPDATE SET position = ?2, last_played = ?3",
+             ON CONFLICT(path) DO UPDATE SET position = ?2, last_played = ?3, watched = 0",
             params![path, position, unix_time],
         )?;
+        Ok(())
+    }
+
+    /// Marks `path` as watched to the end: it starts from the beginning next time.
+    pub fn mark_watched(&self, path: &str) -> Result<()> {
+        self.db.execute("UPDATE media SET watched = 1, position = 0 WHERE path = ?1", [path])?;
         Ok(())
     }
 
@@ -289,6 +360,10 @@ impl Library {
         let mut query = self.db.prepare(sql)?;
         Ok(query.query_map(params, |row| row.get(0))?.collect::<rusqlite::Result<_>>()?)
     }
+}
+
+fn unix_seconds(time: SystemTime) -> Option<i64> {
+    time.duration_since(UNIX_EPOCH).ok().map(|elapsed| elapsed.as_secs() as i64)
 }
 
 #[cfg(test)]
@@ -344,12 +419,12 @@ mod tests {
         assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 4, removed: 0 });
         assert_eq!(lib.roots().unwrap(), [root]);
 
-        assert_eq!(names(&lib.folder(root).unwrap(), root), ["Music/", "Shows/", "top.webm"]);
-        assert_eq!(names(&lib.folder(&format!("{root}/Shows")).unwrap(), root), ["Shows/S01/"]);
-        let season = lib.folder(&format!("{root}/Shows/S01/")).unwrap();
+        assert_eq!(names(&lib.folder(root, SortOrder::default()).unwrap(), root), ["Music/", "Shows/", "top.webm"]);
+        assert_eq!(names(&lib.folder(&format!("{root}/Shows"), SortOrder::default()).unwrap(), root), ["Shows/S01/"]);
+        let season = lib.folder(&format!("{root}/Shows/S01/"), SortOrder::default()).unwrap();
         assert_eq!(names(&season, root), ["Shows/S01/e1.mkv", "Shows/S01/e2.MP4"]);
         assert!(matches!(&season[0], Entry::Media(item) if item.kind == MediaKind::Video && item.position == 0.0));
-        let music = lib.folder(&format!("{root}/Music")).unwrap();
+        let music = lib.folder(&format!("{root}/Music"), SortOrder::default()).unwrap();
         assert!(matches!(&music[0], Entry::Media(item) if item.kind == MediaKind::Audio));
     }
 
@@ -364,8 +439,14 @@ mod tests {
         std::fs::remove_file(dir.path().join("Shows/S01/e1.mkv")).unwrap();
         std::fs::write(dir.path().join("Music/b.mp3"), b"").unwrap();
         assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 1, removed: 1 });
-        assert_eq!(names(&lib.folder(&format!("{root}/Shows/S01")).unwrap(), root), ["Shows/S01/e2.MP4"]);
-        assert_eq!(names(&lib.folder(&format!("{root}/Music")).unwrap(), root), ["Music/a.flac", "Music/b.mp3"]);
+        assert_eq!(
+            names(&lib.folder(&format!("{root}/Shows/S01"), SortOrder::default()).unwrap(), root),
+            ["Shows/S01/e2.MP4"]
+        );
+        assert_eq!(
+            names(&lib.folder(&format!("{root}/Music"), SortOrder::default()).unwrap(), root),
+            ["Music/a.flac", "Music/b.mp3"]
+        );
         // A rescan keeps what is known about the files that are still there.
         assert_eq!(lib.position(&format!("{root}/top.webm")).unwrap(), Some(42.0));
         assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 0, removed: 0 });
@@ -378,7 +459,11 @@ mod tests {
         let mut lib = Library::open_in_memory().unwrap();
         lib.scan(dir.path()).unwrap();
         let found = |text: &str| {
-            lib.search(text).unwrap().into_iter().map(|m| m.path[root.len() + 1..].to_owned()).collect::<Vec<_>>()
+            lib.search(text, SortOrder::default())
+                .unwrap()
+                .into_iter()
+                .map(|m| m.path[root.len() + 1..].to_owned())
+                .collect::<Vec<_>>()
         };
         assert_eq!(found("E2"), ["Shows/S01/e2.MP4"]);
         assert_eq!(found("shows"), Vec::<String>::new());
@@ -410,6 +495,65 @@ mod tests {
         assert_eq!(paths(lib.listen_again(10).unwrap()), ["/m/x.flac", "/m/y.mp3"]);
         assert_eq!(paths(lib.listen_again(1).unwrap()), ["/m/x.flac"]);
         assert_eq!(lib.frequent_folders(10).unwrap(), ["/m", "/v"]);
+    }
+
+    fn item(path: &str) -> MediaItem {
+        MediaItem {
+            path: path.to_owned(),
+            kind: MediaKind::Video,
+            position: 0.0,
+            duration: None,
+            last_played: None,
+            title: None,
+            artist: None,
+            modified: None,
+            watched: false,
+        }
+    }
+
+    fn sorted(order: &str, mut items: Vec<MediaItem>) -> Vec<String> {
+        SortOrder::from_name(order).sort(&mut items);
+        items.into_iter().map(|item| item.path[3..].to_owned()).collect()
+    }
+
+    #[test]
+    fn sort_orders() {
+        let items = || {
+            vec![
+                MediaItem { modified: Some(30), artist: Some("Zed".into()), ..item("/v/b.mkv") },
+                MediaItem { modified: Some(10), position: 5.0, artist: Some("abba".into()), ..item("/v/C.mkv") },
+                MediaItem { modified: Some(20), watched: true, ..item("/v/a.mkv") },
+                MediaItem { modified: Some(20), artist: Some("Abba".into()), ..item("/v/d.mkv") },
+            ]
+        };
+        assert_eq!(sorted("title", items()), ["a.mkv", "b.mkv", "C.mkv", "d.mkv"]);
+        assert_eq!(sorted("no such order", items()), ["a.mkv", "b.mkv", "C.mkv", "d.mkv"]);
+        assert_eq!(sorted("title-desc", items()), ["d.mkv", "C.mkv", "b.mkv", "a.mkv"]);
+        assert_eq!(sorted("unwatched", items()), ["b.mkv", "d.mkv", "a.mkv", "C.mkv"]);
+        assert_eq!(sorted("watched", items()), ["a.mkv", "C.mkv", "b.mkv", "d.mkv"]);
+        assert_eq!(sorted("newest", items()), ["b.mkv", "a.mkv", "d.mkv", "C.mkv"]);
+        assert_eq!(sorted("oldest", items()), ["C.mkv", "a.mkv", "d.mkv", "b.mkv"]);
+        assert_eq!(sorted("artist", items()), ["a.mkv", "C.mkv", "d.mkv", "b.mkv"]);
+        assert_eq!(sorted("artist-desc", items()), ["b.mkv", "d.mkv", "C.mkv", "a.mkv"]);
+    }
+
+    #[test]
+    fn marking_as_watched_fills_the_progress_until_played_again() {
+        let dir = sample_tree();
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.scan(dir.path()).unwrap();
+        let path = dir.path().join("top.webm").to_string_lossy().into_owned();
+        let top = |lib: &Library| lib.search("top", SortOrder::default()).unwrap().remove(0);
+        assert!(top(&lib).modified.is_some_and(|time| time > 1_600_000_000));
+
+        lib.save_position(&path, 40.0, 1).unwrap();
+        lib.set_duration(&path, 100.0).unwrap();
+        lib.mark_watched(&path).unwrap();
+        assert_eq!((top(&lib).progress(), top(&lib).position), (1.0, 0.0));
+        assert!(lib.continue_watching(5).unwrap().is_empty());
+
+        lib.save_position(&path, 10.0, 2).unwrap();
+        assert_eq!(top(&lib).progress(), 0.1);
     }
 
     #[test]

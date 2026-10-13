@@ -5,7 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crossbeam_channel::{Sender, unbounded};
 use qtbridge::{QmlObject, qobject};
 use serde_json::json;
-use vlc2_library::{Entry, Library, MediaItem, MediaKind};
+use vlc2_library::{Entry, Library, MediaItem, MediaKind, SortOrder};
 
 /// The media library as the `LibraryBridge` QML singleton.
 ///
@@ -41,9 +41,11 @@ impl LibraryBridge {
     /// JSON array of the entries of `folder`:
     /// `{ kind: "folder" | "video" | "audio", path, title, progress, thumbnail }`.
     /// `thumbnail` is a file URL, or empty until the picture has been made.
+    /// `order` is a `SortOrder` name.
     #[qslot]
-    fn folder(&mut self, folder: String) -> String {
-        let entries = self.library().and_then(|lib| lib.folder(&folder).ok()).unwrap_or_default();
+    fn folder(&mut self, folder: String, order: String) -> String {
+        let order = SortOrder::from_name(&order);
+        let entries = self.library().and_then(|lib| lib.folder(&folder, order).ok()).unwrap_or_default();
         serde_json::Value::from_iter(entries.iter().map(|entry| match entry {
             Entry::Folder(path) => json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 }),
             Entry::Media(item) => self.media_json(item),
@@ -53,8 +55,9 @@ impl LibraryBridge {
 
     /// JSON array (as `folder`) of the indexed media whose file name contains `text`.
     #[qslot]
-    fn search(&mut self, text: String) -> String {
-        let found = self.library().and_then(|lib| lib.search(&text).ok()).unwrap_or_default();
+    fn search(&mut self, text: String, order: String) -> String {
+        let order = SortOrder::from_name(&order);
+        let found = self.library().and_then(|lib| lib.search(&text, order).ok()).unwrap_or_default();
         serde_json::Value::from_iter(found.iter().map(|item| self.media_json(item))).to_string()
     }
 
@@ -131,6 +134,11 @@ impl LibraryBridge {
             lib.save_position(&path, position, now())?;
             lib.set_duration(&path, duration)
         });
+    }
+
+    #[qslot]
+    fn mark_watched(&mut self, path: String) {
+        self.update(&path, |lib| lib.mark_watched(&path));
     }
 
     /// Where playback of `path` stopped last time, in seconds; 0 if unknown.

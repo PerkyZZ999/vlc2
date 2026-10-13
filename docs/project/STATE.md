@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S4 part 4 (Home), 2026-10-13
+- Latest validation entry: slice S4 part 5 (list view and menus), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -26,7 +26,7 @@
 - None
 
 ## Next action
-- Slice S4: the rest of W-043 (list view, sort/view menus, context menus) and the remaining sidebar sections. Leftovers of S2/S3 are W-027 and W-030.
+- Slice S4 is functionally done; W-045 collects its leftovers. Next: slice S5 (playlists, recent, mini-player). Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

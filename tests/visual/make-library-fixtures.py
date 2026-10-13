@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the fixtures of the `Library` scene from the Figma export.
 
-Reads the grid of screen 970:2703 and the shelves of the Home screen
-6261:15078 in design/figma/file.json and writes tests/visual/fixtures/library/:
+Reads the grid of screen 970:2703, the list of screen 970:3792 and the shelves
+of the Home screen 6261:15078 in design/figma/file.json and writes tests/visual/fixtures/library/:
 one 2x picture per card, cropped from the card's image fill the way Figma does (FILL = centred cover, STRETCH = the
-fill's own scale and offset), and library.json / home.json with titles and watch progress.
+fill's own scale and offset), and library.json / list.json / home.json with titles and watch progress.
 Needs Pillow.
 """
 
@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 FIGMA = ROOT / "design" / "figma"
 OUT = ROOT / "tests" / "visual" / "fixtures" / "library"
 GRID = "6841:14980"
+LIST = "6841:16096"
+PLAYING_MARK = "999:4802"
 HOME_WATCHING, HOME_LISTENING, HOME_FOLDERS = "6272:13818", "6272:13897", "6284:13940"
 SIZE = (632, 356)
 
@@ -79,18 +81,39 @@ def cards(shelf: dict, size: tuple, prefix: str) -> list:
     return items
 
 
+def rows(listing: dict) -> list:
+    """Fixture entries for the `media` rows of the Figma list view."""
+    marks = [n["absoluteBoundingBox"] for n in listing["children"] if n.get("componentId") == PLAYING_MARK]
+    items = []
+    for index, row in enumerate(n for n in listing["children"] if n["name"] == "media"):
+        frame, label = row["children"][0]["children"][0]["children"][0], row["children"][1]
+        box = frame["absoluteBoundingBox"]
+        images = [p for p in frame["fills"] if p["type"] == "IMAGE" and p.get("visible", True)]
+        thumbnail(images[-1], rgb(frame["fills"][0]["color"]), box, (64, 64)).save(OUT / f"r{index:02}.png")
+        bars = [child for child in frame.get("children", []) if child["type"] == "RECTANGLE"]
+        items.append({
+            "title": label["characters"],
+            "thumbnail": f"library/r{index:02}.png",
+            "progress": bars[0]["absoluteBoundingBox"]["width"] / box["width"] if bars else 0,
+            "playing": any(box["x"] <= m["x"] < box["x"] + box["width"] and box["y"] <= m["y"] < box["y"] + box["height"] for m in marks),
+        })
+    return items
+
+
 def main() -> None:
     document = json.loads((FIGMA / "file.json").read_text())["document"]
     OUT.mkdir(parents=True, exist_ok=True)
     grid = cards(find(document, GRID), SIZE, "")
     (OUT / "library.json").write_text(json.dumps(grid, indent=1))
+    listing = rows(find(document, LIST))
+    (OUT / "list.json").write_text(json.dumps(listing, indent=1))
     home = {
         "watching": cards(find(document, HOME_WATCHING), SIZE, "w"),
         "listening": cards(find(document, HOME_LISTENING), (400, 400), "l"),
         "folders": cards(find(document, HOME_FOLDERS), (400, 400), "f"),
     }
     (OUT / "home.json").write_text(json.dumps(home, indent=1))
-    print(f"{len(grid)} grid cards, {sum(map(len, home.values()))} home cards -> {OUT.relative_to(ROOT)}")
+    print(f"{len(grid)} grid cards, {len(listing)} list rows, {sum(map(len, home.values()))} home cards -> {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
