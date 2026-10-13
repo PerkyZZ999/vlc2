@@ -1,0 +1,55 @@
+pragma Singleton
+import QtQuick
+
+// Figma variables of "VLC Redesign (Community)" (docs/project/DESIGN_INVENTORY.md).
+// Light values the Figma frames do not define yet fall back to the dark value
+// and are tracked in W-006.
+QtObject {
+    id: theme
+
+    property bool dark: true
+
+    readonly property color accentMain: dark ? "#D37918" : "#E8851A"
+    readonly property color accentDim: "#AB6314"
+    readonly property color accentLogo: dark ? "#D37918" : "#C2711A"
+
+    readonly property color bgA1: "#222222"
+    readonly property color bgA3: "#1B1B1B"
+    readonly property color bgA3Transparent: dark ? "#191919" : "#D5D5D5"
+    readonly property color bgA4: "#191919"
+    readonly property color bgA5: dark ? "#151515" : "#888888"
+    readonly property color bgAccentBright: dark ? "#371F06" : "#D8BA9A"
+    readonly property color bgB1Transparent: dark ? "#0E0E0E" : "#E7E7E7"
+    readonly property color bgB2: dark ? "#090909" : "#DEDEDE"
+
+    readonly property color dividerBright: dark ? "#373737" : "#9B9B9B"
+    readonly property color dividerDim: dark ? "#222222" : "#ACACAC"
+
+    readonly property color fg1: "#EAEAEA"
+    readonly property color fg2: "#C6C6C6"
+    readonly property color fgA1: "#969696"
+    readonly property color fgA2: dark ? "#8F8F8F" : "#2E2E2E"
+    readonly property color fgA3: "#6B6B6B"
+    readonly property color fgA4: "#404040"
+    readonly property color fgB1: "#161616"
+
+    // Effects "bg blur" / "bg blur + shadow".
+    readonly property int blurRadius: 50
+    readonly property color shadowColor: "#75000000"
+    readonly property int shadowOffsetY: 8
+    readonly property int shadowRadius: 15
+
+    // Typography: Inter 4.1 (bundled, SIL OFL 1.1), as used by the Figma file.
+    readonly property FontLoader interRegular: FontLoader { source: "fonts/Inter-Regular.ttf" }
+    readonly property FontLoader interMedium: FontLoader { source: "fonts/Inter-Medium.ttf" }
+    readonly property FontLoader interSemiBold: FontLoader { source: "fonts/Inter-SemiBold.ttf" }
+    readonly property FontLoader interBold: FontLoader { source: "fonts/Inter-Bold.ttf" }
+    readonly property string fontFamily: interRegular.name || "Inter"
+    // Curve rendering tracks Figma's unhinted, fractional-baseline text best
+    // (Toggle: ~45 % fewer differing pixels than the default).
+    readonly property int textRenderType: Text.CurveRendering
+
+    // Motion (D-012, docs/design/STATES.md).
+    readonly property int motionFast: 120
+    readonly property int motionNormal: 200
+}

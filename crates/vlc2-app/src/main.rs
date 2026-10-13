@@ -1,0 +1,56 @@
+//! VLC v2 entry point: parses the command line, registers the Rust QML
+//! singletons and the video item, then loads the `Vlc2.Ui` QML module.
+
+mod args;
+mod context;
+mod player;
+
+use std::sync::OnceLock;
+
+use clap::Parser;
+use qtbridge::QApp;
+use vlc2_settings::Settings;
+
+use crate::context::AppContext;
+use crate::player::PlayerBridge;
+
+static UI_RCC: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/vlc2_ui.rcc"));
+static SETTINGS: OnceLock<Settings> = OnceLock::new();
+
+pub fn settings() -> &'static Settings {
+    SETTINGS.get_or_init(|| match Settings::default_path() {
+        Some(path) => Settings::load(&path).unwrap_or_default(),
+        None => Settings::default(),
+    })
+}
+
+fn main() {
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::try_from_env("VLC2_LOG").unwrap_or_else(|_| "info".into()))
+        .init();
+    let args = args::init(args::Args::parse());
+
+    if args.scene.is_some() {
+        // Component scenes contain no video; keep Qt's default renderer.
+        vlc2_video::register_types_only();
+    } else {
+        vlc2_video::register();
+    }
+
+    let mut app = QApp::new();
+    app.application_name("vlc2").register::<PlayerBridge>().register::<AppContext>();
+    let main_url = match &args.qml_dir {
+        Some(dir) => {
+            let dir = std::fs::canonicalize(dir).expect("--qml-dir does not exist");
+            app.add_import_path(&dir.display().to_string());
+            format!("file://{}/Vlc2/Ui/Main.qml", dir.display())
+        }
+        None => {
+            assert!(qtbridge::qresource::register_bytes(UI_RCC), "cannot register UI resources");
+            app.add_import_path("qrc:/qt/qml");
+            "qrc:/qt/qml/Vlc2/Ui/Main.qml".to_owned()
+        }
+    };
+    let code = app.load_qml_from_file(&main_url).run();
+    std::process::exit(code);
+}

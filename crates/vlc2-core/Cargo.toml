@@ -1,0 +1,17 @@
+[package]
+name = "vlc2-core"
+description = "Playback engine for VLC v2: libmpv client, commands and events"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+libc.workspace = true
+libmpv2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+crossbeam-channel.workspace = true

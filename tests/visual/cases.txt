@@ -1,0 +1,6 @@
+# Visual regression cases: each line renders `vlc2 --scene <scene>` and diffs it
+# against the Figma reference with tools/visual-diff.
+# scene      reference              backdrop  blur  max-fail-ratio  [mask x,y,w,h ...]
+# Toggle refs are crops of the 536:1014 component-set render (canvas #292929).
+ToggleOn     figma/toggle-on.png    292929    1.0   0.01
+ToggleOff    figma/toggle-off.png   292929    1.0   0.01

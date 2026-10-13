@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "tools/visual-diff"]
+exclude = ["spikes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+vlc2-core = { path = "crates/vlc2-core" }
+vlc2-settings = { path = "crates/vlc2-settings" }
+vlc2-library = { path = "crates/vlc2-library" }
+vlc2-video = { path = "crates/vlc2-video" }
+
+anyhow = "1.0.104"
+cc = "1.8.0"
+clap = { version = "4.6.7", features = ["derive", "env"] }
+crossbeam-channel = "0.5.17"
+directories = "6.0.0"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+libc = "0.2"
+libmpv2 = "6.0.0"
+palette = "0.7.7"
+qt-build-utils = "0.10.0"
+qtbridge = "0.3.0"
+rusqlite = { version = "0.40.2", features = ["bundled"] }
+serde = { version = "1.0.229", features = ["derive"] }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+toml = "1.1.8"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[profile.dev.package."*"]
+opt-level = 2

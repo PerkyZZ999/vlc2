@@ -78,7 +78,7 @@ Figma node IDs are listed in DESIGN_INVENTORY.md.
 - **Validation method:** visual diff + manual.
 
 ## Non-functional (MVP)
-- **N-001 Performance:** cold start to an interactive window in under 1.5 s; the UI holds 60 fps during playback; 4K60 HEVC/AV1 with hwdec and no dropped frames on the maintainer's GPU.
+- **N-001 Performance (target: match or beat VLC):** on the maintainer's Arc B580: 1080p at 120 fps and 4K (2160p) at 60 fps (H.264/HEVC/AV1/VP9), with hwdec and zero dropped or delayed frames over a 5-minute run (mpv `frame-drop-count`/`vo-delayed-frame-count` = 0); the UI renders at the display refresh rate with overlays visible; cold start to an interactive window in under 1.5 s; CPU and GPU use at or below VLC 3.x on the same files (measured side by side). Updated 2026-10-12 at the maintainer's request.
 - **N-002 Reliability:** no crash across the fixture corpus or a one-week daily-use trial.
 - **N-003 Privacy:** no network access except user-requested streams and the opt-in update check.
 - **N-004 Accessibility:** every control is keyboard-reachable and has an accessible name.

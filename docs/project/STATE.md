@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: Spike, 2026-10-12
+- Latest validation entry: S0 W-004/W-005 (cloud), 2026-10-12
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -23,7 +23,7 @@
 - None
 
 ## Next action
-- S0 / W-001: inventory the device toolchain (needs a Remote Control session in VLC2).
+- S0 / W-012: build and test the workspace on the device; W-011 Figma export; W-008 check `hwdec-current`; then W-006 accents/typography from the export and W-007 STATES.md.
 
 ## Slices
 See ROADMAP.md (S0–S9).

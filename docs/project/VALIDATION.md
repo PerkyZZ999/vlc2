@@ -30,3 +30,28 @@
 - **Result:** pass
 - **Evidence:** ARCHITECTURE.md matches the locks (alignment section); ROADMAP.md defines S0–S9 with acceptance criteria and a traceability table covering R-001…R-032 and N-001…N-006; WORK_ITEMS.md seeds S0. D-004 (Qt ≥ 6.10 on the device) is unverified until W-001.
 - **Follow-up:** S0 W-001.
+
+### 2026-10-12 — S0 W-001…W-003 on the maintainer's machine
+- **Phase:** 6 (slice S0)
+- **Result:** pass (W-001, W-002, W-003)
+- **Evidence (observed on device, CachyOS, kernel 7.2.9, KDE Wayland):**
+  - Toolchain: rustc/cargo 1.98.1; Qt 6.12.0 (qt6-base 6.12.0-2.1, qt6-declarative 6.12.0-1.1) with QtCore, QtQml and QtQuick private headers → D-004 satisfied; g++ 16.2.1 (clang 23.1.1 also present); mpv 0.41.0-6.1 (libmpv pkg-config 2.5.0), installed by the maintainer; GPU Intel Arc B580 (`xe`), Mesa 26.2.4, OpenGL 4.6 core.
+  - Spike `cargo build` OK (1m 44s). One fix needed: libmpv refuses to start under a non-C `LC_NUMERIC` (Qt applies `en_CA.UTF-8`) → `std::setlocale(LC_NUMERIC, "C")` added (commit `c41a0ca`).
+  - Colours correct on the real GPU: a generated RGBW bar clip showed the bars in order; FBO probe `pixel(100,100)=fffc0000` (red) on every sample. The real file (h264 1920×640@60) displayed with natural colours and the QML label on top.
+  - hwdec: `Using hardware decoding (vaapi-copy)`, `VO: [libmpv] 1920x640 nv12`. Direct `h264-vaapi` failed with `Could not create device` → follow-up W-008. Vulkan decode is unsupported on this driver (`VK_KHR_video_decode_queue` missing).
+  - No deadlock: position advanced steadily to about 11.3 s over a 12 s run, with hwdec on and off (`VLC2_HWDEC=no` → software decode, yuv420p).
+  - Git: `master` with `5973cfe` (docs + spike) and `c41a0ca` (locale fix); no remote, nothing pushed (D-006).
+- **Waiver:** none
+- **Follow-up:** W-008 (zero-copy VA-API) before judging the N-001 4K target; W-009 (locale guard in production code).
+
+### 2026-10-12 — Product loop: N-001 tightened
+- **Phase:** 6 → 3 (spec change, no lock affected)
+- **Result:** applied
+- **Evidence:** the maintainer: "similar or even better performance than the real VLC … 120fps at 1080p, 60fps at 4K". N-001 now sets 1080p120 / 2160p60 with zero drops plus a side-by-side comparison with VLC. Blast radius: W-008 (zero-copy VA-API) becomes a must; a new W-010 perf harness; S9 adds the VLC comparison. D-001/D-009 unchanged; if the GL FBO path can't reach the target, reopen D-009 (QQuickRhiItem/Vulkan).
+
+## 2026-10-12 — S0 W-004/W-005 (cloud sandbox, Qt 6.12 + mpv 0.41 from conda-forge, Xvfb + llvmpipe)
+- `cargo test --workspace`: 14 tests pass (core 3, settings 4, library 2, visual-diff 5); `cargo clippy --workspace --all-targets`: clean.
+- `vlc2 av://lavfi:testsrc…`: mpv events (time-pos, title, volume) reach the `PlayerBridge` QML singleton through `QmlMethodInvoker` → `pumpEvents`.
+- Visual-diff rule (R-001): per-pixel CIEDE2000 after a σ=1.0 px Gaussian blur on both images; a pixel fails above ΔE00 2.3; a case fails above its ratio (default 0.5 %, text-bearing components 1 %). Rationale, measured on Toggle: Qt's and Figma's text rasterisers differ in stem coverage, so unblurred text never matches (≈50–70 px); σ=1.0 removes that (ON 21 px, OFF 0 px) while a 1 px text shift still fails clearly (110–150 px). Shapes alone pass unblurred (ON 6 px, OFF 0 px).
+- Renderer choices from the same measurements: `RoundRect` (Qt Quick Shapes, curve renderer) instead of `Rectangle` (16 → 6 corner pixels); `Text.CurveRendering` (best of Curve/Qt/Native); `UiText` adds Figma's line-box centring (font height rounded, glyphs centred: +0.24 px at Inter 12).
+- Toggle ON: PASS 21/2176 (0.97 %, limit 1 %), max ΔE00 5.5. Toggle OFF: PASS 0/2176. References: crops of the 536:1014 component-set render (`tests/visual/figma/`).

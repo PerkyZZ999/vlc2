@@ -1,0 +1,3402 @@
+[
+ {
+  "id": "42:356",
+  "name": "Icon",
+  "type": "COMPONENT_SET",
+  "width": 548.0,
+  "height": 812.0,
+  "png": "png/42-356.png"
+ },
+ {
+  "id": "42:355",
+  "name": "name=settings, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/42-355.png"
+ },
+ {
+  "id": "2493:9293",
+  "name": "name=settings, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2493-9293.png"
+ },
+ {
+  "id": "2230:9222",
+  "name": "name=playback settings, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2230-9222.png"
+ },
+ {
+  "id": "2238:9232",
+  "name": "name=playback settings, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2238-9232.png"
+ },
+ {
+  "id": "470:507",
+  "name": "name=settings, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/470-507.png"
+ },
+ {
+  "id": "1803:2957",
+  "name": "name=preferences, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1803-2957.png"
+ },
+ {
+  "id": "1803:2965",
+  "name": "name=preferences, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1803-2965.png"
+ },
+ {
+  "id": "42:357",
+  "name": "name=playlist, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/42-357.png"
+ },
+ {
+  "id": "2461:9719",
+  "name": "name=playlist, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9719.png"
+ },
+ {
+  "id": "858:5098",
+  "name": "name=playlist, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/858-5098.png"
+ },
+ {
+  "id": "217:191",
+  "name": "name=lists, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/217-191.png"
+ },
+ {
+  "id": "467:492",
+  "name": "name=lists, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/467-492.png"
+ },
+ {
+  "id": "1089:4450",
+  "name": "name=hotkeys, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1089-4450.png"
+ },
+ {
+  "id": "2493:9253",
+  "name": "name=hotkeys, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2493-9253.png"
+ },
+ {
+  "id": "1089:4464",
+  "name": "name=hotkeys, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1089-4464.png"
+ },
+ {
+  "id": "42:398",
+  "name": "name=subtitles, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/42-398.png"
+ },
+ {
+  "id": "2461:9635",
+  "name": "name=subtitles, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9635.png"
+ },
+ {
+  "id": "467:497",
+  "name": "name=subtitles, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/467-497.png"
+ },
+ {
+  "id": "44:407",
+  "name": "name=audio, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/44-407.png"
+ },
+ {
+  "id": "2461:9697",
+  "name": "name=audio, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9697.png"
+ },
+ {
+  "id": "496:2439",
+  "name": "name=audio, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/496-2439.png"
+ },
+ {
+  "id": "44:419",
+  "name": "name=play, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/44-419.png"
+ },
+ {
+  "id": "999:4802",
+  "name": "name=playback, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/999-4802.png"
+ },
+ {
+  "id": "6073:13944",
+  "name": "name=playback, direction=default, state=selected, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6073-13944.png"
+ },
+ {
+  "id": "4004:12338",
+  "name": "name=playback, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/4004-12338.png"
+ },
+ {
+  "id": "3180:17978",
+  "name": "name=playback, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/3180-17978.png"
+ },
+ {
+  "id": "44:427",
+  "name": "name=pause, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/44-427.png"
+ },
+ {
+  "id": "45:12",
+  "name": "name=next, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/45-12.png"
+ },
+ {
+  "id": "6073:13875",
+  "name": "name=next, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6073-13875.png"
+ },
+ {
+  "id": "187:322",
+  "name": "name=stop, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/187-322.png"
+ },
+ {
+  "id": "6072:13836",
+  "name": "name=stop, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6072-13836.png"
+ },
+ {
+  "id": "45:18",
+  "name": "name=previous, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/45-18.png"
+ },
+ {
+  "id": "6073:13879",
+  "name": "name=previous, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6073-13879.png"
+ },
+ {
+  "id": "45:22",
+  "name": "name=forward-10-sec, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/45-22.png"
+ },
+ {
+  "id": "45:32",
+  "name": "name=forward-15-sec, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/45-32.png"
+ },
+ {
+  "id": "45:28",
+  "name": "name=backward-10-sec, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/45-28.png"
+ },
+ {
+  "id": "45:36",
+  "name": "name=backward-15-sec, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/45-36.png"
+ },
+ {
+  "id": "1622:3137",
+  "name": "name=refresh, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1622-3137.png"
+ },
+ {
+  "id": "2461:9784",
+  "name": "name=refresh, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9784.png"
+ },
+ {
+  "id": "1919:9572",
+  "name": "name=replay, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1919-9572.png"
+ },
+ {
+  "id": "2154:9699",
+  "name": "name=recent, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2154-9699.png"
+ },
+ {
+  "id": "2493:9246",
+  "name": "name=recent, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2493-9246.png"
+ },
+ {
+  "id": "182:179",
+  "name": "name=volume, direction=default, state=default, value=high, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/182-179.png"
+ },
+ {
+  "id": "182:187",
+  "name": "name=close, direction=default, state=default, value=medium, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/182-187.png"
+ },
+ {
+  "id": "182:193",
+  "name": "name=close, direction=default, state=default, value=low, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/182-193.png"
+ },
+ {
+  "id": "182:198",
+  "name": "name=close, direction=default, state=default, value=none, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/182-198.png"
+ },
+ {
+  "id": "463:417",
+  "name": "name=move, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/463-417.png"
+ },
+ {
+  "id": "45:40",
+  "name": "name=close, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/45-40.png"
+ },
+ {
+  "id": "48:46",
+  "name": "name=minimize, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/48-46.png"
+ },
+ {
+  "id": "48:51",
+  "name": "name=maximize, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/48-51.png"
+ },
+ {
+  "id": "48:54",
+  "name": "name=fullscreen, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/48-54.png"
+ },
+ {
+  "id": "6031:13553",
+  "name": "name=fullscreen, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6031-13553.png"
+ },
+ {
+  "id": "70:828",
+  "name": "name=home, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/70-828.png"
+ },
+ {
+  "id": "51:808",
+  "name": "name=folder, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/51-808.png"
+ },
+ {
+  "id": "2461:9734",
+  "name": "name=folder, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9734.png"
+ },
+ {
+  "id": "2139:9022",
+  "name": "name=new folder, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2139-9022.png"
+ },
+ {
+  "id": "2461:9779",
+  "name": "name=new folder, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9779.png"
+ },
+ {
+  "id": "87:1031",
+  "name": "name=folder, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/87-1031.png"
+ },
+ {
+  "id": "467:502",
+  "name": "name=folder, direction=default, state=selected, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/467-502.png"
+ },
+ {
+  "id": "69:814",
+  "name": "name=sidebar, direction=left, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/69-814.png"
+ },
+ {
+  "id": "6586:17393",
+  "name": "name=sidebar, direction=right, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6586-17393.png"
+ },
+ {
+  "id": "6206:13629",
+  "name": "name=album, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6206-13629.png"
+ },
+ {
+  "id": "6206:13653",
+  "name": "name=album, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6206-13653.png"
+ },
+ {
+  "id": "858:5697",
+  "name": "name=expand-sidebar, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/858-5697.png"
+ },
+ {
+  "id": "858:5703",
+  "name": "name=collapse-sidebar, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/858-5703.png"
+ },
+ {
+  "id": "87:1041",
+  "name": "name=sidebar, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/87-1041.png"
+ },
+ {
+  "id": "999:4806",
+  "name": "name=music, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/999-4806.png"
+ },
+ {
+  "id": "999:4810",
+  "name": "name=video, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/999-4810.png"
+ },
+ {
+  "id": "5886:24408",
+  "name": "name=video, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/5886-24408.png"
+ },
+ {
+  "id": "1102:5055",
+  "name": "name=video, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1102-5055.png"
+ },
+ {
+  "id": "71:851",
+  "name": "name=songs, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-851.png"
+ },
+ {
+  "id": "87:1009",
+  "name": "name=songs, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/87-1009.png"
+ },
+ {
+  "id": "470:592",
+  "name": "name=songs, direction=default, state=selected, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/470-592.png"
+ },
+ {
+  "id": "71:857",
+  "name": "name=videos, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-857.png"
+ },
+ {
+  "id": "87:1015",
+  "name": "name=videos, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/87-1015.png"
+ },
+ {
+  "id": "470:587",
+  "name": "name=videos, direction=default, state=selected, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/470-587.png"
+ },
+ {
+  "id": "70:833",
+  "name": "name=streaming, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/70-833.png"
+ },
+ {
+  "id": "2461:9672",
+  "name": "name=streaming, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9672.png"
+ },
+ {
+  "id": "477:1202",
+  "name": "name=streaming, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/477-1202.png"
+ },
+ {
+  "id": "477:1208",
+  "name": "name=streaming, direction=default, state=selected, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/477-1208.png"
+ },
+ {
+  "id": "477:1096",
+  "name": "name=tv, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/477-1096.png"
+ },
+ {
+  "id": "477:1101",
+  "name": "name=tv, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/477-1101.png"
+ },
+ {
+  "id": "477:1107",
+  "name": "name=tv, direction=default, state=selected, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/477-1107.png"
+ },
+ {
+  "id": "87:1026",
+  "name": "name=home, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/87-1026.png"
+ },
+ {
+  "id": "470:597",
+  "name": "name=home, direction=default, state=selected, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/470-597.png"
+ },
+ {
+  "id": "71:863",
+  "name": "name=divider, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-863.png"
+ },
+ {
+  "id": "71:868",
+  "name": "name=chevron, direction=down, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-868.png"
+ },
+ {
+  "id": "71:881",
+  "name": "name=arrow, direction=down, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-881.png"
+ },
+ {
+  "id": "2461:9739",
+  "name": "name=arrow, direction=down, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9739.png"
+ },
+ {
+  "id": "71:884",
+  "name": "name=arrow, direction=up, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-884.png"
+ },
+ {
+  "id": "2461:9744",
+  "name": "name=arrow, direction=up, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9744.png"
+ },
+ {
+  "id": "6215:13606",
+  "name": "name=upload, direction=up, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6215-13606.png"
+ },
+ {
+  "id": "71:887",
+  "name": "name=arrow, direction=right, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-887.png"
+ },
+ {
+  "id": "2461:9749",
+  "name": "name=arrow, direction=right, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9749.png"
+ },
+ {
+  "id": "71:890",
+  "name": "name=arrow, direction=left, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-890.png"
+ },
+ {
+  "id": "2461:9754",
+  "name": "name=arrow, direction=left, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9754.png"
+ },
+ {
+  "id": "330:267",
+  "name": "name=open, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/330-267.png"
+ },
+ {
+  "id": "187:470",
+  "name": "name=repeat, direction=right, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/187-470.png"
+ },
+ {
+  "id": "2460:9614",
+  "name": "name=repeat, direction=right, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2460-9614.png"
+ },
+ {
+  "id": "187:474",
+  "name": "name=shuffle, direction=right, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/187-474.png"
+ },
+ {
+  "id": "2461:9618",
+  "name": "name=shuffle, direction=right, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9618.png"
+ },
+ {
+  "id": "71:872",
+  "name": "name=chevron, direction=up, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-872.png"
+ },
+ {
+  "id": "71:875",
+  "name": "name=chevron, direction=right, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-875.png"
+ },
+ {
+  "id": "71:878",
+  "name": "name=chevron, direction=left, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/71-878.png"
+ },
+ {
+  "id": "247:418",
+  "name": "name=more, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/247-418.png"
+ },
+ {
+  "id": "48:57",
+  "name": "name=vlc, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/48-57.png"
+ },
+ {
+  "id": "463:550",
+  "name": "name=add, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/463-550.png"
+ },
+ {
+  "id": "463:560",
+  "name": "name=remove, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/463-560.png"
+ },
+ {
+  "id": "856:3212",
+  "name": "name=view, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/856-3212.png"
+ },
+ {
+  "id": "856:3220",
+  "name": "name=view, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/856-3220.png"
+ },
+ {
+  "id": "774:1038",
+  "name": "name=link, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/774-1038.png"
+ },
+ {
+  "id": "774:1075",
+  "name": "name=link, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/774-1075.png"
+ },
+ {
+  "id": "6063:13611",
+  "name": "name=link, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6063-13611.png"
+ },
+ {
+  "id": "494:2394",
+  "name": "name=check, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/494-2394.png"
+ },
+ {
+  "id": "2428:14606",
+  "name": "name=check, direction=default, state=selected, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2428-14606.png"
+ },
+ {
+  "id": "4004:12348",
+  "name": "name=check, direction=default, state=selected, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/4004-12348.png"
+ },
+ {
+  "id": "494:2400",
+  "name": "name=check, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/494-2400.png"
+ },
+ {
+  "id": "463:564",
+  "name": "name=sort, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/463-564.png"
+ },
+ {
+  "id": "856:2206",
+  "name": "name=sort, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/856-2206.png"
+ },
+ {
+  "id": "856:2147",
+  "name": "name=search, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/856-2147.png"
+ },
+ {
+  "id": "2154:9680",
+  "name": "name=zoom, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2154-9680.png"
+ },
+ {
+  "id": "858:5155",
+  "name": "name=artist, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/858-5155.png"
+ },
+ {
+  "id": "2437:14784",
+  "name": "name=profile, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2437-14784.png"
+ },
+ {
+  "id": "2493:9300",
+  "name": "name=profile, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2493-9300.png"
+ },
+ {
+  "id": "858:5164",
+  "name": "name=artist, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/858-5164.png"
+ },
+ {
+  "id": "999:4914",
+  "name": "name=accessibility, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/999-4914.png"
+ },
+ {
+  "id": "2139:8985",
+  "name": "name=info, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2139-8985.png"
+ },
+ {
+  "id": "2461:9651",
+  "name": "name=info, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9651.png"
+ },
+ {
+  "id": "999:4960",
+  "name": "name=interface, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/999-4960.png"
+ },
+ {
+  "id": "1088:4044",
+  "name": "name=interface, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1088-4044.png"
+ },
+ {
+  "id": "1911:8286",
+  "name": "name=subtitle, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1911-8286.png"
+ },
+ {
+  "id": "2461:9663",
+  "name": "name=subtitle, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9663.png"
+ },
+ {
+  "id": "2107:6307",
+  "name": "name=file, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2107-6307.png"
+ },
+ {
+  "id": "2461:9644",
+  "name": "name=file, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9644.png"
+ },
+ {
+  "id": "1915:8362",
+  "name": "name=swap, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/1915-8362.png"
+ },
+ {
+  "id": "2461:9628",
+  "name": "name=swap, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9628.png"
+ },
+ {
+  "id": "2107:6312",
+  "name": "name=window, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2107-6312.png"
+ },
+ {
+  "id": "2461:9640",
+  "name": "name=window, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9640.png"
+ },
+ {
+  "id": "2107:6319",
+  "name": "name=wrench, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2107-6319.png"
+ },
+ {
+  "id": "2150:9212",
+  "name": "name=paint, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2150-9212.png"
+ },
+ {
+  "id": "2493:9283",
+  "name": "name=paint, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2493-9283.png"
+ },
+ {
+  "id": "2150:9248",
+  "name": "name=paint, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2150-9248.png"
+ },
+ {
+  "id": "2107:6523",
+  "name": "name=grid, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2107-6523.png"
+ },
+ {
+  "id": "2107:6531",
+  "name": "name=list, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2107-6531.png"
+ },
+ {
+  "id": "2107:6596",
+  "name": "name=0, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2107-6596.png"
+ },
+ {
+  "id": "2115:7386",
+  "name": "name=speed, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2115-7386.png"
+ },
+ {
+  "id": "2115:7391",
+  "name": "name=speed, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2115-7391.png"
+ },
+ {
+  "id": "2115:7482",
+  "name": "name=record, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2115-7482.png"
+ },
+ {
+  "id": "6571:16751",
+  "name": "name=record, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6571-16751.png"
+ },
+ {
+  "id": "6073:13901",
+  "name": "name=record, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6073-13901.png"
+ },
+ {
+  "id": "2115:7492",
+  "name": "name=snapshot, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2115-7492.png"
+ },
+ {
+  "id": "2127:7523",
+  "name": "name=queue, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2127-7523.png"
+ },
+ {
+  "id": "2461:9714",
+  "name": "name=queue, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2461-9714.png"
+ },
+ {
+  "id": "2127:7531",
+  "name": "name=chapters, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2127-7531.png"
+ },
+ {
+  "id": "6321:14144",
+  "name": "name=chapters, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6321-14144.png"
+ },
+ {
+  "id": "2127:7548",
+  "name": "name=bookmarks, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2127-7548.png"
+ },
+ {
+  "id": "6320:13921",
+  "name": "name=bookmarks, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6320-13921.png"
+ },
+ {
+  "id": "2127:7779",
+  "name": "name=bookmark, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2127-7779.png"
+ },
+ {
+  "id": "2138:8026",
+  "name": "name=spectometer, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2138-8026.png"
+ },
+ {
+  "id": "2139:8048",
+  "name": "name=spectrum, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2139-8048.png"
+ },
+ {
+  "id": "2139:8064",
+  "name": "name=scope, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2139-8064.png"
+ },
+ {
+  "id": "2139:8078",
+  "name": "name=waveform, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2139-8078.png"
+ },
+ {
+  "id": "2139:8439",
+  "name": "name=PiP, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2139-8439.png"
+ },
+ {
+  "id": "2146:9032",
+  "name": "name=HDR, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2146-9032.png"
+ },
+ {
+  "id": "2372:8559",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2372-8559.png"
+ },
+ {
+  "id": "2372:8571",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=classical, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2372-8571.png"
+ },
+ {
+  "id": "2372:8578",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=club, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2372-8578.png"
+ },
+ {
+  "id": "2372:8588",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=dance, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2372-8588.png"
+ },
+ {
+  "id": "6114:13932",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=full bass, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13932.png"
+ },
+ {
+  "id": "6114:13938",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=full bass and treble, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13938.png"
+ },
+ {
+  "id": "6114:13944",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=full treble, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13944.png"
+ },
+ {
+  "id": "6114:13955",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=headphones, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13955.png"
+ },
+ {
+  "id": "6114:13996",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=rock, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13996.png"
+ },
+ {
+  "id": "6114:14002",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=ska, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-14002.png"
+ },
+ {
+  "id": "6114:14008",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=soft, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-14008.png"
+ },
+ {
+  "id": "6114:14021",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=techno, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-14021.png"
+ },
+ {
+  "id": "6114:14014",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=soft rock, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-14014.png"
+ },
+ {
+  "id": "6114:13961",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=large hall, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13961.png"
+ },
+ {
+  "id": "6114:13967",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=reggae, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13967.png"
+ },
+ {
+  "id": "6114:13985",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=pop, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13985.png"
+ },
+ {
+  "id": "6114:13979",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=party, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13979.png"
+ },
+ {
+  "id": "6114:13973",
+  "name": "name=EQ, direction=default, state=default, value=default, EQ=live, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6114-13973.png"
+ },
+ {
+  "id": "2404:9198",
+  "name": "name=thumbnail, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2404-9198.png"
+ },
+ {
+  "id": "2404:9204",
+  "name": "name=thumbnail, direction=default, state=default, value=high, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2404-9204.png"
+ },
+ {
+  "id": "2404:9211",
+  "name": "name=thumbnail, direction=default, state=default, value=medium, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2404-9211.png"
+ },
+ {
+  "id": "2404:9215",
+  "name": "name=thumbnail, direction=default, state=default, value=low, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2404-9215.png"
+ },
+ {
+  "id": "2430:14629",
+  "name": "name=favorite, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2430-14629.png"
+ },
+ {
+  "id": "2511:9352",
+  "name": "name=favorite, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2511-9352.png"
+ },
+ {
+  "id": "2430:14666",
+  "name": "name=favorite, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2430-14666.png"
+ },
+ {
+  "id": "2437:14888",
+  "name": "name=edit, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2437-14888.png"
+ },
+ {
+  "id": "2459:9542",
+  "name": "name=save, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2459-9542.png"
+ },
+ {
+  "id": "2459:9548",
+  "name": "name=save, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2459-9548.png"
+ },
+ {
+  "id": "2460:9552",
+  "name": "name=disc, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2460-9552.png"
+ },
+ {
+  "id": "5884:24330",
+  "name": "name=disc, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/5884-24330.png"
+ },
+ {
+  "id": "2493:9307",
+  "name": "name=capture-device, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2493-9307.png"
+ },
+ {
+  "id": "2493:9342",
+  "name": "name=capture-device, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2493-9342.png"
+ },
+ {
+  "id": "2516:9369",
+  "name": "name=plugins, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2516-9369.png"
+ },
+ {
+  "id": "2516:9378",
+  "name": "name=plugins, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2516-9378.png"
+ },
+ {
+  "id": "2516:9375",
+  "name": "name=plugins, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/2516-9375.png"
+ },
+ {
+  "id": "3046:10386",
+  "name": "name=privacy, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/3046-10386.png"
+ },
+ {
+  "id": "3050:10420",
+  "name": "name=privacy, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/3050-10420.png"
+ },
+ {
+  "id": "3050:10424",
+  "name": "name=privacy, direction=default, state=active, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/3050-10424.png"
+ },
+ {
+  "id": "6073:14046",
+  "name": "name=quit, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6073-14046.png"
+ },
+ {
+  "id": "6073:14054",
+  "name": "name=quit, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6073-14054.png"
+ },
+ {
+  "id": "6075:14088",
+  "name": "name=ui, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6075-14088.png"
+ },
+ {
+  "id": "6075:14095",
+  "name": "name=ui, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6075-14095.png"
+ },
+ {
+  "id": "6191:13585",
+  "name": "name=genre, direction=default, state=default, value=default, EQ=default, two-tone=no",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6191-13585.png"
+ },
+ {
+  "id": "6202:13602",
+  "name": "name=genre, direction=default, state=default, value=default, EQ=default, two-tone=yes",
+  "type": "COMPONENT",
+  "width": 24.0,
+  "height": 24.0,
+  "png": "png/6202-13602.png"
+ },
+ {
+  "id": "187:328",
+  "name": "Player",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/187-328.png"
+ },
+ {
+  "id": "970:3308",
+  "name": "Player",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/970-3308.png"
+ },
+ {
+  "id": "970:3792",
+  "name": "Player",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/970-3792.png"
+ },
+ {
+  "id": "970:2703",
+  "name": "Player",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/970-2703.png"
+ },
+ {
+  "id": "970:4028",
+  "name": "Player",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/970-4028.png"
+ },
+ {
+  "id": "6261:15078",
+  "name": "Player",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/6261-15078.png"
+ },
+ {
+  "id": "247:445",
+  "name": "Player",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/247-445.png"
+ },
+ {
+  "id": "4767:23726",
+  "name": "Player - Music",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/4767-23726.png"
+ },
+ {
+  "id": "4778:25123",
+  "name": "Player - Music",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/4778-25123.png"
+ },
+ {
+  "id": "3328:11554",
+  "name": "Player - hide UI",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/3328-11554.png"
+ },
+ {
+  "id": "2425:13624",
+  "name": "Player - Light",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2425-13624.png"
+ },
+ {
+  "id": "2107:5604",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2107-5604.png"
+ },
+ {
+  "id": "2160:6137",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2160-6137.png"
+ },
+ {
+  "id": "2160:6564",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2160-6564.png"
+ },
+ {
+  "id": "2160:7005",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2160-7005.png"
+ },
+ {
+  "id": "2160:7437",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2160-7437.png"
+ },
+ {
+  "id": "2160:7869",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2160-7869.png"
+ },
+ {
+  "id": "6587:19923",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/6587-19923.png"
+ },
+ {
+  "id": "2160:8301",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2160-8301.png"
+ },
+ {
+  "id": "2160:8732",
+  "name": "Player - customize",
+  "type": "FRAME",
+  "width": 1920.0,
+  "height": 1080.0,
+  "png": "png/2160-8732.png"
+ },
+ {
+  "id": "999:5047",
+  "name": "Settings - global",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/999-5047.png"
+ },
+ {
+  "id": "3046:9282",
+  "name": "Settings - global",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3046-9282.png"
+ },
+ {
+  "id": "3046:10057",
+  "name": "Settings - interface",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3046-10057.png"
+ },
+ {
+  "id": "3062:11379",
+  "name": "Settings - interface",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3062-11379.png"
+ },
+ {
+  "id": "3062:11911",
+  "name": "Settings - privacy",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3062-11911.png"
+ },
+ {
+  "id": "3062:12552",
+  "name": "Settings - playback",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3062-12552.png"
+ },
+ {
+  "id": "3072:13408",
+  "name": "Settings - playback",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3072-13408.png"
+ },
+ {
+  "id": "3073:14187",
+  "name": "Settings - video",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3073-14187.png"
+ },
+ {
+  "id": "3073:15375",
+  "name": "Settings - video",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3073-15375.png"
+ },
+ {
+  "id": "3073:15879",
+  "name": "Settings - audio",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3073-15879.png"
+ },
+ {
+  "id": "3180:17398",
+  "name": "Settings - audio",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3180-17398.png"
+ },
+ {
+  "id": "3180:17989",
+  "name": "Settings - subtitles",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/3180-17989.png"
+ },
+ {
+  "id": "6536:13908",
+  "name": "Settings - subtitles",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/6536-13908.png"
+ },
+ {
+  "id": "6536:14482",
+  "name": "Settings - controls",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/6536-14482.png"
+ },
+ {
+  "id": "6542:15251",
+  "name": "Settings - library",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/6542-15251.png"
+ },
+ {
+  "id": "6543:15649",
+  "name": "Settings - network",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/6543-15649.png"
+ },
+ {
+  "id": "6571:15958",
+  "name": "Settings - performance",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/6571-15958.png"
+ },
+ {
+  "id": "6571:16429",
+  "name": "Settings - recording",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/6571-16429.png"
+ },
+ {
+  "id": "6575:17137",
+  "name": "Settings - extensions",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 865.0,
+  "png": "png/6575-17137.png"
+ },
+ {
+  "id": "1911:7545",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 800.0,
+  "png": "png/1911-7545.png"
+ },
+ {
+  "id": "3336:11929",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 800.0,
+  "png": "png/3336-11929.png"
+ },
+ {
+  "id": "1919:8707",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 800.0,
+  "png": "png/1919-8707.png"
+ },
+ {
+  "id": "1919:9278",
+  "name": "Add Subtitles to Playlist/Folder",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 800.0,
+  "png": "png/1919-9278.png"
+ },
+ {
+  "id": "2437:14832",
+  "name": "Keyboard Shortcuts",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 800.0,
+  "png": "png/2437-14832.png"
+ },
+ {
+  "id": "6216:13614",
+  "name": "Open network stream",
+  "type": "FRAME",
+  "width": 1048.0,
+  "height": 631.0,
+  "png": "png/6216-13614.png"
+ },
+ {
+  "id": "6259:14954",
+  "name": "new playlist",
+  "type": "FRAME",
+  "width": 713.0,
+  "height": 589.0,
+  "png": "png/6259-14954.png"
+ },
+ {
+  "id": "1899:3055",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1899-3055.png"
+ },
+ {
+  "id": "1902:3670",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-3670.png"
+ },
+ {
+  "id": "1902:6770",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-6770.png"
+ },
+ {
+  "id": "1902:4020",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-4020.png"
+ },
+ {
+  "id": "1902:4325",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-4325.png"
+ },
+ {
+  "id": "1902:4634",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-4634.png"
+ },
+ {
+  "id": "1902:4940",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-4940.png"
+ },
+ {
+  "id": "1902:5245",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-5245.png"
+ },
+ {
+  "id": "1902:5550",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-5550.png"
+ },
+ {
+  "id": "1902:6160",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-6160.png"
+ },
+ {
+  "id": "1902:6465",
+  "name": "Onboarding",
+  "type": "FRAME",
+  "width": 1090.0,
+  "height": 759.0,
+  "png": "png/1902-6465.png"
+ },
+ {
+  "id": "177:98",
+  "name": "Icon Wrapper",
+  "type": "COMPONENT_SET",
+  "width": 72.0,
+  "height": 122.0,
+  "png": "png/177-98.png"
+ },
+ {
+  "id": "177:97",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 30.0,
+  "height": 32.0,
+  "png": "png/177-97.png"
+ },
+ {
+  "id": "177:99",
+  "name": "Property 1=hover",
+  "type": "COMPONENT",
+  "width": 30.0,
+  "height": 32.0,
+  "png": "png/177-99.png"
+ },
+ {
+  "id": "244:184",
+  "name": "volume",
+  "type": "COMPONENT_SET",
+  "width": 130.0,
+  "height": 646.0,
+  "png": "png/244-184.png"
+ },
+ {
+  "id": "244:185",
+  "name": "Property 1=0",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-185.png"
+ },
+ {
+  "id": "244:190",
+  "name": "Property 1=10%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-190.png"
+ },
+ {
+  "id": "244:195",
+  "name": "Property 1=20%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-195.png"
+ },
+ {
+  "id": "244:200",
+  "name": "Property 1=30%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-200.png"
+ },
+ {
+  "id": "244:205",
+  "name": "Property 1=40%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-205.png"
+ },
+ {
+  "id": "244:210",
+  "name": "Property 1=50%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-210.png"
+ },
+ {
+  "id": "244:215",
+  "name": "Property 1=60%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-215.png"
+ },
+ {
+  "id": "244:220",
+  "name": "Property 1=70%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-220.png"
+ },
+ {
+  "id": "244:225",
+  "name": "Property 1=80%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-225.png"
+ },
+ {
+  "id": "244:230",
+  "name": "Property 1=90%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-230.png"
+ },
+ {
+  "id": "244:235",
+  "name": "Property 1=100%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-235.png"
+ },
+ {
+  "id": "244:240",
+  "name": "Property 1=150%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-240.png"
+ },
+ {
+  "id": "244:183",
+  "name": "Property 1=200%",
+  "type": "COMPONENT",
+  "width": 88.0,
+  "height": 28.0,
+  "png": "png/244-183.png"
+ },
+ {
+  "id": "491:1780",
+  "name": "Controls",
+  "type": "COMPONENT_SET",
+  "width": 1960.0,
+  "height": 11139.0,
+  "png": "png/491-1780.png"
+ },
+ {
+  "id": "491:1779",
+  "name": "Property 1=default",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/491-1779.png"
+ },
+ {
+  "id": "2151:9605",
+  "name": "Property 1=Variant10",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/2151-9605.png"
+ },
+ {
+  "id": "2139:8124",
+  "name": "Property 1=waveform",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/2139-8124.png"
+ },
+ {
+  "id": "4778:26181",
+  "name": "Property 1=music",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/4778-26181.png"
+ },
+ {
+  "id": "491:1781",
+  "name": "Property 1=queue",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/491-1781.png"
+ },
+ {
+  "id": "6320:13763",
+  "name": "Property 1=bookmarks",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/6320-13763.png"
+ },
+ {
+  "id": "6321:14024",
+  "name": "Property 1=chapters",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/6321-14024.png"
+ },
+ {
+  "id": "491:2216",
+  "name": "Property 1=subtitles",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/491-2216.png"
+ },
+ {
+  "id": "2238:9432",
+  "name": "Property 1=playback",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/2238-9432.png"
+ },
+ {
+  "id": "3744:12361",
+  "name": "Property 1=sub timeline",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/3744-12361.png"
+ },
+ {
+  "id": "496:2495",
+  "name": "Property 1=audio",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/496-2495.png"
+ },
+ {
+  "id": "498:2674",
+  "name": "Property 1=video",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/498-2674.png"
+ },
+ {
+  "id": "498:2937",
+  "name": "Property 1=video settings",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/498-2937.png"
+ },
+ {
+  "id": "536:1059",
+  "name": "Property 1=audio settings",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/536-1059.png"
+ },
+ {
+  "id": "763:1958",
+  "name": "Property 1=subtitle settings",
+  "type": "COMPONENT",
+  "width": 1920.0,
+  "height": 54.0,
+  "png": "png/763-1958.png"
+ },
+ {
+  "id": "2151:9673",
+  "name": "thumbnail",
+  "type": "FRAME",
+  "width": 272.0,
+  "height": 189.0,
+  "png": "png/2151-9673.png"
+ },
+ {
+  "id": "500:3063",
+  "name": "Button",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 140.0,
+  "png": "png/500-3063.png"
+ },
+ {
+  "id": "500:3062",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 32.0,
+  "png": "png/500-3062.png"
+ },
+ {
+  "id": "500:3064",
+  "name": "Property 1=Variant2",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 32.0,
+  "png": "png/500-3064.png"
+ },
+ {
+  "id": "536:1014",
+  "name": "Toggle",
+  "type": "COMPONENT_SET",
+  "width": 120.0,
+  "height": 194.0,
+  "png": "png/536-1014.png"
+ },
+ {
+  "id": "536:1013",
+  "name": "Value=on",
+  "type": "COMPONENT",
+  "width": 68.0,
+  "height": 32.0,
+  "png": "png/536-1013.png"
+ },
+ {
+  "id": "536:1336",
+  "name": "Value=off",
+  "type": "COMPONENT",
+  "width": 68.0,
+  "height": 32.0,
+  "png": "png/536-1336.png"
+ },
+ {
+  "id": "536:1513",
+  "name": "Audio - Compressor Settings",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 821.0,
+  "png": "png/536-1513.png"
+ },
+ {
+  "id": "536:1512",
+  "name": "Property 1=collapsed",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 48.0,
+  "png": "png/536-1512.png"
+ },
+ {
+  "id": "536:1514",
+  "name": "Property 1=expanded",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 590.0,
+  "png": "png/536-1514.png"
+ },
+ {
+  "id": "6114:13610",
+  "name": "Audio - Equalizer",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 1623.0,
+  "png": "png/6114-13610.png"
+ },
+ {
+  "id": "6114:13611",
+  "name": "Property 1=collapsed",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 48.0,
+  "png": "png/6114-13611.png"
+ },
+ {
+  "id": "6114:13615",
+  "name": "Property 1=expanded",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 1048.0,
+  "png": "png/6114-13615.png"
+ },
+ {
+  "id": "536:1703",
+  "name": "Audio - Spatializer Settings",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 821.0,
+  "png": "png/536-1703.png"
+ },
+ {
+  "id": "536:1704",
+  "name": "Property 1=collapsed",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 48.0,
+  "png": "png/536-1704.png"
+ },
+ {
+  "id": "536:1708",
+  "name": "Property 1=expanded",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 438.0,
+  "png": "png/536-1708.png"
+ },
+ {
+  "id": "612:1223",
+  "name": "Audio - Stereo Widener",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 821.0,
+  "png": "png/612-1223.png"
+ },
+ {
+  "id": "612:1224",
+  "name": "Property 1=collapsed",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 48.0,
+  "png": "png/612-1224.png"
+ },
+ {
+  "id": "612:1228",
+  "name": "Property 1=expanded",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 362.0,
+  "png": "png/612-1228.png"
+ },
+ {
+  "id": "536:1855",
+  "name": "Video - Essential",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 821.0,
+  "png": "png/536-1855.png"
+ },
+ {
+  "id": "536:1856",
+  "name": "Property 1=collapsed",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 48.0,
+  "png": "png/536-1856.png"
+ },
+ {
+  "id": "536:1860",
+  "name": "Property 1=expanded",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 666.0,
+  "png": "png/536-1860.png"
+ },
+ {
+  "id": "543:990",
+  "name": "Video - Crop",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 821.0,
+  "png": "png/543-990.png"
+ },
+ {
+  "id": "543:991",
+  "name": "Property 1=collapsed",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 48.0,
+  "png": "png/543-991.png"
+ },
+ {
+  "id": "543:995",
+  "name": "Property 1=expanded",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 152.0,
+  "png": "png/543-995.png"
+ },
+ {
+  "id": "614:1430",
+  "name": "Video - Colors",
+  "type": "COMPONENT_SET",
+  "width": 400.0,
+  "height": 888.0,
+  "png": "png/614-1430.png"
+ },
+ {
+  "id": "614:1431",
+  "name": "Property 1=collapsed",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 48.0,
+  "png": "png/614-1431.png"
+ },
+ {
+  "id": "614:1435",
+  "name": "Property 1=expanded",
+  "type": "COMPONENT",
+  "width": 360.0,
+  "height": 755.0,
+  "png": "png/614-1435.png"
+ },
+ {
+  "id": "804:1208",
+  "name": "Values",
+  "type": "COMPONENT_SET",
+  "width": 253.0,
+  "height": 404.0,
+  "png": "png/804-1208.png"
+ },
+ {
+  "id": "804:1207",
+  "name": "option=1, number=2",
+  "type": "COMPONENT",
+  "width": 213.0,
+  "height": 44.0,
+  "png": "png/804-1207.png"
+ },
+ {
+  "id": "804:1209",
+  "name": "option=2, number=2",
+  "type": "COMPONENT",
+  "width": 213.0,
+  "height": 44.0,
+  "png": "png/804-1209.png"
+ },
+ {
+  "id": "999:4549",
+  "name": "option=2, number=3",
+  "type": "COMPONENT",
+  "width": 213.0,
+  "height": 44.0,
+  "png": "png/999-4549.png"
+ },
+ {
+  "id": "999:4556",
+  "name": "option=1, number=3",
+  "type": "COMPONENT",
+  "width": 213.0,
+  "height": 44.0,
+  "png": "png/999-4556.png"
+ },
+ {
+  "id": "999:4528",
+  "name": "option=3, number=3",
+  "type": "COMPONENT",
+  "width": 213.0,
+  "height": 44.0,
+  "png": "png/999-4528.png"
+ },
+ {
+  "id": "848:1712",
+  "name": "play",
+  "type": "COMPONENT_SET",
+  "width": 94.0,
+  "height": 116.0,
+  "png": "png/848-1712.png"
+ },
+ {
+  "id": "848:1711",
+  "name": "type=play",
+  "type": "COMPONENT",
+  "width": 54.0,
+  "height": 28.0,
+  "png": "png/848-1711.png"
+ },
+ {
+  "id": "848:1713",
+  "name": "type=pause",
+  "type": "COMPONENT",
+  "width": 54.0,
+  "height": 28.0,
+  "png": "png/848-1713.png"
+ },
+ {
+  "id": "848:1996",
+  "name": "sidebar",
+  "type": "COMPONENT_SET",
+  "width": 4492.0,
+  "height": 1028.0,
+  "png": "png/848-1996.png"
+ },
+ {
+  "id": "848:1995",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/848-1995.png"
+ },
+ {
+  "id": "1106:5633",
+  "name": "Property 1=home",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/1106-5633.png"
+ },
+ {
+  "id": "848:1997",
+  "name": "Property 1=videos",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/848-1997.png"
+ },
+ {
+  "id": "4778:25847",
+  "name": "Property 1=videos2",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/4778-25847.png"
+ },
+ {
+  "id": "4778:25957",
+  "name": "Property 1=videos3",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/4778-25957.png"
+ },
+ {
+  "id": "858:5001",
+  "name": "Property 1=music",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/858-5001.png"
+ },
+ {
+  "id": "4767:23606",
+  "name": "Property 1=music2",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/4767-23606.png"
+ },
+ {
+  "id": "4778:24990",
+  "name": "Property 1=music3",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/4778-24990.png"
+ },
+ {
+  "id": "858:5294",
+  "name": "Property 1=network",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/858-5294.png"
+ },
+ {
+  "id": "858:5374",
+  "name": "Property 1=playlists",
+  "type": "COMPONENT",
+  "width": 427.0,
+  "height": 986.0,
+  "png": "png/858-5374.png"
+ },
+ {
+  "id": "856:2215",
+  "name": "Sorting Options",
+  "type": "FRAME",
+  "width": 265.0,
+  "height": 776.0,
+  "png": "png/856-2215.png"
+ },
+ {
+  "id": "2107:5903",
+  "name": "context menu",
+  "type": "FRAME",
+  "width": 265.0,
+  "height": 296.0,
+  "png": "png/2107-5903.png"
+ },
+ {
+  "id": "2139:8935",
+  "name": "folder context menu",
+  "type": "FRAME",
+  "width": 265.0,
+  "height": 296.0,
+  "png": "png/2139-8935.png"
+ },
+ {
+  "id": "2404:13340",
+  "name": "file context menu",
+  "type": "FRAME",
+  "width": 265.0,
+  "height": 584.0,
+  "png": "png/2404-13340.png"
+ },
+ {
+  "id": "2459:9389",
+  "name": "playlist context menu",
+  "type": "FRAME",
+  "width": 265.0,
+  "height": 392.0,
+  "png": "png/2459-9389.png"
+ },
+ {
+  "id": "858:3290",
+  "name": "View Options",
+  "type": "FRAME",
+  "width": 265.0,
+  "height": 104.0,
+  "png": "png/858-3290.png"
+ },
+ {
+  "id": "970:3091",
+  "name": "Miniplayer",
+  "type": "COMPONENT_SET",
+  "width": 431.0,
+  "height": 2816.375,
+  "png": "png/970-3091.png"
+ },
+ {
+  "id": "970:3090",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 391.0,
+  "height": 339.0,
+  "png": "png/970-3090.png"
+ },
+ {
+  "id": "975:4333",
+  "name": "Property 1=Variant3",
+  "type": "COMPONENT",
+  "width": 391.0,
+  "height": 339.0,
+  "png": "png/975-4333.png"
+ },
+ {
+  "id": "1919:9515",
+  "name": "Property 1=Variant5",
+  "type": "COMPONENT",
+  "width": 391.0,
+  "height": 339.0,
+  "png": "png/1919-9515.png"
+ },
+ {
+  "id": "970:3092",
+  "name": "Property 1=Variant2",
+  "type": "COMPONENT",
+  "width": 391.0,
+  "height": 689.6875,
+  "png": "png/970-3092.png"
+ },
+ {
+  "id": "975:4377",
+  "name": "Property 1=Variant4",
+  "type": "COMPONENT",
+  "width": 391.0,
+  "height": 689.6875,
+  "png": "png/975-4377.png"
+ },
+ {
+  "id": "1904:7238",
+  "name": "Current Time",
+  "type": "COMPONENT_SET",
+  "width": 114.0,
+  "height": 164.0,
+  "png": "png/1904-7238.png"
+ },
+ {
+  "id": "1904:7237",
+  "name": "state=Default",
+  "type": "COMPONENT",
+  "width": 76.0,
+  "height": 28.0,
+  "png": "png/1904-7237.png"
+ },
+ {
+  "id": "1904:7239",
+  "name": "state=hover",
+  "type": "COMPONENT",
+  "width": 76.0,
+  "height": 28.0,
+  "png": "png/1904-7239.png"
+ },
+ {
+  "id": "1904:7241",
+  "name": "state=click",
+  "type": "COMPONENT",
+  "width": 76.0,
+  "height": 28.0,
+  "png": "png/1904-7241.png"
+ },
+ {
+  "id": "2245:9805",
+  "name": "audio value",
+  "type": "FRAME",
+  "width": 121.0,
+  "height": 37.0,
+  "png": "png/2245-9805.png"
+ },
+ {
+  "id": "1905:7312",
+  "name": "Duration",
+  "type": "COMPONENT_SET",
+  "width": 114.0,
+  "height": 164.0,
+  "png": "png/1905-7312.png"
+ },
+ {
+  "id": "1905:7313",
+  "name": "state=Default",
+  "type": "COMPONENT",
+  "width": 76.0,
+  "height": 28.0,
+  "png": "png/1905-7313.png"
+ },
+ {
+  "id": "1905:7317",
+  "name": "state=click",
+  "type": "COMPONENT",
+  "width": 76.0,
+  "height": 28.0,
+  "png": "png/1905-7317.png"
+ },
+ {
+  "id": "1915:8397",
+  "name": "subtitle multiple",
+  "type": "COMPONENT_SET",
+  "width": 519.0,
+  "height": 239.0,
+  "png": "png/1915-8397.png"
+ },
+ {
+  "id": "1915:8396",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 479.0,
+  "height": 36.0,
+  "png": "png/1915-8396.png"
+ },
+ {
+  "id": "1915:8422",
+  "name": "Property 1=hover",
+  "type": "COMPONENT",
+  "width": 479.0,
+  "height": 36.0,
+  "png": "png/1915-8422.png"
+ },
+ {
+  "id": "1919:9121",
+  "name": "subtitle one",
+  "type": "COMPONENT_SET",
+  "width": 519.0,
+  "height": 239.0,
+  "png": "png/1919-9121.png"
+ },
+ {
+  "id": "1919:9122",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 479.0,
+  "height": 36.0,
+  "png": "png/1919-9122.png"
+ },
+ {
+  "id": "1919:9126",
+  "name": "Property 1=selected",
+  "type": "COMPONENT",
+  "width": 479.0,
+  "height": 36.0,
+  "png": "png/1919-9126.png"
+ },
+ {
+  "id": "1959:5325",
+  "name": "target",
+  "type": "COMPONENT_SET",
+  "width": 240.0,
+  "height": 520.0,
+  "png": "png/1959-5325.png"
+ },
+ {
+  "id": "1959:5324",
+  "name": "state=to this folder",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1959-5324.png"
+ },
+ {
+  "id": "1959:5350",
+  "name": "state=to this file",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1959-5350.png"
+ },
+ {
+  "id": "1959:5326",
+  "name": "state=dropdown 1",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1959-5326.png"
+ },
+ {
+  "id": "1959:5355",
+  "name": "state=dropdown 2",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1959-5355.png"
+ },
+ {
+  "id": "1963:5465",
+  "name": "origin",
+  "type": "COMPONENT_SET",
+  "width": 240.0,
+  "height": 525.0,
+  "png": "png/1963-5465.png"
+ },
+ {
+  "id": "1963:5466",
+  "name": "state=from computer",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1963-5466.png"
+ },
+ {
+  "id": "1963:5469",
+  "name": "state=from opensub",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1963-5469.png"
+ },
+ {
+  "id": "1963:5472",
+  "name": "state=dropdown 1",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1963-5472.png"
+ },
+ {
+  "id": "1963:5482",
+  "name": "state=dropdown 2",
+  "type": "COMPONENT",
+  "width": 200.0,
+  "height": 34.0,
+  "png": "png/1963-5482.png"
+ },
+ {
+  "id": "2107:5935",
+  "name": "option",
+  "type": "COMPONENT_SET",
+  "width": 301.0,
+  "height": 292.0,
+  "png": "png/2107-5935.png"
+ },
+ {
+  "id": "2107:5934",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 261.0,
+  "height": 48.0,
+  "png": "png/2107-5934.png"
+ },
+ {
+  "id": "2107:5936",
+  "name": "Property 1=hover",
+  "type": "COMPONENT",
+  "width": 261.0,
+  "height": 48.0,
+  "png": "png/2107-5936.png"
+ },
+ {
+  "id": "2107:5942",
+  "name": "Property 1=selected",
+  "type": "COMPONENT",
+  "width": 261.0,
+  "height": 48.0,
+  "png": "png/2107-5942.png"
+ },
+ {
+  "id": "6062:13354",
+  "name": "menu",
+  "type": "FRAME",
+  "width": 375.0,
+  "height": 585.0,
+  "png": "png/6062-13354.png"
+ },
+ {
+  "id": "2372:8300",
+  "name": "Dropdown",
+  "type": "COMPONENT_SET",
+  "width": 406.0,
+  "height": 369.0,
+  "png": "png/2372-8300.png"
+ },
+ {
+  "id": "2372:8299",
+  "name": "state=default",
+  "type": "COMPONENT",
+  "width": 364.0,
+  "height": 48.0,
+  "png": "png/2372-8299.png"
+ },
+ {
+  "id": "2372:8301",
+  "name": "state=open",
+  "type": "COMPONENT",
+  "width": 364.0,
+  "height": 48.0,
+  "png": "png/2372-8301.png"
+ },
+ {
+  "id": "2372:8834",
+  "name": "Setting Preset",
+  "type": "COMPONENT_SET",
+  "width": 406.0,
+  "height": 412.0,
+  "png": "png/2372-8834.png"
+ },
+ {
+  "id": "2372:8835",
+  "name": "state=default",
+  "type": "COMPONENT",
+  "width": 364.0,
+  "height": 42.0,
+  "png": "png/2372-8835.png"
+ },
+ {
+  "id": "2372:8837",
+  "name": "state=open",
+  "type": "COMPONENT",
+  "width": 364.0,
+  "height": 42.0,
+  "png": "png/2372-8837.png"
+ },
+ {
+  "id": "2372:8487",
+  "name": "EQ presets",
+  "type": "COMPONENT_SET",
+  "width": 406.0,
+  "height": 460.0,
+  "png": "png/2372-8487.png"
+ },
+ {
+  "id": "2372:8488",
+  "name": "state=default",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/2372-8488.png"
+ },
+ {
+  "id": "2372:8490",
+  "name": "state=open",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/2372-8490.png"
+ },
+ {
+  "id": "2372:8639",
+  "name": "Audio Visualizer",
+  "type": "COMPONENT_SET",
+  "width": 406.0,
+  "height": 369.0,
+  "png": "png/2372-8639.png"
+ },
+ {
+  "id": "2372:8640",
+  "name": "state=default",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/2372-8640.png"
+ },
+ {
+  "id": "2372:8642",
+  "name": "state=open",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/2372-8642.png"
+ },
+ {
+  "id": "2372:8733",
+  "name": "HDR Options",
+  "type": "COMPONENT_SET",
+  "width": 406.0,
+  "height": 422.0,
+  "png": "png/2372-8733.png"
+ },
+ {
+  "id": "2372:8734",
+  "name": "state=default",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/2372-8734.png"
+ },
+ {
+  "id": "2372:8736",
+  "name": "state=open",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/2372-8736.png"
+ },
+ {
+  "id": "6456:13892",
+  "name": "sub filename",
+  "type": "COMPONENT_SET",
+  "width": 406.0,
+  "height": 422.0,
+  "png": "png/6456-13892.png"
+ },
+ {
+  "id": "6456:13893",
+  "name": "state=default",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/6456-13893.png"
+ },
+ {
+  "id": "6456:13895",
+  "name": "state=open",
+  "type": "COMPONENT",
+  "width": 362.0,
+  "height": 48.0,
+  "png": "png/6456-13895.png"
+ },
+ {
+  "id": "2404:9167",
+  "name": "media",
+  "type": "COMPONENT_SET",
+  "width": 377.0,
+  "height": 228.0,
+  "png": "png/2404-9167.png"
+ },
+ {
+  "id": "2404:9166",
+  "name": "Property 1=watched",
+  "type": "COMPONENT",
+  "width": 337.0,
+  "height": 32.0,
+  "png": "png/2404-9166.png"
+ },
+ {
+  "id": "2404:9179",
+  "name": "Property 1=unwatched",
+  "type": "COMPONENT",
+  "width": 337.0,
+  "height": 32.0,
+  "png": "png/2404-9179.png"
+ },
+ {
+  "id": "2404:9256",
+  "name": "Property 1=hover-watched",
+  "type": "COMPONENT",
+  "width": 337.0,
+  "height": 32.0,
+  "png": "png/2404-9256.png"
+ },
+ {
+  "id": "2404:9168",
+  "name": "Property 1=hover-unwatched",
+  "type": "COMPONENT",
+  "width": 337.0,
+  "height": 32.0,
+  "png": "png/2404-9168.png"
+ },
+ {
+  "id": "2459:9352",
+  "name": "playlist",
+  "type": "COMPONENT_SET",
+  "width": 377.0,
+  "height": 228.0,
+  "png": "png/2459-9352.png"
+ },
+ {
+  "id": "2459:9357",
+  "name": "Property 1=unwatched",
+  "type": "COMPONENT",
+  "width": 337.0,
+  "height": 32.0,
+  "png": "png/2459-9357.png"
+ },
+ {
+  "id": "2459:9365",
+  "name": "Property 1=hover-unwatched",
+  "type": "COMPONENT",
+  "width": 337.0,
+  "height": 32.0,
+  "png": "png/2459-9365.png"
+ },
+ {
+  "id": "3021:9835",
+  "name": "setting category",
+  "type": "COMPONENT_SET",
+  "width": 228.0,
+  "height": 140.0,
+  "png": "png/3021-9835.png"
+ },
+ {
+  "id": "3021:9834",
+  "name": "selected=no",
+  "type": "COMPONENT",
+  "width": 188.0,
+  "height": 40.0,
+  "png": "png/3021-9834.png"
+ },
+ {
+  "id": "3021:9836",
+  "name": "selected=yes",
+  "type": "COMPONENT",
+  "width": 188.0,
+  "height": 40.0,
+  "png": "png/3021-9836.png"
+ },
+ {
+  "id": "3176:16556",
+  "name": "Values",
+  "type": "COMPONENT_SET",
+  "width": 360.0,
+  "height": 216.0,
+  "png": "png/3176-16556.png"
+ },
+ {
+  "id": "3176:16555",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 320.0,
+  "height": 78.0,
+  "png": "png/3176-16555.png"
+ },
+ {
+  "id": "3176:16557",
+  "name": "Property 1=Variant2",
+  "type": "COMPONENT",
+  "width": 320.0,
+  "height": 78.0,
+  "png": "png/3176-16557.png"
+ },
+ {
+  "id": "3178:16769",
+  "name": "EQ",
+  "type": "COMPONENT_SET",
+  "width": 824.0,
+  "height": 628.0,
+  "png": "png/3178-16769.png"
+ },
+ {
+  "id": "3178:16768",
+  "name": "Property 1=Default",
+  "type": "COMPONENT",
+  "width": 784.0,
+  "height": 36.0,
+  "png": "png/3178-16768.png"
+ },
+ {
+  "id": "3178:16770",
+  "name": "Property 1=Variant2",
+  "type": "COMPONENT",
+  "width": 784.0,
+  "height": 489.0,
+  "png": "png/3178-16770.png"
+ },
+ {
+  "id": "6065:13616",
+  "name": "right-click menu",
+  "type": "FRAME",
+  "width": 292.0,
+  "height": 683.0,
+  "png": "png/6065-13616.png"
+ },
+ {
+  "id": "6648:20666",
+  "name": "Profiles",
+  "type": "FRAME",
+  "width": 651.0,
+  "height": 633.0,
+  "png": "png/6648-20666.png"
+ }
+]

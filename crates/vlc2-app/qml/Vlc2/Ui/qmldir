@@ -1,0 +1,6 @@
+module Vlc2.Ui
+singleton Theme 1.0 Theme.qml
+Main 1.0 Main.qml
+RoundRect 1.0 primitives/RoundRect.qml
+UiText 1.0 primitives/UiText.qml
+Toggle 1.0 controls/Toggle.qml

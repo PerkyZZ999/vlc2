@@ -1,0 +1,293 @@
+//! Playback engine: owns the libmpv instance, exposes typed commands and
+//! forwards mpv state changes as [`PlayerEvent`]s from a dedicated thread.
+//!
+//! No Qt here. The UI layer passes [`Player::raw_handle`] to the video item and
+//! receives events through the callback given to [`Player::new`].
+
+use std::sync::Arc;
+use std::thread::JoinHandle;
+
+use libmpv2::events::{Event, PropertyData};
+use libmpv2::{Format, Mpv};
+
+#[derive(Debug, thiserror::Error)]
+pub enum Error {
+    #[error("mpv: {0}")]
+    Mpv(#[from] libmpv2::Error),
+}
+
+pub type Result<T> = std::result::Result<T, Error>;
+
+/// Options applied when the mpv instance is created.
+#[derive(Debug, Clone)]
+pub struct PlayerConfig {
+    /// `hwdec` option, e.g. `auto-safe` or `no`.
+    pub hwdec: String,
+    /// Audio output driver; `None` keeps mpv's default.
+    pub audio_output: Option<String>,
+    /// Video output: `libmpv` for the embedded render API, `null` for headless tests.
+    pub video_output: String,
+    /// mpv `msg-level` string, e.g. `all=warn`.
+    pub log_level: String,
+}
+
+impl Default for PlayerConfig {
+    fn default() -> Self {
+        Self {
+            hwdec: "auto-safe".into(),
+            audio_output: None,
+            video_output: "libmpv".into(),
+            log_level: "all=warn".into(),
+        }
+    }
+}
+
+/// State changes reported by mpv.
+#[derive(Debug, Clone, PartialEq)]
+pub enum PlayerEvent {
+    TimePos(f64),
+    Duration(f64),
+    Paused(bool),
+    Volume(f64),
+    Muted(bool),
+    Title(String),
+    /// mpv is idle: nothing loaded.
+    Idle(bool),
+    FileLoaded,
+    /// Playback stopped; `error` is set when the file could not be played.
+    EndFile { error: Option<String> },
+    Shutdown,
+}
+
+/// Observed properties, keyed by reply id.
+const OBSERVED: &[(&str, Format, u64)] = &[
+    ("time-pos", Format::Double, 1),
+    ("duration", Format::Double, 2),
+    ("pause", Format::Flag, 3),
+    ("volume", Format::Double, 4),
+    ("mute", Format::Flag, 5),
+    ("media-title", Format::String, 6),
+    ("idle-active", Format::Flag, 7),
+];
+
+pub struct Player {
+    mpv: Arc<Mpv>,
+    events: Option<JoinHandle<()>>,
+}
+
+impl Player {
+    /// Creates the mpv instance and starts the event thread. `on_event` runs on
+    /// that thread, so it must hand events over to the UI thread itself.
+    pub fn new(config: &PlayerConfig, on_event: impl Fn(PlayerEvent) + Send + 'static) -> Result<Self> {
+        ensure_c_numeric_locale();
+        let mpv = Mpv::with_initializer(|init| {
+            init.set_property("vo", config.video_output.as_str())?;
+            init.set_property("hwdec", config.hwdec.as_str())?;
+            init.set_property("msg-level", config.log_level.as_str())?;
+            init.set_property("terminal", "yes")?;
+            init.set_property("idle", "yes")?;
+            init.set_property("keep-open", "yes")?;
+            if let Some(ao) = &config.audio_output {
+                init.set_property("ao", ao.as_str())?;
+            }
+            Ok(())
+        })?;
+        for (name, format, id) in OBSERVED {
+            mpv.observe_property(name, *format, *id)?;
+        }
+        let mpv = Arc::new(mpv);
+        let events = {
+            let mpv = Arc::clone(&mpv);
+            std::thread::Builder::new()
+                .name("mpv-events".into())
+                .spawn(move || event_loop(&mpv, &on_event))
+                .expect("spawn mpv event thread")
+        };
+        Ok(Self { mpv, events: Some(events) })
+    }
+
+    /// Raw `mpv_handle*` for the render API (vlc2-video). Valid while `self` lives.
+    pub fn raw_handle(&self) -> *mut libc::c_void {
+        self.mpv.ctx.as_ptr().cast()
+    }
+
+    pub fn open(&self, url: &str) -> Result<()> {
+        Ok(self.mpv.command("loadfile", &[url, "replace"])?)
+    }
+
+    pub fn stop(&self) -> Result<()> {
+        Ok(self.mpv.command("stop", &[])?)
+    }
+
+    pub fn set_paused(&self, paused: bool) -> Result<()> {
+        Ok(self.mpv.set_property("pause", paused)?)
+    }
+
+    pub fn toggle_pause(&self) -> Result<()> {
+        Ok(self.mpv.command("cycle", &["pause"])?)
+    }
+
+    /// Seeks to an absolute position in seconds.
+    pub fn seek_to(&self, seconds: f64) -> Result<()> {
+        Ok(self.mpv.command("seek", &[&seconds.to_string(), "absolute+exact"])?)
+    }
+
+    /// Seeks relative to the current position, in seconds.
+    pub fn seek_by(&self, seconds: f64) -> Result<()> {
+        Ok(self.mpv.command("seek", &[&seconds.to_string(), "relative+exact"])?)
+    }
+
+    /// Volume in percent (100 = unity gain).
+    pub fn set_volume(&self, percent: f64) -> Result<()> {
+        Ok(self.mpv.set_property("volume", percent)?)
+    }
+
+    pub fn set_muted(&self, muted: bool) -> Result<()> {
+        Ok(self.mpv.set_property("mute", muted)?)
+    }
+}
+
+impl Drop for Player {
+    fn drop(&mut self) {
+        // `quit` makes mpv emit Shutdown, which ends the event thread.
+        let _ = self.mpv.command("quit", &[]);
+        if let Some(handle) = self.events.take() {
+            let _ = handle.join();
+        }
+    }
+}
+
+fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
+    loop {
+        let Some(event) = mpv.wait_event(-1.0) else { continue };
+        let event = match event {
+            Ok(Event::Shutdown) => {
+                on_event(PlayerEvent::Shutdown);
+                return;
+            }
+            Ok(Event::FileLoaded) => Some(PlayerEvent::FileLoaded),
+            Ok(Event::EndFile(_)) => Some(PlayerEvent::EndFile { error: None }),
+            // libmpv2 reports an end-file with an error code as `Err(Raw(code))`.
+            Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => Some(PlayerEvent::EndFile {
+                error: Some(playback_error_message(code).to_owned()),
+            }),
+            Ok(Event::PropertyChange { name, change, .. }) => property_event(name, change),
+            Ok(_) => None,
+            Err(err) => {
+                tracing::warn!("mpv event error: {err}");
+                None
+            }
+        };
+        if let Some(event) = event {
+            on_event(event);
+        }
+    }
+}
+
+fn is_playback_error(code: libmpv2::MpvError) -> bool {
+    use libmpv2::mpv_error::*;
+    [LoadingFailed, UnknownFormat, NothingToPlay, Unsupported, VoInitFailed, AoInitFailed].contains(&code)
+}
+
+fn playback_error_message(code: libmpv2::MpvError) -> &'static str {
+    use libmpv2::mpv_error as e;
+    [
+        (e::UnknownFormat, "Unrecognized file format"),
+        (e::NothingToPlay, "No audio or video to play"),
+        (e::Unsupported, "Unsupported media"),
+        (e::VoInitFailed, "Video output failed to start"),
+        (e::AoInitFailed, "Audio output failed to start"),
+    ]
+    .into_iter()
+    .find_map(|(c, msg)| (c == code).then_some(msg))
+    .unwrap_or("The file could not be opened")
+}
+
+fn property_event(name: &str, change: PropertyData<'_>) -> Option<PlayerEvent> {
+    Some(match (name, change) {
+        ("time-pos", PropertyData::Double(v)) => PlayerEvent::TimePos(v),
+        ("duration", PropertyData::Double(v)) => PlayerEvent::Duration(v),
+        ("pause", PropertyData::Flag(v)) => PlayerEvent::Paused(v),
+        ("volume", PropertyData::Double(v)) => PlayerEvent::Volume(v),
+        ("mute", PropertyData::Flag(v)) => PlayerEvent::Muted(v),
+        ("media-title", PropertyData::Str(v)) => PlayerEvent::Title(v.to_owned()),
+        ("idle-active", PropertyData::Flag(v)) => PlayerEvent::Idle(v),
+        _ => return None,
+    })
+}
+
+/// libmpv refuses to initialize unless `LC_NUMERIC` is "C". Qt sets the
+/// process locale from the environment, so reset it before creating mpv.
+pub fn ensure_c_numeric_locale() {
+    // SAFETY: called on the UI thread before mpv starts; the argument is a valid C string.
+    unsafe {
+        libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crossbeam_channel::unbounded;
+    use std::time::{Duration, Instant};
+
+    fn headless() -> PlayerConfig {
+        PlayerConfig {
+            hwdec: "no".into(),
+            audio_output: Some("null".into()),
+            video_output: "null".into(),
+            log_level: "all=no".into(),
+        }
+    }
+
+    fn wait_for(rx: &crossbeam_channel::Receiver<PlayerEvent>, pred: impl Fn(&PlayerEvent) -> bool) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while let Some(left) = deadline.checked_duration_since(Instant::now()) {
+            match rx.recv_timeout(left) {
+                Ok(ev) if pred(&ev) => return true,
+                Ok(_) => {}
+                Err(_) => return false,
+            }
+        }
+        false
+    }
+
+    #[test]
+    fn plays_lavfi_source_and_reports_time() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=frequency=440:duration=3").unwrap();
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Duration(d) if (*d - 3.0).abs() < 0.1)));
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)));
+    }
+
+    #[test]
+    fn pause_and_volume_round_trip() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=duration=5").unwrap();
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        player.set_paused(true).unwrap();
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::Paused(true)));
+        player.set_volume(42.0).unwrap();
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::Volume(42.0)));
+    }
+
+    #[test]
+    fn unplayable_file_reports_error() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("/nonexistent/file.mkv").unwrap();
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::EndFile { error: Some(_) })));
+    }
+}

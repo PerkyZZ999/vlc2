@@ -1,0 +1,178 @@
+use crossbeam_channel::{Receiver, unbounded};
+use qtbridge::{QmlObject, qobject};
+use vlc2_core::{Player, PlayerConfig, PlayerEvent};
+
+/// The playback engine as the `PlayerBridge` QML singleton.
+///
+/// mpv events arrive on the core's event thread; they are queued on a channel
+/// and drained on the Qt thread by `pumpEvents`, which the event thread
+/// schedules through a `QmlMethodInvoker`.
+#[derive(Default)]
+pub struct PlayerBridge {
+    player: Option<Player>,
+    events: Option<Receiver<PlayerEvent>>,
+    position: f64,
+    duration: f64,
+    paused: bool,
+    idle: bool,
+    volume: f64,
+    muted: bool,
+    title: String,
+    error: String,
+}
+
+#[qobject(Singleton, ConvertToCamelCase)]
+impl PlayerBridge {
+    qproperty!("position", Member = position, Notify = time_changed);
+    qproperty!("duration", Member = duration, Notify = time_changed);
+    qproperty!("paused", Member = paused, Notify = state_changed);
+    qproperty!("idle", Member = idle, Notify = state_changed);
+    qproperty!("volume", Member = volume, Notify = audio_changed);
+    qproperty!("muted", Member = muted, Notify = audio_changed);
+    qproperty!("title", Member = title, Notify = media_changed);
+    qproperty!("error", Member = error, Notify = media_changed);
+
+    #[qsignal]
+    fn time_changed(&mut self);
+    #[qsignal]
+    fn state_changed(&mut self);
+    #[qsignal]
+    fn audio_changed(&mut self);
+    #[qsignal]
+    fn media_changed(&mut self);
+
+    /// Raw `mpv_handle*` for `MpvVideoItem.mpvHandle`; creates the player on
+    /// first use. Returns 0 if mpv could not be created.
+    #[qslot]
+    fn handle(&mut self) -> i64 {
+        if self.player.is_none() {
+            self.start();
+        }
+        self.player.as_ref().map_or(0, |p| p.raw_handle() as i64)
+    }
+
+    #[qslot]
+    fn open(&mut self, url: String) {
+        self.error.clear();
+        self.media_changed();
+        self.run(|p| p.open(&url));
+    }
+
+    #[qslot]
+    fn stop(&mut self) {
+        self.run(|p| p.stop());
+    }
+
+    #[qslot]
+    fn toggle_pause(&mut self) {
+        self.run(|p| p.toggle_pause());
+    }
+
+    #[qslot]
+    fn set_paused(&mut self, paused: bool) {
+        self.run(|p| p.set_paused(paused));
+    }
+
+    #[qslot]
+    fn seek(&mut self, seconds: f64) {
+        self.run(|p| p.seek_to(seconds));
+    }
+
+    #[qslot]
+    fn seek_by(&mut self, seconds: f64) {
+        self.run(|p| p.seek_by(seconds));
+    }
+
+    #[qslot]
+    fn set_volume(&mut self, percent: f64) {
+        self.run(|p| p.set_volume(percent));
+    }
+
+    #[qslot]
+    fn set_muted(&mut self, muted: bool) {
+        self.run(|p| p.set_muted(muted));
+    }
+
+    /// Applies queued mpv events. Scheduled by the event thread.
+    #[qslot]
+    fn pump_events(&mut self) {
+        let Some(rx) = self.events.clone() else { return };
+        for event in rx.try_iter() {
+            self.apply(event);
+        }
+    }
+}
+
+impl PlayerBridge {
+    fn start(&mut self) {
+        let settings = crate::settings();
+        let config = PlayerConfig { hwdec: settings.playback.hwdec.clone(), ..PlayerConfig::default() };
+        let (tx, rx) = unbounded();
+        let invoker = self.get_qml_method_invoker();
+        let on_event = move |event| {
+            if tx.send(event).is_ok() {
+                invoker.invoke_method("pumpEvents");
+            }
+        };
+        match Player::new(&config, on_event) {
+            Ok(player) => {
+                let _ = player.set_volume(settings.audio.volume);
+                let _ = player.set_muted(settings.audio.muted);
+                self.player = Some(player);
+                self.events = Some(rx);
+            }
+            Err(err) => {
+                tracing::error!("cannot start player: {err}");
+                self.error = err.to_string();
+                self.media_changed();
+            }
+        }
+    }
+
+    fn run(&self, command: impl FnOnce(&Player) -> vlc2_core::Result<()>) {
+        if let Some(player) = &self.player
+            && let Err(err) = command(player)
+        {
+            tracing::warn!("mpv command failed: {err}");
+        }
+    }
+
+    fn apply(&mut self, event: PlayerEvent) {
+        tracing::trace!(?event, "player event");
+        match event {
+            PlayerEvent::TimePos(t) => {
+                self.position = t;
+                self.time_changed();
+            }
+            PlayerEvent::Duration(d) => {
+                self.duration = d;
+                self.time_changed();
+            }
+            PlayerEvent::Paused(p) => {
+                self.paused = p;
+                self.state_changed();
+            }
+            PlayerEvent::Idle(i) => {
+                self.idle = i;
+                self.state_changed();
+            }
+            PlayerEvent::Volume(v) => {
+                self.volume = v;
+                self.audio_changed();
+            }
+            PlayerEvent::Muted(m) => {
+                self.muted = m;
+                self.audio_changed();
+            }
+            PlayerEvent::Title(t) => {
+                self.title = t;
+                self.media_changed();
+            }
+            PlayerEvent::EndFile { error: Some(e) } => {
+                self.error = e;
+                self.media_changed();
+            }
+            PlayerEvent::FileLoaded | PlayerEvent::EndFile { error: None } | PlayerEvent::Shutdown => {}
+        }
+    }
+}

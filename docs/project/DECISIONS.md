@@ -81,3 +81,11 @@ Owner of all decisions: The maintainer.
 - **Rationale:** the maintainer: "use your logic and implement states that fit with the design and that are nice."
 - **Reopen criteria:** the maintainer dislikes a derived state, or Figma adds state frames (Figma then wins).
 - **Confirmed by / date:** the maintainer, 2026-10-12
+
+## D-013 — Always use the latest dependency versions
+- **Status:** locked
+- **Decision:** use the latest stable versions of all crates, the Rust toolchain (edition 2024), Qt, mpv and tooling. Check crates.io and the distro repos at the start of every slice and bump.
+- **Rationale:** the maintainer: this is a modern rewrite, so it should stay current.
+- **Consequences:** more frequent upgrade work, and pre-1.0 crates (`qtbridge`) may break. If the newest version breaks the build, pin the last working version temporarily, record it here with a revisit note, and file an upstream issue if relevant.
+- **Reopen criteria:** a release-stability phase (e.g. a freeze before public release).
+- **Confirmed by / date:** the maintainer, 2026-10-12

@@ -1,0 +1,42 @@
+use std::path::PathBuf;
+use std::sync::OnceLock;
+
+use clap::Parser;
+
+/// Command-line options. Read by the QML singletons through `get()`.
+#[derive(Debug, Parser)]
+#[command(name = "vlc2", version, about = "VLC v2 media player")]
+pub struct Args {
+    /// Media file or URL to open on start.
+    pub media: Option<String>,
+
+    /// Render `--scene` offscreen-style, save a PNG to this path and exit.
+    #[arg(long, requires = "scene")]
+    pub screenshot: Option<PathBuf>,
+
+    /// QML scene under `Vlc2/Ui/scenes/` (without `.qml`) shown instead of the app.
+    #[arg(long)]
+    pub scene: Option<String>,
+
+    /// Background behind `--scene`, as `RRGGBB` (match the Figma export's backdrop).
+    #[arg(long, default_value = "000000")]
+    pub scene_background: String,
+
+    /// Use the light theme (default: dark).
+    #[arg(long)]
+    pub light: bool,
+
+    /// Load QML from this directory instead of the embedded copy (live editing).
+    #[arg(long, env = "VLC2_QML_DIR")]
+    pub qml_dir: Option<PathBuf>,
+}
+
+static ARGS: OnceLock<Args> = OnceLock::new();
+
+pub fn init(args: Args) -> &'static Args {
+    ARGS.get_or_init(|| args)
+}
+
+pub fn get() -> &'static Args {
+    ARGS.get().expect("args::init not called")
+}

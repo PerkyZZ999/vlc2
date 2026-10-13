@@ -1,0 +1,13 @@
+[package]
+name = "vlc2-video"
+description = "Qt Quick item that renders libmpv video (mpv render API, OpenGL)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+links = "vlc2_video"
+
+[build-dependencies]
+cc.workspace = true
+qt-build-utils.workspace = true
