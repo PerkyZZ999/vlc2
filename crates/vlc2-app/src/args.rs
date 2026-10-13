@@ -14,6 +14,10 @@ pub struct Args {
     #[arg(long, requires = "scene")]
     pub screenshot: Option<PathBuf>,
 
+    /// Do not show the first-run pages (for tests and scripted starts).
+    #[arg(long)]
+    pub no_onboarding: bool,
+
     /// QML scene under `Vlc2/Ui/scenes/` (without `.qml`) shown instead of the app; `Name@variant` passes a variant to it.
     #[arg(long)]
     pub scene: Option<String>,

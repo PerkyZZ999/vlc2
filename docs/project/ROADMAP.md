@@ -26,21 +26,21 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S4 — Library: sidebar, Home, folder browser
 - **Acceptance:** add a folder → scanned; Home rows; browser grid and list, sort, view options, search, breadcrumbs, thumbnails, context menus.
 - **Requirements:** R-020, R-021
-- **Status:** todo
+- **Status:** done (2026-10-13) with leftovers in W-045; demo to the maintainer pending
 
 ## Slice S5 — Playlists, recent, resume, mini-player
 - **Requirements:** R-022, R-016, R-032 (new playlist)
-- **Status:** todo
+- **Status:** done (2026-10-13) with leftovers in W-051 to W-053; demo to the maintainer pending
 
 ## Slice S6 — Settings window
 - **Acceptance:** all 13 categories render pixel-perfect; the 8 functional ones persist and apply; search; Advanced Options.
 - **Requirements:** R-030
-- **Status:** todo
+- **Status:** in progress: all 13 categories render and match Figma, values persist, theme, accent and 17 playback settings apply; search, dropdown options and the equalizer are open (W-061, W-063)
 
 ## Slice S7 — Theming + onboarding
 - **Acceptance:** Light/System themes, 9 accents live; onboarding wizard on first run.
 - **Requirements:** R-002, R-031
-- **Status:** todo
+- **Status:** in progress: onboarding done (W-070); light theme waits for a decision (W-072)
 
 ## Slice S8 — Remaining dialogs + subtitle flow
 - **Acceptance:** the Add Subtitles to Playlist/Folder 4-step flow; any dialogs not yet done.

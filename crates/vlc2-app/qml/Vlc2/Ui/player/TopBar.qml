@@ -13,6 +13,8 @@ Rectangle {
     property bool overlay: false
     // Library screens drop the sidebar toggle and the breadcrumb (they have their own).
     property bool compact: false
+    // The onboarding preview shows the bar without its menu button.
+    property bool menuVisible: true
 
     signal menuRequested()
     signal sidebarRequested()
@@ -46,6 +48,7 @@ Rectangle {
         height: 28
         radius: 6
         iconName: "more"
+        visible: root.menuVisible
         Accessible.name: qsTr("Menu")
         onClicked: root.menuRequested()
     }

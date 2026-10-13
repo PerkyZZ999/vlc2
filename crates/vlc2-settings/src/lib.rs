@@ -61,37 +61,10 @@ impl Default for Settings {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Theme {
-    #[default]
-    Dark,
-    Light,
-    System,
-}
-
-/// The nine accent presets offered by onboarding and General settings.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Accent {
-    #[default]
-    Orange,
-    Red,
-    Olive,
-    Green,
-    Teal,
-    Blue,
-    Purple,
-    Pink,
-    Grey,
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct General {
     pub language: String,
-    pub theme: Theme,
-    pub accent: Accent,
     pub show_dialogs: bool,
     pub check_updates: bool,
     pub save_log: bool,
@@ -99,14 +72,7 @@ pub struct General {
 
 impl Default for General {
     fn default() -> Self {
-        Self {
-            language: "en".into(),
-            theme: Theme::Dark,
-            accent: Accent::Orange,
-            show_dialogs: false,
-            check_updates: false,
-            save_log: false,
-        }
+        Self { language: "en".into(), show_dialogs: false, check_updates: false, save_log: false }
     }
 }
 
@@ -267,8 +233,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("cfg/settings.toml");
         let mut s = Settings::default();
-        s.general.theme = Theme::Light;
-        s.general.accent = Accent::Teal;
+        s.general.save_log = true;
         s.audio.volume = 55.0;
         s.values.insert("general/theme".into(), Value::Number(1.0));
         s.values.insert("general/save-a-log".into(), Value::Bool(true));
@@ -293,10 +258,11 @@ mod tests {
     fn partial_file_fills_defaults() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.toml");
-        fs::write(&path, "[general]\naccent = \"pink\"\n").unwrap();
+        // `accent` is a key of older files: unknown keys are ignored.
+        fs::write(&path, "[general]\nsave_log = true\naccent = \"pink\"\n").unwrap();
         let s = Settings::load(&path).unwrap();
-        assert_eq!(s.general.accent, Accent::Pink);
-        assert_eq!(s.general.theme, Theme::Dark);
+        assert!(s.general.save_log);
+        assert_eq!(s.general.language, "en");
         assert_eq!(s.playback, Playback::default());
     }
 

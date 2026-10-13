@@ -13,11 +13,17 @@ QtObject {
     property int accent: 0
     readonly property var accents: ["#D37918", "#E15032", "#C49E23", "#19A234", "#18AAD3", "#185DD3", "#8E42FF", "#F052B3", "#AFAFAF"]
 
-    // Figma defines the dim and dark companions for orange only; the other
-    // presets get theirs in the same proportions (W-006).
+    // Companions of the presets other than orange. The onboarding frames
+    // (1902:4020 …) fill the played part of the seek bar with the accent at
+    // 24 % (blue: 30 %) over the track; the dim tone has no Figma value and
+    // keeps orange's proportion (W-006).
     function shade(factor) {
         const c = Qt.color(accents[accent])
         return Qt.rgba(c.r * factor, c.g * factor, c.b * factor, 1)
+    }
+    function tint() {
+        const c = Qt.color(accents[accent]), under = Qt.color("#090909"), a = accent === 5 ? 0.3 : 0.24
+        return Qt.rgba(c.r * a + under.r * (1 - a), c.g * a + under.g * (1 - a), c.b * a + under.b * (1 - a), 1)
     }
 
     readonly property color accentMain: accent > 0 ? accents[accent] : dark ? "#D37918" : "#E8851A"
@@ -32,7 +38,7 @@ QtObject {
     readonly property color bgA3Transparent: dark ? "#191919" : "#D5D5D5"
     readonly property color bgA4: "#191919"
     readonly property color bgA5: dark ? "#151515" : "#888888"
-    readonly property color bgAccentBright: accent > 0 && dark ? shade(0.26) : dark ? "#371F06" : "#D8BA9A"
+    readonly property color bgAccentBright: accent > 0 && dark ? tint() : dark ? "#371F06" : "#D8BA9A"
     readonly property color bgB1Transparent: dark ? "#0E0E0E" : "#E7E7E7"
     readonly property color bgB2: dark ? "#090909" : "#DEDEDE"
 
@@ -76,6 +82,8 @@ QtObject {
     readonly property color folderBack: "#1E1E1E"
     // Border of the file drop box in the "new playlist" dialog.
     readonly property color wellBorder: "#2D2D2D"
+    // Hard shadow under the key caps of the onboarding (#5C5C5C at 25 %).
+    readonly property color keyShadow: "#405C5C5C"
     // Tick marks of the settings sliders.
     readonly property color sliderTick: "#1A1611"
     // Hovered or checked row of a menu (Figma `option` 2107:5935).
@@ -96,6 +104,7 @@ QtObject {
 
     // Typography: Inter 3.19 (SIL OFL 1.1), which the Figma renders match, bundled
     // under the family name "Vlc2 Inter" so a system Inter 4 cannot replace it (D-014).
+    readonly property FontLoader interLight: FontLoader { source: AppContext.fontUrl("Inter-Light.ttf") }
     readonly property FontLoader interRegular: FontLoader { source: AppContext.fontUrl("Inter-Regular.ttf") }
     readonly property FontLoader interMedium: FontLoader { source: AppContext.fontUrl("Inter-Medium.ttf") }
     readonly property FontLoader interSemiBold: FontLoader { source: AppContext.fontUrl("Inter-SemiBold.ttf") }

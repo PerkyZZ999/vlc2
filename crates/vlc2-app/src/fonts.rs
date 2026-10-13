@@ -13,6 +13,7 @@ const FONTS: &[(&str, &[u8])] = &[
     ("Inter-Medium.ttf", include_bytes!("../fonts/Inter-Medium.ttf")),
     ("Inter-SemiBold.ttf", include_bytes!("../fonts/Inter-SemiBold.ttf")),
     ("Inter-Bold.ttf", include_bytes!("../fonts/Inter-Bold.ttf")),
+    ("Inter-Light.ttf", include_bytes!("../fonts/Inter-Light.ttf")),
 ];
 
 /// Unpacks the fonts into the user's cache directory and returns that directory.

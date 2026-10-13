@@ -14,6 +14,26 @@ pub struct SettingsBridge {
 impl SettingsBridge {
     qproperty!("revision", Member = revision, Notify = changed);
 
+    /// Whether the first-run pages were completed (or skipped with `--no-onboarding`).
+    #[qslot]
+    fn onboarding_done(&mut self) -> bool {
+        crate::args::get().no_onboarding || self.settings().onboarding_done
+    }
+
+    #[qslot]
+    fn finish_onboarding(&mut self) {
+        self.settings().onboarding_done = true;
+        self.save();
+    }
+
+    /// The folder the first-run page proposes: the user's videos directory.
+    #[qslot]
+    fn default_media_folder(&self) -> String {
+        directories::UserDirs::new()
+            .and_then(|dirs| dirs.video_dir().map(|dir| dir.display().to_string()))
+            .unwrap_or_default()
+    }
+
     #[qsignal]
     fn changed(&mut self);
 
@@ -41,13 +61,17 @@ impl SettingsBridge {
             }
         };
         self.settings().values.insert(key, value);
+        self.save();
+        self.revision += 1;
+        self.changed();
+    }
+
+    fn save(&mut self) {
         if let Some(path) = Settings::default_path()
             && let Err(err) = self.settings().save(&path)
         {
             tracing::warn!("cannot save the settings: {err}");
         }
-        self.revision += 1;
-        self.changed();
     }
 
     fn settings(&mut self) -> &mut Settings {

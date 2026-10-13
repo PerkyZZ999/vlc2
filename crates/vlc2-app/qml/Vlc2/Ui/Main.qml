@@ -31,6 +31,7 @@ ApplicationWindow {
     Binding {
         target: Theme
         property: "accent"
+        when: !window.scene
         value: window.scene ? 0 : effects.stored("general/appearance/accent-color", 0)
     }
     Shortcut {
@@ -133,6 +134,55 @@ ApplicationWindow {
                     networkDialog.close()
                 }
                 Keys.onEscapePressed: networkDialog.close()
+            }
+        }
+    }
+
+    // First run: welcome, theme and accent, shortcuts.
+    Window {
+        id: onboardingDialog
+
+        width: 1090
+        height: 759
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        title: qsTr("Welcome to VLC")
+        visible: !window.scene && !SettingsBridge.onboardingDone()
+
+        Loader {
+            anchors.fill: parent
+            active: onboardingDialog.visible
+            sourceComponent: Onboarding {
+                id: firstRun
+
+                folder: SettingsBridge.defaultMediaFolder()
+                theme: window.themeChoice
+                onBrowseRequested: firstRunFolder.open()
+                onThemeChosen: choice => SettingsBridge.setValue("general/appearance/theme", JSON.stringify(choice))
+                onAccentChosen: accent => SettingsBridge.setValue("general/appearance/accent-color", JSON.stringify(accent))
+                onFinished: {
+                    if (folder !== "")
+                        LibraryBridge.addFolder(folder)
+                    SettingsBridge.finishOnboarding()
+                    onboardingDialog.close()
+                }
+
+                PlayerScreen {
+                    topBar.compact: true
+                    topBar.menuVisible: false
+                    controls.position: 130
+                    controls.duration: 1540
+                    controls.volume: 50
+                }
+
+                FolderDialog {
+                    id: firstRunFolder
+
+                    title: qsTr("Choose a media folder")
+                    onAccepted: firstRun.folder = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
+                }
             }
         }
     }

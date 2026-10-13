@@ -38,3 +38,4 @@ SettingsPage 1.0 settings/SettingsPage.qml
 SettingRow 1.0 settings/SettingRow.qml
 EqualizerEditor 1.0 settings/EqualizerEditor.qml
 SettingsEffects 1.0 settings/SettingsEffects.qml
+Onboarding 1.0 onboarding/Onboarding.qml

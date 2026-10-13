@@ -219,3 +219,10 @@
 - mpv: with a settings file holding hue 0.75, subtitles off, audio delay "0.5", subtitle delay 0.6 and precise seeking off, mpv reported `hue 50`, `sub-visibility false`, `audio-delay 0.5`, `sub-delay 1.0`, `hr-seek false` two seconds after start; `saturation` (not in the file) stayed 0.
 - Not covered: changing one of these in the open window while a file plays (same `apply()` path, not exercised); volume step, "Hide after" and "Start videos in fullscreen"; whether the picture sliders' -100…100 mapping feels right. Seeks no longer force `+exact`; they follow `hr-seek`, which is on unless the setting turns it off.
 - The light theme is visibly unfinished (the library sidebar stays dark): S7.
+
+## Slice S7, part 1: onboarding (2026-10-13)
+- `tests/visual/run.sh`: 48 cases pass. New: 11 onboarding cases, 0.091 % to 0.186 % (welcome 0.145 %). Masks, both Figma inconsistencies: the Back button in the eight non-orange theme frames (only the orange frame has it) and the caption of the grey frame (set in Regular there, Light elsewhere).
+- Text: the welcome paragraph ended 1 px short on its 595 px lines (0.570 %, failing). A probe showed Qt's word spaces are about 0.05 px narrower than Figma's (word spacing +0.05: 0.145 %; +0.1: 0.328 %; letter spacing and kerning were not it). Applied to every text as `UiText.figmaSpace`: 37 of 48 cases improved, 7 got slightly worse (largest +77 px on PlayerMusic), none changed result. Like `figmaLift` it is measured, not explained.
+- `cargo test --workspace`: 39 pass; clippy clean. The unused typed `theme` / `accent` settings fields were removed (the window's values are the one source); old files with those keys still load.
+- Isolated kwin-mcp session, fresh HOME: the welcome page came up over the library; Next; picking green recoloured the preview, the buttons and the app behind at once; Next; Finish closed it; `settings.toml` then had `onboarding_done = true` and the accent value 3.
+- Not covered: the Light and System tiles, Back, the Browse dialog, adding the chosen folder (a fresh HOME has no videos folder, so none was added), and that a second start skips the pages.

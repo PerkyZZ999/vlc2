@@ -56,3 +56,17 @@ Settings@6543:15649 figma/settings-network-6543-15649.png 000000 1.0 0.005
 Settings@6571:15958 figma/settings-performance-6571-15958.png 000000 1.0 0.005
 Settings@6571:16429 figma/settings-recording-6571-16429.png 000000 1.0 0.005
 Settings@6575:17137 figma/settings-extensions-6575-17137.png 000000 1.0 0.005
+# Onboarding: welcome 1899:3055, shortcuts 1902:6770, and the theme page in each accent.
+# Only the orange theme frame has the Back button; it is masked in the other eight.
+Onboarding@welcome figma/onboarding-welcome.png 000000 1.0 0.005
+Onboarding@shortcuts figma/onboarding-shortcuts.png 000000 1.0 0.005
+Onboarding@theme-0 figma/onboarding-theme-0.png 000000 1.0 0.005
+Onboarding@theme-1 figma/onboarding-theme-1.png 000000 1.0 0.005 818,669,104,36
+Onboarding@theme-2 figma/onboarding-theme-2.png 000000 1.0 0.005 818,669,104,36
+Onboarding@theme-3 figma/onboarding-theme-3.png 000000 1.0 0.005 818,669,104,36
+Onboarding@theme-4 figma/onboarding-theme-4.png 000000 1.0 0.005 818,669,104,36
+Onboarding@theme-5 figma/onboarding-theme-5.png 000000 1.0 0.005 818,669,104,36
+Onboarding@theme-6 figma/onboarding-theme-6.png 000000 1.0 0.005 818,669,104,36
+Onboarding@theme-7 figma/onboarding-theme-7.png 000000 1.0 0.005 818,669,104,36
+# The grey frame sets its caption in Regular where the orange one uses Light: caption masked too.
+Onboarding@theme-8 figma/onboarding-theme-8.png 000000 1.0 0.005 818,669,104,36 325,173,440,42

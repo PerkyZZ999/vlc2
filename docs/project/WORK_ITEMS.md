@@ -1,9 +1,12 @@
 # Work items (current slice)
 
 ## Current slice
-S6 — Settings window. S5 is complete except the leftovers noted in W-051 to W-053.
+S7 — Theming and onboarding. S6 leftovers: W-061, W-063.
 
 ## Queue
+- [x] W-070 — Onboarding (1899:3055, 1902:3670 and its eight accent variants, 1902:6770): welcome page with the media folder, theme and accent page over a live 55 % player, shortcuts page. Shown on the first run (`onboarding_done` in settings.toml; `--no-onboarding` skips it), stores theme and accent as they are picked, adds the folder on Finish. Inter Light is bundled for it
+- [ ] W-071 — Onboarding leftovers: the shortcuts page lists Figma's keys (< > for items, V, B, Q, L, Shift+S, Shift+R), which differ from the bindings the app has (N / P) or lacks; the Browse folder dialog is untested; with no videos folder the field starts empty
+- [ ] W-072 — Light theme: only the bar, volume track and play button colours come from Figma's one light frame; everything else falls back to dark tokens (needs designs or a go-ahead to derive)
 - [x] W-060 — Settings window, look: `tools/figma-settings.py` reads the 19 "Settings - …" frames (332 rows) into `settings/SettingsData.js`; `SettingsWindow` (search box, title, sidebar of 13 categories), `SettingsPage` and `SettingRow` (toggle, dropdown, segments, stacked choices, accent swatches, field, file field, button, slider with Figma's ticks, colour well, dimmed dependent rows, list box, search toolbar, equalizer editor, Advanced Options bar) render them without per-page code. All 19 frames match Figma
 - [ ] W-061 — Settings one-offs, behaviour: the equalizer editor only draws (bands do not move, no audio filter behind it), "Open/Close Equalizer" does nothing, the add-ons list is empty and its buttons inert
 - [x] W-062 — Settings behaviour, first part: Ctrl+P opens the window; `SettingsBridge` stores one value per row (`[values]` in settings.toml, key `category/section/label`) and saves on change; toggles, segments, accent swatches, fields and sliders edit; the theme (Dark / Light / System) and the accent preset apply at once across the app
@@ -32,7 +35,7 @@ S6 — Settings window. S5 is complete except the leftovers noted in W-051 to W-
 ## Carried over
 - [ ] W-030 — S3 leftovers: compare the second music frame 4778:25123; the "waveform" control-bar variant for video; waveform for streams is skipped silently
 - [ ] W-027 — S2 leftovers: backdrop blur + drop shadow for floating bars, panels and dialogs; app menu (`menu` 6062:13354) to reach "Open network stream" without Ctrl+N; playback-settings and playlist/queue buttons (panels in Controls 491:1780: queue, playback, bookmarks, chapters, video/audio/subtitle settings); a drag-and-drop test
-- [ ] W-006 — Accent preset hex values and light-theme tokens from the export into `Theme.qml` (S7)
+- [x] W-006 — Accent presets: the nine colours and the 24 % (blue 30 %) seek-bar tint come from the onboarding frames; the dim tone is still derived (orange's 0.81). Light-theme tokens moved to W-072
 - [ ] W-010 — Perf harness (N-001): pinned test media, VLC side-by-side, 4K60 start-up drops (S9)
 - [x] W-014 — Text weight: the system Inter 4 was being used instead of the bundled font; fixed by bundling Inter 3.19 as "Vlc2 Inter" (D-014). Remaining text difference: +2…6 % ink
 - [ ] W-015 — Re-run `tools/figma-export.py` after the rate limit lifts (~2026-10-17) for SVGs and 2x PNGs
