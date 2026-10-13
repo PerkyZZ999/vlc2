@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Renders every scene in cases.txt and compares it with its Figma reference.
-# Usage: tests/visual/run.sh [scene-filter]   (needs a display: X11, Wayland or Xvfb)
+# Usage: tests/visual/run.sh [scene-filter]   (runs in a private KWin session, see tools/headless.sh)
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
+[[ -n "${VLC2_HEADLESS:-}" ]] || exec "$root/tools/headless.sh" "$0" "$@"
 out="$here/out"
 mkdir -p "$out"
 cargo build -q --manifest-path "$root/Cargo.toml" -p vlc2-app -p visual-diff

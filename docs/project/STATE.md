@@ -14,16 +14,18 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: S0 W-004/W-005 (cloud), 2026-10-12
+- Latest validation entry: S0 on device (W-008, W-011, W-012, W-013), 2026-10-12
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
+- 4K60 start-up frame drops (4 in the first ~1.6 s) vs N-001: measure in W-010.
+- Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then.
 
 ## Blockers
 - None
 
 ## Next action
-- S0 / W-012: build and test the workspace on the device; W-011 Figma export; W-008 check `hwdec-current`; then W-006 accents/typography from the export and W-007 STATES.md.
+- S0: W-006 accents/typography from the export and W-007 STATES.md, then slice S1 (player shell, `Player` 247:445).
 
 ## Slices
 See ROADMAP.md (S0–S9).

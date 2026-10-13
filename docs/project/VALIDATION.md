@@ -55,3 +55,15 @@
 - Visual-diff rule (R-001): per-pixel CIEDE2000 after a σ=1.0 px Gaussian blur on both images; a pixel fails above ΔE00 2.3; a case fails above its ratio (default 0.5 %, text-bearing components 1 %). Rationale, measured on Toggle: Qt's and Figma's text rasterisers differ in stem coverage, so unblurred text never matches (≈50–70 px); σ=1.0 removes that (ON 21 px, OFF 0 px) while a 1 px text shift still fails clearly (110–150 px). Shapes alone pass unblurred (ON 6 px, OFF 0 px).
 - Renderer choices from the same measurements: `RoundRect` (Qt Quick Shapes, curve renderer) instead of `Rectangle` (16 → 6 corner pixels); `Text.CurveRendering` (best of Curve/Qt/Native); `UiText` adds Figma's line-box centring (font height rounded, glyphs centred: +0.24 px at Inter 12).
 - Toggle ON: PASS 21/2176 (0.97 %, limit 1 %), max ΔE00 5.5. Toggle OFF: PASS 0/2176. References: crops of the 536:1014 component-set render (`tests/visual/figma/`).
+
+### 2026-10-12 — S0 on the maintainer's machine (W-008, W-011, W-012, W-013)
+- **Phase:** 6 (slice S0)
+- **Result:** pass, with one open item (4K60 start-up drops)
+- **Evidence (observed on device):**
+  - Bundle 45/45 files match the manifest; `cargo build --workspace` OK; `cargo test --workspace` 14 pass; clippy clean.
+  - Visual diff: the cloud build failed ToggleOn on the real GPU (39/2176 px; Qt's GPU text is ~14 % heavier than Figma's and its baseline is fractional). Fixed in `UiText` (baseline snapped to a whole pixel, glyphs drawn at 4x and box-filtered): ToggleOn 0/2176 (max ΔE00 2.11), ToggleOff 0/2176 (max 1.62). A seeded 1 px label shift fails (154 and 101 px).
+  - Figma export: `file.json` with vector paths (42 MB), 425 1x PNGs, 88 image fills, 100/425 2x PNGs. SVG and remaining 2x renders: HTTP 429, Retry-After 398,827 s. Variables: HTTP 403 (Enterprise-only; the file has none).
+  - hwdec (`tools/hwdec-check.sh`, 60 Hz): `hwdec-current=vaapi` (nv12) on 1080p H.264, 1080p HEVC and 2160p60 HEVC. Dropped frames: 0, 0–1, and 4 (all in the first ~1.6 s); decoder drops 0; delayed frames 0. The 4K clip is test-videos.co.uk's Jellyfish 1080p HEVC upscaled with ffmpeg (the site has no 4K).
+  - GUI tests now run in a private `kwin_wayland --virtual` session (`tools/headless.sh`); same results as on the desktop (toggles 0 px, vaapi).
+- **Waiver:** none
+- **Follow-up:** 4K60 start-up drops vs N-001 (W-010); re-run the Figma export after the rate limit lifts.

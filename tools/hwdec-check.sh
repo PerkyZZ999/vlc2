@@ -3,6 +3,7 @@
 # Usage: tools/hwdec-check.sh [-t seconds] file...   (env VLC2_HWDEC overrides the hwdec setting)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
+[[ -n "${VLC2_HEADLESS:-}" ]] || exec "$root/tools/headless.sh" "$0" "$@"
 secs=8
 if [[ "${1:-}" == -t ]]; then secs="$2"; shift 2; fi
 sock="$(mktemp -u "${XDG_RUNTIME_DIR:-/tmp}/vlc2-mpv-XXXXXX.sock")"
