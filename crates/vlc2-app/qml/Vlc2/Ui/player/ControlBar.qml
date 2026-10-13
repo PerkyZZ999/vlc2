@@ -10,6 +10,8 @@ Rectangle {
     property bool playing: false
     property real volume: 100
     property bool muted: false
+    // The duration label shows the time left instead (Figma "Duration", state=click).
+    property bool showRemaining: false
     property alias seekBar: seekBar
     // Floating over the video (hide-UI mode) instead of docked below it.
     property bool overlay: false
@@ -61,6 +63,10 @@ Rectangle {
         x: 170
         y: 13
         seconds: root.position
+        hoverable: true
+        Accessible.name: qsTr("Current time")
+        onClicked: edit()
+        onEdited: seconds => root.seekRequested(Math.min(seconds, root.duration))
     }
 
     SeekBar {
@@ -77,7 +83,10 @@ Rectangle {
         x: root.width - 420
         y: 13
         textY: 5
-        seconds: root.duration
+        seconds: root.showRemaining ? root.duration - root.position : root.duration
+        prefix: root.showRemaining ? "-" : ""
+        Accessible.name: root.showRemaining ? qsTr("Remaining time") : qsTr("Duration")
+        onClicked: root.showRemaining = !root.showRemaining
     }
 
     IconButton {

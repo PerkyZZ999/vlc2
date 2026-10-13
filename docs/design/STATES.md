@@ -15,6 +15,8 @@ Figma defines the rest state of each component. Everything below is derived, use
 | Toggle | 536:1014 | hover (`bgB1Transparent` track), pressed (knob 20 % darker), focus ring, knob/label slide 200 ms |
 | IconButton (Icon Wrapper) | 177:98 | hover `bgA4`, pressed `bgA1`, focus ring |
 | PlayButton (play) | 848:1712 | pressed `accentDim`, focus ring; shows `pause` while playing |
+| Current Time | 1904:7238 | hover and click are Figma's; while editing, Enter seeks to the typed time (`h:mm:ss`, `mm:ss` or seconds), Esc or focus loss cancels |
+| Duration | 1905:7312 | click toggles the remaining time (Figma state=click) |
 | SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
 | VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |
 | Volume icon | 42:356 | muted or 0 % → `close-none`, < 25 % → `close-low`, < 50 % → `close-medium`, else `volume-high` (Figma shows `volume-high` at 50 %) |
