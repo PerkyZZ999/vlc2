@@ -7,8 +7,8 @@ use clap::Parser;
 #[derive(Debug, Parser)]
 #[command(name = "vlc2", version, about = "VLC v2 media player")]
 pub struct Args {
-    /// Media file or URL to open on start.
-    pub media: Option<String>,
+    /// Media files or URLs to play on start, in order.
+    pub media: Vec<String>,
 
     /// Render `--scene` offscreen-style, save a PNG to this path and exit.
     #[arg(long, requires = "scene")]

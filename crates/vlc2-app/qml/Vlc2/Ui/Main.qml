@@ -46,6 +46,8 @@ ApplicationWindow {
             controls.volume: PlayerBridge.volume
             controls.muted: PlayerBridge.muted
             controls.onPlayPauseRequested: PlayerBridge.togglePause()
+            controls.onPreviousRequested: PlayerBridge.previous()
+            controls.onNextRequested: PlayerBridge.next()
             controls.onSeekRequested: seconds => PlayerBridge.seek(seconds)
             controls.onVolumeRequested: percent => PlayerBridge.setVolume(percent)
             controls.onMuteRequested: PlayerBridge.setMuted(!PlayerBridge.muted)
@@ -53,11 +55,7 @@ ApplicationWindow {
             MpvVideoItem {
                 anchors.fill: parent
                 mpvHandle: PlayerBridge.handle()
-                onReady: {
-                    const media = AppContext.startMedia()
-                    if (media)
-                        PlayerBridge.open(media)
-                }
+                onReady: AppContext.startMedia().forEach(url => PlayerBridge.enqueue(url))
 
                 TapHandler {
                     onTapped: PlayerBridge.togglePause()
@@ -68,10 +66,7 @@ ApplicationWindow {
             DropArea {
                 anchors.fill: parent
                 keys: ["text/uri-list"]
-                onDropped: drop => {
-                    if (drop.urls.length > 0)
-                        PlayerBridge.open(drop.urls[0])
-                }
+                onDropped: drop => drop.urls.forEach((url, i) => i === 0 ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
             }
 
             Shortcut { sequence: AppContext.shortcut("toggle_fullscreen"); onActivated: player.toggleFullscreen() }
@@ -79,6 +74,8 @@ ApplicationWindow {
             Shortcut { sequences: [AppContext.shortcut("show_time"), AppContext.shortcut("show_controls")]; onActivated: player.wake() }
             Shortcut { sequence: AppContext.shortcut("play_pause"); onActivated: PlayerBridge.togglePause() }
             Shortcut { sequence: AppContext.shortcut("stop"); onActivated: PlayerBridge.stop() }
+            Shortcut { sequence: AppContext.shortcut("next"); onActivated: PlayerBridge.next() }
+            Shortcut { sequence: AppContext.shortcut("previous"); onActivated: PlayerBridge.previous() }
             Shortcut { sequence: AppContext.shortcut("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
             Shortcut { sequence: AppContext.shortcut("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
             Shortcut { sequence: AppContext.shortcut("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + 5)) }

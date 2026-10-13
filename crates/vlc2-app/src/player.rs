@@ -61,6 +61,27 @@ impl PlayerBridge {
     }
 
     #[qslot]
+    fn enqueue(&mut self, url: String) {
+        if let Some(p) = &self.player {
+            p.enqueue(&url);
+        }
+    }
+
+    #[qslot]
+    fn next(&mut self) {
+        if let Some(p) = &self.player {
+            p.next();
+        }
+    }
+
+    #[qslot]
+    fn previous(&mut self) {
+        if let Some(p) = &self.player {
+            p.previous();
+        }
+    }
+
+    #[qslot]
     fn stop(&mut self) {
         if let Some(p) = &self.player {
             p.stop();

@@ -82,6 +82,9 @@ const OBSERVED: &[(&str, Format, u64)] = &[
 
 enum Command {
     Open(String),
+    Enqueue(String),
+    Next,
+    Previous,
     Stop,
     SetPaused(bool),
     TogglePause,
@@ -149,6 +152,20 @@ impl Player {
         self.send(Command::Open(url.to_owned()));
     }
 
+    /// Adds a file to the end of the play queue; starts it if nothing is playing.
+    pub fn enqueue(&self, url: &str) {
+        self.send(Command::Enqueue(url.to_owned()));
+    }
+
+    /// Plays the next / previous queue entry; does nothing at either end.
+    pub fn next(&self) {
+        self.send(Command::Next);
+    }
+
+    pub fn previous(&self) {
+        self.send(Command::Previous);
+    }
+
     pub fn stop(&self) {
         self.send(Command::Stop);
     }
@@ -201,6 +218,9 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
         let quit = matches!(command, Command::Quit);
         let result = match command {
             Command::Open(url) => mpv.command("loadfile", &[&url, "replace"]),
+            Command::Enqueue(url) => mpv.command("loadfile", &[&url, "append-play"]),
+            Command::Next => mpv.command("playlist-next", &["weak"]),
+            Command::Previous => mpv.command("playlist-prev", &["weak"]),
             Command::Stop => mpv.command("stop", &[]),
             Command::SetPaused(paused) => mpv.set_property("pause", paused),
             Command::TogglePause => mpv.command("cycle", &["pause"]),
@@ -359,6 +379,27 @@ mod tests {
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if (*t - 20.0).abs() < 0.5)));
         player.seek_by(-5.0);
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if (*t - 15.0).abs() < 0.5)));
+    }
+
+    #[test]
+    fn queue_next_and_previous() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        let playing = |rx: &crossbeam_channel::Receiver<PlayerEvent>, hz: &str| {
+            wait_for(rx, |e| matches!(e, PlayerEvent::Title(t) if t.contains(hz)))
+        };
+        player.open("av://lavfi:sine=frequency=440:duration=30");
+        player.enqueue("av://lavfi:sine=frequency=880:duration=30");
+        assert!(playing(&rx, "440"));
+        player.next();
+        assert!(playing(&rx, "880"));
+        // Already at the end: `next` must not stop playback.
+        player.next();
+        player.previous();
+        assert!(playing(&rx, "440"));
     }
 
     #[test]

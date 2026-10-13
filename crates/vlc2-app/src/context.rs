@@ -9,8 +9,8 @@ pub struct AppContext {}
 #[qobject(Singleton, ConvertToCamelCase)]
 impl AppContext {
     #[qslot]
-    fn start_media(&self) -> String {
-        args::get().media.clone().unwrap_or_default()
+    fn start_media(&self) -> Vec<String> {
+        args::get().media.clone()
     }
 
     #[qslot]

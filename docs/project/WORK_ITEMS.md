@@ -10,7 +10,7 @@ S2 — Full player controls
 - [x] W-023 — Current Time / Duration states (1904:7238, 1905:7312): hover, click-to-edit seek, remaining time
 - [x] W-024 — (first dropped URL opens; not yet exercised by a test, kwin-mcp cannot drag files in) Drag-and-drop of files onto the player
 - [ ] W-025 — Open network stream dialog (6216:13614)
-- [ ] W-026 — Previous / next (needs the play queue; minimal queue from CLI arguments)
+- [x] W-026 — Previous / next on mpv's own play queue; several CLI arguments or dropped files queue up
 
 ## Carried over
 - [ ] W-006 — Accent preset hex values and light-theme tokens from the export into `Theme.qml` (S7)

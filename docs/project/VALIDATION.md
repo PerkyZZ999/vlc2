@@ -90,3 +90,12 @@
   - `vlc2-settings`: `[shortcuts]` table with defaults, new test `shortcuts_default_to_figma_and_can_be_overridden`. `cargo test --workspace`: 16 pass.
 - **Waiver:** none
 - **Follow-up:** backdrop blur under the floating bars (95 % opaque, so barely visible); a drop test.
+
+### 2026-10-12 — Slice S2, part 2: time labels, play queue
+- **Phase:** 6 (slice S2)
+- **Result:** pass for W-023 and W-026
+- **Evidence (private KWin sessions):**
+  - Current Time: click, type `0:07`, Enter → mpv `time-pos` 7.27, playback continues. Duration: click → shows `-00:00:02` (time left).
+  - Queue: `vlc2 a.mp4 b.mp4` → mpv `playlist-count=2`, first file playing. New test `queue_next_and_previous` (fails when `next` is made a no-op). `cargo test --workspace`: 17 pass; clippy clean; all 4 visual cases pass.
+- **Waiver:** the hover/edit states of the time labels have no visual-diff case yet.
+- **Follow-up:** S2 still needs W-022 (audio/subtitle menus, external subtitles) and W-025 (Open network stream dialog).

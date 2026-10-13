@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S1 (player shell plays a file), 2026-10-12
+- Latest validation entry: slice S2 part 2 (time labels, play queue), 2026-10-12
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -27,7 +27,7 @@
 - None
 
 ## Next action
-- Slice S2 (WORK_ITEMS W-020…W-026), starting with keyboard shortcuts and hide-UI/auto-hide.
+- Slice S2: W-022 audio/subtitle track menus + external subtitles (needs the Figma menu/dropdown components), then W-025 Open network stream dialog (6216:13614). Then S3.
 
 ## Slices
 See ROADMAP.md (S0–S9).
