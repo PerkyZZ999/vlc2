@@ -23,7 +23,7 @@ pub fn waveform(url: &str, bars: usize) -> Result<Vec<f32>> {
     )));
     decode(url, &scratch.0)?;
     let samples: Vec<i16> = match std::fs::read(&scratch.0) {
-        Ok(bytes) => bytes.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect(),
+        Ok(bytes) => bytes.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect(),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Vec::new(),
         Err(err) => return Err(err.into()),
     };
