@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S4 part 2 (library screen and navigation), 2026-10-13
+- Latest validation entry: slice S4 part 3 (thumbnails), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -26,7 +26,7 @@
 - None
 
 ## Next action
-- Slice S4: W-044 thumbnails (mpv on a worker thread, cached), W-042 Home rows and the sidebar sections, then the rest of W-043 (list view, sort/view menus, context menus). Leftovers of S2/S3 are W-027 and W-030.
+- Slice S4: W-042 Home rows and the sidebar sections, then the rest of W-043 (list view, sort/view menus, context menus). Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

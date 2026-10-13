@@ -150,3 +150,10 @@
   - `cargo test --workspace`: 28 pass; clippy clean; 10 visual cases pass.
 - **Waiver:** resume-on-reopen and the folder dialog were not exercised.
 - **Follow-up:** W-042 Home, rest of W-043, W-044 thumbnails.
+
+### 2026-10-13 — Slice S4, part 3: thumbnails (W-044)
+- **Phase:** 6 (slice S4)
+- **Result:** pass
+- **Evidence:** `vlc2-core::thumbnail` tests: a 1280x720 source gives a JPEG whose header says 320x180 and leaves no scratch files; audio without cover art and a missing file give none. `vlc2-app` tests: FNV-1a reference vectors; the cache name is stable per file and changes with the path and the content. kwin-mcp (isolated home): searching "." lists the three library files with their pictures (two video frames, the mp3's cover art); three files appear in `.cache/vlc2/thumbnails`. `cargo test --workspace`: 32 pass; clippy clean; 10 visual cases pass.
+- **Waiver:** none
+- **Follow-up:** old cache files are never removed; thumbnails of very long folders are made in listing order, not visible-first.

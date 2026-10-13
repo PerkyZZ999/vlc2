@@ -1,6 +1,8 @@
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crossbeam_channel::{Sender, unbounded};
 use qtbridge::{QmlObject, qobject};
 use serde_json::json;
 use vlc2_library::{Entry, Library, MediaItem, MediaKind};
@@ -9,12 +11,17 @@ use vlc2_library::{Entry, Library, MediaItem, MediaKind};
 ///
 /// Queries run on the Qt thread against the SQLite index; folder scans run on a
 /// worker thread with their own connection and end with `scanFinished`.
+/// Thumbnails are made one at a time on another worker and cached on disk.
 #[derive(Default)]
 pub struct LibraryBridge {
     library: Option<Library>,
     /// Bumped whenever the index changed, so QML bindings re-run their queries.
     revision: i64,
     scanning: bool,
+    /// Queue of the thumbnail worker, started on first use.
+    thumbnails: Option<Sender<(String, PathBuf)>>,
+    /// Files already handed to the worker in this run (some have no picture).
+    requested: HashSet<String>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -31,13 +38,15 @@ impl LibraryBridge {
         self.library().and_then(|lib| lib.roots().ok()).unwrap_or_default()
     }
 
-    /// JSON array of the entries of `folder`: `{ kind: "folder" | "video" | "audio", path, title, progress }`.
+    /// JSON array of the entries of `folder`:
+    /// `{ kind: "folder" | "video" | "audio", path, title, progress, thumbnail }`.
+    /// `thumbnail` is a file URL, or empty until the picture has been made.
     #[qslot]
     fn folder(&mut self, folder: String) -> String {
         let entries = self.library().and_then(|lib| lib.folder(&folder).ok()).unwrap_or_default();
         serde_json::Value::from_iter(entries.iter().map(|entry| match entry {
             Entry::Folder(path) => json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 }),
-            Entry::Media(item) => media_json(item),
+            Entry::Media(item) => self.media_json(item),
         }))
         .to_string()
     }
@@ -46,7 +55,7 @@ impl LibraryBridge {
     #[qslot]
     fn search(&mut self, text: String) -> String {
         let found = self.library().and_then(|lib| lib.search(&text).ok()).unwrap_or_default();
-        serde_json::Value::from_iter(found.iter().map(media_json)).to_string()
+        serde_json::Value::from_iter(found.iter().map(|item| self.media_json(item))).to_string()
     }
 
     /// Makes a folder (path or `file://` URL) part of the library and indexes it in the background.
@@ -71,6 +80,13 @@ impl LibraryBridge {
     #[qslot]
     fn scan_finished(&mut self) {
         self.scanning = false;
+        self.revision += 1;
+        self.changed();
+    }
+
+    /// The thumbnail worker finished some pictures.
+    #[qslot]
+    fn thumbnails_ready(&mut self) {
         self.revision += 1;
         self.changed();
     }
@@ -113,6 +129,54 @@ impl LibraryBridge {
         self.library.as_ref()
     }
 
+    fn media_json(&mut self, item: &MediaItem) -> serde_json::Value {
+        let kind = match item.kind {
+            MediaKind::Video => "video",
+            MediaKind::Audio => "audio",
+        };
+        json!({
+            "kind": kind,
+            "path": item.path,
+            "title": file_name(&item.path),
+            "progress": item.progress(),
+            "thumbnail": self.thumbnail_url(&item.path).unwrap_or_default(),
+        })
+    }
+
+    /// URL of the cached thumbnail of `path`; if there is none yet, asks the worker for it.
+    fn thumbnail_url(&mut self, path: &str) -> Option<String> {
+        let target = thumbnail_path(Path::new(path))?;
+        if target.exists() {
+            return Some(format!("file://{}", target.display()));
+        }
+        if self.requested.insert(path.to_owned()) {
+            let _ = self.thumbnail_worker().send((path.to_owned(), target));
+        }
+        None
+    }
+
+    fn thumbnail_worker(&mut self) -> &Sender<(String, PathBuf)> {
+        let invoker = self.get_qml_method_invoker();
+        self.thumbnails.get_or_insert_with(|| {
+            let (tx, rx) = unbounded::<(String, PathBuf)>();
+            std::thread::spawn(move || {
+                for (done, (path, target)) in rx.iter().enumerate() {
+                    if let Some(dir) = target.parent() {
+                        let _ = std::fs::create_dir_all(dir);
+                    }
+                    if let Err(err) = vlc2_core::thumbnail(&path, &target, THUMBNAIL_WIDTH) {
+                        tracing::warn!("no thumbnail for {path}: {err}");
+                    }
+                    // Refresh the view in batches, and when the queue runs dry.
+                    if rx.is_empty() || done % 8 == 7 {
+                        invoker.invoke_method("thumbnailsReady");
+                    }
+                }
+            });
+            tx
+        })
+    }
+
     /// Runs a write for a local file and tells QML that the index changed.
     fn update(&mut self, path: &str, write: impl FnOnce(&Library) -> vlc2_library::Result<()>) {
         if !path.starts_with('/') {
@@ -136,12 +200,23 @@ fn database_path() -> Option<PathBuf> {
     directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|dirs| dirs.data_dir().join("library.db"))
 }
 
-fn media_json(item: &MediaItem) -> serde_json::Value {
-    let kind = match item.kind {
-        MediaKind::Video => "video",
-        MediaKind::Audio => "audio",
-    };
-    json!({ "kind": kind, "path": item.path, "title": file_name(&item.path), "progress": item.progress() })
+/// Twice the 316 px card width of the Figma grid, for sharp pictures.
+const THUMBNAIL_WIDTH: u32 = 632;
+
+/// Cache file for the thumbnail of `media`: named after the path, size and
+/// modification time, so a changed file gets a new picture. `None` if the file
+/// cannot be read.
+fn thumbnail_path(media: &Path) -> Option<PathBuf> {
+    let meta = std::fs::metadata(media).ok()?;
+    let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
+    let key = fnv1a(format!("{}\0{}\0{modified}", media.display(), meta.len()).as_bytes());
+    let dirs = directories::ProjectDirs::from("org", "vlc2", "vlc2")?;
+    Some(dirs.cache_dir().join("thumbnails").join(format!("{key:016x}.jpg")))
+}
+
+/// 64-bit FNV-1a: a stable hash for cache file names (std's hasher may change between releases).
+fn fnv1a(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, byte| (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3))
 }
 
 fn file_name(path: &str) -> &str {
@@ -150,4 +225,30 @@ fn file_name(path: &str) -> &str {
 
 fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_secs() as i64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fnv1a_matches_the_reference_vectors() {
+        assert_eq!(fnv1a(b""), 0xcbf2_9ce4_8422_2325);
+        assert_eq!(fnv1a(b"a"), 0xaf63_dc4c_8601_ec8c);
+        assert_eq!(fnv1a(b"foobar"), 0x8594_4171_f739_67e8);
+    }
+
+    #[test]
+    fn thumbnail_name_follows_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let (a, b) = (dir.path().join("a.mkv"), dir.path().join("b.mkv"));
+        std::fs::write(&a, b"one").unwrap();
+        std::fs::write(&b, b"one").unwrap();
+        let first = thumbnail_path(&a).unwrap();
+        assert_eq!(thumbnail_path(&a).unwrap(), first);
+        assert_ne!(thumbnail_path(&b).unwrap(), first);
+        std::fs::write(&a, b"longer").unwrap();
+        assert_ne!(thumbnail_path(&a).unwrap(), first);
+        assert!(thumbnail_path(&dir.path().join("missing.mkv")).is_none());
+    }
 }

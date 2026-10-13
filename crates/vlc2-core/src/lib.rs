@@ -8,6 +8,7 @@
 //! completes once the UI's render thread has drawn a frame, so a synchronous
 //! mpv call from the UI thread would stall playback.
 
+mod thumbnail;
 mod waveform;
 
 use std::sync::Arc;
@@ -17,13 +18,14 @@ use std::thread::JoinHandle;
 use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
+pub use thumbnail::thumbnail;
 pub use waveform::waveform;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("mpv: {0}")]
     Mpv(#[from] libmpv2::Error),
-    #[error("waveform: {0}")]
+    #[error("file: {0}")]
     Io(#[from] std::io::Error),
 }
 
