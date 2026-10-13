@@ -103,6 +103,7 @@ ApplicationWindow {
             anchors.fill: parent
             active: networkDialog.visible
             focus: true
+            onLoaded: item.focusUrl()
             sourceComponent: OpenNetworkStream {
                 focus: true
                 onMoveRequested: networkDialog.startSystemMove()

@@ -10,10 +10,13 @@ DialogFrame {
 
     signal accepted(var urls, string playlistName)
 
+    function focusUrl() {
+        urlField.forceActiveFocus()
+    }
+
     implicitWidth: 1048
     implicitHeight: 631
     title: qsTr("Open Network Stream")
-    Component.onCompleted: urlField.forceActiveFocus()
 
     UiText {
         x: 20
@@ -41,7 +44,6 @@ DialogFrame {
         width: root.width - 40
         height: 194
         multiline: true
-        focus: true
         placeholder: qsTr("e.g., https://www.example.com/stream.avi")
     }
 

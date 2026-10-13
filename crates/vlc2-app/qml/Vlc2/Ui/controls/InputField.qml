@@ -41,6 +41,7 @@ FocusScope {
         height: root.height - 18
         clip: true
         focus: true
+        activeFocusOnTab: true
         color: Theme.fg2
         selectionColor: Theme.bgAccentBright
         selectedTextColor: Theme.fg1
