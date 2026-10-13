@@ -1,9 +1,12 @@
 # Work items (current slice)
 
 ## Current slice
-S5 — Playlists, recent, resume, mini-player. S4 is complete except W-045.
+S6 — Settings window. S5 is complete except the leftovers noted in W-051 to W-053.
 
 ## Queue
+- [x] W-060 — Settings window, look: `tools/figma-settings.py` reads the 19 "Settings - …" frames (334 rows) into `settings/SettingsData.js`; `SettingsWindow` (search box, title, sidebar of 13 categories), `SettingsPage` and `SettingRow` (toggle, dropdown, segments, accent swatches, field, file field, button, slider, colour well, dimmed dependent rows, Advanced Options bar) render them. 16 frames match Figma
+- [ ] W-061 — Settings one-offs: equalizer editor and "EQ" preset control, visualizer picker (Audio, 2 frames), add-ons list (Extensions)
+- [ ] W-062 — Settings behaviour: open the window from the app, `SettingsBridge` (read/write `vlc2-settings`), dropdown menus, sliders and fields that edit, the 8 functional categories applied, search
 - [x] W-050 — Mini-player (970:3091, variants Default and hover): while something plays, the library shows it in its bottom-right corner with the live video (the one video item moves between the player and the mini-player); stop, open the player (button or double-click), previous, play/pause, next, seek. Replaces the "Esc returns to the player" stopgap
 - [x] W-051 — Queue in the mini-player (variants 2 and 4): mpv's play queue with the files' lengths (known once played) and their total; double-click jumps, click + "remove" takes an entry out, the grip reorders by dragging, "add" opens a file dialog. Left: the same list as the player's queue panel (W-027), sorting the queue (button inert), the file dialog is untested
 - [x] W-052 — Playlists: stored in the library database (entries are paths or URLs); the "Playlists" section lists them and opens one like a folder; `new playlist` dialog (6259:14954) from "+" / "Add item" in that section; playlist context menu (2459:9389: Play, Shuffle, Add to Queue); "Add to Playlist" in the file menu asks which playlist (or makes a new one with the file); a name in "Open network stream" saves the URLs as a playlist. Left: no way to delete, rename or reorder a playlist or remove an entry (Figma shows none: needs the maintainer), the thumbnail box and Export are inert, file dialog and drag-and-drop into the dialog are untested

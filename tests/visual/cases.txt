@@ -33,3 +33,26 @@ MiniPlayerQueue figma/mini-player-queue.png 000000 1.0 0.005 96,80,60,22
 # New playlist 6259:14954. Masked: the 2 px dashed ring of the file box (the phase of
 # Figma's dashes differs per side and is not reproducible; colour, width and 4/4 pattern match).
 NewPlaylist  figma/new-playlist.png 000000    1.0   0.005  20,309,673,3 20,492,673,3 20,309,3,186 690,309,3,186
+# Settings frames, rendered from the data tools/figma-settings.py generates.
+Settings@999:5047 figma/settings-general-999-5047.png 000000 1.0 0.005
+Settings@3046:9282 figma/settings-general-3046-9282.png 000000 1.0 0.005
+Settings@3046:10057 figma/settings-interface-3046-10057.png 000000 1.0 0.005
+Settings@3062:11379 figma/settings-interface-3062-11379.png 000000 1.0 0.005
+Settings@3062:11911 figma/settings-privacy-3062-11911.png 000000 1.0 0.005
+Settings@3062:12552 figma/settings-playback-3062-12552.png 000000 1.0 0.005
+Settings@3072:13408 figma/settings-playback-3072-13408.png 000000 1.0 0.005
+Settings@3073:14187 figma/settings-video-3073-14187.png 000000 1.0 0.005
+Settings@3073:15375 figma/settings-video-3073-15375.png 000000 1.0 0.005
+# Not built yet (the "EQ" preset control and the visualizer picker, W-061):
+# Settings@3073:15879 figma/settings-audio-3073-15879.png 000000 1.0 0.005
+# Not built yet (the equalizer editor, W-061):
+# Settings@3180:17398 figma/settings-audio-3180-17398.png 000000 1.0 0.005
+Settings@3180:17989 figma/settings-subtitles-3180-17989.png 000000 1.0 0.005
+Settings@6536:13908 figma/settings-subtitles-6536-13908.png 000000 1.0 0.005
+Settings@6536:14482 figma/settings-controls-6536-14482.png 000000 1.0 0.005
+Settings@6542:15251 figma/settings-library-6542-15251.png 000000 1.0 0.005
+Settings@6543:15649 figma/settings-network-6543-15649.png 000000 1.0 0.005
+Settings@6571:15958 figma/settings-performance-6571-15958.png 000000 1.0 0.005
+Settings@6571:16429 figma/settings-recording-6571-16429.png 000000 1.0 0.005
+# Not built yet (the add-ons list with its search box and buttons, W-061):
+# Settings@6575:17137 figma/settings-extensions-6575-17137.png 000000 1.0 0.005

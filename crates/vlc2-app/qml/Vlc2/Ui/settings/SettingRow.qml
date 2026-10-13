@@ -1,0 +1,309 @@
+import QtQuick
+import Vlc2.Ui
+
+// A row of a settings page: label, optional info icon, and the control that
+// tools/figma-settings.py found in Figma. Geometry in `row` is relative to the
+// page; this item sits at the row's own position.
+Item {
+    id: root
+
+    required property var row
+    readonly property var control: row.control
+
+    signal changed(var value)
+
+    opacity: row.opacity ?? 1
+    enabled: opacity === 1
+
+    UiText {
+        y: root.row.labelY - root.row.y
+        text: root.row.label
+        color: Theme.fgA2
+        font.pixelSize: 14
+    }
+    Icon {
+        x: root.row.infoX ?? 0
+        y: root.row.labelY - root.row.y - 0.5
+        width: 18
+        height: 18
+        visible: root.row.infoX !== undefined
+        name: "info"
+        color: Theme.fgA4
+    }
+
+    Loader {
+        x: root.control.x - root.row.x
+        y: root.control.y - root.row.y
+        width: root.control.w
+        height: root.control.h
+        sourceComponent: ({
+            toggle: toggle, dropdown: dropdown, segments: segments, accents: accents, field: field,
+            file: file, button: button, slider: slider, color: colorWell,
+        })[root.control.type] ?? null
+    }
+
+    component Well: RoundRect {
+        radius: 6
+        color: Theme.bgB2
+    }
+    component Chip: RoundRect {
+        radius: 4
+        color: Theme.bgA4
+    }
+    component Push: RoundRect {
+        id: push
+
+        property alias text: caption.text
+
+        signal clicked()
+
+        radius: 6
+        color: pushHover.hovered ? Theme.bgA1 : Theme.bgA4
+
+        UiText {
+            id: caption
+
+            x: (parent.width - width) / 2
+            y: 7.5
+            color: Theme.fgA2
+            font.pixelSize: 14
+            font.weight: Font.DemiBold
+        }
+        HoverHandler { id: pushHover }
+        TapHandler { onTapped: push.clicked() }
+        Accessible.role: Accessible.Button
+        Accessible.name: caption.text
+    }
+
+    Component {
+        id: toggle
+
+        Toggle {
+            checked: root.control.on
+            onToggled: root.changed(checked)
+        }
+    }
+
+    Component {
+        id: dropdown
+
+        Well {
+            Chip {
+                x: 2
+                y: 2
+                width: parent.width - 4
+                height: parent.height - 4
+
+                UiText {
+                    x: 14
+                    y: 7.5
+                    width: Math.min(implicitWidth, parent.width - 62)
+                    text: root.control.value
+                    color: Theme.fgA2
+                    elide: Text.ElideRight
+                    font.pixelSize: 14
+                }
+                Icon { x: parent.width - 38; y: 4; name: "chevron-down" }
+            }
+        }
+    }
+
+    Component {
+        id: segments
+
+        Well {
+            id: bar
+
+            readonly property real cell: (width - 4 - 2 * (root.control.options.length - 1)) / root.control.options.length
+
+            Repeater {
+                model: root.control.options
+
+                Chip {
+                    id: segment
+
+                    required property string modelData
+                    required property int index
+                    readonly property bool current: index === root.control.selected
+
+                    x: 2 + index * (bar.cell + 2)
+                    y: 2
+                    width: bar.cell
+                    height: bar.height - 4
+                    color: current ? Theme.bgAccentBright : Theme.bgA4
+
+                    UiText {
+                        x: (parent.width - width) / 2
+                        y: 7.5
+                        text: segment.modelData
+                        color: segment.current ? Theme.accentMain : Theme.fgA3
+                        font.pixelSize: 14
+                    }
+                    TapHandler { onTapped: root.changed(segment.index) }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: accents
+
+        Well {
+            id: swatches
+
+            readonly property real cell: (width - 4 - 4 * (root.control.colors.length - 1)) / root.control.colors.length
+
+            Repeater {
+                model: root.control.colors
+
+                RoundRect {
+                    id: swatch
+
+                    required property string modelData
+                    required property int index
+                    readonly property bool current: index === root.control.selected
+
+                    x: 2 + index * (swatches.cell + 4)
+                    y: 2
+                    width: swatches.cell
+                    height: swatches.height - 4
+                    radius: 4
+                    color: current ? Theme.bgAccentBright : "transparent"
+
+                    RoundRect {
+                        x: 6
+                        y: 6
+                        width: parent.width - 12
+                        height: parent.height - 12
+                        radius: 1
+                        color: swatch.modelData
+                        opacity: swatch.current ? 1 : 0.7
+                    }
+                    TapHandler { onTapped: root.changed(swatch.index) }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: field
+
+        InputField {
+            text: root.control.text
+            onAccepted: root.changed(text)
+        }
+    }
+
+    Component {
+        id: file
+
+        Item {
+            InputField {
+                id: path
+
+                width: parent.width - 110
+                height: parent.height
+                text: root.control.text
+                onAccepted: root.changed(text)
+            }
+            Push {
+                x: parent.width - 100
+                y: 2
+                width: 100
+                height: 32
+                text: root.control.button
+            }
+        }
+    }
+
+    Component {
+        id: button
+
+        Push { text: root.control.text }
+    }
+
+    Component {
+        id: slider
+
+        Item {
+            id: range
+
+            readonly property real travel: width - 8
+
+            Well {
+                y: root.control.trackY
+                width: parent.width
+                height: 16
+
+                RoundRect {
+                    x: 2
+                    y: 2
+                    width: root.control.value * range.travel + 2
+                    height: 12
+                    radius: 4
+                    color: Theme.bgAccentBright
+                }
+                Repeater {
+                    model: 19
+
+                    Rectangle {
+                        required property int index
+
+                        x: 1.951 + (index + 1) * 15.8049 - 1
+                        y: 5
+                        width: 2
+                        height: 6
+                        color: Theme.sliderTick
+                    }
+                }
+                RoundRect {
+                    x: root.control.value * range.travel
+                    y: -4
+                    width: 8
+                    height: 24
+                    radius: 4
+                    color: Theme.accentDim
+                }
+            }
+            Repeater {
+                model: root.control.labels
+
+                UiText {
+                    required property var modelData
+
+                    x: modelData.x
+                    y: root.control.labelY
+                    width: modelData.w
+                    horizontalAlignment: modelData.align === "RIGHT" ? Text.AlignRight : modelData.align === "CENTER" ? Text.AlignHCenter : Text.AlignLeft
+                    text: modelData.text
+                    color: Theme.fgA3
+                    font.pixelSize: 12
+                }
+            }
+        }
+    }
+
+    Component {
+        id: colorWell
+
+        Well {
+            UiText {
+                x: 12
+                y: 7.5
+                text: root.control.text
+                color: Theme.fgA2
+                font.pixelSize: 14
+            }
+            RoundRect {
+                x: parent.width - 27
+                y: 5
+                width: 22
+                height: 22
+                radius: 2
+                color: root.control.color
+                borderWidth: 1.5
+                borderColor: Qt.alpha(root.control.color, 0.21)
+            }
+        }
+    }
+}

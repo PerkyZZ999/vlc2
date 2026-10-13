@@ -62,6 +62,8 @@ QtObject {
     readonly property color folderBack: "#1E1E1E"
     // Border of the file drop box in the "new playlist" dialog.
     readonly property color wellBorder: "#2D2D2D"
+    // Tick marks of the settings sliders.
+    readonly property color sliderTick: "#1A1611"
     // Hovered or checked row of a menu (Figma `option` 2107:5935).
     readonly property color optionBack: "#1F1F1F"
 

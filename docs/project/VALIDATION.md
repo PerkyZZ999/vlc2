@@ -195,3 +195,9 @@
 - `cargo test --workspace`: 37 pass (new `recent_lists_played_files_newest_first`); clippy clean; 18 visual cases pass.
 - Isolated kwin-mcp session with a video and a song on the command line (no library folder): after "next", the library's "Recent" section listed the song first and the video second; the mini-player showed the song's cover, title, folder and artist.
 - Not covered: thumbnails had not arrived within 2.5 s in that run (cards showed the kind icons). Seeded bug (ascending order) fails the new test.
+
+## Slice S6, part 1: settings pages, look only (2026-10-13)
+- `tests/visual/run.sh Settings@`: 16 of the 19 settings frames pass, 0.185 % to 0.438 % (limit 0.5 %), rendered from generated data without per-page code. The three others are commented out in `cases.txt` (W-061): Audio 3073:15879 (2.36 %: "EQ" preset control, visualizer picker), Audio 3180:17398 (equalizer editor, also drawn scrolled; 36.9 %), Extensions 6575:17137 (1.41 %: add-ons list).
+- Each frame shows only the top 795 px of its page; rows further down exist in the data (and render) but have no reference to compare with. Collapsed and expanded frames of a page mostly show the same visible part.
+- Nothing is wired: controls show Figma's mock values; the window cannot be opened from the app yet (W-062). No unit tests yet for this slice.
+- Incident: to clear a stuck run of these scenes I ran `pkill -x kwin_wayland`, which also killed the maintainer's desktop compositor. Stuck runs are now stopped by PID only; the per-scene timeout in `run.sh` is 20 s (was 60 s).

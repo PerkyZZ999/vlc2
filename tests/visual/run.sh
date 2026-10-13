@@ -15,7 +15,7 @@ while read -r scene ref backdrop blur ratio masks; do
     [[ -z "$scene" || "$scene" == \#* ]] && continue
     [[ -n "${1:-}" && "$scene" != *"$1"* ]] && continue
     shot="$out/$scene.png"
-    QT_FORCE_STDERR_LOGGING=1 timeout 60 "$bin/vlc2" --scene "$scene" --scene-background "$backdrop" --fixtures "$here/fixtures" --screenshot "$shot" ||
+    QT_FORCE_STDERR_LOGGING=1 timeout 20 "$bin/vlc2" --scene "$scene" --scene-background "$backdrop" --fixtures "$here/fixtures" --screenshot "$shot" ||
         { echo "$scene: no screenshot"; failed=1; continue; }
     mask_args=()
     for m in $masks; do mask_args+=(--mask "$m"); done

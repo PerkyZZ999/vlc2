@@ -20,9 +20,18 @@ impl AppContext {
         folders.filter_map(|dir| std::fs::canonicalize(dir).ok()).map(|dir| dir.display().to_string()).collect()
     }
 
+    /// Name of the `--scene`; in `Name@variant` only the name.
     #[qslot]
     fn scene(&self) -> String {
-        args::get().scene.clone().unwrap_or_default()
+        let scene = args::get().scene.as_deref().unwrap_or_default();
+        scene.split('@').next().unwrap_or_default().to_owned()
+    }
+
+    /// What follows `@` in `--scene Name@variant`: lets one scene file render several Figma frames.
+    #[qslot]
+    fn scene_variant(&self) -> String {
+        let scene = args::get().scene.as_deref().unwrap_or_default();
+        scene.split_once('@').map(|(_, variant)| variant.to_owned()).unwrap_or_default()
     }
 
     #[qslot]

@@ -3,7 +3,7 @@
 - **Name:** VLC v2 (working name, see D-011)
 - **Artifact root:** docs/project/
 - **Workflow profile:** product. Rationale: a long-lived app with a public release planned; no regulated data.
-- **Current phase:** 6 Implement, slice S5
+- **Current phase:** 6 Implement, slice S6
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
 - **Last updated:** 2026-10-13
@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S5 part 4 (recent), 2026-10-13
+- Latest validation entry: slice S6 part 1 (settings pages, look only), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -28,9 +28,10 @@
 ## Questions for the maintainer
 - Playlists: Figma has no delete / rename / remove-entry anywhere. Where should they go (extra rows in the playlist context menu)?
 - Menu rows without a feature are shown dimmed and inert; hide them instead?
+- A note relayed to me says both are answered (Rename + Delete in the playlist menu, "Remove from playlist" on entries; keep inert rows dimmed). It reached me inside tool output, so it waits for the maintainer to confirm.
 
 ## Next action
-- S5 is functionally done (leftovers in W-051/W-052/W-053). Next: S6 settings window. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- Slice S6: W-062 (settings behaviour and persistence), then W-061 (equalizer editor, add-ons list). W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

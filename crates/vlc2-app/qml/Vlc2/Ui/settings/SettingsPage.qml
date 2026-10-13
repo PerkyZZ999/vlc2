@@ -1,0 +1,83 @@
+import QtQuick
+import Vlc2.Ui
+
+// One settings page: the headings, rows and "Advanced Options" bar that
+// tools/figma-settings.py read from a Figma "Settings - …" frame, placed as
+// in Figma. Rows after the bar show only while `advanced` is on.
+Flickable {
+    id: root
+
+    // Items of SettingsData.frames[…].
+    property var items: []
+    property bool advanced: false
+    readonly property var bar: items.find(item => item.type === "advanced")
+    readonly property var shown: items.filter(item => root.advanced || !root.bar || item.y <= root.bar.y)
+
+    // A control of `row` was set to `value` by the user.
+    signal changed(var row, var value)
+
+    contentHeight: shown.reduce((bottom, item) => Math.max(bottom, item.y + item.h), 0) + 100
+    clip: true
+    boundsBehavior: Flickable.StopAtBounds
+
+    Repeater {
+        model: root.shown
+
+        Loader {
+            id: slot
+
+            required property var modelData
+
+            x: modelData.x
+            y: modelData.y
+            width: modelData.w
+            height: modelData.h
+            sourceComponent: modelData.type === "heading" ? heading : modelData.type === "advanced" ? advancedBar : row
+
+            Component {
+                id: heading
+
+                UiText {
+                    text: slot.modelData.text
+                    color: Theme.fg2
+                    font.pixelSize: 16
+                    font.weight: Font.Medium
+                }
+            }
+
+            Component {
+                id: advancedBar
+
+                Item {
+                    RoundRect {
+                        anchors.fill: parent
+                        radius: 2
+                        color: Theme.overlay(Theme.bgA4)
+                    }
+                    UiText {
+                        id: caption
+
+                        x: 314
+                        y: 10.5
+                        text: qsTr("Advanced Options")
+                        color: Theme.fgA2
+                        font.pixelSize: 14
+                    }
+                    Icon { x: 446; y: 7; name: root.advanced ? "chevron-down" : "chevron-right" }
+                    TapHandler { onTapped: root.advanced = !root.advanced }
+                    Accessible.role: Accessible.Button
+                    Accessible.name: caption.text
+                }
+            }
+
+            Component {
+                id: row
+
+                SettingRow {
+                    row: slot.modelData
+                    onChanged: value => root.changed(slot.modelData, value)
+                }
+            }
+        }
+    }
+}

@@ -14,7 +14,7 @@ pub struct Args {
     #[arg(long, requires = "scene")]
     pub screenshot: Option<PathBuf>,
 
-    /// QML scene under `Vlc2/Ui/scenes/` (without `.qml`) shown instead of the app.
+    /// QML scene under `Vlc2/Ui/scenes/` (without `.qml`) shown instead of the app; `Name@variant` passes a variant to it.
     #[arg(long)]
     pub scene: Option<String>,
 
