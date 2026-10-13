@@ -5,7 +5,8 @@ import Vlc2.Ui
 
 // Figma `Miniplayer` (970:3091): what is playing, shown in a corner of the
 // library. Variants Default and Variant3 (hover: transport controls over the
-// dimmed picture and a handle on the seek bar). The video item is the child.
+// dimmed picture and a handle on the seek bar), and Variant2/4 with the queue
+// on top. The video item is the child.
 Item {
     id: root
 
@@ -18,6 +19,11 @@ Item {
     property real progress: 0
     property bool playing: false
     property bool queueOpen: false
+    property alias queue: queue
+    // Tallest the panel may get; the queue list shrinks to fit.
+    property real maxHeight: 690
+    // The panel grows upwards by this much when the queue opens.
+    readonly property real queueHeight: queueOpen ? Math.max(180, Math.min(351, maxHeight - 339)) : 0
     readonly property bool hovered: hover.hovered
 
     signal closeRequested()
@@ -29,7 +35,7 @@ Item {
     signal queueRequested()
 
     implicitWidth: 391
-    implicitHeight: 339
+    implicitHeight: 339 + queueHeight
 
     RectangularShadow {
         anchors.fill: parent
@@ -43,11 +49,19 @@ Item {
         color: Theme.bgA3
     }
 
+    QueueList {
+        id: queue
+
+        width: root.width
+        height: root.queueHeight - 12
+        visible: root.queueOpen
+    }
+
     Item {
         id: picture
 
         x: 8
-        y: 8
+        y: 8 + root.queueHeight
         width: root.width - 16
         height: width * 9 / 16
     }
@@ -113,13 +127,20 @@ Item {
         Accessible.name: control.name
     }
 
-    TapHandler {
-        gesturePolicy: TapHandler.ReleaseWithinBounds
-        onDoubleTapped: root.expandRequested()
+    Item {
+        x: picture.x
+        y: picture.y
+        width: picture.width
+        height: picture.height
+
+        TapHandler {
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onDoubleTapped: root.expandRequested()
+        }
     }
 
-    Control { x: 24; y: 24; iconName: "close"; name: qsTr("Stop"); onClicked: root.closeRequested() }
-    Control { x: root.width - 49; y: 24; iconName: "open"; name: qsTr("Open the player"); onClicked: root.expandRequested() }
+    Control { x: 24; y: picture.y + 16; iconName: "close"; name: qsTr("Stop"); onClicked: root.closeRequested() }
+    Control { x: root.width - 49; y: picture.y + 16; iconName: "open"; name: qsTr("Open the player"); onClicked: root.expandRequested() }
     Control {
         x: picture.x + (picture.width - width) / 2 - 77.215
         y: picture.y + (picture.height - height) / 2
@@ -157,7 +178,7 @@ Item {
 
     UiText {
         x: 16
-        y: 262
+        y: root.height - 77
         width: Math.min(implicitWidth, root.width - 32)
         text: root.title
         color: Theme.fgA1
@@ -167,7 +188,7 @@ Item {
 
     Row {
         x: 16
-        y: 299
+        y: root.height - 40
         spacing: 20
 
         component Tag: Row {
@@ -195,7 +216,7 @@ Item {
 
     IconButton {
         x: root.width - 46
-        y: 295
+        y: root.height - 44
         iconName: root.queueOpen ? "lists-active" : "lists"
         Accessible.name: qsTr("Queue")
         onClicked: root.queueRequested()

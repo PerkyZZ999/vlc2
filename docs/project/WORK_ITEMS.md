@@ -5,7 +5,7 @@ S5 — Playlists, recent, resume, mini-player. S4 is complete except W-045.
 
 ## Queue
 - [x] W-050 — Mini-player (970:3091, variants Default and hover): while something plays, the library shows it in its bottom-right corner with the live video (the one video item moves between the player and the mini-player); stop, open the player (button or double-click), previous, play/pause, next, seek. Replaces the "Esc returns to the player" stopgap
-- [ ] W-051 — Mini-player queue (variants 2 and 4) and the queue panel of the player (shared list)
+- [x] W-051 — Queue in the mini-player (variants 2 and 4): mpv's play queue with the files' lengths (known once played) and their total; double-click jumps, click + "remove" takes an entry out, the grip reorders by dragging, "add" opens a file dialog. Left: the same list as the player's queue panel (W-027), sorting the queue (button inert), the file dialog is untested
 - [ ] W-052 — Playlists: storage, sidebar section, `new playlist` dialog (6259:14954), playlist context menu (2459:9389), "Add to Playlist"
 - [ ] W-053 — Recent: sidebar section and "Open Recent"
 - [x] W-040 — `vlc2-library`: folder scanner (walkdir), schema v2, folder listing, search, Home queries, play counting. Still to do here: wire it to the app (scan on a worker thread, record plays and resume positions), durations/titles, live watching with `notify`, thumbnails

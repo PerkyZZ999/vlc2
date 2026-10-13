@@ -110,6 +110,15 @@ pub struct AudioDevice {
     pub selected: bool,
 }
 
+/// One entry of the play queue.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QueueEntry {
+    /// Path or URL as it was queued.
+    pub path: String,
+    /// The one that is playing (or about to).
+    pub current: bool,
+}
+
 /// State changes reported by mpv.
 #[derive(Debug, Clone, PartialEq)]
 pub enum PlayerEvent {
@@ -127,6 +136,8 @@ pub enum PlayerEvent {
     Media(Media),
     /// The audio output devices or the selected one changed.
     AudioDevices(Vec<AudioDevice>),
+    /// The play queue or the entry being played changed.
+    Queue(Vec<QueueEntry>),
     FileLoaded,
     /// Playback stopped; `error` is set when the file could not be played.
     EndFile {
@@ -147,11 +158,16 @@ const OBSERVED: &[(&str, Format, u64)] = &[
     ("track-list", Format::String, 8),
     ("audio-device-list", Format::String, 9),
     ("audio-device", Format::String, 10),
+    ("playlist", Format::String, 11),
+    ("playlist-pos", Format::Int64, 12),
 ];
 
 enum Command {
     Open(String),
     Enqueue(String),
+    PlayQueued(usize),
+    RemoveQueued(usize),
+    MoveQueued(usize, usize),
     Next,
     Previous,
     Stop,
@@ -227,6 +243,21 @@ impl Player {
     /// Adds a file to the end of the play queue; starts it if nothing is playing.
     pub fn enqueue(&self, url: &str) {
         self.send(Command::Enqueue(url.to_owned()));
+    }
+
+    /// Jumps to the queue entry at `index`.
+    pub fn play_queued(&self, index: usize) {
+        self.send(Command::PlayQueued(index));
+    }
+
+    /// Takes the entry at `index` out of the queue; removing the playing one moves on to the next.
+    pub fn remove_queued(&self, index: usize) {
+        self.send(Command::RemoveQueued(index));
+    }
+
+    /// Moves the entry at `from` so that it ends up at `to`.
+    pub fn move_queued(&self, from: usize, to: usize) {
+        self.send(Command::MoveQueued(from, to));
     }
 
     /// Plays the next / previous queue entry; does nothing at either end.
@@ -305,6 +336,12 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
         let result = match command {
             Command::Open(url) => mpv.command("loadfile", &[&url, "replace"]),
             Command::Enqueue(url) => mpv.command("loadfile", &[&url, "append-play"]),
+            Command::PlayQueued(index) => mpv.set_property("playlist-pos", index as i64),
+            Command::RemoveQueued(index) => mpv.command("playlist-remove", &[&index.to_string()]),
+            // mpv inserts before the target index, counted before the entry is taken out.
+            Command::MoveQueued(from, to) => {
+                mpv.command("playlist-move", &[&from.to_string(), &(if to > from { to + 1 } else { to }).to_string()])
+            }
             Command::Next => mpv.command("playlist-next", &["weak"]),
             Command::Previous => mpv.command("playlist-prev", &["weak"]),
             Command::Stop => mpv.command("stop", &[]),
@@ -354,6 +391,9 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
             }
             Ok(Event::PropertyChange { name: "audio-device-list" | "audio-device", .. }) => {
                 Some(PlayerEvent::AudioDevices(read_audio_devices(mpv)))
+            }
+            Ok(Event::PropertyChange { name: "playlist" | "playlist-pos", .. }) => {
+                Some(PlayerEvent::Queue(read_queue(mpv)))
             }
             Ok(Event::PropertyChange { name, change, .. }) => property_event(name, change),
             Ok(_) => None,
@@ -427,6 +467,17 @@ fn read_tracks(mpv: &Mpv) -> Vec<Track> {
                 external,
                 image: flag("image") || flag("albumart"),
             })
+        })
+        .collect()
+}
+
+fn read_queue(mpv: &Mpv) -> Vec<QueueEntry> {
+    let count = mpv.get_property::<i64>("playlist/count").unwrap_or(0);
+    let current = mpv.get_property::<i64>("playlist-pos").unwrap_or(-1);
+    (0..count)
+        .filter_map(|i| {
+            let path = mpv.get_property::<String>(&format!("playlist/{i}/filename")).ok()?;
+            Some(QueueEntry { path, current: i == current })
         })
         .collect()
 }
@@ -595,6 +646,33 @@ mod tests {
         player.next();
         player.previous();
         assert!(playing(&rx, "440"));
+    }
+
+    #[test]
+    fn queue_lists_jumps_moves_and_removes() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        let tone = |hz: u32| format!("av://lavfi:sine=frequency={hz}:duration=30");
+        let queue_is = |rx: &crossbeam_channel::Receiver<PlayerEvent>, expected: &[(u32, bool)]| {
+            let expected: Vec<QueueEntry> =
+                expected.iter().map(|&(hz, current)| QueueEntry { path: tone(hz), current }).collect();
+            wait_for(rx, |e| matches!(e, PlayerEvent::Queue(queue) if *queue == expected))
+        };
+        player.open(&tone(440));
+        player.enqueue(&tone(550));
+        player.enqueue(&tone(660));
+        assert!(queue_is(&rx, &[(440, true), (550, false), (660, false)]));
+        player.play_queued(2);
+        assert!(queue_is(&rx, &[(440, false), (550, false), (660, true)]));
+        player.move_queued(0, 1);
+        assert!(queue_is(&rx, &[(550, false), (440, false), (660, true)]));
+        player.move_queued(2, 0);
+        assert!(queue_is(&rx, &[(660, true), (550, false), (440, false)]));
+        player.remove_queued(1);
+        assert!(queue_is(&rx, &[(660, true), (440, false)]));
     }
 
     #[test]

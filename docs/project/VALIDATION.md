@@ -177,3 +177,10 @@
 - Isolated kwin-mcp session, two files on the command line: the sidebar button showed the library with the video running in the mini-player; hover showed the controls over the dimmed picture and the seek handle (as Variant3); "next" switched mpv to the second file, "play/pause" paused it (both read back over mpv IPC), "open" returned to the player with the video back in its frame.
 - Regression found and fixed on the way: moving the video item imperatively orphaned it during start-up and nothing played; its parent is now a binding. Checked by starting with a file and reading `idle-active = false` over IPC.
 - Not covered: stop, seek and double-click on the mini-player; music (cover art) in the mini-player; the hover variant has no visual case (its Figma frame sits on a fractional pixel); the queue button does nothing yet (W-051).
+
+## Slice S5, part 2: queue (2026-10-13)
+- `tests/visual/run.sh`: 17 cases pass. New: `MiniPlayerQueue` vs Variant2 of 970:3091, 0.362 %. Masked: the total length (Figma's mock says "2h 3m" over rows adding up to 1h 35m). The component is 689.69 px tall in Figma; ours is 690.
+- `cargo test --workspace`: 35 pass; clippy clean. New core test `queue_lists_jumps_moves_and_removes` (fails with the seeded bug "move target not adjusted for mpv's insert-before index"); `Library::duration` covered in `resume_position_round_trip`.
+- Isolated kwin-mcp session with three queued files: the queue button opened the list (current entry in the accent colour); double-click on the third entry made mpv play it; selecting the second and pressing "remove" took it out of mpv's playlist; dragging the second entry's grip above the first swapped them (all read back over mpv IPC); lengths and the total appeared for played files.
+- Found on the way: a double-click on a queue row also opened the player (the mini-player's double-click handler covered the whole panel); it is now limited to the picture.
+- Not covered: the "add" file dialog; a queue longer than the list (scrolling); a double-click right after the queue opens was once not taken.

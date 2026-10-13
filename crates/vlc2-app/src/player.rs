@@ -44,6 +44,8 @@ pub struct PlayerBridge {
     artist: String,
     /// JSON array of loudness levels 0..1 over the file; empty until computed.
     waveform: String,
+    /// JSON array of the play queue: `{ path, title, current }`.
+    queue: String,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -62,7 +64,10 @@ impl PlayerBridge {
     qproperty!("music", Member = music, Notify = media_changed);
     qproperty!("artist", Member = artist, Notify = media_changed);
     qproperty!("waveform", Member = waveform, Notify = media_changed);
+    qproperty!("queue", Member = queue, Notify = queue_changed);
 
+    #[qsignal]
+    fn queue_changed(&mut self);
     #[qsignal]
     fn time_changed(&mut self);
     #[qsignal]
@@ -97,6 +102,27 @@ impl PlayerBridge {
     fn enqueue(&mut self, url: String) {
         if let Some(p) = &self.player {
             p.enqueue(&url);
+        }
+    }
+
+    #[qslot]
+    fn play_queued(&mut self, index: i32) {
+        if let (Some(p), Ok(index)) = (&self.player, usize::try_from(index)) {
+            p.play_queued(index);
+        }
+    }
+
+    #[qslot]
+    fn remove_queued(&mut self, index: i32) {
+        if let (Some(p), Ok(index)) = (&self.player, usize::try_from(index)) {
+            p.remove_queued(index);
+        }
+    }
+
+    #[qslot]
+    fn move_queued(&mut self, from: i32, to: i32) {
+        if let (Some(p), Ok(from), Ok(to)) = (&self.player, usize::try_from(from), usize::try_from(to)) {
+            p.move_queued(from, to);
         }
     }
 
@@ -312,6 +338,14 @@ impl PlayerBridge {
                     }
                 }
                 self.media_changed();
+            }
+            PlayerEvent::Queue(entries) => {
+                self.queue = serde_json::Value::from_iter(entries.iter().map(|entry| {
+                    let title = entry.path.rsplit('/').next().unwrap_or(&entry.path);
+                    json!({ "path": entry.path, "title": title, "current": entry.current })
+                }))
+                .to_string();
+                self.queue_changed();
             }
             PlayerEvent::AudioDevices(devices) => {
                 self.audio_devices = serde_json::Value::from_iter(

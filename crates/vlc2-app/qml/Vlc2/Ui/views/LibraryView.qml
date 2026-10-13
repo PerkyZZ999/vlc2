@@ -204,6 +204,14 @@ LibraryScreen {
         onChosen: index => actions[index].run()
     }
 
+    FileDialog {
+        id: queueDialog
+
+        title: qsTr("Add to the queue")
+        fileMode: FileDialog.OpenFiles
+        onAccepted: selectedFiles.forEach(file => PlayerBridge.enqueue(file))
+    }
+
     FolderDialog {
         id: folderDialog
 
@@ -223,6 +231,15 @@ LibraryScreen {
     miniPlayer.onNextRequested: PlayerBridge.next()
     miniPlayer.onPlayPauseRequested: PlayerBridge.togglePause()
     miniPlayer.onSeekRequested: fraction => PlayerBridge.seek(fraction * PlayerBridge.duration)
+    miniPlayer.onQueueRequested: miniPlayer.queueOpen = !miniPlayer.queueOpen
+    miniPlayer.queue.entries: {
+        LibraryBridge.revision
+        return JSON.parse(PlayerBridge.queue || "[]").map(entry => Object.assign(entry, { duration: LibraryBridge.duration(entry.path) }))
+    }
+    miniPlayer.queue.onPlayRequested: index => PlayerBridge.playQueued(index)
+    miniPlayer.queue.onRemoveRequested: index => PlayerBridge.removeQueued(index)
+    miniPlayer.queue.onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)
+    miniPlayer.queue.onAddRequested: queueDialog.open()
 
     // Playback history: count each local file once per load, remember where it is, resume there.
     Connections {

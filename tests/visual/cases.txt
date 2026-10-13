@@ -27,3 +27,6 @@ SortOptions  figma/sort-options.png 000000    1.0   0.005
 FileMenu     figma/file-menu.png    000000    1.0   0.005
 # Mini-player: variant Default cropped from the component set 970:3091 (its shadow falls outside the crop).
 MiniPlayer   figma/mini-player.png  000000    1.0   0.005
+# Mini-player with the queue open: Variant2 (391x689.69, cropped to whole pixels). The total
+# length is masked: Figma's mock says "2h 3m" over rows that add up to 1h 35m.
+MiniPlayerQueue figma/mini-player-queue.png 000000 1.0 0.005 96,80,60,22

@@ -136,6 +136,12 @@ impl LibraryBridge {
         });
     }
 
+    /// Length of `path` in seconds; 0 until it has been played once.
+    #[qslot]
+    fn duration(&mut self, path: String) -> f64 {
+        self.library().and_then(|lib| lib.duration(&path).ok().flatten()).unwrap_or(0.0)
+    }
+
     #[qslot]
     fn mark_watched(&mut self, path: String) {
         self.update(&path, |lib| lib.mark_watched(&path));

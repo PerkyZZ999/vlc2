@@ -347,6 +347,13 @@ impl Library {
         Ok(())
     }
 
+    /// Length of `path` in seconds, if it is known.
+    pub fn duration(&self, path: &str) -> Result<Option<f64>> {
+        let found: Option<Option<f64>> =
+            self.db.query_row("SELECT duration FROM media WHERE path = ?1", [path], |r| r.get(0)).optional()?;
+        Ok(found.flatten())
+    }
+
     pub fn position(&self, path: &str) -> Result<Option<f64>> {
         Ok(self.db.query_row("SELECT position FROM media WHERE path = ?1", [path], |r| r.get(0)).optional()?)
     }
@@ -377,6 +384,10 @@ mod tests {
         lib.save_position("/v/a.mkv", 12.5, 1).unwrap();
         lib.save_position("/v/a.mkv", 30.0, 2).unwrap();
         assert_eq!(lib.position("/v/a.mkv").unwrap(), Some(30.0));
+        assert_eq!(lib.duration("/v/a.mkv").unwrap(), None);
+        assert_eq!(lib.duration("/v/missing.mkv").unwrap(), None);
+        lib.set_duration("/v/a.mkv", 90.5).unwrap();
+        assert_eq!(lib.duration("/v/a.mkv").unwrap(), Some(90.5));
     }
 
     #[test]

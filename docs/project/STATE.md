@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S5 part 1 (mini-player), 2026-10-13
+- Latest validation entry: slice S5 part 2 (queue), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -26,7 +26,7 @@
 - None
 
 ## Next action
-- Slice S5: W-051 queue (mini-player variants and the player panel), then W-052 playlists and W-053 recent. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- Slice S5: W-052 playlists and W-053 recent. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

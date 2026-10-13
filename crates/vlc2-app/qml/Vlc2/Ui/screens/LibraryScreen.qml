@@ -92,6 +92,7 @@ Rectangle {
 
         x: root.miniPlayerOnLeft ? 6 : root.width - width - 6
         y: root.height - height - 6
+        maxHeight: root.height - topBar.height - 12
         visible: false
     }
 
