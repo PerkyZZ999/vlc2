@@ -29,6 +29,8 @@ pub struct PlayerConfig {
     pub video_output: String,
     /// mpv `msg-level` string, e.g. `all=warn`.
     pub log_level: String,
+    /// Socket path for mpv's JSON IPC (`input-ipc-server`), for diagnostics.
+    pub ipc_server: Option<String>,
 }
 
 impl Default for PlayerConfig {
@@ -38,6 +40,7 @@ impl Default for PlayerConfig {
             audio_output: None,
             video_output: "libmpv".into(),
             log_level: "all=warn".into(),
+            ipc_server: None,
         }
     }
 }
@@ -89,6 +92,9 @@ impl Player {
             init.set_property("keep-open", "yes")?;
             if let Some(ao) = &config.audio_output {
                 init.set_property("ao", ao.as_str())?;
+            }
+            if let Some(path) = &config.ipc_server {
+                init.set_property("input-ipc-server", path.as_str())?;
             }
             Ok(())
         })?;
@@ -237,6 +243,7 @@ mod tests {
             audio_output: Some("null".into()),
             video_output: "null".into(),
             log_level: "all=no".into(),
+            ipc_server: None,
         }
     }
 

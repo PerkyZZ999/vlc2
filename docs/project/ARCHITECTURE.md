@@ -82,7 +82,7 @@ VLC2/
 - **Risk-specific:** a 4K HEVC/AV1 hwdec check (`hwdec-current` property is not `no`, and the dropped-frames counter stays at 0).
 
 ## Operability
-- **Config:** `settings.toml`. Env overrides for debugging (`VLC2_MSG`, `VLC2_HWDEC`, `VLC2_AO`).
+- **Config:** `settings.toml`. Env overrides for debugging (`VLC2_MSG`, `VLC2_HWDEC`, `VLC2_AO`, `VLC2_MPV_IPC` = mpv JSON IPC socket path).
 - **Secrets:** none.
 - **Logging:** `tracing` to stderr, plus a file when "Save a log" is on; mpv log messages are forwarded at a mapped level.
 - **Rollback:** local git; each slice is committed after its gate passes.

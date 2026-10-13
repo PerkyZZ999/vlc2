@@ -106,7 +106,11 @@ impl PlayerBridge {
 impl PlayerBridge {
     fn start(&mut self) {
         let settings = crate::settings();
-        let config = PlayerConfig { hwdec: settings.playback.hwdec.clone(), ..PlayerConfig::default() };
+        let config = PlayerConfig {
+            hwdec: std::env::var("VLC2_HWDEC").unwrap_or_else(|_| settings.playback.hwdec.clone()),
+            ipc_server: std::env::var("VLC2_MPV_IPC").ok(),
+            ..PlayerConfig::default()
+        };
         let (tx, rx) = unbounded();
         let invoker = self.get_qml_method_invoker();
         let on_event = move |event| {
