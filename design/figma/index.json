@@ -5,7 +5,8 @@
   "type": "COMPONENT_SET",
   "width": 548.0,
   "height": 812.0,
-  "png": "png/42-356.png"
+  "png": "png/42-356.png",
+  "png2x": "png@2x/42-356.png"
  },
  {
   "id": "42:355",
@@ -13,7 +14,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/42-355.png"
+  "png": "png/42-355.png",
+  "png2x": "png@2x/42-355.png",
+  "svg": "svg/42-355.svg"
  },
  {
   "id": "2493:9293",
@@ -21,7 +24,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2493-9293.png"
+  "png": "png/2493-9293.png",
+  "png2x": "png@2x/2493-9293.png",
+  "svg": "svg/2493-9293.svg"
  },
  {
   "id": "2230:9222",
@@ -29,7 +34,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2230-9222.png"
+  "png": "png/2230-9222.png",
+  "png2x": "png@2x/2230-9222.png",
+  "svg": "svg/2230-9222.svg"
  },
  {
   "id": "2238:9232",
@@ -37,7 +44,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2238-9232.png"
+  "png": "png/2238-9232.png",
+  "png2x": "png@2x/2238-9232.png",
+  "svg": "svg/2238-9232.svg"
  },
  {
   "id": "470:507",
@@ -45,7 +54,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/470-507.png"
+  "png": "png/470-507.png",
+  "png2x": "png@2x/470-507.png",
+  "svg": "svg/470-507.svg"
  },
  {
   "id": "1803:2957",
@@ -53,7 +64,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1803-2957.png"
+  "png": "png/1803-2957.png",
+  "png2x": "png@2x/1803-2957.png",
+  "svg": "svg/1803-2957.svg"
  },
  {
   "id": "1803:2965",
@@ -61,7 +74,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1803-2965.png"
+  "png": "png/1803-2965.png",
+  "png2x": "png@2x/1803-2965.png",
+  "svg": "svg/1803-2965.svg"
  },
  {
   "id": "42:357",
@@ -69,7 +84,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/42-357.png"
+  "png": "png/42-357.png",
+  "png2x": "png@2x/42-357.png",
+  "svg": "svg/42-357.svg"
  },
  {
   "id": "2461:9719",
@@ -77,7 +94,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9719.png"
+  "png": "png/2461-9719.png",
+  "png2x": "png@2x/2461-9719.png",
+  "svg": "svg/2461-9719.svg"
  },
  {
   "id": "858:5098",
@@ -85,7 +104,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/858-5098.png"
+  "png": "png/858-5098.png",
+  "png2x": "png@2x/858-5098.png",
+  "svg": "svg/858-5098.svg"
  },
  {
   "id": "217:191",
@@ -93,7 +114,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/217-191.png"
+  "png": "png/217-191.png",
+  "png2x": "png@2x/217-191.png",
+  "svg": "svg/217-191.svg"
  },
  {
   "id": "467:492",
@@ -101,7 +124,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/467-492.png"
+  "png": "png/467-492.png",
+  "png2x": "png@2x/467-492.png",
+  "svg": "svg/467-492.svg"
  },
  {
   "id": "1089:4450",
@@ -109,7 +134,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1089-4450.png"
+  "png": "png/1089-4450.png",
+  "png2x": "png@2x/1089-4450.png",
+  "svg": "svg/1089-4450.svg"
  },
  {
   "id": "2493:9253",
@@ -117,7 +144,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2493-9253.png"
+  "png": "png/2493-9253.png",
+  "png2x": "png@2x/2493-9253.png",
+  "svg": "svg/2493-9253.svg"
  },
  {
   "id": "1089:4464",
@@ -125,7 +154,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1089-4464.png"
+  "png": "png/1089-4464.png",
+  "png2x": "png@2x/1089-4464.png",
+  "svg": "svg/1089-4464.svg"
  },
  {
   "id": "42:398",
@@ -133,7 +164,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/42-398.png"
+  "png": "png/42-398.png",
+  "png2x": "png@2x/42-398.png",
+  "svg": "svg/42-398.svg"
  },
  {
   "id": "2461:9635",
@@ -141,7 +174,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9635.png"
+  "png": "png/2461-9635.png",
+  "png2x": "png@2x/2461-9635.png",
+  "svg": "svg/2461-9635.svg"
  },
  {
   "id": "467:497",
@@ -149,7 +184,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/467-497.png"
+  "png": "png/467-497.png",
+  "png2x": "png@2x/467-497.png",
+  "svg": "svg/467-497.svg"
  },
  {
   "id": "44:407",
@@ -157,7 +194,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/44-407.png"
+  "png": "png/44-407.png",
+  "png2x": "png@2x/44-407.png",
+  "svg": "svg/44-407.svg"
  },
  {
   "id": "2461:9697",
@@ -165,7 +204,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9697.png"
+  "png": "png/2461-9697.png",
+  "png2x": "png@2x/2461-9697.png",
+  "svg": "svg/2461-9697.svg"
  },
  {
   "id": "496:2439",
@@ -173,7 +214,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/496-2439.png"
+  "png": "png/496-2439.png",
+  "png2x": "png@2x/496-2439.png",
+  "svg": "svg/496-2439.svg"
  },
  {
   "id": "44:419",
@@ -181,7 +224,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/44-419.png"
+  "png": "png/44-419.png",
+  "png2x": "png@2x/44-419.png",
+  "svg": "svg/44-419.svg"
  },
  {
   "id": "999:4802",
@@ -189,7 +234,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/999-4802.png"
+  "png": "png/999-4802.png",
+  "png2x": "png@2x/999-4802.png",
+  "svg": "svg/999-4802.svg"
  },
  {
   "id": "6073:13944",
@@ -197,7 +244,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6073-13944.png"
+  "png": "png/6073-13944.png",
+  "png2x": "png@2x/6073-13944.png",
+  "svg": "svg/6073-13944.svg"
  },
  {
   "id": "4004:12338",
@@ -205,7 +254,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/4004-12338.png"
+  "png": "png/4004-12338.png",
+  "png2x": "png@2x/4004-12338.png",
+  "svg": "svg/4004-12338.svg"
  },
  {
   "id": "3180:17978",
@@ -213,7 +264,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/3180-17978.png"
+  "png": "png/3180-17978.png",
+  "png2x": "png@2x/3180-17978.png",
+  "svg": "svg/3180-17978.svg"
  },
  {
   "id": "44:427",
@@ -221,7 +274,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/44-427.png"
+  "png": "png/44-427.png",
+  "png2x": "png@2x/44-427.png",
+  "svg": "svg/44-427.svg"
  },
  {
   "id": "45:12",
@@ -229,7 +284,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/45-12.png"
+  "png": "png/45-12.png",
+  "png2x": "png@2x/45-12.png",
+  "svg": "svg/45-12.svg"
  },
  {
   "id": "6073:13875",
@@ -237,7 +294,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6073-13875.png"
+  "png": "png/6073-13875.png",
+  "png2x": "png@2x/6073-13875.png",
+  "svg": "svg/6073-13875.svg"
  },
  {
   "id": "187:322",
@@ -245,7 +304,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/187-322.png"
+  "png": "png/187-322.png",
+  "png2x": "png@2x/187-322.png",
+  "svg": "svg/187-322.svg"
  },
  {
   "id": "6072:13836",
@@ -253,7 +314,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6072-13836.png"
+  "png": "png/6072-13836.png",
+  "png2x": "png@2x/6072-13836.png",
+  "svg": "svg/6072-13836.svg"
  },
  {
   "id": "45:18",
@@ -261,7 +324,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/45-18.png"
+  "png": "png/45-18.png",
+  "png2x": "png@2x/45-18.png",
+  "svg": "svg/45-18.svg"
  },
  {
   "id": "6073:13879",
@@ -269,7 +334,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6073-13879.png"
+  "png": "png/6073-13879.png",
+  "png2x": "png@2x/6073-13879.png",
+  "svg": "svg/6073-13879.svg"
  },
  {
   "id": "45:22",
@@ -277,7 +344,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/45-22.png"
+  "png": "png/45-22.png",
+  "png2x": "png@2x/45-22.png",
+  "svg": "svg/45-22.svg"
  },
  {
   "id": "45:32",
@@ -285,7 +354,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/45-32.png"
+  "png": "png/45-32.png",
+  "png2x": "png@2x/45-32.png",
+  "svg": "svg/45-32.svg"
  },
  {
   "id": "45:28",
@@ -293,7 +364,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/45-28.png"
+  "png": "png/45-28.png",
+  "png2x": "png@2x/45-28.png",
+  "svg": "svg/45-28.svg"
  },
  {
   "id": "45:36",
@@ -301,7 +374,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/45-36.png"
+  "png": "png/45-36.png",
+  "png2x": "png@2x/45-36.png",
+  "svg": "svg/45-36.svg"
  },
  {
   "id": "1622:3137",
@@ -309,7 +384,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1622-3137.png"
+  "png": "png/1622-3137.png",
+  "png2x": "png@2x/1622-3137.png",
+  "svg": "svg/1622-3137.svg"
  },
  {
   "id": "2461:9784",
@@ -317,7 +394,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9784.png"
+  "png": "png/2461-9784.png",
+  "png2x": "png@2x/2461-9784.png",
+  "svg": "svg/2461-9784.svg"
  },
  {
   "id": "1919:9572",
@@ -325,7 +404,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1919-9572.png"
+  "png": "png/1919-9572.png",
+  "png2x": "png@2x/1919-9572.png",
+  "svg": "svg/1919-9572.svg"
  },
  {
   "id": "2154:9699",
@@ -333,7 +414,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2154-9699.png"
+  "png": "png/2154-9699.png",
+  "png2x": "png@2x/2154-9699.png",
+  "svg": "svg/2154-9699.svg"
  },
  {
   "id": "2493:9246",
@@ -341,7 +424,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2493-9246.png"
+  "png": "png/2493-9246.png",
+  "png2x": "png@2x/2493-9246.png",
+  "svg": "svg/2493-9246.svg"
  },
  {
   "id": "182:179",
@@ -349,7 +434,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/182-179.png"
+  "png": "png/182-179.png",
+  "png2x": "png@2x/182-179.png",
+  "svg": "svg/182-179.svg"
  },
  {
   "id": "182:187",
@@ -357,7 +444,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/182-187.png"
+  "png": "png/182-187.png",
+  "png2x": "png@2x/182-187.png",
+  "svg": "svg/182-187.svg"
  },
  {
   "id": "182:193",
@@ -365,7 +454,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/182-193.png"
+  "png": "png/182-193.png",
+  "png2x": "png@2x/182-193.png",
+  "svg": "svg/182-193.svg"
  },
  {
   "id": "182:198",
@@ -373,7 +464,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/182-198.png"
+  "png": "png/182-198.png",
+  "png2x": "png@2x/182-198.png",
+  "svg": "svg/182-198.svg"
  },
  {
   "id": "463:417",
@@ -381,7 +474,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/463-417.png"
+  "png": "png/463-417.png",
+  "png2x": "png@2x/463-417.png",
+  "svg": "svg/463-417.svg"
  },
  {
   "id": "45:40",
@@ -389,7 +484,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/45-40.png"
+  "png": "png/45-40.png",
+  "png2x": "png@2x/45-40.png",
+  "svg": "svg/45-40.svg"
  },
  {
   "id": "48:46",
@@ -397,7 +494,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/48-46.png"
+  "png": "png/48-46.png",
+  "png2x": "png@2x/48-46.png",
+  "svg": "svg/48-46.svg"
  },
  {
   "id": "48:51",
@@ -405,7 +504,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/48-51.png"
+  "png": "png/48-51.png",
+  "png2x": "png@2x/48-51.png",
+  "svg": "svg/48-51.svg"
  },
  {
   "id": "48:54",
@@ -413,7 +514,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/48-54.png"
+  "png": "png/48-54.png",
+  "png2x": "png@2x/48-54.png",
+  "svg": "svg/48-54.svg"
  },
  {
   "id": "6031:13553",
@@ -421,7 +524,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6031-13553.png"
+  "png": "png/6031-13553.png",
+  "png2x": "png@2x/6031-13553.png",
+  "svg": "svg/6031-13553.svg"
  },
  {
   "id": "70:828",
@@ -429,7 +534,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/70-828.png"
+  "png": "png/70-828.png",
+  "png2x": "png@2x/70-828.png",
+  "svg": "svg/70-828.svg"
  },
  {
   "id": "51:808",
@@ -437,7 +544,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/51-808.png"
+  "png": "png/51-808.png",
+  "png2x": "png@2x/51-808.png",
+  "svg": "svg/51-808.svg"
  },
  {
   "id": "2461:9734",
@@ -445,7 +554,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9734.png"
+  "png": "png/2461-9734.png",
+  "png2x": "png@2x/2461-9734.png",
+  "svg": "svg/2461-9734.svg"
  },
  {
   "id": "2139:9022",
@@ -453,7 +564,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2139-9022.png"
+  "png": "png/2139-9022.png",
+  "png2x": "png@2x/2139-9022.png",
+  "svg": "svg/2139-9022.svg"
  },
  {
   "id": "2461:9779",
@@ -461,7 +574,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9779.png"
+  "png": "png/2461-9779.png",
+  "png2x": "png@2x/2461-9779.png",
+  "svg": "svg/2461-9779.svg"
  },
  {
   "id": "87:1031",
@@ -469,7 +584,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/87-1031.png"
+  "png": "png/87-1031.png",
+  "png2x": "png@2x/87-1031.png",
+  "svg": "svg/87-1031.svg"
  },
  {
   "id": "467:502",
@@ -477,7 +594,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/467-502.png"
+  "png": "png/467-502.png",
+  "png2x": "png@2x/467-502.png",
+  "svg": "svg/467-502.svg"
  },
  {
   "id": "69:814",
@@ -485,7 +604,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/69-814.png"
+  "png": "png/69-814.png",
+  "png2x": "png@2x/69-814.png",
+  "svg": "svg/69-814.svg"
  },
  {
   "id": "6586:17393",
@@ -493,7 +614,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6586-17393.png"
+  "png": "png/6586-17393.png",
+  "png2x": "png@2x/6586-17393.png",
+  "svg": "svg/6586-17393.svg"
  },
  {
   "id": "6206:13629",
@@ -501,7 +624,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6206-13629.png"
+  "png": "png/6206-13629.png",
+  "png2x": "png@2x/6206-13629.png",
+  "svg": "svg/6206-13629.svg"
  },
  {
   "id": "6206:13653",
@@ -509,7 +634,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6206-13653.png"
+  "png": "png/6206-13653.png",
+  "png2x": "png@2x/6206-13653.png",
+  "svg": "svg/6206-13653.svg"
  },
  {
   "id": "858:5697",
@@ -517,7 +644,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/858-5697.png"
+  "png": "png/858-5697.png",
+  "png2x": "png@2x/858-5697.png",
+  "svg": "svg/858-5697.svg"
  },
  {
   "id": "858:5703",
@@ -525,7 +654,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/858-5703.png"
+  "png": "png/858-5703.png",
+  "png2x": "png@2x/858-5703.png",
+  "svg": "svg/858-5703.svg"
  },
  {
   "id": "87:1041",
@@ -533,7 +664,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/87-1041.png"
+  "png": "png/87-1041.png",
+  "png2x": "png@2x/87-1041.png",
+  "svg": "svg/87-1041.svg"
  },
  {
   "id": "999:4806",
@@ -541,7 +674,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/999-4806.png"
+  "png": "png/999-4806.png",
+  "png2x": "png@2x/999-4806.png",
+  "svg": "svg/999-4806.svg"
  },
  {
   "id": "999:4810",
@@ -549,7 +684,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/999-4810.png"
+  "png": "png/999-4810.png",
+  "png2x": "png@2x/999-4810.png",
+  "svg": "svg/999-4810.svg"
  },
  {
   "id": "5886:24408",
@@ -557,7 +694,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/5886-24408.png"
+  "png": "png/5886-24408.png",
+  "png2x": "png@2x/5886-24408.png",
+  "svg": "svg/5886-24408.svg"
  },
  {
   "id": "1102:5055",
@@ -565,7 +704,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1102-5055.png"
+  "png": "png/1102-5055.png",
+  "png2x": "png@2x/1102-5055.png",
+  "svg": "svg/1102-5055.svg"
  },
  {
   "id": "71:851",
@@ -573,7 +714,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-851.png"
+  "png": "png/71-851.png",
+  "png2x": "png@2x/71-851.png",
+  "svg": "svg/71-851.svg"
  },
  {
   "id": "87:1009",
@@ -581,7 +724,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/87-1009.png"
+  "png": "png/87-1009.png",
+  "png2x": "png@2x/87-1009.png",
+  "svg": "svg/87-1009.svg"
  },
  {
   "id": "470:592",
@@ -589,7 +734,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/470-592.png"
+  "png": "png/470-592.png",
+  "png2x": "png@2x/470-592.png",
+  "svg": "svg/470-592.svg"
  },
  {
   "id": "71:857",
@@ -597,7 +744,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-857.png"
+  "png": "png/71-857.png",
+  "png2x": "png@2x/71-857.png",
+  "svg": "svg/71-857.svg"
  },
  {
   "id": "87:1015",
@@ -605,7 +754,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/87-1015.png"
+  "png": "png/87-1015.png",
+  "png2x": "png@2x/87-1015.png",
+  "svg": "svg/87-1015.svg"
  },
  {
   "id": "470:587",
@@ -613,7 +764,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/470-587.png"
+  "png": "png/470-587.png",
+  "png2x": "png@2x/470-587.png",
+  "svg": "svg/470-587.svg"
  },
  {
   "id": "70:833",
@@ -621,7 +774,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/70-833.png"
+  "png": "png/70-833.png",
+  "png2x": "png@2x/70-833.png",
+  "svg": "svg/70-833.svg"
  },
  {
   "id": "2461:9672",
@@ -629,7 +784,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9672.png"
+  "png": "png/2461-9672.png",
+  "png2x": "png@2x/2461-9672.png",
+  "svg": "svg/2461-9672.svg"
  },
  {
   "id": "477:1202",
@@ -637,7 +794,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/477-1202.png"
+  "png": "png/477-1202.png",
+  "png2x": "png@2x/477-1202.png",
+  "svg": "svg/477-1202.svg"
  },
  {
   "id": "477:1208",
@@ -645,7 +804,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/477-1208.png"
+  "png": "png/477-1208.png",
+  "png2x": "png@2x/477-1208.png",
+  "svg": "svg/477-1208.svg"
  },
  {
   "id": "477:1096",
@@ -653,7 +814,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/477-1096.png"
+  "png": "png/477-1096.png",
+  "png2x": "png@2x/477-1096.png",
+  "svg": "svg/477-1096.svg"
  },
  {
   "id": "477:1101",
@@ -661,7 +824,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/477-1101.png"
+  "png": "png/477-1101.png",
+  "png2x": "png@2x/477-1101.png",
+  "svg": "svg/477-1101.svg"
  },
  {
   "id": "477:1107",
@@ -669,7 +834,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/477-1107.png"
+  "png": "png/477-1107.png",
+  "png2x": "png@2x/477-1107.png",
+  "svg": "svg/477-1107.svg"
  },
  {
   "id": "87:1026",
@@ -677,7 +844,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/87-1026.png"
+  "png": "png/87-1026.png",
+  "png2x": "png@2x/87-1026.png",
+  "svg": "svg/87-1026.svg"
  },
  {
   "id": "470:597",
@@ -685,7 +854,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/470-597.png"
+  "png": "png/470-597.png",
+  "png2x": "png@2x/470-597.png",
+  "svg": "svg/470-597.svg"
  },
  {
   "id": "71:863",
@@ -693,7 +864,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-863.png"
+  "png": "png/71-863.png",
+  "png2x": "png@2x/71-863.png",
+  "svg": "svg/71-863.svg"
  },
  {
   "id": "71:868",
@@ -701,7 +874,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-868.png"
+  "png": "png/71-868.png",
+  "png2x": "png@2x/71-868.png",
+  "svg": "svg/71-868.svg"
  },
  {
   "id": "71:881",
@@ -709,7 +884,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-881.png"
+  "png": "png/71-881.png",
+  "png2x": "png@2x/71-881.png",
+  "svg": "svg/71-881.svg"
  },
  {
   "id": "2461:9739",
@@ -717,7 +894,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9739.png"
+  "png": "png/2461-9739.png",
+  "png2x": "png@2x/2461-9739.png",
+  "svg": "svg/2461-9739.svg"
  },
  {
   "id": "71:884",
@@ -725,7 +904,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-884.png"
+  "png": "png/71-884.png",
+  "png2x": "png@2x/71-884.png",
+  "svg": "svg/71-884.svg"
  },
  {
   "id": "2461:9744",
@@ -733,7 +914,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9744.png"
+  "png": "png/2461-9744.png",
+  "png2x": "png@2x/2461-9744.png",
+  "svg": "svg/2461-9744.svg"
  },
  {
   "id": "6215:13606",
@@ -741,7 +924,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6215-13606.png"
+  "png": "png/6215-13606.png",
+  "png2x": "png@2x/6215-13606.png",
+  "svg": "svg/6215-13606.svg"
  },
  {
   "id": "71:887",
@@ -749,7 +934,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-887.png"
+  "png": "png/71-887.png",
+  "png2x": "png@2x/71-887.png",
+  "svg": "svg/71-887.svg"
  },
  {
   "id": "2461:9749",
@@ -757,7 +944,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9749.png"
+  "png": "png/2461-9749.png",
+  "png2x": "png@2x/2461-9749.png",
+  "svg": "svg/2461-9749.svg"
  },
  {
   "id": "71:890",
@@ -765,7 +954,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-890.png"
+  "png": "png/71-890.png",
+  "png2x": "png@2x/71-890.png",
+  "svg": "svg/71-890.svg"
  },
  {
   "id": "2461:9754",
@@ -773,7 +964,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9754.png"
+  "png": "png/2461-9754.png",
+  "png2x": "png@2x/2461-9754.png",
+  "svg": "svg/2461-9754.svg"
  },
  {
   "id": "330:267",
@@ -781,7 +974,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/330-267.png"
+  "png": "png/330-267.png",
+  "png2x": "png@2x/330-267.png",
+  "svg": "svg/330-267.svg"
  },
  {
   "id": "187:470",
@@ -789,7 +984,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/187-470.png"
+  "png": "png/187-470.png",
+  "png2x": "png@2x/187-470.png",
+  "svg": "svg/187-470.svg"
  },
  {
   "id": "2460:9614",
@@ -797,7 +994,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2460-9614.png"
+  "png": "png/2460-9614.png",
+  "png2x": "png@2x/2460-9614.png",
+  "svg": "svg/2460-9614.svg"
  },
  {
   "id": "187:474",
@@ -805,7 +1004,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/187-474.png"
+  "png": "png/187-474.png",
+  "png2x": "png@2x/187-474.png",
+  "svg": "svg/187-474.svg"
  },
  {
   "id": "2461:9618",
@@ -813,7 +1014,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9618.png"
+  "png": "png/2461-9618.png",
+  "png2x": "png@2x/2461-9618.png",
+  "svg": "svg/2461-9618.svg"
  },
  {
   "id": "71:872",
@@ -821,7 +1024,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-872.png"
+  "png": "png/71-872.png",
+  "png2x": "png@2x/71-872.png",
+  "svg": "svg/71-872.svg"
  },
  {
   "id": "71:875",
@@ -829,7 +1034,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-875.png"
+  "png": "png/71-875.png",
+  "png2x": "png@2x/71-875.png",
+  "svg": "svg/71-875.svg"
  },
  {
   "id": "71:878",
@@ -837,7 +1044,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/71-878.png"
+  "png": "png/71-878.png",
+  "png2x": "png@2x/71-878.png",
+  "svg": "svg/71-878.svg"
  },
  {
   "id": "247:418",
@@ -845,7 +1054,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/247-418.png"
+  "png": "png/247-418.png",
+  "png2x": "png@2x/247-418.png",
+  "svg": "svg/247-418.svg"
  },
  {
   "id": "48:57",
@@ -853,7 +1064,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/48-57.png"
+  "png": "png/48-57.png",
+  "png2x": "png@2x/48-57.png",
+  "svg": "svg/48-57.svg"
  },
  {
   "id": "463:550",
@@ -861,7 +1074,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/463-550.png"
+  "png": "png/463-550.png",
+  "png2x": "png@2x/463-550.png",
+  "svg": "svg/463-550.svg"
  },
  {
   "id": "463:560",
@@ -869,7 +1084,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/463-560.png"
+  "png": "png/463-560.png",
+  "png2x": "png@2x/463-560.png",
+  "svg": "svg/463-560.svg"
  },
  {
   "id": "856:3212",
@@ -877,7 +1094,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/856-3212.png"
+  "png": "png/856-3212.png",
+  "png2x": "png@2x/856-3212.png",
+  "svg": "svg/856-3212.svg"
  },
  {
   "id": "856:3220",
@@ -885,7 +1104,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/856-3220.png"
+  "png": "png/856-3220.png",
+  "png2x": "png@2x/856-3220.png",
+  "svg": "svg/856-3220.svg"
  },
  {
   "id": "774:1038",
@@ -893,7 +1114,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/774-1038.png"
+  "png": "png/774-1038.png",
+  "png2x": "png@2x/774-1038.png",
+  "svg": "svg/774-1038.svg"
  },
  {
   "id": "774:1075",
@@ -901,7 +1124,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/774-1075.png"
+  "png": "png/774-1075.png",
+  "png2x": "png@2x/774-1075.png",
+  "svg": "svg/774-1075.svg"
  },
  {
   "id": "6063:13611",
@@ -909,7 +1134,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6063-13611.png"
+  "png": "png/6063-13611.png",
+  "png2x": "png@2x/6063-13611.png",
+  "svg": "svg/6063-13611.svg"
  },
  {
   "id": "494:2394",
@@ -917,7 +1144,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/494-2394.png"
+  "png": "png/494-2394.png",
+  "png2x": "png@2x/494-2394.png",
+  "svg": "svg/494-2394.svg"
  },
  {
   "id": "2428:14606",
@@ -925,7 +1154,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2428-14606.png"
+  "png": "png/2428-14606.png",
+  "png2x": "png@2x/2428-14606.png",
+  "svg": "svg/2428-14606.svg"
  },
  {
   "id": "4004:12348",
@@ -933,7 +1164,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/4004-12348.png"
+  "png": "png/4004-12348.png",
+  "png2x": "png@2x/4004-12348.png",
+  "svg": "svg/4004-12348.svg"
  },
  {
   "id": "494:2400",
@@ -941,7 +1174,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/494-2400.png"
+  "png": "png/494-2400.png",
+  "png2x": "png@2x/494-2400.png",
+  "svg": "svg/494-2400.svg"
  },
  {
   "id": "463:564",
@@ -949,7 +1184,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/463-564.png"
+  "png": "png/463-564.png",
+  "png2x": "png@2x/463-564.png",
+  "svg": "svg/463-564.svg"
  },
  {
   "id": "856:2206",
@@ -957,7 +1194,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/856-2206.png"
+  "png": "png/856-2206.png",
+  "png2x": "png@2x/856-2206.png",
+  "svg": "svg/856-2206.svg"
  },
  {
   "id": "856:2147",
@@ -965,7 +1204,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/856-2147.png"
+  "png": "png/856-2147.png",
+  "png2x": "png@2x/856-2147.png",
+  "svg": "svg/856-2147.svg"
  },
  {
   "id": "2154:9680",
@@ -973,7 +1214,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2154-9680.png"
+  "png": "png/2154-9680.png",
+  "png2x": "png@2x/2154-9680.png",
+  "svg": "svg/2154-9680.svg"
  },
  {
   "id": "858:5155",
@@ -981,7 +1224,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/858-5155.png"
+  "png": "png/858-5155.png",
+  "png2x": "png@2x/858-5155.png",
+  "svg": "svg/858-5155.svg"
  },
  {
   "id": "2437:14784",
@@ -989,7 +1234,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2437-14784.png"
+  "png": "png/2437-14784.png",
+  "png2x": "png@2x/2437-14784.png",
+  "svg": "svg/2437-14784.svg"
  },
  {
   "id": "2493:9300",
@@ -997,7 +1244,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2493-9300.png"
+  "png": "png/2493-9300.png",
+  "png2x": "png@2x/2493-9300.png",
+  "svg": "svg/2493-9300.svg"
  },
  {
   "id": "858:5164",
@@ -1005,7 +1254,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/858-5164.png"
+  "png": "png/858-5164.png",
+  "png2x": "png@2x/858-5164.png",
+  "svg": "svg/858-5164.svg"
  },
  {
   "id": "999:4914",
@@ -1013,7 +1264,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/999-4914.png"
+  "png": "png/999-4914.png",
+  "png2x": "png@2x/999-4914.png",
+  "svg": "svg/999-4914.svg"
  },
  {
   "id": "2139:8985",
@@ -1021,7 +1274,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2139-8985.png"
+  "png": "png/2139-8985.png",
+  "png2x": "png@2x/2139-8985.png",
+  "svg": "svg/2139-8985.svg"
  },
  {
   "id": "2461:9651",
@@ -1029,7 +1284,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9651.png"
+  "png": "png/2461-9651.png",
+  "png2x": "png@2x/2461-9651.png",
+  "svg": "svg/2461-9651.svg"
  },
  {
   "id": "999:4960",
@@ -1037,7 +1294,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/999-4960.png"
+  "png": "png/999-4960.png",
+  "png2x": "png@2x/999-4960.png",
+  "svg": "svg/999-4960.svg"
  },
  {
   "id": "1088:4044",
@@ -1045,7 +1304,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1088-4044.png"
+  "png": "png/1088-4044.png",
+  "png2x": "png@2x/1088-4044.png",
+  "svg": "svg/1088-4044.svg"
  },
  {
   "id": "1911:8286",
@@ -1053,7 +1314,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1911-8286.png"
+  "png": "png/1911-8286.png",
+  "png2x": "png@2x/1911-8286.png",
+  "svg": "svg/1911-8286.svg"
  },
  {
   "id": "2461:9663",
@@ -1061,7 +1324,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9663.png"
+  "png": "png/2461-9663.png",
+  "png2x": "png@2x/2461-9663.png",
+  "svg": "svg/2461-9663.svg"
  },
  {
   "id": "2107:6307",
@@ -1069,7 +1334,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2107-6307.png"
+  "png": "png/2107-6307.png",
+  "png2x": "png@2x/2107-6307.png",
+  "svg": "svg/2107-6307.svg"
  },
  {
   "id": "2461:9644",
@@ -1077,7 +1344,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9644.png"
+  "png": "png/2461-9644.png",
+  "png2x": "png@2x/2461-9644.png",
+  "svg": "svg/2461-9644.svg"
  },
  {
   "id": "1915:8362",
@@ -1085,7 +1354,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/1915-8362.png"
+  "png": "png/1915-8362.png",
+  "png2x": "png@2x/1915-8362.png",
+  "svg": "svg/1915-8362.svg"
  },
  {
   "id": "2461:9628",
@@ -1093,7 +1364,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9628.png"
+  "png": "png/2461-9628.png",
+  "png2x": "png@2x/2461-9628.png",
+  "svg": "svg/2461-9628.svg"
  },
  {
   "id": "2107:6312",
@@ -1101,7 +1374,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2107-6312.png"
+  "png": "png/2107-6312.png",
+  "png2x": "png@2x/2107-6312.png",
+  "svg": "svg/2107-6312.svg"
  },
  {
   "id": "2461:9640",
@@ -1109,7 +1384,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9640.png"
+  "png": "png/2461-9640.png",
+  "png2x": "png@2x/2461-9640.png",
+  "svg": "svg/2461-9640.svg"
  },
  {
   "id": "2107:6319",
@@ -1117,7 +1394,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2107-6319.png"
+  "png": "png/2107-6319.png",
+  "png2x": "png@2x/2107-6319.png",
+  "svg": "svg/2107-6319.svg"
  },
  {
   "id": "2150:9212",
@@ -1125,7 +1404,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2150-9212.png"
+  "png": "png/2150-9212.png",
+  "png2x": "png@2x/2150-9212.png",
+  "svg": "svg/2150-9212.svg"
  },
  {
   "id": "2493:9283",
@@ -1133,7 +1414,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2493-9283.png"
+  "png": "png/2493-9283.png",
+  "png2x": "png@2x/2493-9283.png",
+  "svg": "svg/2493-9283.svg"
  },
  {
   "id": "2150:9248",
@@ -1141,7 +1424,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2150-9248.png"
+  "png": "png/2150-9248.png",
+  "png2x": "png@2x/2150-9248.png",
+  "svg": "svg/2150-9248.svg"
  },
  {
   "id": "2107:6523",
@@ -1149,7 +1434,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2107-6523.png"
+  "png": "png/2107-6523.png",
+  "png2x": "png@2x/2107-6523.png",
+  "svg": "svg/2107-6523.svg"
  },
  {
   "id": "2107:6531",
@@ -1157,7 +1444,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2107-6531.png"
+  "png": "png/2107-6531.png",
+  "png2x": "png@2x/2107-6531.png",
+  "svg": "svg/2107-6531.svg"
  },
  {
   "id": "2107:6596",
@@ -1165,7 +1454,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2107-6596.png"
+  "png": "png/2107-6596.png",
+  "png2x": "png@2x/2107-6596.png",
+  "svg": "svg/2107-6596.svg"
  },
  {
   "id": "2115:7386",
@@ -1173,7 +1464,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2115-7386.png"
+  "png": "png/2115-7386.png",
+  "png2x": "png@2x/2115-7386.png",
+  "svg": "svg/2115-7386.svg"
  },
  {
   "id": "2115:7391",
@@ -1181,7 +1474,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2115-7391.png"
+  "png": "png/2115-7391.png",
+  "png2x": "png@2x/2115-7391.png",
+  "svg": "svg/2115-7391.svg"
  },
  {
   "id": "2115:7482",
@@ -1189,7 +1484,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2115-7482.png"
+  "png": "png/2115-7482.png",
+  "png2x": "png@2x/2115-7482.png",
+  "svg": "svg/2115-7482.svg"
  },
  {
   "id": "6571:16751",
@@ -1197,7 +1494,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6571-16751.png"
+  "png": "png/6571-16751.png",
+  "png2x": "png@2x/6571-16751.png",
+  "svg": "svg/6571-16751.svg"
  },
  {
   "id": "6073:13901",
@@ -1205,7 +1504,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6073-13901.png"
+  "png": "png/6073-13901.png",
+  "png2x": "png@2x/6073-13901.png",
+  "svg": "svg/6073-13901.svg"
  },
  {
   "id": "2115:7492",
@@ -1213,7 +1514,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2115-7492.png"
+  "png": "png/2115-7492.png",
+  "png2x": "png@2x/2115-7492.png",
+  "svg": "svg/2115-7492.svg"
  },
  {
   "id": "2127:7523",
@@ -1221,7 +1524,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2127-7523.png"
+  "png": "png/2127-7523.png",
+  "png2x": "png@2x/2127-7523.png",
+  "svg": "svg/2127-7523.svg"
  },
  {
   "id": "2461:9714",
@@ -1229,7 +1534,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2461-9714.png"
+  "png": "png/2461-9714.png",
+  "png2x": "png@2x/2461-9714.png",
+  "svg": "svg/2461-9714.svg"
  },
  {
   "id": "2127:7531",
@@ -1237,7 +1544,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2127-7531.png"
+  "png": "png/2127-7531.png",
+  "png2x": "png@2x/2127-7531.png",
+  "svg": "svg/2127-7531.svg"
  },
  {
   "id": "6321:14144",
@@ -1245,7 +1554,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6321-14144.png"
+  "png": "png/6321-14144.png",
+  "png2x": "png@2x/6321-14144.png",
+  "svg": "svg/6321-14144.svg"
  },
  {
   "id": "2127:7548",
@@ -1253,7 +1564,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2127-7548.png"
+  "png": "png/2127-7548.png",
+  "png2x": "png@2x/2127-7548.png",
+  "svg": "svg/2127-7548.svg"
  },
  {
   "id": "6320:13921",
@@ -1261,7 +1574,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6320-13921.png"
+  "png": "png/6320-13921.png",
+  "png2x": "png@2x/6320-13921.png",
+  "svg": "svg/6320-13921.svg"
  },
  {
   "id": "2127:7779",
@@ -1269,7 +1584,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2127-7779.png"
+  "png": "png/2127-7779.png",
+  "png2x": "png@2x/2127-7779.png",
+  "svg": "svg/2127-7779.svg"
  },
  {
   "id": "2138:8026",
@@ -1277,7 +1594,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2138-8026.png"
+  "png": "png/2138-8026.png",
+  "png2x": "png@2x/2138-8026.png",
+  "svg": "svg/2138-8026.svg"
  },
  {
   "id": "2139:8048",
@@ -1285,7 +1604,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2139-8048.png"
+  "png": "png/2139-8048.png",
+  "png2x": "png@2x/2139-8048.png",
+  "svg": "svg/2139-8048.svg"
  },
  {
   "id": "2139:8064",
@@ -1293,7 +1614,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2139-8064.png"
+  "png": "png/2139-8064.png",
+  "png2x": "png@2x/2139-8064.png",
+  "svg": "svg/2139-8064.svg"
  },
  {
   "id": "2139:8078",
@@ -1301,7 +1624,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2139-8078.png"
+  "png": "png/2139-8078.png",
+  "png2x": "png@2x/2139-8078.png",
+  "svg": "svg/2139-8078.svg"
  },
  {
   "id": "2139:8439",
@@ -1309,7 +1634,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2139-8439.png"
+  "png": "png/2139-8439.png",
+  "png2x": "png@2x/2139-8439.png",
+  "svg": "svg/2139-8439.svg"
  },
  {
   "id": "2146:9032",
@@ -1317,7 +1644,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2146-9032.png"
+  "png": "png/2146-9032.png",
+  "png2x": "png@2x/2146-9032.png",
+  "svg": "svg/2146-9032.svg"
  },
  {
   "id": "2372:8559",
@@ -1325,7 +1654,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2372-8559.png"
+  "png": "png/2372-8559.png",
+  "png2x": "png@2x/2372-8559.png",
+  "svg": "svg/2372-8559.svg"
  },
  {
   "id": "2372:8571",
@@ -1333,7 +1664,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2372-8571.png"
+  "png": "png/2372-8571.png",
+  "png2x": "png@2x/2372-8571.png",
+  "svg": "svg/2372-8571.svg"
  },
  {
   "id": "2372:8578",
@@ -1341,7 +1674,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2372-8578.png"
+  "png": "png/2372-8578.png",
+  "png2x": "png@2x/2372-8578.png",
+  "svg": "svg/2372-8578.svg"
  },
  {
   "id": "2372:8588",
@@ -1349,7 +1684,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2372-8588.png"
+  "png": "png/2372-8588.png",
+  "png2x": "png@2x/2372-8588.png",
+  "svg": "svg/2372-8588.svg"
  },
  {
   "id": "6114:13932",
@@ -1357,7 +1694,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13932.png"
+  "png": "png/6114-13932.png",
+  "png2x": "png@2x/6114-13932.png",
+  "svg": "svg/6114-13932.svg"
  },
  {
   "id": "6114:13938",
@@ -1365,7 +1704,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13938.png"
+  "png": "png/6114-13938.png",
+  "png2x": "png@2x/6114-13938.png",
+  "svg": "svg/6114-13938.svg"
  },
  {
   "id": "6114:13944",
@@ -1373,7 +1714,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13944.png"
+  "png": "png/6114-13944.png",
+  "png2x": "png@2x/6114-13944.png",
+  "svg": "svg/6114-13944.svg"
  },
  {
   "id": "6114:13955",
@@ -1381,7 +1724,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13955.png"
+  "png": "png/6114-13955.png",
+  "png2x": "png@2x/6114-13955.png",
+  "svg": "svg/6114-13955.svg"
  },
  {
   "id": "6114:13996",
@@ -1389,7 +1734,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13996.png"
+  "png": "png/6114-13996.png",
+  "png2x": "png@2x/6114-13996.png",
+  "svg": "svg/6114-13996.svg"
  },
  {
   "id": "6114:14002",
@@ -1397,7 +1744,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-14002.png"
+  "png": "png/6114-14002.png",
+  "png2x": "png@2x/6114-14002.png",
+  "svg": "svg/6114-14002.svg"
  },
  {
   "id": "6114:14008",
@@ -1405,7 +1754,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-14008.png"
+  "png": "png/6114-14008.png",
+  "png2x": "png@2x/6114-14008.png",
+  "svg": "svg/6114-14008.svg"
  },
  {
   "id": "6114:14021",
@@ -1413,7 +1764,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-14021.png"
+  "png": "png/6114-14021.png",
+  "png2x": "png@2x/6114-14021.png",
+  "svg": "svg/6114-14021.svg"
  },
  {
   "id": "6114:14014",
@@ -1421,7 +1774,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-14014.png"
+  "png": "png/6114-14014.png",
+  "png2x": "png@2x/6114-14014.png",
+  "svg": "svg/6114-14014.svg"
  },
  {
   "id": "6114:13961",
@@ -1429,7 +1784,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13961.png"
+  "png": "png/6114-13961.png",
+  "png2x": "png@2x/6114-13961.png",
+  "svg": "svg/6114-13961.svg"
  },
  {
   "id": "6114:13967",
@@ -1437,7 +1794,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13967.png"
+  "png": "png/6114-13967.png",
+  "png2x": "png@2x/6114-13967.png",
+  "svg": "svg/6114-13967.svg"
  },
  {
   "id": "6114:13985",
@@ -1445,7 +1804,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13985.png"
+  "png": "png/6114-13985.png",
+  "png2x": "png@2x/6114-13985.png",
+  "svg": "svg/6114-13985.svg"
  },
  {
   "id": "6114:13979",
@@ -1453,7 +1814,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13979.png"
+  "png": "png/6114-13979.png",
+  "png2x": "png@2x/6114-13979.png",
+  "svg": "svg/6114-13979.svg"
  },
  {
   "id": "6114:13973",
@@ -1461,7 +1824,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6114-13973.png"
+  "png": "png/6114-13973.png",
+  "png2x": "png@2x/6114-13973.png",
+  "svg": "svg/6114-13973.svg"
  },
  {
   "id": "2404:9198",
@@ -1469,7 +1834,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2404-9198.png"
+  "png": "png/2404-9198.png",
+  "png2x": "png@2x/2404-9198.png",
+  "svg": "svg/2404-9198.svg"
  },
  {
   "id": "2404:9204",
@@ -1477,7 +1844,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2404-9204.png"
+  "png": "png/2404-9204.png",
+  "png2x": "png@2x/2404-9204.png",
+  "svg": "svg/2404-9204.svg"
  },
  {
   "id": "2404:9211",
@@ -1485,7 +1854,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2404-9211.png"
+  "png": "png/2404-9211.png",
+  "png2x": "png@2x/2404-9211.png",
+  "svg": "svg/2404-9211.svg"
  },
  {
   "id": "2404:9215",
@@ -1493,7 +1864,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2404-9215.png"
+  "png": "png/2404-9215.png",
+  "png2x": "png@2x/2404-9215.png",
+  "svg": "svg/2404-9215.svg"
  },
  {
   "id": "2430:14629",
@@ -1501,7 +1874,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2430-14629.png"
+  "png": "png/2430-14629.png",
+  "png2x": "png@2x/2430-14629.png",
+  "svg": "svg/2430-14629.svg"
  },
  {
   "id": "2511:9352",
@@ -1509,7 +1884,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2511-9352.png"
+  "png": "png/2511-9352.png",
+  "png2x": "png@2x/2511-9352.png",
+  "svg": "svg/2511-9352.svg"
  },
  {
   "id": "2430:14666",
@@ -1517,7 +1894,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2430-14666.png"
+  "png": "png/2430-14666.png",
+  "png2x": "png@2x/2430-14666.png",
+  "svg": "svg/2430-14666.svg"
  },
  {
   "id": "2437:14888",
@@ -1525,7 +1904,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2437-14888.png"
+  "png": "png/2437-14888.png",
+  "png2x": "png@2x/2437-14888.png",
+  "svg": "svg/2437-14888.svg"
  },
  {
   "id": "2459:9542",
@@ -1533,7 +1914,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2459-9542.png"
+  "png": "png/2459-9542.png",
+  "png2x": "png@2x/2459-9542.png",
+  "svg": "svg/2459-9542.svg"
  },
  {
   "id": "2459:9548",
@@ -1541,7 +1924,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2459-9548.png"
+  "png": "png/2459-9548.png",
+  "png2x": "png@2x/2459-9548.png",
+  "svg": "svg/2459-9548.svg"
  },
  {
   "id": "2460:9552",
@@ -1549,7 +1934,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2460-9552.png"
+  "png": "png/2460-9552.png",
+  "png2x": "png@2x/2460-9552.png",
+  "svg": "svg/2460-9552.svg"
  },
  {
   "id": "5884:24330",
@@ -1557,7 +1944,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/5884-24330.png"
+  "png": "png/5884-24330.png",
+  "png2x": "png@2x/5884-24330.png",
+  "svg": "svg/5884-24330.svg"
  },
  {
   "id": "2493:9307",
@@ -1565,7 +1954,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2493-9307.png"
+  "png": "png/2493-9307.png",
+  "png2x": "png@2x/2493-9307.png",
+  "svg": "svg/2493-9307.svg"
  },
  {
   "id": "2493:9342",
@@ -1573,7 +1964,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2493-9342.png"
+  "png": "png/2493-9342.png",
+  "png2x": "png@2x/2493-9342.png",
+  "svg": "svg/2493-9342.svg"
  },
  {
   "id": "2516:9369",
@@ -1581,7 +1974,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2516-9369.png"
+  "png": "png/2516-9369.png",
+  "png2x": "png@2x/2516-9369.png",
+  "svg": "svg/2516-9369.svg"
  },
  {
   "id": "2516:9378",
@@ -1589,7 +1984,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2516-9378.png"
+  "png": "png/2516-9378.png",
+  "png2x": "png@2x/2516-9378.png",
+  "svg": "svg/2516-9378.svg"
  },
  {
   "id": "2516:9375",
@@ -1597,7 +1994,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/2516-9375.png"
+  "png": "png/2516-9375.png",
+  "png2x": "png@2x/2516-9375.png",
+  "svg": "svg/2516-9375.svg"
  },
  {
   "id": "3046:10386",
@@ -1605,7 +2004,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/3046-10386.png"
+  "png": "png/3046-10386.png",
+  "png2x": "png@2x/3046-10386.png",
+  "svg": "svg/3046-10386.svg"
  },
  {
   "id": "3050:10420",
@@ -1613,7 +2014,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/3050-10420.png"
+  "png": "png/3050-10420.png",
+  "png2x": "png@2x/3050-10420.png",
+  "svg": "svg/3050-10420.svg"
  },
  {
   "id": "3050:10424",
@@ -1621,7 +2024,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/3050-10424.png"
+  "png": "png/3050-10424.png",
+  "png2x": "png@2x/3050-10424.png",
+  "svg": "svg/3050-10424.svg"
  },
  {
   "id": "6073:14046",
@@ -1629,7 +2034,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6073-14046.png"
+  "png": "png/6073-14046.png",
+  "png2x": "png@2x/6073-14046.png",
+  "svg": "svg/6073-14046.svg"
  },
  {
   "id": "6073:14054",
@@ -1637,7 +2044,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6073-14054.png"
+  "png": "png/6073-14054.png",
+  "png2x": "png@2x/6073-14054.png",
+  "svg": "svg/6073-14054.svg"
  },
  {
   "id": "6075:14088",
@@ -1645,7 +2054,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6075-14088.png"
+  "png": "png/6075-14088.png",
+  "png2x": "png@2x/6075-14088.png",
+  "svg": "svg/6075-14088.svg"
  },
  {
   "id": "6075:14095",
@@ -1653,7 +2064,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6075-14095.png"
+  "png": "png/6075-14095.png",
+  "png2x": "png@2x/6075-14095.png",
+  "svg": "svg/6075-14095.svg"
  },
  {
   "id": "6191:13585",
@@ -1661,7 +2074,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6191-13585.png"
+  "png": "png/6191-13585.png",
+  "png2x": "png@2x/6191-13585.png",
+  "svg": "svg/6191-13585.svg"
  },
  {
   "id": "6202:13602",
@@ -1669,7 +2084,9 @@
   "type": "COMPONENT",
   "width": 24.0,
   "height": 24.0,
-  "png": "png/6202-13602.png"
+  "png": "png/6202-13602.png",
+  "png2x": "png@2x/6202-13602.png",
+  "svg": "svg/6202-13602.svg"
  },
  {
   "id": "187:328",
@@ -1677,7 +2094,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/187-328.png"
+  "png": "png/187-328.png",
+  "png2x": "png@2x/187-328.png"
  },
  {
   "id": "970:3308",
@@ -1685,7 +2103,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/970-3308.png"
+  "png": "png/970-3308.png",
+  "png2x": "png@2x/970-3308.png"
  },
  {
   "id": "970:3792",
@@ -1693,7 +2112,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/970-3792.png"
+  "png": "png/970-3792.png",
+  "png2x": "png@2x/970-3792.png"
  },
  {
   "id": "970:2703",
@@ -1701,7 +2121,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/970-2703.png"
+  "png": "png/970-2703.png",
+  "png2x": "png@2x/970-2703.png"
  },
  {
   "id": "970:4028",
@@ -1709,7 +2130,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/970-4028.png"
+  "png": "png/970-4028.png",
+  "png2x": "png@2x/970-4028.png"
  },
  {
   "id": "6261:15078",
@@ -1717,7 +2139,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/6261-15078.png"
+  "png": "png/6261-15078.png",
+  "png2x": "png@2x/6261-15078.png"
  },
  {
   "id": "247:445",
@@ -1725,7 +2148,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/247-445.png"
+  "png": "png/247-445.png",
+  "png2x": "png@2x/247-445.png"
  },
  {
   "id": "4767:23726",
@@ -1733,7 +2157,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/4767-23726.png"
+  "png": "png/4767-23726.png",
+  "png2x": "png@2x/4767-23726.png"
  },
  {
   "id": "4778:25123",
@@ -1741,7 +2166,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/4778-25123.png"
+  "png": "png/4778-25123.png",
+  "png2x": "png@2x/4778-25123.png"
  },
  {
   "id": "3328:11554",
@@ -1749,7 +2175,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/3328-11554.png"
+  "png": "png/3328-11554.png",
+  "png2x": "png@2x/3328-11554.png"
  },
  {
   "id": "2425:13624",
@@ -1757,7 +2184,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2425-13624.png"
+  "png": "png/2425-13624.png",
+  "png2x": "png@2x/2425-13624.png"
  },
  {
   "id": "2107:5604",
@@ -1765,7 +2193,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2107-5604.png"
+  "png": "png/2107-5604.png",
+  "png2x": "png@2x/2107-5604.png"
  },
  {
   "id": "2160:6137",
@@ -1773,7 +2202,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2160-6137.png"
+  "png": "png/2160-6137.png",
+  "png2x": "png@2x/2160-6137.png"
  },
  {
   "id": "2160:6564",
@@ -1781,7 +2211,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2160-6564.png"
+  "png": "png/2160-6564.png",
+  "png2x": "png@2x/2160-6564.png"
  },
  {
   "id": "2160:7005",
@@ -1789,7 +2220,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2160-7005.png"
+  "png": "png/2160-7005.png",
+  "png2x": "png@2x/2160-7005.png"
  },
  {
   "id": "2160:7437",
@@ -1797,7 +2229,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2160-7437.png"
+  "png": "png/2160-7437.png",
+  "png2x": "png@2x/2160-7437.png"
  },
  {
   "id": "2160:7869",
@@ -1805,7 +2238,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2160-7869.png"
+  "png": "png/2160-7869.png",
+  "png2x": "png@2x/2160-7869.png"
  },
  {
   "id": "6587:19923",
@@ -1813,7 +2247,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/6587-19923.png"
+  "png": "png/6587-19923.png",
+  "png2x": "png@2x/6587-19923.png"
  },
  {
   "id": "2160:8301",
@@ -1821,7 +2256,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2160-8301.png"
+  "png": "png/2160-8301.png",
+  "png2x": "png@2x/2160-8301.png"
  },
  {
   "id": "2160:8732",
@@ -1829,7 +2265,8 @@
   "type": "FRAME",
   "width": 1920.0,
   "height": 1080.0,
-  "png": "png/2160-8732.png"
+  "png": "png/2160-8732.png",
+  "png2x": "png@2x/2160-8732.png"
  },
  {
   "id": "999:5047",
@@ -1837,7 +2274,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/999-5047.png"
+  "png": "png/999-5047.png",
+  "png2x": "png@2x/999-5047.png"
  },
  {
   "id": "3046:9282",
@@ -1845,7 +2283,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3046-9282.png"
+  "png": "png/3046-9282.png",
+  "png2x": "png@2x/3046-9282.png"
  },
  {
   "id": "3046:10057",
@@ -1853,7 +2292,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3046-10057.png"
+  "png": "png/3046-10057.png",
+  "png2x": "png@2x/3046-10057.png"
  },
  {
   "id": "3062:11379",
@@ -1861,7 +2301,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3062-11379.png"
+  "png": "png/3062-11379.png",
+  "png2x": "png@2x/3062-11379.png"
  },
  {
   "id": "3062:11911",
@@ -1869,7 +2310,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3062-11911.png"
+  "png": "png/3062-11911.png",
+  "png2x": "png@2x/3062-11911.png"
  },
  {
   "id": "3062:12552",
@@ -1877,7 +2319,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3062-12552.png"
+  "png": "png/3062-12552.png",
+  "png2x": "png@2x/3062-12552.png"
  },
  {
   "id": "3072:13408",
@@ -1885,7 +2328,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3072-13408.png"
+  "png": "png/3072-13408.png",
+  "png2x": "png@2x/3072-13408.png"
  },
  {
   "id": "3073:14187",
@@ -1893,7 +2337,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3073-14187.png"
+  "png": "png/3073-14187.png",
+  "png2x": "png@2x/3073-14187.png"
  },
  {
   "id": "3073:15375",
@@ -1901,7 +2346,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3073-15375.png"
+  "png": "png/3073-15375.png",
+  "png2x": "png@2x/3073-15375.png"
  },
  {
   "id": "3073:15879",
@@ -1909,7 +2355,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3073-15879.png"
+  "png": "png/3073-15879.png",
+  "png2x": "png@2x/3073-15879.png"
  },
  {
   "id": "3180:17398",
@@ -1917,7 +2364,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3180-17398.png"
+  "png": "png/3180-17398.png",
+  "png2x": "png@2x/3180-17398.png"
  },
  {
   "id": "3180:17989",
@@ -1925,7 +2373,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/3180-17989.png"
+  "png": "png/3180-17989.png",
+  "png2x": "png@2x/3180-17989.png"
  },
  {
   "id": "6536:13908",
@@ -1933,7 +2382,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/6536-13908.png"
+  "png": "png/6536-13908.png",
+  "png2x": "png@2x/6536-13908.png"
  },
  {
   "id": "6536:14482",
@@ -1941,7 +2391,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/6536-14482.png"
+  "png": "png/6536-14482.png",
+  "png2x": "png@2x/6536-14482.png"
  },
  {
   "id": "6542:15251",
@@ -1949,7 +2400,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/6542-15251.png"
+  "png": "png/6542-15251.png",
+  "png2x": "png@2x/6542-15251.png"
  },
  {
   "id": "6543:15649",
@@ -1957,7 +2409,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/6543-15649.png"
+  "png": "png/6543-15649.png",
+  "png2x": "png@2x/6543-15649.png"
  },
  {
   "id": "6571:15958",
@@ -1965,7 +2418,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/6571-15958.png"
+  "png": "png/6571-15958.png",
+  "png2x": "png@2x/6571-15958.png"
  },
  {
   "id": "6571:16429",
@@ -1973,7 +2427,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/6571-16429.png"
+  "png": "png/6571-16429.png",
+  "png2x": "png@2x/6571-16429.png"
  },
  {
   "id": "6575:17137",
@@ -1981,7 +2436,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 865.0,
-  "png": "png/6575-17137.png"
+  "png": "png/6575-17137.png",
+  "png2x": "png@2x/6575-17137.png"
  },
  {
   "id": "1911:7545",
@@ -1989,7 +2445,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 800.0,
-  "png": "png/1911-7545.png"
+  "png": "png/1911-7545.png",
+  "png2x": "png@2x/1911-7545.png"
  },
  {
   "id": "3336:11929",
@@ -1997,7 +2454,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 800.0,
-  "png": "png/3336-11929.png"
+  "png": "png/3336-11929.png",
+  "png2x": "png@2x/3336-11929.png"
  },
  {
   "id": "1919:8707",
@@ -2005,7 +2463,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 800.0,
-  "png": "png/1919-8707.png"
+  "png": "png/1919-8707.png",
+  "png2x": "png@2x/1919-8707.png"
  },
  {
   "id": "1919:9278",
@@ -2013,7 +2472,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 800.0,
-  "png": "png/1919-9278.png"
+  "png": "png/1919-9278.png",
+  "png2x": "png@2x/1919-9278.png"
  },
  {
   "id": "2437:14832",
@@ -2021,7 +2481,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 800.0,
-  "png": "png/2437-14832.png"
+  "png": "png/2437-14832.png",
+  "png2x": "png@2x/2437-14832.png"
  },
  {
   "id": "6216:13614",
@@ -2029,7 +2490,8 @@
   "type": "FRAME",
   "width": 1048.0,
   "height": 631.0,
-  "png": "png/6216-13614.png"
+  "png": "png/6216-13614.png",
+  "png2x": "png@2x/6216-13614.png"
  },
  {
   "id": "6259:14954",
@@ -2037,7 +2499,8 @@
   "type": "FRAME",
   "width": 713.0,
   "height": 589.0,
-  "png": "png/6259-14954.png"
+  "png": "png/6259-14954.png",
+  "png2x": "png@2x/6259-14954.png"
  },
  {
   "id": "1899:3055",
@@ -2045,7 +2508,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1899-3055.png"
+  "png": "png/1899-3055.png",
+  "png2x": "png@2x/1899-3055.png"
  },
  {
   "id": "1902:3670",
@@ -2053,7 +2517,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-3670.png"
+  "png": "png/1902-3670.png",
+  "png2x": "png@2x/1902-3670.png"
  },
  {
   "id": "1902:6770",
@@ -2061,7 +2526,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-6770.png"
+  "png": "png/1902-6770.png",
+  "png2x": "png@2x/1902-6770.png"
  },
  {
   "id": "1902:4020",
@@ -2069,7 +2535,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-4020.png"
+  "png": "png/1902-4020.png",
+  "png2x": "png@2x/1902-4020.png"
  },
  {
   "id": "1902:4325",
@@ -2077,7 +2544,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-4325.png"
+  "png": "png/1902-4325.png",
+  "png2x": "png@2x/1902-4325.png"
  },
  {
   "id": "1902:4634",
@@ -2085,7 +2553,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-4634.png"
+  "png": "png/1902-4634.png",
+  "png2x": "png@2x/1902-4634.png"
  },
  {
   "id": "1902:4940",
@@ -2093,7 +2562,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-4940.png"
+  "png": "png/1902-4940.png",
+  "png2x": "png@2x/1902-4940.png"
  },
  {
   "id": "1902:5245",
@@ -2101,7 +2571,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-5245.png"
+  "png": "png/1902-5245.png",
+  "png2x": "png@2x/1902-5245.png"
  },
  {
   "id": "1902:5550",
@@ -2109,7 +2580,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-5550.png"
+  "png": "png/1902-5550.png",
+  "png2x": "png@2x/1902-5550.png"
  },
  {
   "id": "1902:6160",
@@ -2117,7 +2589,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-6160.png"
+  "png": "png/1902-6160.png",
+  "png2x": "png@2x/1902-6160.png"
  },
  {
   "id": "1902:6465",
@@ -2125,7 +2598,8 @@
   "type": "FRAME",
   "width": 1090.0,
   "height": 759.0,
-  "png": "png/1902-6465.png"
+  "png": "png/1902-6465.png",
+  "png2x": "png@2x/1902-6465.png"
  },
  {
   "id": "177:98",
@@ -2133,7 +2607,8 @@
   "type": "COMPONENT_SET",
   "width": 72.0,
   "height": 122.0,
-  "png": "png/177-98.png"
+  "png": "png/177-98.png",
+  "png2x": "png@2x/177-98.png"
  },
  {
   "id": "177:97",
@@ -2141,7 +2616,9 @@
   "type": "COMPONENT",
   "width": 30.0,
   "height": 32.0,
-  "png": "png/177-97.png"
+  "png": "png/177-97.png",
+  "png2x": "png@2x/177-97.png",
+  "svg": "svg/177-97.svg"
  },
  {
   "id": "177:99",
@@ -2149,7 +2626,9 @@
   "type": "COMPONENT",
   "width": 30.0,
   "height": 32.0,
-  "png": "png/177-99.png"
+  "png": "png/177-99.png",
+  "png2x": "png@2x/177-99.png",
+  "svg": "svg/177-99.svg"
  },
  {
   "id": "244:184",
@@ -2157,7 +2636,8 @@
   "type": "COMPONENT_SET",
   "width": 130.0,
   "height": 646.0,
-  "png": "png/244-184.png"
+  "png": "png/244-184.png",
+  "png2x": "png@2x/244-184.png"
  },
  {
   "id": "244:185",
@@ -2165,7 +2645,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-185.png"
+  "png": "png/244-185.png",
+  "png2x": "png@2x/244-185.png",
+  "svg": "svg/244-185.svg"
  },
  {
   "id": "244:190",
@@ -2173,7 +2655,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-190.png"
+  "png": "png/244-190.png",
+  "png2x": "png@2x/244-190.png",
+  "svg": "svg/244-190.svg"
  },
  {
   "id": "244:195",
@@ -2181,7 +2665,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-195.png"
+  "png": "png/244-195.png",
+  "png2x": "png@2x/244-195.png",
+  "svg": "svg/244-195.svg"
  },
  {
   "id": "244:200",
@@ -2189,7 +2675,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-200.png"
+  "png": "png/244-200.png",
+  "png2x": "png@2x/244-200.png",
+  "svg": "svg/244-200.svg"
  },
  {
   "id": "244:205",
@@ -2197,7 +2685,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-205.png"
+  "png": "png/244-205.png",
+  "png2x": "png@2x/244-205.png",
+  "svg": "svg/244-205.svg"
  },
  {
   "id": "244:210",
@@ -2205,7 +2695,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-210.png"
+  "png": "png/244-210.png",
+  "png2x": "png@2x/244-210.png",
+  "svg": "svg/244-210.svg"
  },
  {
   "id": "244:215",
@@ -2213,7 +2705,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-215.png"
+  "png": "png/244-215.png",
+  "png2x": "png@2x/244-215.png",
+  "svg": "svg/244-215.svg"
  },
  {
   "id": "244:220",
@@ -2221,7 +2715,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-220.png"
+  "png": "png/244-220.png",
+  "png2x": "png@2x/244-220.png",
+  "svg": "svg/244-220.svg"
  },
  {
   "id": "244:225",
@@ -2229,7 +2725,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-225.png"
+  "png": "png/244-225.png",
+  "png2x": "png@2x/244-225.png",
+  "svg": "svg/244-225.svg"
  },
  {
   "id": "244:230",
@@ -2237,7 +2735,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-230.png"
+  "png": "png/244-230.png",
+  "png2x": "png@2x/244-230.png",
+  "svg": "svg/244-230.svg"
  },
  {
   "id": "244:235",
@@ -2245,7 +2745,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-235.png"
+  "png": "png/244-235.png",
+  "png2x": "png@2x/244-235.png",
+  "svg": "svg/244-235.svg"
  },
  {
   "id": "244:240",
@@ -2253,7 +2755,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-240.png"
+  "png": "png/244-240.png",
+  "png2x": "png@2x/244-240.png",
+  "svg": "svg/244-240.svg"
  },
  {
   "id": "244:183",
@@ -2261,7 +2765,9 @@
   "type": "COMPONENT",
   "width": 88.0,
   "height": 28.0,
-  "png": "png/244-183.png"
+  "png": "png/244-183.png",
+  "png2x": "png@2x/244-183.png",
+  "svg": "svg/244-183.svg"
  },
  {
   "id": "491:1780",
@@ -2269,7 +2775,8 @@
   "type": "COMPONENT_SET",
   "width": 1960.0,
   "height": 11139.0,
-  "png": "png/491-1780.png"
+  "png": "png/491-1780.png",
+  "png2x": "png@2x/491-1780.png"
  },
  {
   "id": "491:1779",
@@ -2277,7 +2784,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/491-1779.png"
+  "png": "png/491-1779.png",
+  "png2x": "png@2x/491-1779.png",
+  "svg": "svg/491-1779.svg"
  },
  {
   "id": "2151:9605",
@@ -2285,7 +2794,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/2151-9605.png"
+  "png": "png/2151-9605.png",
+  "png2x": "png@2x/2151-9605.png",
+  "svg": "svg/2151-9605.svg"
  },
  {
   "id": "2139:8124",
@@ -2293,7 +2804,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/2139-8124.png"
+  "png": "png/2139-8124.png",
+  "png2x": "png@2x/2139-8124.png",
+  "svg": "svg/2139-8124.svg"
  },
  {
   "id": "4778:26181",
@@ -2301,7 +2814,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/4778-26181.png"
+  "png": "png/4778-26181.png",
+  "png2x": "png@2x/4778-26181.png",
+  "svg": "svg/4778-26181.svg"
  },
  {
   "id": "491:1781",
@@ -2309,7 +2824,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/491-1781.png"
+  "png": "png/491-1781.png",
+  "png2x": "png@2x/491-1781.png",
+  "svg": "svg/491-1781.svg"
  },
  {
   "id": "6320:13763",
@@ -2317,7 +2834,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/6320-13763.png"
+  "png": "png/6320-13763.png",
+  "png2x": "png@2x/6320-13763.png",
+  "svg": "svg/6320-13763.svg"
  },
  {
   "id": "6321:14024",
@@ -2325,7 +2844,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/6321-14024.png"
+  "png": "png/6321-14024.png",
+  "png2x": "png@2x/6321-14024.png",
+  "svg": "svg/6321-14024.svg"
  },
  {
   "id": "491:2216",
@@ -2333,7 +2854,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/491-2216.png"
+  "png": "png/491-2216.png",
+  "png2x": "png@2x/491-2216.png",
+  "svg": "svg/491-2216.svg"
  },
  {
   "id": "2238:9432",
@@ -2341,7 +2864,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/2238-9432.png"
+  "png": "png/2238-9432.png",
+  "png2x": "png@2x/2238-9432.png",
+  "svg": "svg/2238-9432.svg"
  },
  {
   "id": "3744:12361",
@@ -2349,7 +2874,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/3744-12361.png"
+  "png": "png/3744-12361.png",
+  "png2x": "png@2x/3744-12361.png",
+  "svg": "svg/3744-12361.svg"
  },
  {
   "id": "496:2495",
@@ -2357,7 +2884,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/496-2495.png"
+  "png": "png/496-2495.png",
+  "png2x": "png@2x/496-2495.png",
+  "svg": "svg/496-2495.svg"
  },
  {
   "id": "498:2674",
@@ -2365,7 +2894,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/498-2674.png"
+  "png": "png/498-2674.png",
+  "png2x": "png@2x/498-2674.png",
+  "svg": "svg/498-2674.svg"
  },
  {
   "id": "498:2937",
@@ -2373,7 +2904,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/498-2937.png"
+  "png": "png/498-2937.png",
+  "png2x": "png@2x/498-2937.png",
+  "svg": "svg/498-2937.svg"
  },
  {
   "id": "536:1059",
@@ -2381,7 +2914,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/536-1059.png"
+  "png": "png/536-1059.png",
+  "png2x": "png@2x/536-1059.png",
+  "svg": "svg/536-1059.svg"
  },
  {
   "id": "763:1958",
@@ -2389,7 +2924,9 @@
   "type": "COMPONENT",
   "width": 1920.0,
   "height": 54.0,
-  "png": "png/763-1958.png"
+  "png": "png/763-1958.png",
+  "png2x": "png@2x/763-1958.png",
+  "svg": "svg/763-1958.svg"
  },
  {
   "id": "2151:9673",
@@ -2397,7 +2934,8 @@
   "type": "FRAME",
   "width": 272.0,
   "height": 189.0,
-  "png": "png/2151-9673.png"
+  "png": "png/2151-9673.png",
+  "png2x": "png@2x/2151-9673.png"
  },
  {
   "id": "500:3063",
@@ -2405,7 +2943,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 140.0,
-  "png": "png/500-3063.png"
+  "png": "png/500-3063.png",
+  "png2x": "png@2x/500-3063.png"
  },
  {
   "id": "500:3062",
@@ -2413,7 +2952,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 32.0,
-  "png": "png/500-3062.png"
+  "png": "png/500-3062.png",
+  "png2x": "png@2x/500-3062.png",
+  "svg": "svg/500-3062.svg"
  },
  {
   "id": "500:3064",
@@ -2421,7 +2962,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 32.0,
-  "png": "png/500-3064.png"
+  "png": "png/500-3064.png",
+  "png2x": "png@2x/500-3064.png",
+  "svg": "svg/500-3064.svg"
  },
  {
   "id": "536:1014",
@@ -2429,7 +2972,8 @@
   "type": "COMPONENT_SET",
   "width": 120.0,
   "height": 194.0,
-  "png": "png/536-1014.png"
+  "png": "png/536-1014.png",
+  "png2x": "png@2x/536-1014.png"
  },
  {
   "id": "536:1013",
@@ -2437,7 +2981,9 @@
   "type": "COMPONENT",
   "width": 68.0,
   "height": 32.0,
-  "png": "png/536-1013.png"
+  "png": "png/536-1013.png",
+  "png2x": "png@2x/536-1013.png",
+  "svg": "svg/536-1013.svg"
  },
  {
   "id": "536:1336",
@@ -2445,7 +2991,9 @@
   "type": "COMPONENT",
   "width": 68.0,
   "height": 32.0,
-  "png": "png/536-1336.png"
+  "png": "png/536-1336.png",
+  "png2x": "png@2x/536-1336.png",
+  "svg": "svg/536-1336.svg"
  },
  {
   "id": "536:1513",
@@ -2453,7 +3001,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 821.0,
-  "png": "png/536-1513.png"
+  "png": "png/536-1513.png",
+  "png2x": "png@2x/536-1513.png"
  },
  {
   "id": "536:1512",
@@ -2461,7 +3010,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 48.0,
-  "png": "png/536-1512.png"
+  "png": "png/536-1512.png",
+  "png2x": "png@2x/536-1512.png",
+  "svg": "svg/536-1512.svg"
  },
  {
   "id": "536:1514",
@@ -2469,7 +3020,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 590.0,
-  "png": "png/536-1514.png"
+  "png": "png/536-1514.png",
+  "png2x": "png@2x/536-1514.png",
+  "svg": "svg/536-1514.svg"
  },
  {
   "id": "6114:13610",
@@ -2477,7 +3030,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 1623.0,
-  "png": "png/6114-13610.png"
+  "png": "png/6114-13610.png",
+  "png2x": "png@2x/6114-13610.png"
  },
  {
   "id": "6114:13611",
@@ -2485,7 +3039,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 48.0,
-  "png": "png/6114-13611.png"
+  "png": "png/6114-13611.png",
+  "png2x": "png@2x/6114-13611.png",
+  "svg": "svg/6114-13611.svg"
  },
  {
   "id": "6114:13615",
@@ -2493,7 +3049,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 1048.0,
-  "png": "png/6114-13615.png"
+  "png": "png/6114-13615.png",
+  "png2x": "png@2x/6114-13615.png",
+  "svg": "svg/6114-13615.svg"
  },
  {
   "id": "536:1703",
@@ -2501,7 +3059,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 821.0,
-  "png": "png/536-1703.png"
+  "png": "png/536-1703.png",
+  "png2x": "png@2x/536-1703.png"
  },
  {
   "id": "536:1704",
@@ -2509,7 +3068,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 48.0,
-  "png": "png/536-1704.png"
+  "png": "png/536-1704.png",
+  "png2x": "png@2x/536-1704.png",
+  "svg": "svg/536-1704.svg"
  },
  {
   "id": "536:1708",
@@ -2517,7 +3078,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 438.0,
-  "png": "png/536-1708.png"
+  "png": "png/536-1708.png",
+  "png2x": "png@2x/536-1708.png",
+  "svg": "svg/536-1708.svg"
  },
  {
   "id": "612:1223",
@@ -2525,7 +3088,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 821.0,
-  "png": "png/612-1223.png"
+  "png": "png/612-1223.png",
+  "png2x": "png@2x/612-1223.png"
  },
  {
   "id": "612:1224",
@@ -2533,7 +3097,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 48.0,
-  "png": "png/612-1224.png"
+  "png": "png/612-1224.png",
+  "png2x": "png@2x/612-1224.png",
+  "svg": "svg/612-1224.svg"
  },
  {
   "id": "612:1228",
@@ -2541,7 +3107,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 362.0,
-  "png": "png/612-1228.png"
+  "png": "png/612-1228.png",
+  "png2x": "png@2x/612-1228.png",
+  "svg": "svg/612-1228.svg"
  },
  {
   "id": "536:1855",
@@ -2549,7 +3117,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 821.0,
-  "png": "png/536-1855.png"
+  "png": "png/536-1855.png",
+  "png2x": "png@2x/536-1855.png"
  },
  {
   "id": "536:1856",
@@ -2557,7 +3126,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 48.0,
-  "png": "png/536-1856.png"
+  "png": "png/536-1856.png",
+  "png2x": "png@2x/536-1856.png",
+  "svg": "svg/536-1856.svg"
  },
  {
   "id": "536:1860",
@@ -2565,7 +3136,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 666.0,
-  "png": "png/536-1860.png"
+  "png": "png/536-1860.png",
+  "png2x": "png@2x/536-1860.png",
+  "svg": "svg/536-1860.svg"
  },
  {
   "id": "543:990",
@@ -2573,7 +3146,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 821.0,
-  "png": "png/543-990.png"
+  "png": "png/543-990.png",
+  "png2x": "png@2x/543-990.png"
  },
  {
   "id": "543:991",
@@ -2581,7 +3155,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 48.0,
-  "png": "png/543-991.png"
+  "png": "png/543-991.png",
+  "png2x": "png@2x/543-991.png",
+  "svg": "svg/543-991.svg"
  },
  {
   "id": "543:995",
@@ -2589,7 +3165,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 152.0,
-  "png": "png/543-995.png"
+  "png": "png/543-995.png",
+  "png2x": "png@2x/543-995.png",
+  "svg": "svg/543-995.svg"
  },
  {
   "id": "614:1430",
@@ -2597,7 +3175,8 @@
   "type": "COMPONENT_SET",
   "width": 400.0,
   "height": 888.0,
-  "png": "png/614-1430.png"
+  "png": "png/614-1430.png",
+  "png2x": "png@2x/614-1430.png"
  },
  {
   "id": "614:1431",
@@ -2605,7 +3184,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 48.0,
-  "png": "png/614-1431.png"
+  "png": "png/614-1431.png",
+  "png2x": "png@2x/614-1431.png",
+  "svg": "svg/614-1431.svg"
  },
  {
   "id": "614:1435",
@@ -2613,7 +3194,9 @@
   "type": "COMPONENT",
   "width": 360.0,
   "height": 755.0,
-  "png": "png/614-1435.png"
+  "png": "png/614-1435.png",
+  "png2x": "png@2x/614-1435.png",
+  "svg": "svg/614-1435.svg"
  },
  {
   "id": "804:1208",
@@ -2621,7 +3204,8 @@
   "type": "COMPONENT_SET",
   "width": 253.0,
   "height": 404.0,
-  "png": "png/804-1208.png"
+  "png": "png/804-1208.png",
+  "png2x": "png@2x/804-1208.png"
  },
  {
   "id": "804:1207",
@@ -2629,7 +3213,9 @@
   "type": "COMPONENT",
   "width": 213.0,
   "height": 44.0,
-  "png": "png/804-1207.png"
+  "png": "png/804-1207.png",
+  "png2x": "png@2x/804-1207.png",
+  "svg": "svg/804-1207.svg"
  },
  {
   "id": "804:1209",
@@ -2637,7 +3223,9 @@
   "type": "COMPONENT",
   "width": 213.0,
   "height": 44.0,
-  "png": "png/804-1209.png"
+  "png": "png/804-1209.png",
+  "png2x": "png@2x/804-1209.png",
+  "svg": "svg/804-1209.svg"
  },
  {
   "id": "999:4549",
@@ -2645,7 +3233,9 @@
   "type": "COMPONENT",
   "width": 213.0,
   "height": 44.0,
-  "png": "png/999-4549.png"
+  "png": "png/999-4549.png",
+  "png2x": "png@2x/999-4549.png",
+  "svg": "svg/999-4549.svg"
  },
  {
   "id": "999:4556",
@@ -2653,7 +3243,9 @@
   "type": "COMPONENT",
   "width": 213.0,
   "height": 44.0,
-  "png": "png/999-4556.png"
+  "png": "png/999-4556.png",
+  "png2x": "png@2x/999-4556.png",
+  "svg": "svg/999-4556.svg"
  },
  {
   "id": "999:4528",
@@ -2661,7 +3253,9 @@
   "type": "COMPONENT",
   "width": 213.0,
   "height": 44.0,
-  "png": "png/999-4528.png"
+  "png": "png/999-4528.png",
+  "png2x": "png@2x/999-4528.png",
+  "svg": "svg/999-4528.svg"
  },
  {
   "id": "848:1712",
@@ -2669,7 +3263,8 @@
   "type": "COMPONENT_SET",
   "width": 94.0,
   "height": 116.0,
-  "png": "png/848-1712.png"
+  "png": "png/848-1712.png",
+  "png2x": "png@2x/848-1712.png"
  },
  {
   "id": "848:1711",
@@ -2677,7 +3272,9 @@
   "type": "COMPONENT",
   "width": 54.0,
   "height": 28.0,
-  "png": "png/848-1711.png"
+  "png": "png/848-1711.png",
+  "png2x": "png@2x/848-1711.png",
+  "svg": "svg/848-1711.svg"
  },
  {
   "id": "848:1713",
@@ -2685,7 +3282,9 @@
   "type": "COMPONENT",
   "width": 54.0,
   "height": 28.0,
-  "png": "png/848-1713.png"
+  "png": "png/848-1713.png",
+  "png2x": "png@2x/848-1713.png",
+  "svg": "svg/848-1713.svg"
  },
  {
   "id": "848:1996",
@@ -2693,7 +3292,8 @@
   "type": "COMPONENT_SET",
   "width": 4492.0,
   "height": 1028.0,
-  "png": "png/848-1996.png"
+  "png": "png/848-1996.png",
+  "png2x": "png@2x/848-1996.png"
  },
  {
   "id": "848:1995",
@@ -2701,7 +3301,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/848-1995.png"
+  "png": "png/848-1995.png",
+  "png2x": "png@2x/848-1995.png",
+  "svg": "svg/848-1995.svg"
  },
  {
   "id": "1106:5633",
@@ -2709,7 +3311,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/1106-5633.png"
+  "png": "png/1106-5633.png",
+  "png2x": "png@2x/1106-5633.png",
+  "svg": "svg/1106-5633.svg"
  },
  {
   "id": "848:1997",
@@ -2717,7 +3321,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/848-1997.png"
+  "png": "png/848-1997.png",
+  "png2x": "png@2x/848-1997.png",
+  "svg": "svg/848-1997.svg"
  },
  {
   "id": "4778:25847",
@@ -2725,7 +3331,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/4778-25847.png"
+  "png": "png/4778-25847.png",
+  "png2x": "png@2x/4778-25847.png",
+  "svg": "svg/4778-25847.svg"
  },
  {
   "id": "4778:25957",
@@ -2733,7 +3341,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/4778-25957.png"
+  "png": "png/4778-25957.png",
+  "png2x": "png@2x/4778-25957.png",
+  "svg": "svg/4778-25957.svg"
  },
  {
   "id": "858:5001",
@@ -2741,7 +3351,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/858-5001.png"
+  "png": "png/858-5001.png",
+  "png2x": "png@2x/858-5001.png",
+  "svg": "svg/858-5001.svg"
  },
  {
   "id": "4767:23606",
@@ -2749,7 +3361,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/4767-23606.png"
+  "png": "png/4767-23606.png",
+  "png2x": "png@2x/4767-23606.png",
+  "svg": "svg/4767-23606.svg"
  },
  {
   "id": "4778:24990",
@@ -2757,7 +3371,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/4778-24990.png"
+  "png": "png/4778-24990.png",
+  "png2x": "png@2x/4778-24990.png",
+  "svg": "svg/4778-24990.svg"
  },
  {
   "id": "858:5294",
@@ -2765,7 +3381,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/858-5294.png"
+  "png": "png/858-5294.png",
+  "png2x": "png@2x/858-5294.png",
+  "svg": "svg/858-5294.svg"
  },
  {
   "id": "858:5374",
@@ -2773,7 +3391,9 @@
   "type": "COMPONENT",
   "width": 427.0,
   "height": 986.0,
-  "png": "png/858-5374.png"
+  "png": "png/858-5374.png",
+  "png2x": "png@2x/858-5374.png",
+  "svg": "svg/858-5374.svg"
  },
  {
   "id": "856:2215",
@@ -2781,7 +3401,8 @@
   "type": "FRAME",
   "width": 265.0,
   "height": 776.0,
-  "png": "png/856-2215.png"
+  "png": "png/856-2215.png",
+  "png2x": "png@2x/856-2215.png"
  },
  {
   "id": "2107:5903",
@@ -2789,7 +3410,8 @@
   "type": "FRAME",
   "width": 265.0,
   "height": 296.0,
-  "png": "png/2107-5903.png"
+  "png": "png/2107-5903.png",
+  "png2x": "png@2x/2107-5903.png"
  },
  {
   "id": "2139:8935",
@@ -2797,7 +3419,8 @@
   "type": "FRAME",
   "width": 265.0,
   "height": 296.0,
-  "png": "png/2139-8935.png"
+  "png": "png/2139-8935.png",
+  "png2x": "png@2x/2139-8935.png"
  },
  {
   "id": "2404:13340",
@@ -2805,7 +3428,8 @@
   "type": "FRAME",
   "width": 265.0,
   "height": 584.0,
-  "png": "png/2404-13340.png"
+  "png": "png/2404-13340.png",
+  "png2x": "png@2x/2404-13340.png"
  },
  {
   "id": "2459:9389",
@@ -2813,7 +3437,8 @@
   "type": "FRAME",
   "width": 265.0,
   "height": 392.0,
-  "png": "png/2459-9389.png"
+  "png": "png/2459-9389.png",
+  "png2x": "png@2x/2459-9389.png"
  },
  {
   "id": "858:3290",
@@ -2821,7 +3446,8 @@
   "type": "FRAME",
   "width": 265.0,
   "height": 104.0,
-  "png": "png/858-3290.png"
+  "png": "png/858-3290.png",
+  "png2x": "png@2x/858-3290.png"
  },
  {
   "id": "970:3091",
@@ -2829,7 +3455,8 @@
   "type": "COMPONENT_SET",
   "width": 431.0,
   "height": 2816.375,
-  "png": "png/970-3091.png"
+  "png": "png/970-3091.png",
+  "png2x": "png@2x/970-3091.png"
  },
  {
   "id": "970:3090",
@@ -2837,7 +3464,9 @@
   "type": "COMPONENT",
   "width": 391.0,
   "height": 339.0,
-  "png": "png/970-3090.png"
+  "png": "png/970-3090.png",
+  "png2x": "png@2x/970-3090.png",
+  "svg": "svg/970-3090.svg"
  },
  {
   "id": "975:4333",
@@ -2845,7 +3474,9 @@
   "type": "COMPONENT",
   "width": 391.0,
   "height": 339.0,
-  "png": "png/975-4333.png"
+  "png": "png/975-4333.png",
+  "png2x": "png@2x/975-4333.png",
+  "svg": "svg/975-4333.svg"
  },
  {
   "id": "1919:9515",
@@ -2853,7 +3484,9 @@
   "type": "COMPONENT",
   "width": 391.0,
   "height": 339.0,
-  "png": "png/1919-9515.png"
+  "png": "png/1919-9515.png",
+  "png2x": "png@2x/1919-9515.png",
+  "svg": "svg/1919-9515.svg"
  },
  {
   "id": "970:3092",
@@ -2861,7 +3494,9 @@
   "type": "COMPONENT",
   "width": 391.0,
   "height": 689.6875,
-  "png": "png/970-3092.png"
+  "png": "png/970-3092.png",
+  "png2x": "png@2x/970-3092.png",
+  "svg": "svg/970-3092.svg"
  },
  {
   "id": "975:4377",
@@ -2869,7 +3504,9 @@
   "type": "COMPONENT",
   "width": 391.0,
   "height": 689.6875,
-  "png": "png/975-4377.png"
+  "png": "png/975-4377.png",
+  "png2x": "png@2x/975-4377.png",
+  "svg": "svg/975-4377.svg"
  },
  {
   "id": "1904:7238",
@@ -2877,7 +3514,8 @@
   "type": "COMPONENT_SET",
   "width": 114.0,
   "height": 164.0,
-  "png": "png/1904-7238.png"
+  "png": "png/1904-7238.png",
+  "png2x": "png@2x/1904-7238.png"
  },
  {
   "id": "1904:7237",
@@ -2885,7 +3523,9 @@
   "type": "COMPONENT",
   "width": 76.0,
   "height": 28.0,
-  "png": "png/1904-7237.png"
+  "png": "png/1904-7237.png",
+  "png2x": "png@2x/1904-7237.png",
+  "svg": "svg/1904-7237.svg"
  },
  {
   "id": "1904:7239",
@@ -2893,7 +3533,9 @@
   "type": "COMPONENT",
   "width": 76.0,
   "height": 28.0,
-  "png": "png/1904-7239.png"
+  "png": "png/1904-7239.png",
+  "png2x": "png@2x/1904-7239.png",
+  "svg": "svg/1904-7239.svg"
  },
  {
   "id": "1904:7241",
@@ -2901,7 +3543,9 @@
   "type": "COMPONENT",
   "width": 76.0,
   "height": 28.0,
-  "png": "png/1904-7241.png"
+  "png": "png/1904-7241.png",
+  "png2x": "png@2x/1904-7241.png",
+  "svg": "svg/1904-7241.svg"
  },
  {
   "id": "2245:9805",
@@ -2909,7 +3553,8 @@
   "type": "FRAME",
   "width": 121.0,
   "height": 37.0,
-  "png": "png/2245-9805.png"
+  "png": "png/2245-9805.png",
+  "png2x": "png@2x/2245-9805.png"
  },
  {
   "id": "1905:7312",
@@ -2917,7 +3562,8 @@
   "type": "COMPONENT_SET",
   "width": 114.0,
   "height": 164.0,
-  "png": "png/1905-7312.png"
+  "png": "png/1905-7312.png",
+  "png2x": "png@2x/1905-7312.png"
  },
  {
   "id": "1905:7313",
@@ -2925,7 +3571,9 @@
   "type": "COMPONENT",
   "width": 76.0,
   "height": 28.0,
-  "png": "png/1905-7313.png"
+  "png": "png/1905-7313.png",
+  "png2x": "png@2x/1905-7313.png",
+  "svg": "svg/1905-7313.svg"
  },
  {
   "id": "1905:7317",
@@ -2933,7 +3581,9 @@
   "type": "COMPONENT",
   "width": 76.0,
   "height": 28.0,
-  "png": "png/1905-7317.png"
+  "png": "png/1905-7317.png",
+  "png2x": "png@2x/1905-7317.png",
+  "svg": "svg/1905-7317.svg"
  },
  {
   "id": "1915:8397",
@@ -2941,7 +3591,8 @@
   "type": "COMPONENT_SET",
   "width": 519.0,
   "height": 239.0,
-  "png": "png/1915-8397.png"
+  "png": "png/1915-8397.png",
+  "png2x": "png@2x/1915-8397.png"
  },
  {
   "id": "1915:8396",
@@ -2949,7 +3600,9 @@
   "type": "COMPONENT",
   "width": 479.0,
   "height": 36.0,
-  "png": "png/1915-8396.png"
+  "png": "png/1915-8396.png",
+  "png2x": "png@2x/1915-8396.png",
+  "svg": "svg/1915-8396.svg"
  },
  {
   "id": "1915:8422",
@@ -2957,7 +3610,9 @@
   "type": "COMPONENT",
   "width": 479.0,
   "height": 36.0,
-  "png": "png/1915-8422.png"
+  "png": "png/1915-8422.png",
+  "png2x": "png@2x/1915-8422.png",
+  "svg": "svg/1915-8422.svg"
  },
  {
   "id": "1919:9121",
@@ -2965,7 +3620,8 @@
   "type": "COMPONENT_SET",
   "width": 519.0,
   "height": 239.0,
-  "png": "png/1919-9121.png"
+  "png": "png/1919-9121.png",
+  "png2x": "png@2x/1919-9121.png"
  },
  {
   "id": "1919:9122",
@@ -2973,7 +3629,9 @@
   "type": "COMPONENT",
   "width": 479.0,
   "height": 36.0,
-  "png": "png/1919-9122.png"
+  "png": "png/1919-9122.png",
+  "png2x": "png@2x/1919-9122.png",
+  "svg": "svg/1919-9122.svg"
  },
  {
   "id": "1919:9126",
@@ -2981,7 +3639,9 @@
   "type": "COMPONENT",
   "width": 479.0,
   "height": 36.0,
-  "png": "png/1919-9126.png"
+  "png": "png/1919-9126.png",
+  "png2x": "png@2x/1919-9126.png",
+  "svg": "svg/1919-9126.svg"
  },
  {
   "id": "1959:5325",
@@ -2989,7 +3649,8 @@
   "type": "COMPONENT_SET",
   "width": 240.0,
   "height": 520.0,
-  "png": "png/1959-5325.png"
+  "png": "png/1959-5325.png",
+  "png2x": "png@2x/1959-5325.png"
  },
  {
   "id": "1959:5324",
@@ -2997,7 +3658,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1959-5324.png"
+  "png": "png/1959-5324.png",
+  "png2x": "png@2x/1959-5324.png",
+  "svg": "svg/1959-5324.svg"
  },
  {
   "id": "1959:5350",
@@ -3005,7 +3668,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1959-5350.png"
+  "png": "png/1959-5350.png",
+  "png2x": "png@2x/1959-5350.png",
+  "svg": "svg/1959-5350.svg"
  },
  {
   "id": "1959:5326",
@@ -3013,7 +3678,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1959-5326.png"
+  "png": "png/1959-5326.png",
+  "png2x": "png@2x/1959-5326.png",
+  "svg": "svg/1959-5326.svg"
  },
  {
   "id": "1959:5355",
@@ -3021,7 +3688,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1959-5355.png"
+  "png": "png/1959-5355.png",
+  "png2x": "png@2x/1959-5355.png",
+  "svg": "svg/1959-5355.svg"
  },
  {
   "id": "1963:5465",
@@ -3029,7 +3698,8 @@
   "type": "COMPONENT_SET",
   "width": 240.0,
   "height": 525.0,
-  "png": "png/1963-5465.png"
+  "png": "png/1963-5465.png",
+  "png2x": "png@2x/1963-5465.png"
  },
  {
   "id": "1963:5466",
@@ -3037,7 +3707,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1963-5466.png"
+  "png": "png/1963-5466.png",
+  "png2x": "png@2x/1963-5466.png",
+  "svg": "svg/1963-5466.svg"
  },
  {
   "id": "1963:5469",
@@ -3045,7 +3717,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1963-5469.png"
+  "png": "png/1963-5469.png",
+  "png2x": "png@2x/1963-5469.png",
+  "svg": "svg/1963-5469.svg"
  },
  {
   "id": "1963:5472",
@@ -3053,7 +3727,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1963-5472.png"
+  "png": "png/1963-5472.png",
+  "png2x": "png@2x/1963-5472.png",
+  "svg": "svg/1963-5472.svg"
  },
  {
   "id": "1963:5482",
@@ -3061,7 +3737,9 @@
   "type": "COMPONENT",
   "width": 200.0,
   "height": 34.0,
-  "png": "png/1963-5482.png"
+  "png": "png/1963-5482.png",
+  "png2x": "png@2x/1963-5482.png",
+  "svg": "svg/1963-5482.svg"
  },
  {
   "id": "2107:5935",
@@ -3069,7 +3747,8 @@
   "type": "COMPONENT_SET",
   "width": 301.0,
   "height": 292.0,
-  "png": "png/2107-5935.png"
+  "png": "png/2107-5935.png",
+  "png2x": "png@2x/2107-5935.png"
  },
  {
   "id": "2107:5934",
@@ -3077,7 +3756,9 @@
   "type": "COMPONENT",
   "width": 261.0,
   "height": 48.0,
-  "png": "png/2107-5934.png"
+  "png": "png/2107-5934.png",
+  "png2x": "png@2x/2107-5934.png",
+  "svg": "svg/2107-5934.svg"
  },
  {
   "id": "2107:5936",
@@ -3085,7 +3766,9 @@
   "type": "COMPONENT",
   "width": 261.0,
   "height": 48.0,
-  "png": "png/2107-5936.png"
+  "png": "png/2107-5936.png",
+  "png2x": "png@2x/2107-5936.png",
+  "svg": "svg/2107-5936.svg"
  },
  {
   "id": "2107:5942",
@@ -3093,7 +3776,9 @@
   "type": "COMPONENT",
   "width": 261.0,
   "height": 48.0,
-  "png": "png/2107-5942.png"
+  "png": "png/2107-5942.png",
+  "png2x": "png@2x/2107-5942.png",
+  "svg": "svg/2107-5942.svg"
  },
  {
   "id": "6062:13354",
@@ -3101,7 +3786,8 @@
   "type": "FRAME",
   "width": 375.0,
   "height": 585.0,
-  "png": "png/6062-13354.png"
+  "png": "png/6062-13354.png",
+  "png2x": "png@2x/6062-13354.png"
  },
  {
   "id": "2372:8300",
@@ -3109,7 +3795,8 @@
   "type": "COMPONENT_SET",
   "width": 406.0,
   "height": 369.0,
-  "png": "png/2372-8300.png"
+  "png": "png/2372-8300.png",
+  "png2x": "png@2x/2372-8300.png"
  },
  {
   "id": "2372:8299",
@@ -3117,7 +3804,9 @@
   "type": "COMPONENT",
   "width": 364.0,
   "height": 48.0,
-  "png": "png/2372-8299.png"
+  "png": "png/2372-8299.png",
+  "png2x": "png@2x/2372-8299.png",
+  "svg": "svg/2372-8299.svg"
  },
  {
   "id": "2372:8301",
@@ -3125,7 +3814,9 @@
   "type": "COMPONENT",
   "width": 364.0,
   "height": 48.0,
-  "png": "png/2372-8301.png"
+  "png": "png/2372-8301.png",
+  "png2x": "png@2x/2372-8301.png",
+  "svg": "svg/2372-8301.svg"
  },
  {
   "id": "2372:8834",
@@ -3133,7 +3824,8 @@
   "type": "COMPONENT_SET",
   "width": 406.0,
   "height": 412.0,
-  "png": "png/2372-8834.png"
+  "png": "png/2372-8834.png",
+  "png2x": "png@2x/2372-8834.png"
  },
  {
   "id": "2372:8835",
@@ -3141,7 +3833,9 @@
   "type": "COMPONENT",
   "width": 364.0,
   "height": 42.0,
-  "png": "png/2372-8835.png"
+  "png": "png/2372-8835.png",
+  "png2x": "png@2x/2372-8835.png",
+  "svg": "svg/2372-8835.svg"
  },
  {
   "id": "2372:8837",
@@ -3149,7 +3843,9 @@
   "type": "COMPONENT",
   "width": 364.0,
   "height": 42.0,
-  "png": "png/2372-8837.png"
+  "png": "png/2372-8837.png",
+  "png2x": "png@2x/2372-8837.png",
+  "svg": "svg/2372-8837.svg"
  },
  {
   "id": "2372:8487",
@@ -3157,7 +3853,8 @@
   "type": "COMPONENT_SET",
   "width": 406.0,
   "height": 460.0,
-  "png": "png/2372-8487.png"
+  "png": "png/2372-8487.png",
+  "png2x": "png@2x/2372-8487.png"
  },
  {
   "id": "2372:8488",
@@ -3165,7 +3862,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/2372-8488.png"
+  "png": "png/2372-8488.png",
+  "png2x": "png@2x/2372-8488.png",
+  "svg": "svg/2372-8488.svg"
  },
  {
   "id": "2372:8490",
@@ -3173,7 +3872,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/2372-8490.png"
+  "png": "png/2372-8490.png",
+  "png2x": "png@2x/2372-8490.png",
+  "svg": "svg/2372-8490.svg"
  },
  {
   "id": "2372:8639",
@@ -3181,7 +3882,8 @@
   "type": "COMPONENT_SET",
   "width": 406.0,
   "height": 369.0,
-  "png": "png/2372-8639.png"
+  "png": "png/2372-8639.png",
+  "png2x": "png@2x/2372-8639.png"
  },
  {
   "id": "2372:8640",
@@ -3189,7 +3891,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/2372-8640.png"
+  "png": "png/2372-8640.png",
+  "png2x": "png@2x/2372-8640.png",
+  "svg": "svg/2372-8640.svg"
  },
  {
   "id": "2372:8642",
@@ -3197,7 +3901,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/2372-8642.png"
+  "png": "png/2372-8642.png",
+  "png2x": "png@2x/2372-8642.png",
+  "svg": "svg/2372-8642.svg"
  },
  {
   "id": "2372:8733",
@@ -3205,7 +3911,8 @@
   "type": "COMPONENT_SET",
   "width": 406.0,
   "height": 422.0,
-  "png": "png/2372-8733.png"
+  "png": "png/2372-8733.png",
+  "png2x": "png@2x/2372-8733.png"
  },
  {
   "id": "2372:8734",
@@ -3213,7 +3920,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/2372-8734.png"
+  "png": "png/2372-8734.png",
+  "png2x": "png@2x/2372-8734.png",
+  "svg": "svg/2372-8734.svg"
  },
  {
   "id": "2372:8736",
@@ -3221,7 +3930,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/2372-8736.png"
+  "png": "png/2372-8736.png",
+  "png2x": "png@2x/2372-8736.png",
+  "svg": "svg/2372-8736.svg"
  },
  {
   "id": "6456:13892",
@@ -3229,7 +3940,8 @@
   "type": "COMPONENT_SET",
   "width": 406.0,
   "height": 422.0,
-  "png": "png/6456-13892.png"
+  "png": "png/6456-13892.png",
+  "png2x": "png@2x/6456-13892.png"
  },
  {
   "id": "6456:13893",
@@ -3237,7 +3949,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/6456-13893.png"
+  "png": "png/6456-13893.png",
+  "png2x": "png@2x/6456-13893.png",
+  "svg": "svg/6456-13893.svg"
  },
  {
   "id": "6456:13895",
@@ -3245,7 +3959,9 @@
   "type": "COMPONENT",
   "width": 362.0,
   "height": 48.0,
-  "png": "png/6456-13895.png"
+  "png": "png/6456-13895.png",
+  "png2x": "png@2x/6456-13895.png",
+  "svg": "svg/6456-13895.svg"
  },
  {
   "id": "2404:9167",
@@ -3253,7 +3969,8 @@
   "type": "COMPONENT_SET",
   "width": 377.0,
   "height": 228.0,
-  "png": "png/2404-9167.png"
+  "png": "png/2404-9167.png",
+  "png2x": "png@2x/2404-9167.png"
  },
  {
   "id": "2404:9166",
@@ -3261,7 +3978,9 @@
   "type": "COMPONENT",
   "width": 337.0,
   "height": 32.0,
-  "png": "png/2404-9166.png"
+  "png": "png/2404-9166.png",
+  "png2x": "png@2x/2404-9166.png",
+  "svg": "svg/2404-9166.svg"
  },
  {
   "id": "2404:9179",
@@ -3269,7 +3988,9 @@
   "type": "COMPONENT",
   "width": 337.0,
   "height": 32.0,
-  "png": "png/2404-9179.png"
+  "png": "png/2404-9179.png",
+  "png2x": "png@2x/2404-9179.png",
+  "svg": "svg/2404-9179.svg"
  },
  {
   "id": "2404:9256",
@@ -3277,7 +3998,9 @@
   "type": "COMPONENT",
   "width": 337.0,
   "height": 32.0,
-  "png": "png/2404-9256.png"
+  "png": "png/2404-9256.png",
+  "png2x": "png@2x/2404-9256.png",
+  "svg": "svg/2404-9256.svg"
  },
  {
   "id": "2404:9168",
@@ -3285,7 +4008,9 @@
   "type": "COMPONENT",
   "width": 337.0,
   "height": 32.0,
-  "png": "png/2404-9168.png"
+  "png": "png/2404-9168.png",
+  "png2x": "png@2x/2404-9168.png",
+  "svg": "svg/2404-9168.svg"
  },
  {
   "id": "2459:9352",
@@ -3293,7 +4018,8 @@
   "type": "COMPONENT_SET",
   "width": 377.0,
   "height": 228.0,
-  "png": "png/2459-9352.png"
+  "png": "png/2459-9352.png",
+  "png2x": "png@2x/2459-9352.png"
  },
  {
   "id": "2459:9357",
@@ -3301,7 +4027,9 @@
   "type": "COMPONENT",
   "width": 337.0,
   "height": 32.0,
-  "png": "png/2459-9357.png"
+  "png": "png/2459-9357.png",
+  "png2x": "png@2x/2459-9357.png",
+  "svg": "svg/2459-9357.svg"
  },
  {
   "id": "2459:9365",
@@ -3309,7 +4037,9 @@
   "type": "COMPONENT",
   "width": 337.0,
   "height": 32.0,
-  "png": "png/2459-9365.png"
+  "png": "png/2459-9365.png",
+  "png2x": "png@2x/2459-9365.png",
+  "svg": "svg/2459-9365.svg"
  },
  {
   "id": "3021:9835",
@@ -3317,7 +4047,8 @@
   "type": "COMPONENT_SET",
   "width": 228.0,
   "height": 140.0,
-  "png": "png/3021-9835.png"
+  "png": "png/3021-9835.png",
+  "png2x": "png@2x/3021-9835.png"
  },
  {
   "id": "3021:9834",
@@ -3325,7 +4056,9 @@
   "type": "COMPONENT",
   "width": 188.0,
   "height": 40.0,
-  "png": "png/3021-9834.png"
+  "png": "png/3021-9834.png",
+  "png2x": "png@2x/3021-9834.png",
+  "svg": "svg/3021-9834.svg"
  },
  {
   "id": "3021:9836",
@@ -3333,7 +4066,9 @@
   "type": "COMPONENT",
   "width": 188.0,
   "height": 40.0,
-  "png": "png/3021-9836.png"
+  "png": "png/3021-9836.png",
+  "png2x": "png@2x/3021-9836.png",
+  "svg": "svg/3021-9836.svg"
  },
  {
   "id": "3176:16556",
@@ -3341,7 +4076,8 @@
   "type": "COMPONENT_SET",
   "width": 360.0,
   "height": 216.0,
-  "png": "png/3176-16556.png"
+  "png": "png/3176-16556.png",
+  "png2x": "png@2x/3176-16556.png"
  },
  {
   "id": "3176:16555",
@@ -3349,7 +4085,9 @@
   "type": "COMPONENT",
   "width": 320.0,
   "height": 78.0,
-  "png": "png/3176-16555.png"
+  "png": "png/3176-16555.png",
+  "png2x": "png@2x/3176-16555.png",
+  "svg": "svg/3176-16555.svg"
  },
  {
   "id": "3176:16557",
@@ -3357,7 +4095,9 @@
   "type": "COMPONENT",
   "width": 320.0,
   "height": 78.0,
-  "png": "png/3176-16557.png"
+  "png": "png/3176-16557.png",
+  "png2x": "png@2x/3176-16557.png",
+  "svg": "svg/3176-16557.svg"
  },
  {
   "id": "3178:16769",
@@ -3365,7 +4105,8 @@
   "type": "COMPONENT_SET",
   "width": 824.0,
   "height": 628.0,
-  "png": "png/3178-16769.png"
+  "png": "png/3178-16769.png",
+  "png2x": "png@2x/3178-16769.png"
  },
  {
   "id": "3178:16768",
@@ -3373,7 +4114,9 @@
   "type": "COMPONENT",
   "width": 784.0,
   "height": 36.0,
-  "png": "png/3178-16768.png"
+  "png": "png/3178-16768.png",
+  "png2x": "png@2x/3178-16768.png",
+  "svg": "svg/3178-16768.svg"
  },
  {
   "id": "3178:16770",
@@ -3381,7 +4124,9 @@
   "type": "COMPONENT",
   "width": 784.0,
   "height": 489.0,
-  "png": "png/3178-16770.png"
+  "png": "png/3178-16770.png",
+  "png2x": "png@2x/3178-16770.png",
+  "svg": "svg/3178-16770.svg"
  },
  {
   "id": "6065:13616",
@@ -3389,7 +4134,8 @@
   "type": "FRAME",
   "width": 292.0,
   "height": 683.0,
-  "png": "png/6065-13616.png"
+  "png": "png/6065-13616.png",
+  "png2x": "png@2x/6065-13616.png"
  },
  {
   "id": "6648:20666",
@@ -3397,6 +4143,7 @@
   "type": "FRAME",
   "width": 651.0,
   "height": 633.0,
-  "png": "png/6648-20666.png"
+  "png": "png/6648-20666.png",
+  "png2x": "png@2x/6648-20666.png"
  }
 ]
