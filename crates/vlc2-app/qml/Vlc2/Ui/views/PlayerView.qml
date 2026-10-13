@@ -79,6 +79,28 @@ PlayerScreen {
     tracksPanel.onAudioDeviceSelected: name => PlayerBridge.setAudioDevice(name)
     tracksPanel.onAddSubtitleRequested: subtitleDialog.open()
 
+    // The queue; lengths come from the library once a file has been played.
+    property bool queueShuffled: false
+    property bool queueRepeating: false
+    queuePanel.queue.entries: {
+        LibraryBridge.revision
+        return JSON.parse(PlayerBridge.queue || "[]").map(entry => Object.assign(entry, { duration: LibraryBridge.duration(entry.path) }))
+    }
+    queuePanel.queue.shuffled: queueShuffled
+    queuePanel.queue.repeating: queueRepeating
+    queuePanel.queue.onPlayRequested: index => PlayerBridge.playQueued(index)
+    queuePanel.queue.onRemoveRequested: index => PlayerBridge.removeQueued(index)
+    queuePanel.queue.onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)
+    queuePanel.queue.onAddRequested: queueDialog.open()
+    queuePanel.queue.onShuffleRequested: {
+        queueShuffled = !queueShuffled
+        PlayerBridge.shuffleQueue(queueShuffled)
+    }
+    queuePanel.queue.onRepeatRequested: {
+        queueRepeating = !queueRepeating
+        PlayerBridge.setOption("loop-playlist", queueRepeating ? "inf" : "no")
+    }
+
     MpvVideoItem {
         id: video
 
@@ -145,6 +167,14 @@ PlayerScreen {
         menuWidth: 292
         options: actions.map(action => Object.assign({ enabled: !!action.run }, action))
         onChosen: index => actions[index].run()
+    }
+
+    FileDialog {
+        id: queueDialog
+
+        title: qsTr("Add to the queue")
+        fileMode: FileDialog.OpenFiles
+        onAccepted: selectedFiles.forEach(file => PlayerBridge.enqueue(file))
     }
 
     FileDialog {

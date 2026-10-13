@@ -138,6 +138,13 @@ impl PlayerBridge {
     }
 
     #[qslot]
+    fn shuffle_queue(&mut self, shuffled: bool) {
+        if let Some(p) = &self.player {
+            p.shuffle_queue(shuffled);
+        }
+    }
+
+    #[qslot]
     fn next(&mut self) {
         if let Some(p) = &self.player {
             p.next();

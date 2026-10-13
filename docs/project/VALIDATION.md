@@ -248,3 +248,9 @@
 - Isolated kwin-mcp session with a song: a right-click beside the cover art opened the menu ("Pause" while playing, the shortcut labels from the settings); "Hide UI" removed both bars and the cover re-centred; Esc brought the bars back.
 - Found on the way: handlers declared inside `PlayerView` land in the video area (the screen's default property), so the first version only reacted on the cover art; the right-click is now taken by the screen itself.
 - Not covered: the other rows of the menu, Ctrl+\ and Ctrl+Q as keys, the menu over a video.
+
+## Slice S8, part 4: queue panel of the player (2026-10-13)
+- `tests/visual/run.sh`: 54 cases pass. New: `QueuePanel` vs the `Queue` panel of the Controls board (variant queue), 0.258 %, the mock total masked as in `MiniPlayerQueue` (which still passes, 0.342 %, after the list was generalised).
+- `cargo test --workspace`: 43 pass; the queue test now also shuffles eight entries (same set, a different order, the playing one kept) and unshuffles back; it fails when unshuffle is disabled. A shuffle that happens to leave eight entries in place (1 in 40 320) would fail it wrongly.
+- Isolated kwin-mcp session with three queued files: the playlist button opened the panel and lit up; "repeat" set mpv `loop-playlist` to `inf`; a double-click on the third entry played it (both read over IPC); "shuffle" reordered the list with the playing entry still marked.
+- Not covered: remove, drag and "+" in this panel (same code as the mini-player's list), turning repeat and shuffle off again; a row selected before a shuffle stays highlighted by position.

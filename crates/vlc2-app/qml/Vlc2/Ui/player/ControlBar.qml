@@ -16,7 +16,7 @@ Rectangle {
     property alias seekBar: seekBar
     // Floating over the video (hide-UI mode) instead of docked below it.
     property bool overlay: false
-    // Track panel tab that is open above the bar: "", "video", "audio" or "subtitle".
+    // Panel that is open above the bar: "", "video", "audio", "subtitle" or "queue".
     property string openPanel
     property bool music: false
     // Loudness samples for the waveform (see WaveformSeekBar).
@@ -152,7 +152,7 @@ Rectangle {
             { right: root.music ? 100 : 184, icon: root.openPanel === "audio" ? "audio-active" : "audio", name: qsTr("Audio"), action: () => root.audioRequested() },
             { right: 142, video: true, icon: root.openPanel === "subtitle" ? "subtitles-active" : "subtitles", name: qsTr("Subtitles"), action: () => root.subtitlesRequested() },
             { right: 100, video: true, icon: "playback-settings", name: qsTr("Playback settings"), action: () => root.settingsRequested() },
-            { right: 50, icon: "lists", name: qsTr("Playlist"), action: () => root.playlistRequested() },
+            { right: 50, icon: root.openPanel === "queue" ? "lists-active" : "lists", name: qsTr("Queue"), action: () => root.playlistRequested() },
         ]
 
         IconButton {

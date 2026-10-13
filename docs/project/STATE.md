@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S8 part 3 (player menu), 2026-10-13
+- Latest validation entry: slice S8 part 4 (queue panel), 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.

@@ -1,21 +1,30 @@
 import QtQuick
 import Vlc2.Ui
 
-// The "Queue" block of the Figma `Miniplayer` (970:3180): a header, the item
-// count with the total length, and the queued files. Entries are
-// `{ title, duration (seconds, 0 = unknown), current }`.
+// The play queue as Figma draws it twice: in the `Miniplayer` (970:3180) under
+// a "Queue" title, and in the player's queue panel (463:831) under its tabs,
+// there with repeat and shuffle. The item count with the total length, then
+// the queued files. Entries are `{ title, duration (seconds, 0 = unknown), current }`.
 Item {
     id: root
 
     property var entries: []
     // Row picked with a click; "remove" takes it out.
     property int selected: -1
+    // The mini-player's form (with the title) or the player panel's.
+    property bool titled: true
+    property bool repeating: false
+    property bool shuffled: false
+    readonly property real offset: titled ? 58 : 0
+    readonly property real inset: titled ? 28 : 20
     readonly property real totalDuration: entries.reduce((sum, entry) => sum + (entry.duration ?? 0), 0)
 
     signal playRequested(int index)
     signal removeRequested(int index)
     signal moveRequested(int from, int to)
     signal addRequested()
+    signal repeatRequested()
+    signal shuffleRequested()
 
     function clock(seconds) {
         const s = Math.round(seconds)
@@ -38,34 +47,56 @@ Item {
         topRadius: 14
         bottomRadius: 2
         color: Theme.bgA5
+        visible: root.titled
     }
     UiText {
         y: 20
         width: root.width
         horizontalAlignment: Text.AlignHCenter
+        visible: root.titled
         text: qsTr("Queue")
         color: Theme.fgA2
         font.pixelSize: 16
     }
 
     UiText {
-        x: 36
-        y: 82.5
+        x: root.inset + 8
+        y: root.offset + 24.5
         text: (root.entries.length === 1 ? qsTr("1 item") : qsTr("%1 items").arg(root.entries.length)) + (root.totalDuration > 0 ? " - " + root.span(root.totalDuration) : "")
         color: Theme.fgA3
         font.pixelSize: 14
     }
 
     component HeaderButton: IconButton {
-        y: 75
+        // Icon position from the right edge, as Figma places it.
+        property real fromRight
+
+        x: root.width - fromRight - 3
+        y: root.offset + 17
         width: 30
         iconColor: Theme.fgA3
     }
 
     // Sorting the queue is not built yet.
-    HeaderButton { x: root.width - 143; iconName: "sort"; enabled: false; Accessible.name: qsTr("Sort") }
+    HeaderButton { fromRight: root.titled ? 140 : 200; iconName: "sort"; enabled: false; Accessible.name: qsTr("Sort") }
     HeaderButton {
-        x: root.width - 99
+        fromRight: 161
+        visible: !root.titled
+        iconName: "repeat-right"
+        iconColor: root.repeating ? Theme.accentMain : Theme.fgA3
+        Accessible.name: qsTr("Repeat")
+        onClicked: root.repeatRequested()
+    }
+    HeaderButton {
+        fromRight: 119
+        visible: !root.titled
+        iconName: "shuffle-right"
+        iconColor: root.shuffled ? Theme.accentMain : Theme.fgA3
+        Accessible.name: qsTr("Shuffle")
+        onClicked: root.shuffleRequested()
+    }
+    HeaderButton {
+        fromRight: root.titled ? 96 : 80
         iconName: "remove"
         enabled: root.selected >= 0
         Accessible.name: qsTr("Remove from the queue")
@@ -74,14 +105,14 @@ Item {
             root.selected = -1
         }
     }
-    HeaderButton { x: root.width - 55; iconName: "add"; Accessible.name: qsTr("Add to the queue"); onClicked: root.addRequested() }
+    HeaderButton { fromRight: root.titled ? 52 : 44; iconName: "add"; Accessible.name: qsTr("Add to the queue"); onClicked: root.addRequested() }
 
     ListView {
         id: list
 
-        x: 28
-        y: 124
-        width: root.width - 56
+        x: root.inset
+        y: root.offset + (root.titled ? 66 : 68)
+        width: root.width - 2 * root.inset
         height: root.height - y
         clip: true
         spacing: 12

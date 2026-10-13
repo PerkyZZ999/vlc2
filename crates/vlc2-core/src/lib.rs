@@ -168,6 +168,7 @@ enum Command {
     PlayQueued(usize),
     RemoveQueued(usize),
     MoveQueued(usize, usize),
+    ShuffleQueue(bool),
     Next,
     Previous,
     Stop,
@@ -263,6 +264,11 @@ impl Player {
         self.send(Command::MoveQueued(from, to));
     }
 
+    /// Puts the queue in a random order, or back in the order it had before.
+    pub fn shuffle_queue(&self, shuffled: bool) {
+        self.send(Command::ShuffleQueue(shuffled));
+    }
+
     /// Plays the next / previous queue entry; does nothing at either end.
     pub fn next(&self) {
         self.send(Command::Next);
@@ -351,6 +357,8 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
             Command::MoveQueued(from, to) => {
                 mpv.command("playlist-move", &[&from.to_string(), &(if to > from { to + 1 } else { to }).to_string()])
             }
+            Command::ShuffleQueue(true) => mpv.command("playlist-shuffle", &[]),
+            Command::ShuffleQueue(false) => mpv.command("playlist-unshuffle", &[]),
             Command::Next => mpv.command("playlist-next", &["weak"]),
             Command::Previous => mpv.command("playlist-prev", &["weak"]),
             Command::Stop => mpv.command("stop", &[]),
@@ -714,6 +722,36 @@ mod tests {
         assert!(queue_is(&rx, &[(660, true), (550, false), (440, false)]));
         player.remove_queued(1);
         assert!(queue_is(&rx, &[(660, true), (440, false)]));
+
+        // Shuffling keeps the entries and the playing one; unshuffling restores the order.
+        for hz in [770, 880, 990, 1100, 1210, 1320] {
+            player.enqueue(&tone(hz));
+        }
+        let ordered = [
+            (660, true),
+            (440, false),
+            (770, false),
+            (880, false),
+            (990, false),
+            (1100, false),
+            (1210, false),
+            (1320, false),
+        ];
+        assert!(queue_is(&rx, &ordered));
+        player.shuffle_queue(true);
+        let mut wanted: Vec<String> = ordered.iter().map(|&(hz, _)| tone(hz)).collect();
+        wanted.sort();
+        assert!(wait_for(&rx, |e| match e {
+            PlayerEvent::Queue(queue) => {
+                let mut paths: Vec<String> = queue.iter().map(|entry| entry.path.clone()).collect();
+                let moved = paths != ordered.iter().map(|&(hz, _)| tone(hz)).collect::<Vec<_>>();
+                paths.sort();
+                moved && paths == wanted && queue.iter().any(|entry| entry.current && entry.path == tone(660))
+            }
+            _ => false,
+        }));
+        player.shuffle_queue(false);
+        assert!(queue_is(&rx, &ordered));
     }
 
     #[test]

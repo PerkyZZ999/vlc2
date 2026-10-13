@@ -80,3 +80,6 @@ AppMenu      figma/app-menu.png     000000    1.0   0.005
 AddSubtitles@file figma/add-subtitles-file.png 000000 1.0 0.005
 AddSubtitles@online figma/add-subtitles-online.png 000000 1.0 0.005
 PlayerMenu   figma/player-menu.png  000000    1.0   0.005
+# Queue panel of the player: cropped from the Controls board 491:1780 (variant queue). The total
+# length is masked for the same reason as in MiniPlayerQueue.
+QueuePanel   figma/queue-panel.png  000000    1.0   0.005  88,74,60,22
