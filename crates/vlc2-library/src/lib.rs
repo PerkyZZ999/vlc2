@@ -47,12 +47,20 @@ const MIGRATIONS: &[&str] = &[
         path TEXT NOT NULL,
         PRIMARY KEY (playlist, position)
      );",
+    // v6: subtitle files attached to a media file by hand ("Add Subtitles").
+    "CREATE TABLE subtitles (
+        media TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        path TEXT NOT NULL,
+        PRIMARY KEY (media, position)
+     );",
 ];
 
 const VIDEO_EXTENSIONS: &[&str] = &[
     "3gp", "asf", "avi", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "ogv", "ts", "vob", "webm",
     "wmv",
 ];
+const SUBTITLE_EXTENSIONS: &[&str] = &["ass", "idx", "srt", "ssa", "sub", "sup", "vtt"];
 const AUDIO_EXTENSIONS: &[&str] =
     &["aac", "aiff", "alac", "ape", "flac", "m4a", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma", "wv"];
 
@@ -205,6 +213,31 @@ pub struct Playlist {
     pub name: String,
     /// Number of entries.
     pub length: usize,
+}
+
+/// Whether `path` has a subtitle file extension.
+pub fn is_subtitle(path: &Path) -> bool {
+    let extension = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
+    extension.is_some_and(|e| SUBTITLE_EXTENSIONS.contains(&e.as_str()))
+}
+
+/// The subtitle files among `subtitles` that belong to `video` by name: the
+/// same name, or the video's name followed by a tag (`_English`, `.en`, ` (2)`).
+/// The exact name comes first, the rest in the given order. Paths may be bare
+/// file names; case is ignored.
+pub fn matching_subtitles<'a>(video: &str, subtitles: &'a [String]) -> Vec<&'a str> {
+    let stem = |path: &str| Path::new(path).file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let wanted = stem(video);
+    let mut found: Vec<(bool, &str)> = subtitles
+        .iter()
+        .filter_map(|subtitle| {
+            let rest = stem(subtitle).strip_prefix(&wanted)?.to_owned();
+            let tagged = rest.chars().next().is_some_and(|c| !c.is_alphanumeric());
+            (rest.is_empty() || tagged).then_some((!rest.is_empty(), subtitle.as_str()))
+        })
+        .collect();
+    found.sort_by_key(|(tagged, _)| *tagged);
+    found.into_iter().map(|(_, subtitle)| subtitle).collect()
 }
 
 /// One row of a folder listing.
@@ -414,6 +447,25 @@ impl Library {
                 Ok(known.unwrap_or_else(|| MediaItem::unindexed(path)))
             })
             .collect()
+    }
+
+    /// Replaces the subtitle files attached to `media` (in order).
+    pub fn set_subtitles(&mut self, media: &str, subtitles: &[String]) -> Result<()> {
+        let tx = self.db.transaction()?;
+        tx.execute("DELETE FROM subtitles WHERE media = ?1", [media])?;
+        for (position, path) in subtitles.iter().enumerate() {
+            tx.execute(
+                "INSERT INTO subtitles (media, position, path) VALUES (?1, ?2, ?3)",
+                params![media, position as i64, path],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// The subtitle files attached to `media`, in order.
+    pub fn subtitles(&self, media: &str) -> Result<Vec<String>> {
+        self.strings("SELECT path FROM subtitles WHERE media = ?1 ORDER BY position", [media])
     }
 
     /// Marks `path` as watched to the end: it starts from the beginning next time.
@@ -694,6 +746,59 @@ mod tests {
             ["https://example.com/live".to_owned(), dir.path().join("top.webm").to_string_lossy().into_owned()]
         );
         assert_eq!(paths(10).len(), 3);
+    }
+
+    /// Migrations are only ever appended: a database left by any earlier
+    /// version must open, whatever step it stopped at.
+    #[test]
+    fn databases_of_every_earlier_version_open() {
+        let dir = tempfile::tempdir().unwrap();
+        for version in 0..=MIGRATIONS.len() {
+            let path = dir.path().join(format!("v{version}.db"));
+            let db = Connection::open(&path).unwrap();
+            for sql in &MIGRATIONS[..version] {
+                db.execute_batch(sql).unwrap();
+            }
+            db.pragma_update(None, "user_version", version as i64).unwrap();
+            drop(db);
+            let mut lib = Library::open(&path).unwrap_or_else(|err| panic!("version {version}: {err}"));
+            lib.create_playlist("p", &[]).unwrap();
+            lib.set_subtitles("/v/a.mkv", &["/s/a.srt".into()]).unwrap();
+        }
+        assert!(MIGRATIONS[4].contains("CREATE TABLE playlists"), "the fifth migration is the playlists one");
+    }
+
+    #[test]
+    fn subtitles_match_videos_by_name() {
+        let subs: Vec<String> = [
+            "The_Wand_S01E01_Spanish.srt",
+            "the_wand_s01e01.SRT",
+            "The_Wand_S01E010.srt",
+            "The_Wand_S01E01.en.ass",
+            "The_Wand_S01E02.srt",
+            "notes.txt",
+        ]
+        .map(String::from)
+        .to_vec();
+        assert_eq!(
+            matching_subtitles("/v/The_Wand_S01E01.mp4", &subs),
+            ["the_wand_s01e01.SRT", "The_Wand_S01E01_Spanish.srt", "The_Wand_S01E01.en.ass"]
+        );
+        assert_eq!(matching_subtitles("The_Wand_S01E02.mkv", &subs), ["The_Wand_S01E02.srt"]);
+        assert!(matching_subtitles("The_Wand_S01E03.mkv", &subs).is_empty());
+        assert!(is_subtitle(Path::new("/s/a.VTT")) && !is_subtitle(Path::new("/s/a.mp4")));
+    }
+
+    #[test]
+    fn attached_subtitles_are_replaced_as_a_set() {
+        let mut lib = Library::open_in_memory().unwrap();
+        assert!(lib.subtitles("/v/a.mkv").unwrap().is_empty());
+        lib.set_subtitles("/v/a.mkv", &["/s/b.srt".into(), "/s/a.srt".into()]).unwrap();
+        lib.set_subtitles("/v/other.mkv", &["/s/c.srt".into()]).unwrap();
+        assert_eq!(lib.subtitles("/v/a.mkv").unwrap(), ["/s/b.srt", "/s/a.srt"]);
+        lib.set_subtitles("/v/a.mkv", &["/s/a.srt".into()]).unwrap();
+        assert_eq!(lib.subtitles("/v/a.mkv").unwrap(), ["/s/a.srt"]);
+        assert_eq!(lib.subtitles("/v/other.mkv").unwrap(), ["/s/c.srt"]);
     }
 
     #[test]

@@ -142,6 +142,12 @@ ApplicationWindow {
                 onPlayerRequested: window.view = "player"
                 onPlayRequested: paths => window.play(paths)
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
+                onSubtitlesRequested: (target, path) => {
+                    subtitlesDialog.target = target
+                    subtitlesDialog.path = path
+                    subtitlesDialog.source = target === "folder" ? path : path.substring(0, path.lastIndexOf("/"))
+                    subtitlesDialog.show()
+                }
                 onNewPlaylistRequested: files => {
                     playlistDialog.files = files
                     playlistDialog.show()
@@ -237,6 +243,63 @@ ApplicationWindow {
 
                     title: qsTr("Choose a media folder")
                     onAccepted: firstRun.folder = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
+                }
+            }
+        }
+    }
+
+    Window {
+        id: subtitlesDialog
+
+        // "folder": `path` is a library folder; "file": a media file.
+        property string target: "folder"
+        property string path
+        // Folder the subtitle files are taken from.
+        property string source
+
+        width: 1048
+        height: 800
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        title: qsTr("Add Subtitles")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: subtitlesDialog.visible
+            focus: true
+            sourceComponent: AddSubtitles {
+                id: subtitlesForm
+
+                // Ticks changed in this dialog: path -> attached.
+                property var ticks: ({})
+                readonly property var found: JSON.parse(LibraryBridge.subtitleCandidates(subtitlesDialog.path, subtitlesDialog.source))
+
+                focus: true
+                target: subtitlesDialog.target
+                location: subtitlesDialog.source.split("/").filter(part => part !== "").slice(-4).join(" / ")
+                pairs: target === "folder" ? JSON.parse(LibraryBridge.subtitlePairs(subtitlesDialog.path, subtitlesDialog.source)) : []
+                candidates: target === "file" ? found.map(file => Object.assign({}, file, { attached: ticks[file.path] ?? file.attached })) : []
+                onToggled: index => ticks = Object.assign({}, ticks, { [candidates[index].path]: !candidates[index].attached })
+                onBrowseRequested: subtitlesFolder.open()
+                onMoveRequested: subtitlesDialog.startSystemMove()
+                onCloseRequested: subtitlesDialog.close()
+                onSaved: {
+                    if (target === "folder")
+                        pairs.filter(pair => pair.subtitle !== "").forEach(pair => LibraryBridge.setSubtitles(pair.path, JSON.stringify([pair.subtitle])))
+                    else
+                        LibraryBridge.setSubtitles(subtitlesDialog.path, JSON.stringify(candidates.filter(file => file.attached).map(file => file.path)))
+                    subtitlesDialog.close()
+                }
+                Keys.onEscapePressed: subtitlesDialog.close()
+
+                FolderDialog {
+                    id: subtitlesFolder
+
+                    title: qsTr("Folder with the subtitle files")
+                    onAccepted: subtitlesDialog.source = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
                 }
             }
         }

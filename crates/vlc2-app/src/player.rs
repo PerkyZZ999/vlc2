@@ -68,6 +68,9 @@ impl PlayerBridge {
 
     #[qsignal]
     fn queue_changed(&mut self);
+    /// A file finished opening: its own and its neighbouring tracks are known to mpv.
+    #[qsignal]
+    fn file_loaded(&mut self);
     #[qsignal]
     fn time_changed(&mut self);
     #[qsignal]
@@ -368,7 +371,8 @@ impl PlayerBridge {
                 self.error = e;
                 self.media_changed();
             }
-            PlayerEvent::FileLoaded | PlayerEvent::EndFile { error: None } | PlayerEvent::Shutdown => {}
+            PlayerEvent::FileLoaded => self.file_loaded(),
+            PlayerEvent::EndFile { error: None } | PlayerEvent::Shutdown => {}
         }
     }
 }

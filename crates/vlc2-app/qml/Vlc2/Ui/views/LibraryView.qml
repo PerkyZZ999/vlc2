@@ -62,6 +62,8 @@ LibraryScreen {
     signal playerRequested()
     signal playRequested(var paths)
     signal menuRequested()
+    // Asks for the "Add Subtitles" dialog: for the files of a folder, or for one file.
+    signal subtitlesRequested(string target, string path)
     // Asks for the "new playlist" dialog, starting with these files.
     signal newPlaylistRequested(var files)
 
@@ -223,7 +225,7 @@ LibraryScreen {
             { label: qsTr("Add to Playlist"), icon: "playlist-twotone", run: () => playlistPicker.openAt(Qt.point(fileMenu.x, fileMenu.y)) },
             { label: qsTr("Show in File Explorer"), icon: "folder-twotone", run: () => Qt.openUrlExternally("file://" + entry.path.substring(0, entry.path.lastIndexOf("/"))) },
             { label: qsTr("Go to Source"), icon: "arrow-right-twotone" },
-            { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone" },
+            { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.subtitlesRequested("file", entry.path) },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
         ]
@@ -269,7 +271,7 @@ LibraryScreen {
         readonly property var actions: [
             { label: qsTr("Add File"), icon: "add" },
             { label: qsTr("Add Folder"), icon: "new-folder-twotone", run: () => folderDialog.open() },
-            { label: qsTr("Edit Subtitle Tracks"), icon: "subtitles-twotone" },
+            { label: qsTr("Edit Subtitle Tracks"), icon: "subtitles-twotone", run: view.folder !== "" ? () => view.subtitlesRequested("folder", view.folder) : undefined },
             { label: qsTr("Edit Audio Tracks"), icon: "audio-twotone" },
             { label: qsTr("Resync"), icon: "refresh-twotone", run: () => LibraryBridge.roots().forEach(path => LibraryBridge.addFolder(path)) },
             { label: qsTr("Info"), icon: "info-twotone" },
@@ -321,6 +323,13 @@ LibraryScreen {
         target: PlayerBridge
 
         property string counted
+
+        // Subtitle files attached with "Add Subtitles"; the player skips those mpv found by itself.
+        function onFileLoaded() {
+            const path = PlayerBridge.path
+            if (path.startsWith("/"))
+                LibraryBridge.subtitles(path).forEach(file => PlayerBridge.addSubtitle(file))
+        }
 
         function onMediaChanged() {
             const path = PlayerBridge.path

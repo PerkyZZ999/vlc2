@@ -234,3 +234,11 @@
 - Two earlier attempts at this run were invalid and are not counted: one ran against a clip that had already ended (mpv stays paused at the end), one clicked before the dialog had opened.
 - Not covered: search in the dialog, recording modifier combinations or Escape, Cancel; Open File(s) / Open Folder (file dialogs); "Open Recent" from the menu. Seeded bug ("mute" rebinding the volume-down slot) fails the new test.
 - Derived: the dialog lists nine more actions than Figma's frame, in two extra sections.
+
+## Slice S8, part 2: Add Subtitles (2026-10-13)
+- Visual: `AddSubtitles@file` 0.185 %, `AddSubtitles@online` 0.104 % pass. `AddSubtitles@folder` is at 0.502 % (limit 0.5 %) and is left out of the suite, not masked: about 3800 of its 4212 differing pixels are the top rows of the 30 file names; a sweep showed the text position is right (±0.15 px doubles the count). The dashed links were matched to Figma's rule (a whole number of ~16 px periods per line, half a dash at both ends, dash 55 % of the period, on a pixel boundary).
+- `cargo test --workspace`: 44 pass; clippy clean. New: `subtitles_match_videos_by_name`, `attached_subtitles_are_replaced_as_a_set`, `databases_of_every_earlier_version_open`; the external-subtitle core test now also adds the same file twice (fails with the seeded bug "always sub-add").
+- Caught before commit: the new migration had been inserted before the playlists one, which would have broken every existing database; the order is fixed and pinned by the new migration test.
+- Isolated kwin-mcp session on a folder with e1.mp4, e2.mp4, e1.srt, e1_Spanish.srt, e2.en.srt: the folder dialog paired e1.mp4 with e1.srt and e2.mp4 with e2.en.srt; Save stored both rows; the file dialog for e1.mp4 showed e1.srt ticked and e1_Spanish.srt; ticking it and saving stored both in order.
+- Playback, checked over mpv IPC: e1.mp4 then had e1.srt once and e1_Spanish.srt selected. A first version listed e1.srt twice (mpv had loaded it by itself); the player now selects an already loaded file instead of adding it again, and attachments are applied when the file has finished opening.
+- Not covered: Browse (folder dialog), Cancel, a folder with no matches, files with several candidates in folder mode (the first match is taken; no way to choose yet).

@@ -5,7 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crossbeam_channel::{Sender, unbounded};
 use qtbridge::{QmlObject, qobject};
 use serde_json::json;
-use vlc2_library::{Entry, Library, MediaItem, MediaKind, SortOrder};
+use vlc2_library::{Entry, Library, MediaItem, MediaKind, SortOrder, is_subtitle, matching_subtitles};
 
 /// The media library as the `LibraryBridge` QML singleton.
 ///
@@ -177,6 +177,52 @@ impl LibraryBridge {
         self.change(|lib| lib.delete_playlist(id.into()));
     }
 
+    /// For "Add Subtitles → To This Folder": the videos of `folder`, each with the
+    /// subtitle file of `source` that matches it by name. JSON array of
+    /// `{ path, title, subtitle, subtitleTitle }`; no match leaves the last two empty.
+    #[qslot]
+    fn subtitle_pairs(&mut self, folder: String, source: String) -> String {
+        let available = subtitle_files(&source);
+        let entries = self.library().and_then(|lib| lib.folder(&folder, SortOrder::default()).ok()).unwrap_or_default();
+        let videos = entries.iter().filter_map(|entry| match entry {
+            Entry::Media(item) if item.kind == MediaKind::Video => Some(item.path.as_str()),
+            _ => None,
+        });
+        serde_json::Value::from_iter(videos.map(|video| {
+            let subtitle = matching_subtitles(video, &available).first().copied().unwrap_or_default();
+            json!({ "path": video, "title": file_name(video), "subtitle": subtitle, "subtitleTitle": file_name(subtitle) })
+        }))
+        .to_string()
+    }
+
+    /// For "Add Subtitles → To This File": the subtitle files of `source` that
+    /// match `media` by name, then any others already attached. JSON array of
+    /// `{ path, title, attached }`.
+    #[qslot]
+    fn subtitle_candidates(&mut self, media: String, source: String) -> String {
+        let available = subtitle_files(&source);
+        let attached = self.library().and_then(|lib| lib.subtitles(&media).ok()).unwrap_or_default();
+        let mut candidates: Vec<&str> = matching_subtitles(&media, &available);
+        candidates.extend(attached.iter().map(String::as_str).filter(|path| !available.iter().any(|a| a == path)));
+        serde_json::Value::from_iter(candidates.iter().map(
+            |path| json!({ "path": path, "title": file_name(path), "attached": attached.iter().any(|a| a == path) }),
+        ))
+        .to_string()
+    }
+
+    /// Attaches these subtitle files (a JSON array of paths) to `media`, replacing earlier ones.
+    #[qslot]
+    fn set_subtitles(&mut self, media: String, subtitles: String) {
+        let subtitles: Vec<String> = serde_json::from_str(&subtitles).unwrap_or_default();
+        self.change(|lib| lib.set_subtitles(&media, &subtitles));
+    }
+
+    /// The subtitle files attached to `media`.
+    #[qslot]
+    fn subtitles(&mut self, media: String) -> Vec<String> {
+        self.library().and_then(|lib| lib.subtitles(&media).ok()).unwrap_or_default()
+    }
+
     /// Length of `path` in seconds; 0 until it has been played once.
     #[qslot]
     fn duration(&mut self, path: String) -> f64 {
@@ -300,6 +346,19 @@ fn thumbnail_path(media: &Path) -> Option<PathBuf> {
     let key = fnv1a(format!("{}\0{}\0{modified}", media.display(), meta.len()).as_bytes());
     let dirs = directories::ProjectDirs::from("org", "vlc2", "vlc2")?;
     Some(dirs.cache_dir().join("thumbnails").join(format!("{key:016x}.jpg")))
+}
+
+/// The subtitle files directly in `folder`, by name.
+fn subtitle_files(folder: &str) -> Vec<String> {
+    let mut files: Vec<String> = std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.is_file() && is_subtitle(path))
+        .map(|path| path.display().to_string())
+        .collect();
+    files.sort_by_key(|path| path.to_lowercase());
+    files
 }
 
 /// 64-bit FNV-1a: a stable hash for cache file names (std's hasher may change between releases).

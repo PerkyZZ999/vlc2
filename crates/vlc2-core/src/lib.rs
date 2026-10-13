@@ -364,7 +364,10 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
             Command::SelectTrack(kind, id) => {
                 mpv.set_property(kind.selector(), id.map_or_else(|| "no".to_owned(), |id| id.to_string()))
             }
-            Command::AddSubtitle(path) => mpv.command("sub-add", &[&path, "select"]),
+            Command::AddSubtitle(path) => match loaded_subtitle(mpv, &path) {
+                Some(id) => mpv.set_property("sid", id),
+                None => mpv.command("sub-add", &[&path, "select"]),
+            },
             Command::SetAudioDevice(name) => mpv.set_property("audio-device", name),
             Command::Quit => mpv.command("quit", &[]),
         };
@@ -479,6 +482,16 @@ fn read_tracks(mpv: &Mpv) -> Vec<Track> {
             })
         })
         .collect()
+}
+
+/// Track id of the subtitle file `path` if it is loaded already (mpv finds
+/// files named like the video by itself); adding it again would list it twice.
+fn loaded_subtitle(mpv: &Mpv, path: &str) -> Option<i64> {
+    let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
+    (0..count).find_map(|i| {
+        let file = mpv.get_property::<String>(&format!("track-list/{i}/external-filename")).ok()?;
+        (file == path).then(|| mpv.get_property::<i64>(&format!("track-list/{i}/id")).ok()).flatten()
+    })
 }
 
 fn read_queue(mpv: &Mpv) -> Vec<QueueEntry> {
@@ -724,6 +737,17 @@ mod tests {
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks)
             == [Track { id: 1, kind: TrackKind::Subtitle, title: "Episode_EN.srt".into(), selected: true, external: true, image: false }])));
 
+        player.select_track(TrackKind::Subtitle, None);
+        assert!(wait_for(
+            &rx,
+            |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().all(|t| !t.selected))
+        ));
+        // Adding the same file again selects it instead of listing it twice.
+        player.add_subtitle(srt.to_str().unwrap());
+        assert!(wait_for(
+            &rx,
+            |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).len() == 1 && subtitles(tracks)[0].selected)
+        ));
         player.select_track(TrackKind::Subtitle, None);
         assert!(wait_for(
             &rx,

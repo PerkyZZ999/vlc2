@@ -41,3 +41,4 @@ EqualizerEditor 1.0 settings/EqualizerEditor.qml
 SettingsEffects 1.0 settings/SettingsEffects.qml
 Onboarding 1.0 onboarding/Onboarding.qml
 KeyboardShortcuts 1.0 dialogs/KeyboardShortcuts.qml
+AddSubtitles 1.0 dialogs/AddSubtitles.qml
