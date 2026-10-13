@@ -59,10 +59,7 @@ impl Library {
     }
 
     pub fn position(&self, path: &str) -> Result<Option<f64>> {
-        Ok(self
-            .db
-            .query_row("SELECT position FROM media WHERE path = ?1", [path], |r| r.get(0))
-            .optional()?)
+        Ok(self.db.query_row("SELECT position FROM media WHERE path = ?1", [path], |r| r.get(0)).optional()?)
     }
 }
 

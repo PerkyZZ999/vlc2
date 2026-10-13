@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic
 import Vlc2.Ui
 import Vlc2.Video
 import vlc2_app
@@ -12,17 +12,37 @@ ApplicationWindow {
 
     width: scene ? Math.max(1, sceneLoader.implicitWidth) : 1280
     height: scene ? Math.max(1, sceneLoader.implicitHeight) : 720
+    minimumWidth: scene ? 0 : 960
+    minimumHeight: scene ? 0 : 360
     visible: true
-    color: scene ? "transparent" : Theme.bgB2
+    flags: scene ? Qt.Window : Qt.Window | Qt.FramelessWindowHint
+    color: scene ? "transparent" : Theme.bgA3
     title: PlayerBridge.title ? PlayerBridge.title + " - VLC" : "VLC"
 
     Component.onCompleted: Theme.dark = !AppContext.lightTheme()
 
-    // Player shell placeholder; slice S1 replaces it with the Figma player screens.
     Loader {
         anchors.fill: parent
         active: !window.scene
-        sourceComponent: Item {
+        sourceComponent: PlayerScreen {
+            topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
+            topBar.fullscreen: window.visibility === Window.FullScreen
+            topBar.onMoveRequested: window.startSystemMove()
+            topBar.onMinimizeRequested: window.showMinimized()
+            topBar.onMaximizeRequested: window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
+            topBar.onFullscreenRequested: window.visibility === Window.FullScreen ? window.showNormal() : window.showFullScreen()
+            topBar.onCloseRequested: window.close()
+
+            controls.position: PlayerBridge.position
+            controls.duration: PlayerBridge.duration
+            controls.playing: !PlayerBridge.paused && !PlayerBridge.idle
+            controls.volume: PlayerBridge.volume
+            controls.muted: PlayerBridge.muted
+            controls.onPlayPauseRequested: PlayerBridge.togglePause()
+            controls.onSeekRequested: seconds => PlayerBridge.seek(seconds)
+            controls.onVolumeRequested: percent => PlayerBridge.setVolume(percent)
+            controls.onMuteRequested: PlayerBridge.setMuted(!PlayerBridge.muted)
+
             MpvVideoItem {
                 anchors.fill: parent
                 mpvHandle: PlayerBridge.handle()
@@ -31,15 +51,13 @@ ApplicationWindow {
                     if (media)
                         PlayerBridge.open(media)
                 }
-            }
-            TapHandler { onTapped: PlayerBridge.togglePause() }
-            Label {
-                anchors { left: parent.left; bottom: parent.bottom; margins: 12 }
-                color: PlayerBridge.error ? "#E05555" : Theme.accentMain
-                text: PlayerBridge.error || (PlayerBridge.position.toFixed(1) + " / " + PlayerBridge.duration.toFixed(1))
+
+                TapHandler { onTapped: PlayerBridge.togglePause() }
             }
         }
     }
+
+    ResizeBorder { enabled: !window.scene }
 
     // Single-component scenes for visual diffs (`vlc2 --scene X --screenshot out.png`).
     Rectangle {

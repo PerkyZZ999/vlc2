@@ -67,3 +67,16 @@
   - GUI tests now run in a private `kwin_wayland --virtual` session (`tools/headless.sh`); same results as on the desktop (toggles 0 px, vaapi).
 - **Waiver:** none
 - **Follow-up:** 4K60 start-up drops vs N-001 (W-010); re-run the Figma export after the rate limit lifts.
+
+### 2026-10-12 — Slice S1: player shell plays a file
+- **Phase:** 6 (slice S1)
+- **Result:** pass
+- **Evidence (observed on device, in private KWin sessions; nothing shown on the desktop):**
+  - Visual (R-001): scene `Player` vs Figma 247:445 at 1920x1080, whole frame, no masks (the Figma picture stands in for the video): 1237 of 2,073,600 px over ΔE00 2.3 (0.060 %, limit 0.5 %), max ΔE00 12.4. All remaining differences are on text (W-014). Toggles still 0 px.
+  - Icons: `tools/figma-icons.py` turns the 203 drawable variants of the Figma Icon set into outline data; strokes are merged and inside-strokes clipped with QPainterPath, then drawn at 4x and box-filtered.
+  - Text rules measured on this frame: line box = font height rounded; baseline snapped to a whole pixel; a box on a fractional position is drawn from the whole pixel above/left.
+  - Function (kwin-mcp session, `jellyfish_1080_h264.mp4`, state read back through mpv IPC): play button pauses (`pause=true`) and shows the play icon; volume wedge click sets `volume=41.4`; speaker button sets `mute=true`; fullscreen button fills the 1920x1080 screen and switches its icon; dragging the seek handle to 87 % lands at 9.38 s of 10.01 s and playback continues; `hwdec-current=vaapi`.
+  - Bug found and fixed: a seek from the UI thread froze playback (a synchronous mpv command waits for a frame that the blocked UI thread must schedule). mpv commands now run on their own thread in `vlc2-core`; new test `seek_moves_position`.
+  - `cargo test --workspace`: 15 pass; clippy clean.
+- **Waiver:** none
+- **Follow-up:** W-014 text weight; previous/next, menus and shortcuts are S2.

@@ -3,8 +3,13 @@
 //!
 //! No Qt here. The UI layer passes [`Player::raw_handle`] to the video item and
 //! receives events through the callback given to [`Player::new`].
+//!
+//! Commands never run on the caller's thread: with the render API a seek only
+//! completes once the UI's render thread has drawn a frame, so a synchronous
+//! mpv call from the UI thread would stall playback.
 
 use std::sync::Arc;
+use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread::JoinHandle;
 
 use libmpv2::events::{Event, PropertyData};
@@ -58,7 +63,9 @@ pub enum PlayerEvent {
     Idle(bool),
     FileLoaded,
     /// Playback stopped; `error` is set when the file could not be played.
-    EndFile { error: Option<String> },
+    EndFile {
+        error: Option<String>,
+    },
     Shutdown,
 }
 
@@ -73,14 +80,28 @@ const OBSERVED: &[(&str, Format, u64)] = &[
     ("idle-active", Format::Flag, 7),
 ];
 
+enum Command {
+    Open(String),
+    Stop,
+    SetPaused(bool),
+    TogglePause,
+    SeekTo(f64),
+    SeekBy(f64),
+    SetVolume(f64),
+    SetMuted(bool),
+    Quit,
+}
+
 pub struct Player {
     mpv: Arc<Mpv>,
-    events: Option<JoinHandle<()>>,
+    commands: Sender<Command>,
+    threads: Vec<JoinHandle<()>>,
 }
 
 impl Player {
-    /// Creates the mpv instance and starts the event thread. `on_event` runs on
-    /// that thread, so it must hand events over to the UI thread itself.
+    /// Creates the mpv instance and starts the event and command threads.
+    /// `on_event` runs on the event thread, so it must hand events over to the
+    /// UI thread itself.
     pub fn new(config: &PlayerConfig, on_event: impl Fn(PlayerEvent) + Send + 'static) -> Result<Self> {
         ensure_c_numeric_locale();
         let mpv = Mpv::with_initializer(|init| {
@@ -102,14 +123,21 @@ impl Player {
             mpv.observe_property(name, *format, *id)?;
         }
         let mpv = Arc::new(mpv);
-        let events = {
-            let mpv = Arc::clone(&mpv);
-            std::thread::Builder::new()
-                .name("mpv-events".into())
-                .spawn(move || event_loop(&mpv, &on_event))
-                .expect("spawn mpv event thread")
+        let (commands, queue) = mpsc::channel();
+        let spawn = |name: &str, run: Box<dyn FnOnce() + Send>| {
+            std::thread::Builder::new().name(name.into()).spawn(run).expect("spawn mpv thread")
         };
-        Ok(Self { mpv, events: Some(events) })
+        let threads = vec![
+            spawn("mpv-events", {
+                let mpv = Arc::clone(&mpv);
+                Box::new(move || event_loop(&mpv, &on_event))
+            }),
+            spawn("mpv-commands", {
+                let mpv = Arc::clone(&mpv);
+                Box::new(move || command_loop(&mpv, &queue))
+            }),
+        ];
+        Ok(Self { mpv, commands, threads })
     }
 
     /// Raw `mpv_handle*` for the render API (vlc2-video). Valid while `self` lives.
@@ -117,55 +145,85 @@ impl Player {
         self.mpv.ctx.as_ptr().cast()
     }
 
-    pub fn open(&self, url: &str) -> Result<()> {
-        Ok(self.mpv.command("loadfile", &[url, "replace"])?)
+    pub fn open(&self, url: &str) {
+        self.send(Command::Open(url.to_owned()));
     }
 
-    pub fn stop(&self) -> Result<()> {
-        Ok(self.mpv.command("stop", &[])?)
+    pub fn stop(&self) {
+        self.send(Command::Stop);
     }
 
-    pub fn set_paused(&self, paused: bool) -> Result<()> {
-        Ok(self.mpv.set_property("pause", paused)?)
+    pub fn set_paused(&self, paused: bool) {
+        self.send(Command::SetPaused(paused));
     }
 
-    pub fn toggle_pause(&self) -> Result<()> {
-        Ok(self.mpv.command("cycle", &["pause"])?)
+    pub fn toggle_pause(&self) {
+        self.send(Command::TogglePause);
     }
 
     /// Seeks to an absolute position in seconds.
-    pub fn seek_to(&self, seconds: f64) -> Result<()> {
-        Ok(self.mpv.command("seek", &[&seconds.to_string(), "absolute+exact"])?)
+    pub fn seek_to(&self, seconds: f64) {
+        self.send(Command::SeekTo(seconds));
     }
 
     /// Seeks relative to the current position, in seconds.
-    pub fn seek_by(&self, seconds: f64) -> Result<()> {
-        Ok(self.mpv.command("seek", &[&seconds.to_string(), "relative+exact"])?)
+    pub fn seek_by(&self, seconds: f64) {
+        self.send(Command::SeekBy(seconds));
     }
 
     /// Volume in percent (100 = unity gain).
-    pub fn set_volume(&self, percent: f64) -> Result<()> {
-        Ok(self.mpv.set_property("volume", percent)?)
+    pub fn set_volume(&self, percent: f64) {
+        self.send(Command::SetVolume(percent));
     }
 
-    pub fn set_muted(&self, muted: bool) -> Result<()> {
-        Ok(self.mpv.set_property("mute", muted)?)
+    pub fn set_muted(&self, muted: bool) {
+        self.send(Command::SetMuted(muted));
+    }
+
+    fn send(&self, command: Command) {
+        // The receiver lives until `drop` joins the command thread.
+        let _ = self.commands.send(command);
     }
 }
 
 impl Drop for Player {
     fn drop(&mut self) {
         // `quit` makes mpv emit Shutdown, which ends the event thread.
-        let _ = self.mpv.command("quit", &[]);
-        if let Some(handle) = self.events.take() {
-            let _ = handle.join();
+        self.send(Command::Quit);
+        for thread in self.threads.drain(..) {
+            let _ = thread.join();
+        }
+    }
+}
+
+fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
+    for command in queue {
+        let quit = matches!(command, Command::Quit);
+        let result = match command {
+            Command::Open(url) => mpv.command("loadfile", &[&url, "replace"]),
+            Command::Stop => mpv.command("stop", &[]),
+            Command::SetPaused(paused) => mpv.set_property("pause", paused),
+            Command::TogglePause => mpv.command("cycle", &["pause"]),
+            Command::SeekTo(seconds) => mpv.command("seek", &[&seconds.to_string(), "absolute+exact"]),
+            Command::SeekBy(seconds) => mpv.command("seek", &[&seconds.to_string(), "relative+exact"]),
+            Command::SetVolume(percent) => mpv.set_property("volume", percent),
+            Command::SetMuted(muted) => mpv.set_property("mute", muted),
+            Command::Quit => mpv.command("quit", &[]),
+        };
+        if let Err(err) = result {
+            tracing::warn!("mpv command failed: {err}");
+        }
+        if quit {
+            return;
         }
     }
 }
 
 fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
     loop {
-        let Some(event) = mpv.wait_event(-1.0) else { continue };
+        let Some(event) = mpv.wait_event(-1.0) else {
+            continue;
+        };
         let event = match event {
             Ok(Event::Shutdown) => {
                 on_event(PlayerEvent::Shutdown);
@@ -174,9 +232,9 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
             Ok(Event::FileLoaded) => Some(PlayerEvent::FileLoaded),
             Ok(Event::EndFile(_)) => Some(PlayerEvent::EndFile { error: None }),
             // libmpv2 reports an end-file with an error code as `Err(Raw(code))`.
-            Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => Some(PlayerEvent::EndFile {
-                error: Some(playback_error_message(code).to_owned()),
-            }),
+            Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => {
+                Some(PlayerEvent::EndFile { error: Some(playback_error_message(code).to_owned()) })
+            }
             Ok(Event::PropertyChange { name, change, .. }) => property_event(name, change),
             Ok(_) => None,
             Err(err) => {
@@ -266,7 +324,7 @@ mod tests {
             let _ = tx.send(ev);
         })
         .unwrap();
-        player.open("av://lavfi:sine=frequency=440:duration=3").unwrap();
+        player.open("av://lavfi:sine=frequency=440:duration=3");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Duration(d) if (*d - 3.0).abs() < 0.1)));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)));
@@ -279,12 +337,28 @@ mod tests {
             let _ = tx.send(ev);
         })
         .unwrap();
-        player.open("av://lavfi:sine=duration=5").unwrap();
+        player.open("av://lavfi:sine=duration=5");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
-        player.set_paused(true).unwrap();
+        player.set_paused(true);
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Paused(true)));
-        player.set_volume(42.0).unwrap();
+        player.set_volume(42.0);
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Volume(42.0)));
+    }
+
+    #[test]
+    fn seek_moves_position() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=duration=30");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        player.set_paused(true);
+        player.seek_to(20.0);
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if (*t - 20.0).abs() < 0.5)));
+        player.seek_by(-5.0);
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if (*t - 15.0).abs() < 0.5)));
     }
 
     #[test]
@@ -294,7 +368,7 @@ mod tests {
             let _ = tx.send(ev);
         })
         .unwrap();
-        player.open("/nonexistent/file.mkv").unwrap();
+        player.open("/nonexistent/file.mkv");
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::EndFile { error: Some(_) })));
     }
 }

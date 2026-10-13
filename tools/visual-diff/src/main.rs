@@ -57,7 +57,8 @@ impl Rect {
 }
 
 fn parse_rect(s: &str) -> Result<Rect, String> {
-    let v: Vec<u32> = s.split(',').map(|n| n.trim().parse().map_err(|_| format!("bad number in {s}"))).collect::<Result<_, _>>()?;
+    let v: Vec<u32> =
+        s.split(',').map(|n| n.trim().parse().map_err(|_| format!("bad number in {s}"))).collect::<Result<_, _>>()?;
     match v[..] {
         [x, y, w, h] => Ok(Rect { x, y, w, h }),
         _ => Err("expected x,y,w,h".into()),
@@ -100,7 +101,13 @@ fn lab(p: &Rgb<u8>) -> Lab {
     Srgb::new(p[0], p[1], p[2]).into_format::<f32>().into_linear().into_color()
 }
 
-fn compare(expected: &RgbImage, actual: &RgbImage, masks: &[Rect], limit: f32, mut heat: Option<&mut RgbImage>) -> Report {
+fn compare(
+    expected: &RgbImage,
+    actual: &RgbImage,
+    masks: &[Rect],
+    limit: f32,
+    mut heat: Option<&mut RgbImage>,
+) -> Report {
     let mut report = Report::default();
     let mut sum = 0.0f64;
     for (x, y, e) in expected.enumerate_pixels() {
@@ -134,7 +141,10 @@ fn compare(expected: &RgbImage, actual: &RgbImage, masks: &[Rect], limit: f32, m
 
 fn run(args: &Args) -> Result<bool> {
     let load = |p: &PathBuf| -> Result<RgbImage> {
-        Ok(flatten(&image::open(p).with_context(|| format!("cannot read {}", p.display()))?.to_rgba8(), args.background))
+        Ok(flatten(
+            &image::open(p).with_context(|| format!("cannot read {}", p.display()))?.to_rgba8(),
+            args.background,
+        ))
     };
     let mut expected = load(&args.expected)?;
     let mut actual = load(&args.actual)?;

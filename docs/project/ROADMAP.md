@@ -6,12 +6,12 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 - **Acceptance:** the spike plays a real file on the maintainer's GPU with correct colours and hwdec under Wayland; the workspace skeleton builds; the visual-diff tool compares one Figma component with its QML rendering.
 - **Requirements:** enables all; R-001 (harness)
 - **Validation:** device run log + screenshot; diff report
-- **Status:** doing
+- **Status:** done (2026-10-12)
 
 ## Slice S1 — Player shell plays a file
 - **Acceptance:** `vlc2 file.mkv` opens the frameless player (title bar + control bar) matching `Player` 247:445; play/pause, seek, time and duration, volume and mute work.
 - **Requirements:** R-010 (file/CLI), R-011, R-012 (part), R-001
-- **Status:** todo
+- **Status:** done (2026-10-12); demo to the maintainer pending
 
 ## Slice S2 — Full player controls
 - **Acceptance:** fullscreen, keyboard shortcuts (`Keyboard Shortcuts` screen), hide-UI + auto-hide, audio and subtitle track menus, external subtitles, Current Time/Duration popovers, drag-and-drop, Open network stream dialog.

@@ -3,7 +3,7 @@
 - **Name:** VLC v2 (working name, see D-011)
 - **Artifact root:** docs/project/
 - **Workflow profile:** product. Rationale: a long-lived app with a public release planned; no regulated data.
-- **Current phase:** 6 Implement, slice S0
+- **Current phase:** 6 Implement, slice S2
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
 - **Last updated:** 2026-10-12
@@ -14,18 +14,20 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: S0 on device (W-008, W-011, W-012, W-013), 2026-10-12
+- Latest validation entry: slice S1 (player shell plays a file), 2026-10-12
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
 - 4K60 start-up frame drops (4 in the first ~1.6 s) vs N-001: measure in W-010.
-- Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then.
+- Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
+- Text is ~10 % heavier than Figma's (W-014).
+- S1 demo to the maintainer pending.
 
 ## Blockers
 - None
 
 ## Next action
-- S0: W-006 accents/typography from the export and W-007 STATES.md, then slice S1 (player shell, `Player` 247:445).
+- Slice S2 (WORK_ITEMS W-020…W-026), starting with keyboard shortcuts and hide-UI/auto-hide.
 
 ## Slices
 See ROADMAP.md (S0–S9).

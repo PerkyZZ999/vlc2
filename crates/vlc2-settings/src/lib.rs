@@ -133,7 +133,9 @@ impl Settings {
         let text = match fs::read_to_string(path) {
             Ok(text) => text,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::default()),
-            Err(source) => return Err(Error::Io { path: path.into(), source }),
+            Err(source) => {
+                return Err(Error::Io { path: path.into(), source });
+            }
         };
         match toml::from_str::<Settings>(&text) {
             Ok(mut settings) => {

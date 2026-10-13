@@ -1,0 +1,20 @@
+# Derived states and motion (D-012)
+
+Figma defines the rest state of each component. Everything below is derived, uses only Theme tokens, and yields to Figma if state frames are added.
+
+## Rules
+- **Hover:** background one BG step lighter than rest (transparent → `bgA4`; `bgB2` → `bgB1Transparent`).
+- **Pressed:** one further step (`bgA1`), or `accentDim` on accent surfaces; knobs darken by 20 %.
+- **Keyboard focus:** 1 px `accentMain` ring, shown only for keyboard focus (`visualFocus`), drawn 2 px outside filled controls and on the edge of transparent ones.
+- **Disabled:** not designed yet.
+- **Motion:** `motionFast` 120 ms for colour, `motionNormal` 200 ms with ease-out cubic for position.
+
+## Components
+| Component | Figma | Derived states |
+|---|---|---|
+| Toggle | 536:1014 | hover (`bgB1Transparent` track), pressed (knob 20 % darker), focus ring, knob/label slide 200 ms |
+| IconButton (Icon Wrapper) | 177:98 | hover `bgA4`, pressed `bgA1`, focus ring |
+| PlayButton (play) | 848:1712 | pressed `accentDim`, focus ring; shows `pause` while playing |
+| SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
+| VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |
+| Volume icon | 42:356 | muted or 0 % → `close-none`, < 25 % → `close-low`, < 50 % → `close-medium`, else `volume-high` (Figma shows `volume-high` at 50 %) |

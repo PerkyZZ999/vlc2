@@ -6,6 +6,7 @@ UiText 1.0 primitives/UiText.qml
 Icon 1.0 primitives/Icon.qml
 Toggle 1.0 controls/Toggle.qml
 IconButton 1.0 controls/IconButton.qml
+ResizeBorder 1.0 controls/ResizeBorder.qml
 PlayButton 1.0 player/PlayButton.qml
 TimeLabel 1.0 player/TimeLabel.qml
 SeekBar 1.0 player/SeekBar.qml

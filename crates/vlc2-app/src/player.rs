@@ -55,48 +55,66 @@ impl PlayerBridge {
     fn open(&mut self, url: String) {
         self.error.clear();
         self.media_changed();
-        self.run(|p| p.open(&url));
+        if let Some(p) = &self.player {
+            p.open(&url);
+        }
     }
 
     #[qslot]
     fn stop(&mut self) {
-        self.run(|p| p.stop());
+        if let Some(p) = &self.player {
+            p.stop();
+        }
     }
 
     #[qslot]
     fn toggle_pause(&mut self) {
-        self.run(|p| p.toggle_pause());
+        if let Some(p) = &self.player {
+            p.toggle_pause();
+        }
     }
 
     #[qslot]
     fn set_paused(&mut self, paused: bool) {
-        self.run(|p| p.set_paused(paused));
+        if let Some(p) = &self.player {
+            p.set_paused(paused);
+        }
     }
 
     #[qslot]
     fn seek(&mut self, seconds: f64) {
-        self.run(|p| p.seek_to(seconds));
+        if let Some(p) = &self.player {
+            p.seek_to(seconds);
+        }
     }
 
     #[qslot]
     fn seek_by(&mut self, seconds: f64) {
-        self.run(|p| p.seek_by(seconds));
+        if let Some(p) = &self.player {
+            p.seek_by(seconds);
+        }
     }
 
     #[qslot]
     fn set_volume(&mut self, percent: f64) {
-        self.run(|p| p.set_volume(percent));
+        if let Some(p) = &self.player {
+            p.set_volume(percent);
+        }
     }
 
     #[qslot]
     fn set_muted(&mut self, muted: bool) {
-        self.run(|p| p.set_muted(muted));
+        if let Some(p) = &self.player {
+            p.set_muted(muted);
+        }
     }
 
     /// Applies queued mpv events. Scheduled by the event thread.
     #[qslot]
     fn pump_events(&mut self) {
-        let Some(rx) = self.events.clone() else { return };
+        let Some(rx) = self.events.clone() else {
+            return;
+        };
         for event in rx.try_iter() {
             self.apply(event);
         }
@@ -120,8 +138,8 @@ impl PlayerBridge {
         };
         match Player::new(&config, on_event) {
             Ok(player) => {
-                let _ = player.set_volume(settings.audio.volume);
-                let _ = player.set_muted(settings.audio.muted);
+                player.set_volume(settings.audio.volume);
+                player.set_muted(settings.audio.muted);
                 self.player = Some(player);
                 self.events = Some(rx);
             }
@@ -130,14 +148,6 @@ impl PlayerBridge {
                 self.error = err.to_string();
                 self.media_changed();
             }
-        }
-    }
-
-    fn run(&self, command: impl FnOnce(&Player) -> vlc2_core::Result<()>) {
-        if let Some(player) = &self.player
-            && let Err(err) = command(player)
-        {
-            tracing::warn!("mpv command failed: {err}");
         }
     }
 
