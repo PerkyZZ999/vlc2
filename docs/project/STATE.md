@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: slice S3 (music mode), 2026-10-12
+- Latest validation entry: slice S4 part 1 (library index), 2026-10-12
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -26,7 +26,7 @@
 - None
 
 ## Next action
-- Slice S4 (library: scanner in `vlc2-library`, sidebar 848:1996, Home, folder browser; W-040…W-043). Leftovers of S2/S3 are W-027 and W-030.
+- Slice S4: the index (W-040) is done in `vlc2-library`; next is W-041, the sidebar (848:1996) and library shell around the player, with a `LibraryBridge` that scans on a worker thread and records plays/resume positions. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

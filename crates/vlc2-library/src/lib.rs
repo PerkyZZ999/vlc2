@@ -1,9 +1,11 @@
-//! Media library store (SQLite). Slice S0 provides the schema and resume
-//! positions; scanning, thumbnails and playlists arrive in S4/S5.
+//! Media library store (SQLite): the indexed folders, what was played and
+//! where playback stopped. Thumbnails and playlists arrive in S4/S5.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Row, params};
+use walkdir::WalkDir;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -23,7 +25,91 @@ const MIGRATIONS: &[&str] = &[
         position REAL NOT NULL DEFAULT 0,
         last_played INTEGER
     );",
+    // v2: folder index. `indexed` is 1 for files found by a scan; rows with 0
+    // are history of files outside the library folders.
+    "ALTER TABLE media ADD COLUMN kind TEXT NOT NULL DEFAULT 'video';
+     ALTER TABLE media ADD COLUMN folder TEXT NOT NULL DEFAULT '';
+     ALTER TABLE media ADD COLUMN play_count INTEGER NOT NULL DEFAULT 0;
+     ALTER TABLE media ADD COLUMN indexed INTEGER NOT NULL DEFAULT 0;
+     CREATE INDEX media_folder ON media (folder);
+     CREATE TABLE roots (path TEXT PRIMARY KEY);",
 ];
+
+const VIDEO_EXTENSIONS: &[&str] = &[
+    "3gp", "asf", "avi", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "ogv", "ts", "vob", "webm",
+    "wmv",
+];
+const AUDIO_EXTENSIONS: &[&str] =
+    &["aac", "aiff", "alac", "ape", "flac", "m4a", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma", "wv"];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MediaKind {
+    Video,
+    Audio,
+}
+
+impl MediaKind {
+    /// Kind of a media file by its extension; `None` for anything else.
+    pub fn of(path: &Path) -> Option<Self> {
+        let extension = path.extension()?.to_str()?.to_ascii_lowercase();
+        if VIDEO_EXTENSIONS.contains(&extension.as_str()) {
+            Some(Self::Video)
+        } else if AUDIO_EXTENSIONS.contains(&extension.as_str()) {
+            Some(Self::Audio)
+        } else {
+            None
+        }
+    }
+
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Video => "video",
+            Self::Audio => "audio",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct MediaItem {
+    pub path: String,
+    pub kind: MediaKind,
+    /// Where playback stopped, in seconds; 0 if never played.
+    pub position: f64,
+    pub duration: Option<f64>,
+    /// Unix time of the last playback.
+    pub last_played: Option<i64>,
+}
+
+impl MediaItem {
+    const COLUMNS: &str = "path, kind, position, duration, last_played";
+
+    fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
+        let kind: String = row.get(1)?;
+        Ok(Self {
+            path: row.get(0)?,
+            kind: if kind == "audio" { MediaKind::Audio } else { MediaKind::Video },
+            position: row.get(2)?,
+            duration: row.get(3)?,
+            last_played: row.get(4)?,
+        })
+    }
+}
+
+/// One row of a folder listing.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Entry {
+    /// A sub-folder that contains media somewhere below it.
+    Folder(String),
+    Media(MediaItem),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ScanReport {
+    /// Files indexed for the first time.
+    pub added: usize,
+    /// Indexed files that are gone from disk.
+    pub removed: usize,
+}
 
 pub struct Library {
     db: Connection,
@@ -48,6 +134,107 @@ impl Library {
         Ok(Self { db })
     }
 
+    /// Indexes every media file below `root` and forgets indexed files that are
+    /// gone. `root` becomes a library folder.
+    pub fn scan(&mut self, root: &Path) -> Result<ScanReport> {
+        let root_text = root.to_string_lossy().trim_end_matches('/').to_owned();
+        let tx = self.db.transaction()?;
+        tx.execute("INSERT OR IGNORE INTO roots (path) VALUES (?1)", [&root_text])?;
+        tx.execute(
+            "UPDATE media SET indexed = 2 WHERE indexed = 1 AND substr(path, 1, length(?1) + 1) = ?1 || '/'",
+            [&root_text],
+        )?;
+        let mut added = 0;
+        for file in WalkDir::new(root).follow_links(true).into_iter().filter_map(|entry| entry.ok()) {
+            let Some(kind) = MediaKind::of(file.path()).filter(|_| file.file_type().is_file()) else {
+                continue;
+            };
+            let folder = file.path().parent().unwrap_or(root).to_string_lossy();
+            let known: Option<i64> = tx
+                .query_row("SELECT indexed FROM media WHERE path = ?1", [file.path().to_string_lossy()], |r| r.get(0))
+                .optional()?;
+            added += usize::from(!matches!(known, Some(1 | 2)));
+            tx.execute(
+                "INSERT INTO media (path, kind, folder, indexed) VALUES (?1, ?2, ?3, 1)
+                 ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1",
+                params![file.path().to_string_lossy(), kind.as_str(), folder],
+            )?;
+        }
+        let removed = tx.execute("DELETE FROM media WHERE indexed = 2", [])?;
+        tx.commit()?;
+        Ok(ScanReport { added, removed })
+    }
+
+    /// The library folders, in the order they sort.
+    pub fn roots(&self) -> Result<Vec<String>> {
+        self.strings("SELECT path FROM roots ORDER BY path", [])
+    }
+
+    /// Sub-folders with media below them, then the media directly in `folder`, each by name.
+    pub fn folder(&self, folder: &str) -> Result<Vec<Entry>> {
+        let folder = folder.trim_end_matches('/');
+        let prefix = format!("{folder}/");
+        let below = self.strings(
+            "SELECT DISTINCT folder FROM media WHERE indexed = 1 AND substr(folder, 1, length(?1)) = ?1",
+            [&prefix],
+        )?;
+        let children: BTreeSet<String> = below
+            .iter()
+            .filter_map(|path| path[prefix.len()..].split('/').next())
+            .map(|name| format!("{prefix}{name}"))
+            .collect();
+        let mut entries: Vec<Entry> = children.into_iter().map(Entry::Folder).collect();
+        entries.extend(
+            self.media("WHERE indexed = 1 AND folder = ?1 ORDER BY lower(path)", [folder])?
+                .into_iter()
+                .map(Entry::Media),
+        );
+        Ok(entries)
+    }
+
+    /// Indexed media whose file name contains `text`, ignoring case.
+    pub fn search(&self, text: &str) -> Result<Vec<MediaItem>> {
+        self.media(
+            "WHERE indexed = 1 AND instr(lower(substr(path, length(folder) + 2)), lower(?1)) > 0 ORDER BY lower(path)",
+            [text],
+        )
+    }
+
+    /// Videos stopped part-way, most recent first.
+    pub fn continue_watching(&self, limit: usize) -> Result<Vec<MediaItem>> {
+        self.media("WHERE kind = 'video' AND position > 0 ORDER BY last_played DESC LIMIT ?1", [limit as i64])
+    }
+
+    /// Music played before, most recent first.
+    pub fn listen_again(&self, limit: usize) -> Result<Vec<MediaItem>> {
+        self.media(
+            "WHERE kind = 'audio' AND last_played IS NOT NULL ORDER BY last_played DESC LIMIT ?1",
+            [limit as i64],
+        )
+    }
+
+    /// Folders whose media was played most often.
+    pub fn frequent_folders(&self, limit: usize) -> Result<Vec<String>> {
+        self.strings(
+            "SELECT folder FROM media WHERE play_count > 0 AND folder != ''
+             GROUP BY folder ORDER BY sum(play_count) DESC, folder LIMIT ?1",
+            [limit as i64],
+        )
+    }
+
+    /// Counts a playback of `path` that started at `unix_time`.
+    pub fn record_play(&self, path: &str, unix_time: i64) -> Result<()> {
+        let file = Path::new(path);
+        let kind = MediaKind::of(file).unwrap_or(MediaKind::Video).as_str();
+        let folder = file.parent().map(|dir| dir.to_string_lossy().into_owned()).unwrap_or_default();
+        self.db.execute(
+            "INSERT INTO media (path, kind, folder, play_count, last_played) VALUES (?1, ?2, ?3, 1, ?4)
+             ON CONFLICT(path) DO UPDATE SET play_count = play_count + 1, last_played = ?4",
+            params![path, kind, folder, unix_time],
+        )?;
+        Ok(())
+    }
+
     /// Stores the playback position (seconds) for resume.
     pub fn save_position(&self, path: &str, position: f64, unix_time: i64) -> Result<()> {
         self.db.execute(
@@ -60,6 +247,16 @@ impl Library {
 
     pub fn position(&self, path: &str) -> Result<Option<f64>> {
         Ok(self.db.query_row("SELECT position FROM media WHERE path = ?1", [path], |r| r.get(0)).optional()?)
+    }
+
+    fn media(&self, clause: &str, params: impl rusqlite::Params) -> Result<Vec<MediaItem>> {
+        let mut query = self.db.prepare(&format!("SELECT {} FROM media {clause}", MediaItem::COLUMNS))?;
+        Ok(query.query_map(params, MediaItem::from_row)?.collect::<rusqlite::Result<_>>()?)
+    }
+
+    fn strings(&self, sql: &str, params: impl rusqlite::Params) -> Result<Vec<String>> {
+        let mut query = self.db.prepare(sql)?;
+        Ok(query.query_map(params, |row| row.get(0))?.collect::<rusqlite::Result<_>>()?)
     }
 }
 
@@ -85,5 +282,100 @@ mod tests {
         let lib = Library::open(&path).unwrap();
         assert_eq!(lib.position("x").unwrap(), Some(1.0));
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    /// `root/` with Shows/S01/{e1.mkv,e2.MP4}, Shows/notes.txt, Music/a.flac, top.webm.
+    fn sample_tree() -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        for file in ["Shows/S01/e1.mkv", "Shows/S01/e2.MP4", "Shows/notes.txt", "Music/a.flac", "top.webm"] {
+            let path = dir.path().join(file);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, b"").unwrap();
+        }
+        dir
+    }
+
+    fn names(entries: &[Entry], root: &str) -> Vec<String> {
+        entries
+            .iter()
+            .map(|entry| match entry {
+                Entry::Folder(path) => format!("{}/", &path[root.len() + 1..]),
+                Entry::Media(item) => item.path[root.len() + 1..].to_owned(),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn scan_indexes_media_and_lists_folders() {
+        let dir = sample_tree();
+        let root = dir.path().to_str().unwrap();
+        let mut lib = Library::open_in_memory().unwrap();
+        assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 4, removed: 0 });
+        assert_eq!(lib.roots().unwrap(), [root]);
+
+        assert_eq!(names(&lib.folder(root).unwrap(), root), ["Music/", "Shows/", "top.webm"]);
+        assert_eq!(names(&lib.folder(&format!("{root}/Shows")).unwrap(), root), ["Shows/S01/"]);
+        let season = lib.folder(&format!("{root}/Shows/S01/")).unwrap();
+        assert_eq!(names(&season, root), ["Shows/S01/e1.mkv", "Shows/S01/e2.MP4"]);
+        assert!(matches!(&season[0], Entry::Media(item) if item.kind == MediaKind::Video && item.position == 0.0));
+        let music = lib.folder(&format!("{root}/Music")).unwrap();
+        assert!(matches!(&music[0], Entry::Media(item) if item.kind == MediaKind::Audio));
+    }
+
+    #[test]
+    fn rescan_adds_new_files_and_drops_deleted_ones() {
+        let dir = sample_tree();
+        let root = dir.path().to_str().unwrap();
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.scan(dir.path()).unwrap();
+        lib.save_position(&format!("{root}/top.webm"), 42.0, 7).unwrap();
+
+        std::fs::remove_file(dir.path().join("Shows/S01/e1.mkv")).unwrap();
+        std::fs::write(dir.path().join("Music/b.mp3"), b"").unwrap();
+        assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 1, removed: 1 });
+        assert_eq!(names(&lib.folder(&format!("{root}/Shows/S01")).unwrap(), root), ["Shows/S01/e2.MP4"]);
+        assert_eq!(names(&lib.folder(&format!("{root}/Music")).unwrap(), root), ["Music/a.flac", "Music/b.mp3"]);
+        // A rescan keeps what is known about the files that are still there.
+        assert_eq!(lib.position(&format!("{root}/top.webm")).unwrap(), Some(42.0));
+        assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 0, removed: 0 });
+    }
+
+    #[test]
+    fn search_matches_file_names_only() {
+        let dir = sample_tree();
+        let root = dir.path().to_str().unwrap();
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.scan(dir.path()).unwrap();
+        let found = |text: &str| {
+            lib.search(text).unwrap().into_iter().map(|m| m.path[root.len() + 1..].to_owned()).collect::<Vec<_>>()
+        };
+        assert_eq!(found("E2"), ["Shows/S01/e2.MP4"]);
+        assert_eq!(found("shows"), Vec::<String>::new());
+        assert_eq!(found("."), ["Music/a.flac", "Shows/S01/e1.mkv", "Shows/S01/e2.MP4", "top.webm"]);
+    }
+
+    #[test]
+    fn home_rows_follow_playback_history() {
+        let lib = Library::open_in_memory().unwrap();
+        for (path, time) in [("/v/a.mkv", 10), ("/v/b.mkv", 20), ("/m/x.flac", 30), ("/m/y.mp3", 40), ("/m/x.flac", 50)]
+        {
+            lib.record_play(path, time).unwrap();
+        }
+        lib.save_position("/v/a.mkv", 300.0, 60).unwrap();
+        lib.save_position("/v/b.mkv", 0.0, 70).unwrap();
+
+        let paths = |items: Vec<MediaItem>| items.into_iter().map(|m| m.path).collect::<Vec<_>>();
+        assert_eq!(paths(lib.continue_watching(10).unwrap()), ["/v/a.mkv"]);
+        assert_eq!(paths(lib.listen_again(10).unwrap()), ["/m/x.flac", "/m/y.mp3"]);
+        assert_eq!(paths(lib.listen_again(1).unwrap()), ["/m/x.flac"]);
+        assert_eq!(lib.frequent_folders(10).unwrap(), ["/m", "/v"]);
+    }
+
+    #[test]
+    fn media_kind_comes_from_the_extension() {
+        assert_eq!(MediaKind::of(Path::new("/a/Film.MKV")), Some(MediaKind::Video));
+        assert_eq!(MediaKind::of(Path::new("song.opus")), Some(MediaKind::Audio));
+        assert_eq!(MediaKind::of(Path::new("cover.jpg")), None);
+        assert_eq!(MediaKind::of(Path::new("README")), None);
     }
 }

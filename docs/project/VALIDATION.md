@@ -132,3 +132,10 @@
   - Icon text: the "15" in the skip icons is not in the Figma vector export, so `tools/figma-icons.py` sets it from the bundled font.
 - **Waiver:** the second music frame (4778:25123) is not compared.
 - **Follow-up:** W-030; then S4.
+
+### 2026-10-12 — Slice S4, part 1: library index (W-040)
+- **Phase:** 6 (slice S4)
+- **Result:** pass (backend only; no UI yet)
+- **Evidence:** `vlc2-library` tests on temporary folder trees: `scan_indexes_media_and_lists_folders`, `rescan_adds_new_files_and_drops_deleted_ones`, `search_matches_file_names_only`, `home_rows_follow_playback_history`, `media_kind_comes_from_the_extension`. Seeded bugs (deleted files not dropped; wrong order of frequent folders) each fail a test. `cargo test --workspace`: 28 pass; clippy clean.
+- **Waiver:** not wired into the app; schema v1 → v2 migration is exercised only through `reopening_keeps_schema_version`.
+- **Follow-up:** W-041…W-043.

@@ -4,7 +4,7 @@
 S4 — Library: sidebar, Home, folder browser (next). S2 and S3 are complete except the leftovers under "Carried over".
 
 ## Queue
-- [ ] W-040 — `vlc2-library`: folder scanner (walkdir + notify), media table with kind/duration/title, queries for Home rows and folders
+- [x] W-040 — `vlc2-library`: folder scanner (walkdir), schema v2, folder listing, search, Home queries, play counting. Still to do here: wire it to the app (scan on a worker thread, record plays and resume positions), durations/titles, live watching with `notify`, thumbnails
 - [ ] W-041 — Sidebar (`sidebar` 848:1996) and the library shell around the player (Player frames 970:2703 … 6261:15078)
 - [ ] W-042 — Home: Continue Watching, Listen Again, Frequently Visited Folders
 - [ ] W-043 — Folder browser: breadcrumb, grid/list, sort and view options, search, thumbnails, context menus
