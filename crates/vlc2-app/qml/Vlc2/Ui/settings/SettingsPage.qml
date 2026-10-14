@@ -19,6 +19,8 @@ Flickable {
     // A control of `row` was set to `value` by the user.
     signal changed(var row, var value)
     signal equalizerToggled()
+    // The button of `row` was pressed.
+    signal pressed(var row)
 
     contentHeight: shown.reduce((bottom, item) => Math.max(bottom, item.y + item.h), 0) + 100
     clip: true
@@ -136,6 +138,7 @@ Flickable {
                     row: slot.modelData
                     value: root.valueOf(slot.modelData)
                     onChanged: value => root.changed(slot.modelData, value)
+                    onPressed: root.pressed(slot.modelData)
                 }
             }
         }

@@ -3,6 +3,7 @@ import Vlc2.Ui
 import vlc2_app
 import "Equalizer.js" as Equalizer
 import "SettingsData.js" as SettingsData
+import "SettingsRows.js" as SettingsRows
 
 // Figma "Settings - …" frames (e.g. 999:5047): a search box and the page
 // title over a sidebar of categories and the page of the chosen one.
@@ -25,6 +26,7 @@ Item {
 
     signal closeRequested()
     signal moveRequested()
+    signal shortcutsRequested()
 
     function fullest(label) {
         const ids = Object.keys(SettingsData.frames).filter(id => SettingsData.frames[id].category === label)
@@ -58,6 +60,17 @@ Item {
         }
         return items
     }
+
+    // What the buttons of the pages do, by row key.
+    readonly property var actions: ({
+        "video/picture/reset-picture": () => ["hue", "brightness", "contrast", "saturation", "gamma"].map(name => "video/picture/" + name)
+            .forEach(key => SettingsBridge.setValue(key, JSON.stringify(SettingsRows.row(key).control.value))),
+        "privacy/history/clear-history-now": () => LibraryBridge.clearHistory(),
+        "general/diagnostics/open-configurations-folder": () => Qt.openUrlExternally(SettingsBridge.configFolder()),
+        "general/diagnostics/reset-all-settings": () => SettingsBridge.resetValues(),
+        "controls/keyboard-shortcuts/reset-all-shortcuts": () => SettingsBridge.resetShortcuts(),
+        "controls/keyboard-shortcuts/defaults": () => root.shortcutsRequested(),
+    })
 
     function equalizerLabels() {
         const editor = Object.values(SettingsData.frames).map(frame => frame.items.find(item => item.type === "equalizer" && item.open)).find(item => item)
@@ -227,6 +240,11 @@ Item {
             return stored === "" ? undefined : JSON.parse(stored)
         }
         onEqualizerToggled: root.equalizerOpen = !root.equalizerOpen
+        onPressed: row => {
+            const action = root.actions[row.key]
+            if (root.live && action)
+                action()
+        }
         onChanged: (row, value) => {
             if (!root.live)
                 return

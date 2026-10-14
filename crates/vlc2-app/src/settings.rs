@@ -36,9 +36,7 @@ impl SettingsBridge {
     #[qslot]
     fn set_shortcut(&mut self, action: String, keys: String) {
         if self.settings().shortcuts.set(&action, &keys) {
-            self.save();
-            self.revision += 1;
-            self.changed();
+            self.notify();
         }
     }
 
@@ -55,6 +53,27 @@ impl SettingsBridge {
     fn pictures_folder(&self) -> String {
         directories::UserDirs::new()
             .map(|dirs| dirs.picture_dir().unwrap_or(dirs.home_dir()).display().to_string())
+            .unwrap_or_default()
+    }
+
+    /// Drops every stored row value: the settings pages show their defaults again.
+    #[qslot]
+    fn reset_values(&mut self) {
+        self.settings().values.clear();
+        self.notify();
+    }
+
+    #[qslot]
+    fn reset_shortcuts(&mut self) {
+        self.settings().shortcuts = Default::default();
+        self.notify();
+    }
+
+    /// The folder of the settings file, as a `file://` URL.
+    #[qslot]
+    fn config_folder(&self) -> String {
+        Settings::default_path()
+            .and_then(|path| path.parent().map(|folder| format!("file://{}", folder.display())))
             .unwrap_or_default()
     }
 
@@ -85,6 +104,10 @@ impl SettingsBridge {
             }
         };
         self.settings().values.insert(key, value);
+        self.notify();
+    }
+
+    fn notify(&mut self) {
         self.save();
         self.revision += 1;
         self.changed();

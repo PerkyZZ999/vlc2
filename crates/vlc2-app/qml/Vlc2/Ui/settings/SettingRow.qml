@@ -18,6 +18,8 @@ Item {
     }
 
     signal changed(var value)
+    // The row's button was pressed.
+    signal pressed()
 
     opacity: row.opacity ?? 1
     enabled: opacity === 1
@@ -316,7 +318,10 @@ Item {
     Component {
         id: button
 
-        Push { text: root.control.text }
+        Push {
+            text: root.control.text
+            onClicked: root.pressed()
+        }
     }
 
     Component {

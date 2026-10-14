@@ -308,3 +308,9 @@
 - 19 settings visual cases pass unchanged.
 - Isolated kwin-mcp session: typing "volume" showed "Search Results" with the heading Audio and its three volume rows, controls in place; clicking Video cleared the box and showed the Video page.
 - Not covered: a search without matches; changing a value from the results; matching on anything but the label.
+
+## Settings buttons, picture sliders (2026-10-14)
+- `cargo test --workspace`: 44 pass (`clear_history` is part of the recent-files test); clippy clean; 54 visual cases pass.
+- Isolated kwin-mcp session with seeded picture values (brightness 0.75, gamma 0.5417, saturation 0.1): mpv started with brightness 50, gamma 50, saturation -69, so each slider is neutral at Figma's thumb position; "Reset" on the Video page brought all three to 0.
+- Found on the way: Qt's JS engine parses `f?.()` but does not call `f`; the first version of the button handler did nothing because of it.
+- Not covered: Clear history now, Open configurations folder, Reset all settings, Reset all shortcuts and Edit Keyboard Shortcuts were not clicked in a live window (the library side of clearing history is unit-tested). "Reset all settings" and "Clear history now" act at once, without a confirmation: Figma shows none.

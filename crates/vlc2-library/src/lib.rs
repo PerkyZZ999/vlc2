@@ -478,6 +478,16 @@ impl Library {
         Ok(())
     }
 
+    /// Forgets what was played, when and how far: Home, Recent and resume start empty again.
+    /// Files outside the library folders, known only from being played, go altogether.
+    pub fn clear_history(&self) -> Result<()> {
+        self.db.execute_batch(
+            "DELETE FROM media WHERE indexed = 0;
+             UPDATE media SET position = 0, last_played = NULL, play_count = 0, watched = 0;",
+        )?;
+        Ok(())
+    }
+
     /// Stores the title and artist tags of `path`; empty strings clear them.
     pub fn set_tags(&self, path: &str, title: &str, artist: &str) -> Result<()> {
         let tag = |text: &str| Some(text).filter(|text| !text.is_empty()).map(str::to_owned);
@@ -763,6 +773,15 @@ mod tests {
             ["https://example.com/live".to_owned(), dir.path().join("top.webm").to_string_lossy().into_owned()]
         );
         assert_eq!(paths(10).len(), 3);
+
+        lib.clear_history().unwrap();
+        assert!(paths(10).is_empty());
+        assert!(lib.continue_watching(10).unwrap().is_empty());
+        let root = dir.path().to_str().unwrap();
+        assert_eq!(
+            names(&lib.folder(root, SortOrder::default(), None).unwrap(), root),
+            ["Music/", "Shows/", "top.webm"]
+        );
     }
 
     /// Migrations are only ever appended: a database left by any earlier

@@ -377,6 +377,7 @@ ApplicationWindow {
                 focus: true
                 live: true
                 onMoveRequested: settingsDialog.startSystemMove()
+                onShortcutsRequested: shortcutsDialog.show()
                 onCloseRequested: settingsDialog.close()
                 Keys.onEscapePressed: settingsDialog.close()
             }

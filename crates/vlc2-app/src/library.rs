@@ -236,6 +236,11 @@ impl LibraryBridge {
     }
 
     #[qslot]
+    fn clear_history(&mut self) {
+        self.change(|lib| lib.clear_history());
+    }
+
+    #[qslot]
     fn mark_watched(&mut self, path: String) {
         self.update(&path, |lib| lib.mark_watched(&path));
     }

@@ -2,6 +2,7 @@ import QtQuick
 import vlc2_app
 import "Equalizer.js" as Equalizer
 import "SettingsData.js" as SettingsData
+import "SettingsRows.js" as SettingsRows
 
 // Makes stored settings act on playback: each key below maps its value to an
 // mpv option. Only rows the user changed are applied; untouched ones leave
@@ -11,11 +12,11 @@ QtObject {
 
     readonly property var mpvOptions: ({
         "playback/seeking/seek-precisely": on => ["hr-seek", on ? "yes" : "no"],
-        "video/picture/hue": position => ["hue", root.centred(position, 100)],
-        "video/picture/brightness": position => ["brightness", root.centred(position, 100)],
-        "video/picture/contrast": position => ["contrast", root.centred(position, 100)],
-        "video/picture/saturation": position => ["saturation", root.centred(position, 100)],
-        "video/picture/gamma": position => ["gamma", root.centred(position, 100)],
+        "video/picture/hue": position => ["hue", root.around("video/picture/hue", position)],
+        "video/picture/brightness": position => ["brightness", root.around("video/picture/brightness", position)],
+        "video/picture/contrast": position => ["contrast", root.around("video/picture/contrast", position)],
+        "video/picture/saturation": position => ["saturation", root.around("video/picture/saturation", position)],
+        "video/picture/gamma": position => ["gamma", root.around("video/picture/gamma", position)],
         "audio/volume/maximum-volume": position => ["volume-max", Math.round(100 + position * 200)],
         "audio/loudness/replay-gain": choice => ["replaygain", ({ Track: "track", Album: "album" })[choice] ?? "no"],
         "video/deinterlacing/deinterlacing": choice => ["deinterlace", ({ On: "yes", Off: "no" })[choice] ?? "auto"],
@@ -27,6 +28,13 @@ QtObject {
         "subtitles/timing/subtitle-delay": position => ["sub-delay", root.centred(position, 5)],
         "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles": on => ["sub-ass-override", on ? "strip" : "scale"],
     })
+
+    // A picture slider's position 0..1 as -100..100, neutral where Figma draws the thumb.
+    function around(key, position) {
+        const neutral = SettingsRows.row(key).control.value
+        const span = position < neutral ? neutral : 1 - neutral
+        return Math.round((position - neutral) / span * 100)
+    }
 
     // A slider position 0..1 as a value from -range to +range.
     function centred(position, range) {
