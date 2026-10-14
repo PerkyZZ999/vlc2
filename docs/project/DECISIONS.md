@@ -113,3 +113,18 @@ Owner of all decisions: The maintainer.
 - **Status:** locked
 - **Decision:** DM Mono Regular (OFL) ships with the app as "Vlc2 DM Mono", like Inter.
 - **Confirmed by / date:** the maintainer, 2026-10-14
+
+## D-018 — Playlist management actions
+- **Status:** locked
+- **Decision:** the playlist context menu gets Rename and Delete; a playlist's entries get "Remove from playlist" in their file menu. Figma shows none of them; they use the existing menu and dialog styles.
+- **Confirmed by / date:** the maintainer, 2026-10-14
+
+## D-019 — Menu rows without a feature
+- **Status:** locked
+- **Decision:** rows of menus and panels whose feature is not built stay visible, dimmed and inert (as now), not hidden.
+- **Confirmed by / date:** the maintainer, 2026-10-14
+
+## D-020 — Open questions are decided, not asked
+- **Status:** locked
+- **Decision:** when a design question comes up, the agent picks the recommended option, records it here (as an assumption) and keeps going; The maintainer reviews afterwards.
+- **Confirmed by / date:** the maintainer, 2026-10-14

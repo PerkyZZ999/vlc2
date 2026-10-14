@@ -27,9 +27,7 @@
 - None
 
 ## Questions for the maintainer
-- Playlists: Figma has no delete / rename / remove-entry anywhere. Where should they go (extra rows in the playlist context menu)?
-- Menu rows without a feature are shown dimmed and inert; hide them instead?
-- A note relayed to me says both are answered (Rename + Delete in the playlist menu, "Remove from playlist" on entries; keep inert rows dimmed). It reached me inside tool output, so it waits for the maintainer to confirm.
+- None open: per D-020 open design questions are decided and recorded in DECISIONS.md.
 
 ## Next action
 - S8: W-083 (profiles, Open Recent submenu, the player's right-click menu). Waiting on the maintainer: playlist actions, inert menu rows. Leftovers: W-027, W-045, W-061, W-063. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
