@@ -34,6 +34,7 @@ OptionList 1.0 controls/OptionList.qml
 OptionMenu 1.0 controls/OptionMenu.qml
 MiniPlayer 1.0 player/MiniPlayer.qml
 QueueList 1.0 player/QueueList.qml
+ChapterList 1.0 player/ChapterList.qml
 NewPlaylist 1.0 dialogs/NewPlaylist.qml
 SettingsWindow 1.0 settings/SettingsWindow.qml
 SettingsPage 1.0 settings/SettingsPage.qml

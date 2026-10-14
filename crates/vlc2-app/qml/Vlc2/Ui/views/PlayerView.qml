@@ -102,6 +102,9 @@ PlayerScreen {
     }
     queuePanel.queue.shuffled: queueShuffled
     queuePanel.queue.repeating: queueRepeating
+    queuePanel.chapters.chapters: JSON.parse(PlayerBridge.chapters || "[]")
+    queuePanel.chapters.current: PlayerBridge.chapter
+    queuePanel.chapters.onChosen: index => PlayerBridge.setChapter(index)
     queuePanel.queue.onPlayRequested: index => PlayerBridge.playQueued(index)
     queuePanel.queue.onRemoveRequested: index => PlayerBridge.removeQueued(index)
     queuePanel.queue.onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)

@@ -119,6 +119,14 @@ pub struct QueueEntry {
     pub current: bool,
 }
 
+/// A chapter of the current file.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Chapter {
+    pub title: String,
+    /// Where it starts, in seconds.
+    pub time: f64,
+}
+
 /// State changes reported by mpv.
 #[derive(Debug, Clone, PartialEq)]
 pub enum PlayerEvent {
@@ -138,6 +146,9 @@ pub enum PlayerEvent {
     AudioDevices(Vec<AudioDevice>),
     /// The play queue or the entry being played changed.
     Queue(Vec<QueueEntry>),
+    Chapters(Vec<Chapter>),
+    /// Index of the chapter being played; `None` before the first one or without chapters.
+    Chapter(Option<usize>),
     FileLoaded,
     /// Playback stopped; `error` is set when the file could not be played.
     EndFile {
@@ -160,6 +171,8 @@ const OBSERVED: &[(&str, Format, u64)] = &[
     ("audio-device", Format::String, 10),
     ("playlist", Format::String, 11),
     ("playlist-pos", Format::Int64, 12),
+    ("chapter-list", Format::String, 13),
+    ("chapter", Format::Int64, 14),
 ];
 
 enum Command {
@@ -178,6 +191,7 @@ enum Command {
     SeekBy(f64),
     SetOption(String, String),
     FrameStep(bool),
+    SetChapter(usize),
     CycleTrack(TrackKind),
     SetVolume(f64),
     SetMuted(bool),
@@ -317,6 +331,11 @@ impl Player {
         self.send(Command::SetMuted(muted));
     }
 
+    /// Jumps to the start of a chapter.
+    pub fn set_chapter(&self, index: usize) {
+        self.send(Command::SetChapter(index));
+    }
+
     /// Pauses and shows the next or the previous frame.
     pub fn frame_step(&self, forward: bool) {
         self.send(Command::FrameStep(forward));
@@ -379,6 +398,7 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
             Command::SeekTo(seconds) => mpv.command("seek", &[&seconds.to_string(), "absolute"]),
             Command::SeekBy(seconds) => mpv.command("seek", &[&seconds.to_string(), "relative"]),
             Command::SetOption(name, value) => mpv.set_property(&name, value),
+            Command::SetChapter(index) => mpv.set_property("chapter", index as i64),
             Command::FrameStep(true) => mpv.command("frame-step", &[]),
             Command::FrameStep(false) => mpv.command("frame-back-step", &[]),
             Command::CycleTrack(kind) => mpv.command("cycle", &[kind.selector()]),
@@ -428,6 +448,10 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
             Ok(Event::PropertyChange { name: "audio-device-list" | "audio-device", .. }) => {
                 Some(PlayerEvent::AudioDevices(read_audio_devices(mpv)))
             }
+            Ok(Event::PropertyChange { name: "chapter-list", .. }) => Some(PlayerEvent::Chapters(read_chapters(mpv))),
+            Ok(Event::PropertyChange { name: "chapter", .. }) => Some(PlayerEvent::Chapter(
+                mpv.get_property::<i64>("chapter").ok().and_then(|index| usize::try_from(index).ok()),
+            )),
             Ok(Event::PropertyChange { name: "playlist" | "playlist-pos", .. }) => {
                 Some(PlayerEvent::Queue(read_queue(mpv)))
             }
@@ -524,6 +548,17 @@ fn read_queue(mpv: &Mpv) -> Vec<QueueEntry> {
         .filter_map(|i| {
             let path = mpv.get_property::<String>(&format!("playlist/{i}/filename")).ok()?;
             Some(QueueEntry { path, current: i == current })
+        })
+        .collect()
+}
+
+fn read_chapters(mpv: &Mpv) -> Vec<Chapter> {
+    let count = mpv.get_property::<i64>("chapter-list/count").unwrap_or(0);
+    (0..count)
+        .filter_map(|i| {
+            let time = mpv.get_property::<f64>(&format!("chapter-list/{i}/time")).ok()?;
+            let title = mpv.get_property::<String>(&format!("chapter-list/{i}/title")).unwrap_or_default();
+            Some(Chapter { title, time })
         })
         .collect()
 }
@@ -874,6 +909,52 @@ mod tests {
             "loudnorm,lavfi=[equalizer=f=600:t=o:w=1:g=2.0]"
         );
         assert_eq!(audio_filters(true, None), "loudnorm");
+    }
+
+    #[test]
+    fn chapters_are_listed_and_can_be_jumped_to() {
+        // Four seconds of silence as a WAV file, cut into two titled parts by an EDL.
+        let dir = std::env::temp_dir().join(format!("vlc2-core-chapters-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let wav = dir.join("silence.wav");
+        let samples = 4 * 8000u32;
+        let mut bytes = Vec::new();
+        bytes.extend(b"RIFF");
+        bytes.extend((36 + samples).to_le_bytes());
+        bytes.extend(b"WAVEfmt ");
+        bytes.extend(16u32.to_le_bytes());
+        bytes.extend([1, 0, 1, 0]);
+        bytes.extend(8000u32.to_le_bytes());
+        bytes.extend(8000u32.to_le_bytes());
+        bytes.extend([1, 0, 8, 0]);
+        bytes.extend(b"data");
+        bytes.extend(samples.to_le_bytes());
+        bytes.resize(bytes.len() + samples as usize, 128);
+        std::fs::write(&wav, bytes).unwrap();
+        let path = wav.to_str().unwrap();
+
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.set_paused(true);
+        player.open(&format!("edl://{path},0,2,title=One;{path},2,2,title=Two"));
+        let expected = [Chapter { title: "One".into(), time: 0.0 }, Chapter { title: "Two".into(), time: 2.0 }];
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Chapters(chapters) if *chapters == expected)));
+
+        // The new chapter and the new position are reported in either order.
+        player.set_chapter(1);
+        let (chapter, position) = (std::cell::Cell::new(false), std::cell::Cell::new(false));
+        assert!(wait_for(&rx, |e| {
+            match e {
+                PlayerEvent::Chapter(Some(1)) => chapter.set(true),
+                PlayerEvent::TimePos(seconds) if (*seconds - 2.0).abs() < 0.2 => position.set(true),
+                _ => {}
+            }
+            chapter.get() && position.get()
+        }));
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

@@ -8,6 +8,9 @@ Item {
     id: root
 
     property alias queue: queue
+    property alias chapters: chapters
+    // "queue", "bookmarks" or "chapters".
+    property string tab: "queue"
 
     implicitWidth: 400
     implicitHeight: 946
@@ -25,13 +28,13 @@ Item {
         color: Theme.bgB2
     }
 
-    // Bookmarks and chapters are not built yet.
+    // Bookmarks are not built yet.
     Repeater {
         model: [
-            { label: qsTr("Queue"), icon: "queue-twotone", current: true },
-            { label: qsTr("Bookmarks"), icon: "bookmarks", current: false },
-            { label: qsTr("Chapters"), icon: "chapters", current: false },
-        ]
+            { name: "queue", label: qsTr("Queue"), icon: "queue" },
+            { name: "bookmarks", label: qsTr("Bookmarks"), icon: "bookmarks" },
+            { name: "chapters", label: qsTr("Chapters"), icon: "chapters" },
+        ].map(entry => Object.assign({ current: entry.name === root.tab }, entry))
 
         Item {
             id: tab
@@ -51,7 +54,7 @@ Item {
                 Icon {
                     width: 20
                     height: 20
-                    name: tab.modelData.icon
+                    name: tab.modelData.current ? tab.modelData.icon + "-twotone" : tab.modelData.icon
                     color: tab.modelData.current ? figmaColor : Theme.fgA3
                 }
                 UiText {
@@ -69,6 +72,7 @@ Item {
                 color: Theme.accentMain
                 visible: tab.modelData.current
             }
+            TapHandler { onTapped: root.tab = tab.modelData.name }
             Accessible.role: Accessible.PageTab
             Accessible.name: tab.modelData.label
         }
@@ -81,6 +85,16 @@ Item {
         width: root.width
         height: root.height - y
         titled: false
+        visible: root.tab === "queue"
+    }
+
+    ChapterList {
+        id: chapters
+
+        y: 51
+        width: root.width
+        height: root.height - y
+        visible: root.tab === "chapters"
     }
 
     // Presses on the panel must not reach the video underneath.

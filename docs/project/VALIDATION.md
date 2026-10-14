@@ -319,3 +319,9 @@
 ## Light theme, second look (2026-10-14)
 - `--light` renders of the three onboarding pages, Add Subtitles, New Playlist, Open Network Stream, both track panels and the player menu were looked at. Only New Playlist had dark leftovers (its two "add" marks); fixed with a `markBack` token. The dark New Playlist case still passes (0.177 %).
 - Native-resolution snapshots were looked into and left: mpv cannot read VA-API frames for its own screenshot through the render API, and a grab at another size would need the picture's rectangle inside the item.
+
+## Chapters tab (2026-10-14)
+- `cargo test --workspace`: 45 pass (new `chapters_are_listed_and_can_be_jumped_to`, on an EDL of two titled parts; jumping to the wrong index fails it); clippy clean; 54 visual cases pass.
+- Isolated kwin-mcp session with a clip carrying three chapters: the tab listed Winter / Spring / Summer with 00:00:00, 00:00:03, 00:00:06 at Figma's positions (number at 24, title at 68, time right-aligned at 380 in the panel); a click on Summer moved mpv to chapter 2 at 6.97 s; the chapter playing has the brighter title.
+- Not covered: a pixel comparison with the Figma variant (its reference render waits for the export rate limit, W-015); hover and current-row looks are derived (Figma shows neither).
+- Core tests: `seek_moves_position` and `queue_lists_jumps_moves_and_removes` each timed out once, both times in the first run after a rebuild; 14 later runs passed. Noted in STATE.md.

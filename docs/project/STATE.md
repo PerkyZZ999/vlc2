@@ -14,14 +14,14 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: settings buttons, 2026-10-14
+- Latest validation entry: chapters tab, 2026-10-14
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
 - 4K60 start-up frame drops (4 in the first ~1.6 s) vs N-001: measure in W-010.
 - Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
 - S1 to S4 demos to the maintainer pending.
-- One unreproduced unit-test failure (2026-10-13), test not identified; watch for a flaky core test.
+- Core tests are flaky right after a rebuild (machine busy): `seek_moves_position` and `queue_lists_jumps_moves_and_removes` each timed out once on 2026-10-14, then 14 runs in a row passed. Their `wait_for` calls depend on the order of mpv's events; harden them in S9 (W-010).
 
 ## Blockers
 - None

@@ -46,6 +46,10 @@ pub struct PlayerBridge {
     waveform: String,
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
+    /// JSON array of `{ title, time }`.
+    chapters: String,
+    /// Index of the chapter being played, -1 for none.
+    chapter: i32,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -65,9 +69,13 @@ impl PlayerBridge {
     qproperty!("artist", Member = artist, Notify = media_changed);
     qproperty!("waveform", Member = waveform, Notify = media_changed);
     qproperty!("queue", Member = queue, Notify = queue_changed);
+    qproperty!("chapters", Member = chapters, Notify = chapters_changed);
+    qproperty!("chapter", Member = chapter, Notify = chapters_changed);
 
     #[qsignal]
     fn queue_changed(&mut self);
+    #[qsignal]
+    fn chapters_changed(&mut self);
     /// A file finished opening: its own and its neighbouring tracks are known to mpv.
     #[qsignal]
     fn file_loaded(&mut self);
@@ -216,6 +224,13 @@ impl PlayerBridge {
     fn set_muted(&mut self, muted: bool) {
         if let Some(p) = &self.player {
             p.set_muted(muted);
+        }
+    }
+
+    #[qslot]
+    fn set_chapter(&mut self, index: i32) {
+        if let (Some(p), Ok(index)) = (&self.player, usize::try_from(index)) {
+            p.set_chapter(index);
         }
     }
 
@@ -383,6 +398,16 @@ impl PlayerBridge {
                     }
                 }
                 self.media_changed();
+            }
+            PlayerEvent::Chapters(chapters) => {
+                self.chapters =
+                    serde_json::Value::from_iter(chapters.iter().map(|c| json!({ "title": c.title, "time": c.time })))
+                        .to_string();
+                self.chapters_changed();
+            }
+            PlayerEvent::Chapter(index) => {
+                self.chapter = index.and_then(|index| i32::try_from(index).ok()).unwrap_or(-1);
+                self.chapters_changed();
             }
             PlayerEvent::Queue(entries) => {
                 self.queue = serde_json::Value::from_iter(entries.iter().map(|entry| {
