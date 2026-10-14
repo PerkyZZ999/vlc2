@@ -235,6 +235,26 @@ impl LibraryBridge {
         self.library().and_then(|lib| lib.duration(&path).ok().flatten()).unwrap_or(0.0)
     }
 
+    /// JSON array of the bookmarks of `media`: `{ id, position, title }`, in playing order.
+    #[qslot]
+    fn bookmarks(&mut self, media: String) -> String {
+        let bookmarks = self.library().and_then(|lib| lib.bookmarks(&media).ok()).unwrap_or_default();
+        serde_json::Value::from_iter(
+            bookmarks.iter().map(|b| json!({ "id": b.id, "position": b.position, "title": b.title })),
+        )
+        .to_string()
+    }
+
+    #[qslot]
+    fn add_bookmark(&mut self, media: String, position: f64, title: String) {
+        self.change(|lib| lib.add_bookmark(&media, position, &title).map(|_| ()));
+    }
+
+    #[qslot]
+    fn remove_bookmark(&mut self, id: i64) {
+        self.change(|lib| lib.remove_bookmark(id));
+    }
+
     #[qslot]
     fn clear_history(&mut self) {
         self.change(|lib| lib.clear_history());

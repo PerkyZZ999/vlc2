@@ -325,3 +325,8 @@
 - Isolated kwin-mcp session with a clip carrying three chapters: the tab listed Winter / Spring / Summer with 00:00:00, 00:00:03, 00:00:06 at Figma's positions (number at 24, title at 68, time right-aligned at 380 in the panel); a click on Summer moved mpv to chapter 2 at 6.97 s; the chapter playing has the brighter title.
 - Not covered: a pixel comparison with the Figma variant (its reference render waits for the export rate limit, W-015); hover and current-row looks are derived (Figma shows neither).
 - Core tests: `seek_moves_position` and `queue_lists_jumps_moves_and_removes` each timed out once, both times in the first run after a rebuild; 14 later runs passed. Noted in STATE.md.
+
+## Bookmarks tab (2026-10-14)
+- `cargo test --workspace`: 46 pass (new `bookmarks_are_kept_per_file_in_playing_order`; the migration test covers v7); clippy clean; 54 visual cases pass.
+- Isolated kwin-mcp session: "+" twice, two seconds apart, listed "chapters.mkv 1 00:00:04:003" and "chapters.mkv 2 00:00:06:106" under "2 Bookmarks" at Figma's positions; a click on the first moved mpv to 4.004 s; "-" then left only the second in the database.
+- Not covered: a pixel comparison with the Figma variant (W-015); bookmarks for streams; the selected-row look is derived.

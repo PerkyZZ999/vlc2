@@ -9,6 +9,7 @@ Item {
 
     property alias queue: queue
     property alias chapters: chapters
+    property alias bookmarks: bookmarks
     // "queue", "bookmarks" or "chapters".
     property string tab: "queue"
 
@@ -28,7 +29,6 @@ Item {
         color: Theme.bgB2
     }
 
-    // Bookmarks are not built yet.
     Repeater {
         model: [
             { name: "queue", label: qsTr("Queue"), icon: "queue" },
@@ -86,6 +86,15 @@ Item {
         height: root.height - y
         titled: false
         visible: root.tab === "queue"
+    }
+
+    BookmarkList {
+        id: bookmarks
+
+        y: 51
+        width: root.width
+        height: root.height - y
+        visible: root.tab === "bookmarks"
     }
 
     ChapterList {

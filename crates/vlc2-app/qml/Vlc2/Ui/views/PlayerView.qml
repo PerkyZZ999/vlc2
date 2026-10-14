@@ -102,6 +102,10 @@ PlayerScreen {
     }
     queuePanel.queue.shuffled: queueShuffled
     queuePanel.queue.repeating: queueRepeating
+    queuePanel.bookmarks.bookmarks: LibraryBridge.revision >= 0 && PlayerBridge.path ? JSON.parse(LibraryBridge.bookmarks(PlayerBridge.path)) : []
+    queuePanel.bookmarks.onAddRequested: LibraryBridge.addBookmark(PlayerBridge.path, PlayerBridge.position, qsTr("%1 %2").arg(PlayerBridge.title).arg(queuePanel.bookmarks.bookmarks.length + 1))
+    queuePanel.bookmarks.onRemoveRequested: id => LibraryBridge.removeBookmark(id)
+    queuePanel.bookmarks.onChosen: position => PlayerBridge.seek(position)
     queuePanel.chapters.chapters: JSON.parse(PlayerBridge.chapters || "[]")
     queuePanel.chapters.current: PlayerBridge.chapter
     queuePanel.chapters.onChosen: index => PlayerBridge.setChapter(index)

@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: chapters tab, 2026-10-14
+- Latest validation entry: bookmarks tab, 2026-10-14
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
