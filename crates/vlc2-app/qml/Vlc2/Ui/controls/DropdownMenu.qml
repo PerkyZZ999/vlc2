@@ -17,6 +17,8 @@ Popup {
 
     height: Math.min(options.length * (rowHeight + 2) + 2, 8 * (rowHeight + 2) + 2)
     padding: 0
+    // Keeps a list opened near the window's edge inside the window.
+    margins: 8
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     background: Item {

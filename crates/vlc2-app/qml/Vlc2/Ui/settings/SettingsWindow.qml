@@ -1,6 +1,7 @@
 import QtQuick
 import Vlc2.Ui
 import vlc2_app
+import "Equalizer.js" as Equalizer
 import "SettingsData.js" as SettingsData
 
 // Figma "Settings - …" frames (e.g. 999:5047): a search box and the page
@@ -176,6 +177,15 @@ Item {
             return stored === "" ? undefined : JSON.parse(stored)
         }
         onEqualizerToggled: root.equalizerOpen = !root.equalizerOpen
-        onChanged: (row, value) => root.live && SettingsBridge.setValue(row.key, JSON.stringify(value))
+        onChanged: (row, value) => {
+            if (!root.live)
+                return
+            SettingsBridge.setValue(row.key, JSON.stringify(value))
+            if (row.key === Equalizer.presetKey) {
+                const labels = SettingsData.frames[root.withEqualizer(root.category, true)].items.find(item => item.type === "equalizer").bands.map(band => band.label)
+                for (const [key, level] of Equalizer.presetLevels(value, labels))
+                    SettingsBridge.setValue(key, JSON.stringify(level))
+            }
+        }
     }
 }

@@ -14,14 +14,13 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: derived light theme, 2026-10-13
+- Latest validation entry: equalizer presets, 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
 - 4K60 start-up frame drops (4 in the first ~1.6 s) vs N-001: measure in W-010.
 - Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
 - S1 to S4 demos to the maintainer pending.
-- Mouse-wheel scrolling of the settings page: erratic under the test tool, to check with a real mouse.
 - One unreproduced unit-test failure (2026-10-13), test not identified; watch for a flaky core test.
 
 ## Blockers
