@@ -172,9 +172,9 @@ Item {
 
         Repeater {
             model: [
-                { label: qsTr("Light"), fill: "#AFAFAF" },
-                { label: qsTr("Dark"), fill: "#222222" },
-                { label: qsTr("System"), fill: "#AFAFAF" },
+                { label: qsTr("Light"), fill: Theme.swatchLight },
+                { label: qsTr("Dark"), fill: Theme.swatchDark },
+                { label: qsTr("System"), fill: Theme.swatchLight },
             ]
 
             Item {
@@ -218,7 +218,7 @@ Item {
 
                     ShapePath {
                         strokeWidth: -1
-                        fillColor: "#222222"
+                        fillColor: Theme.swatchDark
 
                         PathSvg { path: "M12 0 L16 0 L76 100 L12 100 A12 12 0 0 1 0 88 L0 12 A12 12 0 0 1 12 0 Z" }
                     }

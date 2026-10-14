@@ -84,6 +84,9 @@ QtObject {
     readonly property color folderBack: dark ? "#1E1E1E" : "#D2D2D2"
     // Border of the file drop box in the "new playlist" dialog.
     readonly property color wellBorder: dark ? "#2D2D2D" : "#BDBDBD"
+    // Theme swatches of the onboarding (1902:3670): the light and dark sample fills.
+    readonly property color swatchLight: "#AFAFAF"
+    readonly property color swatchDark: "#222222"
     // Hard shadow under the key caps of the onboarding (#5C5C5C at 25 %).
     readonly property color keyShadow: "#405C5C5C"
     // Shadow under an open dropdown (#000000 at 35 %).
