@@ -98,3 +98,18 @@ Owner of all decisions: The maintainer.
 - **Evidence:** same scenes, same renderer, only the font swapped: Player 247:445 max ΔE00 12.4 → 7.9 and text ink error +10 % → +2…6 %; Toggle max ΔE00 2.11 → 1.60; Open network stream 0.67 % → 0.17 % of pixels (after the button fix both ways). Figma's built-in "Inter" is the 3.x family.
 - **Consequences:** an exception to D-013 for this one asset; pixel fidelity (D-007) wins. The bundled files are renamed to the family "Vlc2 Inter" (`tools/rename-font.py`): this machine has Inter 4 installed as "Inter", and Qt silently used it instead of the bundled files whenever they were loaded from resources or an absolute path. Every earlier embedded render was therefore drawn with the system font.
 - **Reopen criteria:** the Figma file is switched to Inter 4 / Inter Variable.
+
+## D-015 — The onboarding page's shortcuts are authoritative
+- **Status:** locked
+- **Decision:** where the Figma onboarding "Shortcuts" page and the "Keyboard Shortcuts" dialog disagree (N / P against < > for previous / next item), the onboarding page wins; its other keys become defaults too. The dialog's frame keeps N / P as a drawing only.
+- **Confirmed by / date:** the maintainer, 2026-10-14
+
+## D-016 — Light theme is derived
+- **Status:** locked
+- **Decision:** screens without a light Figma frame (library, settings, menus, dialogs, onboarding) get their light colours derived from the tokens of the one light frame (2425:13624). Figma wins wherever it later adds light frames.
+- **Confirmed by / date:** the maintainer, 2026-10-14
+
+## D-017 — Bundle DM Mono
+- **Status:** locked
+- **Decision:** DM Mono Regular (OFL) ships with the app as "Vlc2 DM Mono", like Inter.
+- **Confirmed by / date:** the maintainer, 2026-10-14

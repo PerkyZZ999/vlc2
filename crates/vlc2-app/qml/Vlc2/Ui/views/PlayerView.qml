@@ -18,6 +18,20 @@ PlayerScreen {
     // Percent per press of the volume shortcuts.
     property real volumeStep: 5
 
+    // Folder and file type ("png", "jpg", "webp") of snapshots.
+    property string snapshotFolder
+    property string snapshotFormat: "png"
+
+    // Saves the picture as shown, subtitles included. mpv's own screenshot
+    // cannot read hardware-decoded frames through the render API.
+    function snapshot() {
+        const file = "%1/vlc2-%2.%3".arg(snapshotFolder).arg(Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmmss-zzz")).arg(snapshotFormat)
+        video.grabToImage(result => {
+            if (!result.saveToFile(file))
+                console.warn("cannot write", file)
+        })
+    }
+
     signal libraryRequested()
     signal networkStreamRequested()
     signal menuRequested()
@@ -189,6 +203,12 @@ PlayerScreen {
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("stop"); onActivated: PlayerBridge.stop() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("next"); onActivated: PlayerBridge.next() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("previous"); onActivated: PlayerBridge.previous() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("frame_forward"); onActivated: PlayerBridge.frameStep(true) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("frame_backward"); onActivated: PlayerBridge.frameStep(false) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_subtitles"); onActivated: PlayerBridge.cycleTrack("subtitle") }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_audio"); onActivated: PlayerBridge.cycleTrack("audio") }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_queue"); onActivated: view.panel = view.panel === "queue" ? "" : "queue" }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("snapshot"); onActivated: view.snapshot() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + view.volumeStep)) }

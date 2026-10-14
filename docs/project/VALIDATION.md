@@ -273,3 +273,10 @@
 - Not covered: the Equalizer switch was not clicked live (seeded instead); how it sounds; Figma's 12.0 dB preamp is drawn but counts as 0 until moved.
 - Seen while testing: wheel events from the test tool scroll the settings page erratically (5 ticks moved 3 px, one 120 px smooth event went to the end). Not reproduced with a real mouse; to check by hand.
 - QML errors only show in the test session with `QT_FORCE_STDERR_LOGGING=1`.
+
+## Onboarding shortcut set (2026-10-13)
+- 44 unit tests pass (shortcut defaults and the 27 actions; `cycle_track` in the subtitle test, which fails when the command cycles another property); clippy clean; 54 visual cases pass.
+- Isolated kwin-mcp sessions, mpv read over IPC: V and B moved `sid` and `aid` from 1 to 2; `>` and `<` moved `playlist-pos` 0 → 1 → 0; `.` paused and `,` stepped back one frame (5.067 → 5.033 s); Q opened the queue panel; L switched to the library and back, and M still muted afterwards; Shift+S wrote a 1260x625 PNG of the picture to the folder set in settings.
+- mpv's own `screenshot` fails here ("Input image format vaapi not supported by libswscale"), hence the grab of the video item.
+- Not covered: snapshot as JPEG / WebP; the pictures-folder default (the test set a folder); rebinding the new actions in the dialog.
+- Test-tool note: `keyboard_key` with `period` / `shift+comma` does not reach the app as those characters; `keyboard_type` does.

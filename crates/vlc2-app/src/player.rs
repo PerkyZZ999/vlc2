@@ -219,6 +219,21 @@ impl PlayerBridge {
         }
     }
 
+    #[qslot]
+    fn frame_step(&mut self, forward: bool) {
+        if let Some(p) = &self.player {
+            p.frame_step(forward);
+        }
+    }
+
+    /// Switches to the next "audio" or "subtitle" track.
+    #[qslot]
+    fn cycle_track(&mut self, kind: String) {
+        if let Some(p) = &self.player {
+            p.cycle_track(if kind == "audio" { TrackKind::Audio } else { TrackKind::Subtitle });
+        }
+    }
+
     /// Selects a track by `kind` ("video", "audio", "subtitle"); a negative id turns that kind off.
     #[qslot]
     fn select_track(&mut self, kind: String, id: i64) {

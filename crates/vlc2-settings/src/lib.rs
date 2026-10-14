@@ -104,9 +104,9 @@ impl Default for Audio {
     }
 }
 
-/// Key sequences (Qt portable text, e.g. `Ctrl+Right`) per action. The first
-/// nine are the defaults of the Figma "Keyboard Shortcuts" screen; the rest
-/// follow VLC.
+/// Key sequences (Qt portable text, e.g. `Ctrl+Right`) per action. Defaults
+/// are those of the Figma onboarding page ("Shortcuts"), then the Figma
+/// "Keyboard Shortcuts" screen where the page is silent; the rest follow VLC.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Shortcuts {
@@ -130,6 +130,13 @@ pub struct Shortcuts {
     pub open_folder: String,
     pub hide_ui: String,
     pub quit: String,
+    pub frame_forward: String,
+    pub frame_backward: String,
+    pub cycle_subtitles: String,
+    pub cycle_audio: String,
+    pub toggle_queue: String,
+    pub toggle_library: String,
+    pub snapshot: String,
 }
 
 impl Default for Shortcuts {
@@ -141,8 +148,8 @@ impl Default for Shortcuts {
             show_controls: "I".into(),
             play_pause: "Space".into(),
             stop: "S".into(),
-            next: "N".into(),
-            previous: "P".into(),
+            next: ">".into(),
+            previous: "<".into(),
             next_program: "X".into(),
             seek_forward: "Right".into(),
             seek_backward: "Left".into(),
@@ -155,6 +162,13 @@ impl Default for Shortcuts {
             open_folder: "Ctrl+F".into(),
             hide_ui: "Ctrl+\\".into(),
             quit: "Ctrl+Q".into(),
+            frame_forward: ".".into(),
+            frame_backward: ",".into(),
+            cycle_subtitles: "V".into(),
+            cycle_audio: "B".into(),
+            toggle_queue: "Q".into(),
+            toggle_library: "L".into(),
+            snapshot: "Shift+S".into(),
         }
     }
 }
@@ -182,6 +196,13 @@ impl Shortcuts {
         "open_folder",
         "hide_ui",
         "quit",
+        "frame_forward",
+        "frame_backward",
+        "cycle_subtitles",
+        "cycle_audio",
+        "toggle_queue",
+        "toggle_library",
+        "snapshot",
     ];
 
     /// Key sequence for an action named like its field (`play_pause`).
@@ -207,6 +228,13 @@ impl Shortcuts {
             "open_folder" => &self.open_folder,
             "hide_ui" => &self.hide_ui,
             "quit" => &self.quit,
+            "frame_forward" => &self.frame_forward,
+            "frame_backward" => &self.frame_backward,
+            "cycle_subtitles" => &self.cycle_subtitles,
+            "cycle_audio" => &self.cycle_audio,
+            "toggle_queue" => &self.toggle_queue,
+            "toggle_library" => &self.toggle_library,
+            "snapshot" => &self.snapshot,
             _ => return None,
         })
     }
@@ -234,6 +262,13 @@ impl Shortcuts {
             "open_folder" => &mut self.open_folder,
             "hide_ui" => &mut self.hide_ui,
             "quit" => &mut self.quit,
+            "frame_forward" => &mut self.frame_forward,
+            "frame_backward" => &mut self.frame_backward,
+            "cycle_subtitles" => &mut self.cycle_subtitles,
+            "cycle_audio" => &mut self.cycle_audio,
+            "toggle_queue" => &mut self.toggle_queue,
+            "toggle_library" => &mut self.toggle_library,
+            "snapshot" => &mut self.snapshot,
             _ => return false,
         };
         *slot = keys.to_owned();
@@ -327,7 +362,7 @@ mod tests {
             assert!(shortcuts.set(action, "Ctrl+J"));
             assert_eq!(shortcuts.get(action), Some("Ctrl+J"));
         }
-        assert_eq!(Shortcuts::ACTIONS.len(), 20);
+        assert_eq!(Shortcuts::ACTIONS.len(), 27);
         assert!(!shortcuts.set("no_such_action", "A"));
         assert_eq!(shortcuts.get("no_such_action"), None);
     }
@@ -353,6 +388,10 @@ mod tests {
         assert_eq!(shortcuts.get("play_pause"), Some("K"));
         assert_eq!(shortcuts.get("toggle_fullscreen"), Some("F"));
         assert_eq!(shortcuts.get("stop"), Some("S"));
+        // The onboarding page's keys win over the Keyboard Shortcuts screen's N / P.
+        assert_eq!(shortcuts.get("next"), Some(">"));
+        assert_eq!(shortcuts.get("previous"), Some("<"));
+        assert_eq!(shortcuts.get("snapshot"), Some("Shift+S"));
         assert_eq!(shortcuts.get("no_such_action"), None);
     }
 

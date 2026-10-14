@@ -177,6 +177,8 @@ enum Command {
     SeekTo(f64),
     SeekBy(f64),
     SetOption(String, String),
+    FrameStep(bool),
+    CycleTrack(TrackKind),
     SetVolume(f64),
     SetMuted(bool),
     SelectTrack(TrackKind, Option<i64>),
@@ -315,6 +317,16 @@ impl Player {
         self.send(Command::SetMuted(muted));
     }
 
+    /// Pauses and shows the next or the previous frame.
+    pub fn frame_step(&self, forward: bool) {
+        self.send(Command::FrameStep(forward));
+    }
+
+    /// Switches to the next track of the given kind, with "off" after the last one.
+    pub fn cycle_track(&self, kind: TrackKind) {
+        self.send(Command::CycleTrack(kind));
+    }
+
     /// Switches to a track of the given kind; `None` turns that kind off.
     pub fn select_track(&self, kind: TrackKind, id: Option<i64>) {
         self.send(Command::SelectTrack(kind, id));
@@ -367,6 +379,9 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
             Command::SeekTo(seconds) => mpv.command("seek", &[&seconds.to_string(), "absolute"]),
             Command::SeekBy(seconds) => mpv.command("seek", &[&seconds.to_string(), "relative"]),
             Command::SetOption(name, value) => mpv.set_property(&name, value),
+            Command::FrameStep(true) => mpv.command("frame-step", &[]),
+            Command::FrameStep(false) => mpv.command("frame-back-step", &[]),
+            Command::CycleTrack(kind) => mpv.command("cycle", &[kind.selector()]),
             Command::SetVolume(percent) => mpv.set_property("volume", percent),
             Command::SetMuted(muted) => mpv.set_property("mute", muted),
             Command::SelectTrack(kind, id) => {
@@ -824,6 +839,17 @@ mod tests {
             |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().all(|t| !t.selected))
         ));
         player.select_track(TrackKind::Subtitle, Some(1));
+        assert!(wait_for(
+            &rx,
+            |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().any(|t| t.selected))
+        ));
+        // Cycling goes past the last track to "off" and back to the first.
+        player.cycle_track(TrackKind::Subtitle);
+        assert!(wait_for(
+            &rx,
+            |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().all(|t| !t.selected))
+        ));
+        player.cycle_track(TrackKind::Subtitle);
         assert!(wait_for(
             &rx,
             |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks).iter().any(|t| t.selected))

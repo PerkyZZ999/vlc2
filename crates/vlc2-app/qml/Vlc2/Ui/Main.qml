@@ -90,6 +90,7 @@ ApplicationWindow {
     }
     Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_file"); onActivated: openFiles.open() }
     Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_folder"); onActivated: openFolder.open() }
+    Shortcut { enabled: !window.scene; sequence: Hotkeys.of("toggle_library"); onActivated: window.view = window.view === "library" ? "player" : "library" }
 
     // Shows the player and plays `urls` there.
     function play(urls) {
@@ -113,6 +114,8 @@ ApplicationWindow {
                 volumeStep: Math.max(1, Number(effects.stored("audio/volume/volume-step", 5)) || 5)
                 // The "Hide after" slider runs from 0 to 10 s.
                 hideDelay: Math.max(500, effects.stored("interface/playback-controls/hide-after", 0.3) * 10000)
+                snapshotFolder: effects.stored("video/snapshots/save-to", "") || SettingsBridge.picturesFolder()
+                snapshotFormat: ({ JPEG: "jpg", WebP: "webp" })[effects.stored("video/snapshots/format", "PNG")] ?? "png"
                 onVideoReadyChanged: effects.apply()
 
                 // "Start videos in fullscreen": once per file.
@@ -335,10 +338,14 @@ ApplicationWindow {
                         ["show_time", qsTr("Show playback position and time")], ["show_controls", qsTr("Show interface controls in fullscreen")]]],
                     [qsTr("Playback"), [["play_pause", qsTr("Play / pause")], ["stop", qsTr("Stop playback")], ["next", qsTr("Next track")],
                         ["previous", qsTr("Previous track")], ["next_program", qsTr("Next program / Service ID")],
-                        ["seek_forward", qsTr("Seek forward")], ["seek_backward", qsTr("Seek backward")]]],
+                        ["seek_forward", qsTr("Seek forward")], ["seek_backward", qsTr("Seek backward")],
+                        ["frame_forward", qsTr("Next frame")], ["frame_backward", qsTr("Previous frame")],
+                        ["cycle_subtitles", qsTr("Cycle subtitle track")], ["cycle_audio", qsTr("Cycle audio track")],
+                        ["snapshot", qsTr("Take a snapshot")]]],
                     [qsTr("Audio"), [["volume_up", qsTr("Volume up")], ["volume_down", qsTr("Volume down")], ["mute", qsTr("Mute")]]],
                     [qsTr("Application"), [["open_file", qsTr("Open files")], ["open_folder", qsTr("Open a folder")],
-                        ["open_network", qsTr("Open a network stream")], ["open_settings", qsTr("Settings")]]],
+                        ["open_network", qsTr("Open a network stream")], ["open_settings", qsTr("Settings")],
+                        ["toggle_queue", qsTr("Show / hide queue")], ["toggle_library", qsTr("Show / hide file browser")]]],
                 ].map(([title, actions]) => ({ title: title, actions: actions.map(([id, label]) => ({ id: id, label: label, keys: Hotkeys.of(id) })) }))
                 onMoveRequested: shortcutsDialog.startSystemMove()
                 onCloseRequested: shortcutsDialog.close()

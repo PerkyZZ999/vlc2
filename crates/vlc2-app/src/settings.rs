@@ -50,6 +50,14 @@ impl SettingsBridge {
             .unwrap_or_default()
     }
 
+    /// Where snapshots go unless the settings name a folder: the pictures directory, or home without one.
+    #[qslot]
+    fn pictures_folder(&self) -> String {
+        directories::UserDirs::new()
+            .map(|dirs| dirs.picture_dir().unwrap_or(dirs.home_dir()).display().to_string())
+            .unwrap_or_default()
+    }
+
     #[qsignal]
     fn changed(&mut self);
 
