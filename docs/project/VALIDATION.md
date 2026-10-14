@@ -377,3 +377,8 @@
 - `cargo test --workspace`: 46 pass (the playlist test now removes entries by index, renames, and adds after a gap; removing the wrong index fails it); clippy clean; 54 visual cases pass.
 - Private kwin-mcp session with a seeded three-entry playlist: Rename opened the dialog with the old name, "Summer mix" + Enter stored it and the breadcrumb showed it; "Remove from Playlist" on the second entry left top.mp4 and song.mp3; Delete removed the playlist and its entries from the database.
 - Noted: Rename and Delete use the single-tone `edit` and `close` icons (there are no two-tone versions); Delete acts at once, like the other menu actions.
+
+## Profiles and the Open Recent submenu (2026-10-14)
+- `cargo test --workspace`: 47 pass (new `profiles_keep_their_own_values`: switching, unknown names, new from current values, duplicate and blank names, save and load); clippy clean; 54 visual cases pass.
+- Isolated kwin-mcp session: "Profile (Movies)" opened the submenu at Figma's place (x + 386, level with the row) listing Movies (ticked), Music, Shows, Work and New; choosing Music wrote `profile = "Music"` and kept Movies under `[profiles.Movies]`.
+- Not covered: New (the name dialog is the playlist rename dialog, checked there); the Open Recent submenu was built but not opened live; Figma shows the app menu staying open under its submenu, here it closes.

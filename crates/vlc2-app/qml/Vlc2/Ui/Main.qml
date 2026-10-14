@@ -59,8 +59,8 @@ ApplicationWindow {
             { label: qsTr("Open Disc"), icon: "disc-twotone", shortcut: "Ctrl + D" },
             { label: qsTr("Open Capture Device"), icon: "capture-device-twotone", shortcut: "Ctrl + C" },
             { label: qsTr("Convert"), icon: "swap-twotone", shortcut: "Ctrl + R" },
-            { label: qsTr("Open Recent"), icon: "recent-twotone", more: true, run: () => window.recentRequested() },
-            { label: qsTr("Profile (Movies)"), icon: "profile-twotone", more: true, spaceBefore: 1 },
+            { label: qsTr("Open Recent"), icon: "recent-twotone", more: true, run: () => window.openSubmenu(recentMenu, 6) },
+            { label: qsTr("Profile (%1)").arg(window.profile), icon: "profile-twotone", more: true, spaceBefore: 1, run: () => window.openSubmenu(profileMenu, 7) },
             { label: qsTr("Keyboard Shortcuts"), icon: "hotkeys-twotone", run: () => shortcutsDialog.show() },
             { label: qsTr("Customize Player"), icon: "paint-twotone" },
             { label: qsTr("Settings"), icon: "settings-twotone", shortcut: window.spelled("open_settings"), run: () => settingsDialog.show() },
@@ -70,6 +70,41 @@ ApplicationWindow {
         menuWidth: 375
         options: actions.map(action => Object.assign({ enabled: !!action.run }, action))
         onChosen: index => actions[index].run()
+    }
+
+    readonly property string profile: SettingsBridge.revision >= 0 ? SettingsBridge.profile() : ""
+
+    // Opens a submenu beside row `row` of the app menu, its first row level with it (Figma "Profiles" 6648:20666).
+    function openSubmenu(menu, row) {
+        menu.openAt(Qt.point(appMenu.x + 386, appMenu.y + appMenu.rowTop(row) - 4))
+    }
+
+    // Figma "Profiles" (6648:20666): the profiles, the current one ticked, then "New".
+    OptionMenu {
+        id: profileMenu
+
+        readonly property var names: SettingsBridge.revision >= 0 ? SettingsBridge.profileNames() : []
+
+        options: names.map(name => ({ label: name, icon: name === window.profile ? "check-active" : "" }))
+            .concat([{ label: qsTr("New"), icon: "add", spaceBefore: 1 }])
+        onChosen: index => {
+            if (index < names.length)
+                SettingsBridge.switchProfile(names[index])
+            else
+                nameDialog.ask(qsTr("New Profile"), qsTr("Profile Name"), "", name => SettingsBridge.newProfile(name))
+        }
+    }
+
+    // Not in Figma: the "Open Recent" submenu, built from the same rows. The last
+    // files played, then the Recent section of the library.
+    OptionMenu {
+        id: recentMenu
+
+        readonly property var files: LibraryBridge.revision >= 0 ? JSON.parse(LibraryBridge.recent()).slice(0, 10) : []
+
+        options: files.map(file => ({ label: file.title, icon: file.kind === "audio" ? "music" : "video" }))
+            .concat([{ label: qsTr("Show All"), icon: "recent", spaceBefore: files.length > 0 ? 1 : 0 }])
+        onChosen: index => index < files.length ? window.play([files[index].path]) : window.recentRequested()
     }
 
     FileDialog {
@@ -157,10 +192,8 @@ ApplicationWindow {
                     subtitlesDialog.source = target === "folder" ? path : path.substring(0, path.lastIndexOf("/"))
                     subtitlesDialog.show()
                 }
-                onRenamePlaylistRequested: playlist => {
-                    renameDialog.playlist = playlist
-                    renameDialog.show()
-                }
+                onRenamePlaylistRequested: playlist => nameDialog.ask(qsTr("Rename Playlist"), qsTr("Playlist Name"), playlist.title,
+                    name => LibraryBridge.renamePlaylist(playlist.id, name))
                 onNewPlaylistRequested: files => {
                     playlistDialog.files = files
                     playlistDialog.show()
@@ -388,11 +421,21 @@ ApplicationWindow {
         }
     }
 
+    // Asks for a name, then calls `done` with it.
     Window {
-        id: renameDialog
+        id: nameDialog
 
-        // `{ id, title }` of the playlist being renamed.
-        property var playlist: ({})
+        property string heading
+        property string name
+        property var done: name => {}
+
+        function ask(title, heading, name, done) {
+            nameDialog.title = title
+            nameDialog.heading = heading
+            nameDialog.name = name
+            nameDialog.done = done
+            show()
+        }
 
         width: 581
         height: 262
@@ -400,24 +443,25 @@ ApplicationWindow {
         modality: Qt.ApplicationModal
         transientParent: window
         color: "transparent"
-        title: qsTr("Rename Playlist")
         onVisibleChanged: if (visible) requestActivate()
 
         Loader {
             anchors.fill: parent
-            active: renameDialog.visible
+            active: nameDialog.visible
             focus: true
             onLoaded: item.focusName()
-            sourceComponent: RenamePlaylist {
+            sourceComponent: NameDialog {
                 focus: true
-                name: renameDialog.playlist.title ?? ""
-                onMoveRequested: renameDialog.startSystemMove()
-                onCloseRequested: renameDialog.close()
+                title: nameDialog.title
+                heading: nameDialog.heading
+                name: nameDialog.name
+                onMoveRequested: nameDialog.startSystemMove()
+                onCloseRequested: nameDialog.close()
                 onAccepted: name => {
-                    LibraryBridge.renamePlaylist(renameDialog.playlist.id, name)
-                    renameDialog.close()
+                    nameDialog.close()
+                    nameDialog.done(name)
                 }
-                Keys.onEscapePressed: renameDialog.close()
+                Keys.onEscapePressed: nameDialog.close()
             }
         }
     }

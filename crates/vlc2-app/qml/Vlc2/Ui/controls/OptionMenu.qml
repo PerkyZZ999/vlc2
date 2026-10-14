@@ -22,6 +22,11 @@ Popup {
 
     readonly property real margin: 8
 
+    // Top of row `index` inside the menu.
+    function rowTop(index) {
+        return list.tops[index]
+    }
+
     parent: Overlay.overlay
     // Figma's menus are 265 px wide, the app menu 375.
     property real menuWidth: 265

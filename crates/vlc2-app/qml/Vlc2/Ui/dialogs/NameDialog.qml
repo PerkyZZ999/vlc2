@@ -1,12 +1,13 @@
 import QtQuick
 import Vlc2.Ui
 
-// Not in Figma (D-018): a new name for a playlist, in the style of the
-// "new playlist" dialog (6259:14954) and with its title field.
+// Not in Figma: asks for a name (a playlist's new name, D-018; a new
+// profile), in the style of the "new playlist" dialog (6259:14954).
 DialogFrame {
     id: root
 
     property string name
+    property string heading
 
     signal accepted(string name)
 
@@ -17,13 +18,12 @@ DialogFrame {
 
     implicitWidth: 581
     implicitHeight: 262
-    title: qsTr("Rename Playlist")
 
     UiText {
         x: 20
         y: 22
         lineHeight: 28
-        text: qsTr("Playlist Name")
+        text: root.heading
         color: Theme.fg2
         font.pixelSize: 16
     }

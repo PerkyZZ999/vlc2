@@ -56,6 +56,33 @@ impl SettingsBridge {
             .unwrap_or_default()
     }
 
+    /// Name of the current profile.
+    #[qslot]
+    fn profile(&mut self) -> String {
+        self.settings().profile.clone()
+    }
+
+    #[qslot]
+    fn profile_names(&mut self) -> Vec<String> {
+        self.settings().profile_names()
+    }
+
+    /// Takes up another profile's values; the settings then act as that profile set them.
+    #[qslot]
+    fn switch_profile(&mut self, name: String) {
+        if self.settings().switch_profile(&name) {
+            self.notify();
+        }
+    }
+
+    /// Makes a profile from the current values and switches to it.
+    #[qslot]
+    fn new_profile(&mut self, name: String) {
+        if self.settings().new_profile(&name) {
+            self.notify();
+        }
+    }
+
     /// Drops every stored row value: the settings pages show their defaults again.
     #[qslot]
     fn reset_values(&mut self) {

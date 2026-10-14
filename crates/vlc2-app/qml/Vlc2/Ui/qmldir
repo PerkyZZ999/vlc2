@@ -41,7 +41,7 @@ SettingsPanel 1.0 player/SettingsPanel.qml
 PanelItems 1.0 player/PanelItems.qml
 BookmarkList 1.0 player/BookmarkList.qml
 NewPlaylist 1.0 dialogs/NewPlaylist.qml
-RenamePlaylist 1.0 dialogs/RenamePlaylist.qml
+NameDialog 1.0 dialogs/NameDialog.qml
 SettingsWindow 1.0 settings/SettingsWindow.qml
 SettingsPage 1.0 settings/SettingsPage.qml
 SettingRow 1.0 settings/SettingRow.qml

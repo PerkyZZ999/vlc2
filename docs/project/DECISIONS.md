@@ -128,3 +128,8 @@ Owner of all decisions: The maintainer.
 - **Status:** locked
 - **Decision:** when a design question comes up, the agent picks the recommended option, records it here (as an assumption) and keeps going; The maintainer reviews afterwards.
 - **Confirmed by / date:** the maintainer, 2026-10-14
+
+## D-021 — What a profile is
+- **Status:** assumption (agent decision under D-020)
+- **Decision:** Figma's "Profiles" menu (6648:20666) shows Movies, Shows, Music, Work and New but not what a profile holds. A profile is a named set of the Settings window's values; switching keeps the current values under the old profile and loads the new one's; New copies the current values. The four Figma profiles exist from the start, Movies first.
+- **Reopen criteria:** the maintainer wants profiles to cover something else (shortcuts, theme only, per-folder use).

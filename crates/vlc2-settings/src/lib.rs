@@ -32,9 +32,13 @@ pub struct Settings {
     pub audio: Audio,
     pub shortcuts: Shortcuts,
     pub onboarding_done: bool,
+    /// Name of the profile whose values are in `values`.
+    pub profile: String,
     /// What was changed in the Settings window, by row key (`general/appearance/theme`).
     /// Rows that were never touched are absent and show their default.
     pub values: BTreeMap<String, Value>,
+    /// The values of every profile but the current one, as they were when it was left.
+    pub profiles: BTreeMap<String, BTreeMap<String, Value>>,
 }
 
 /// Value of one Settings window row: a switch, a number (slider position,
@@ -56,7 +60,10 @@ impl Default for Settings {
             audio: Audio::default(),
             shortcuts: Shortcuts::default(),
             onboarding_done: false,
+            profile: "Movies".into(),
             values: BTreeMap::new(),
+            // The profiles of Figma's "Profiles" menu (6648:20666).
+            profiles: ["Shows", "Music", "Work"].into_iter().map(|name| (name.to_owned(), BTreeMap::new())).collect(),
         }
     }
 }
@@ -277,6 +284,39 @@ impl Shortcuts {
 }
 
 impl Settings {
+    /// Every profile by name, the current one included.
+    pub fn profile_names(&self) -> Vec<String> {
+        let mut names: Vec<String> = self.profiles.keys().cloned().collect();
+        names.push(self.profile.clone());
+        names.sort_by_key(|name| name.to_lowercase());
+        names
+    }
+
+    /// Keeps the current values under their profile and takes up `name`'s;
+    /// `false` for an unknown profile.
+    pub fn switch_profile(&mut self, name: &str) -> bool {
+        if name == self.profile {
+            return true;
+        }
+        let Some(values) = self.profiles.remove(name) else {
+            return false;
+        };
+        let left = std::mem::replace(&mut self.values, values);
+        self.profiles.insert(std::mem::replace(&mut self.profile, name.to_owned()), left);
+        true
+    }
+
+    /// Makes a profile from the current values and switches to it; `false` if the name is taken or blank.
+    pub fn new_profile(&mut self, name: &str) -> bool {
+        let name = name.trim();
+        if name.is_empty() || self.profile_names().iter().any(|known| known == name) {
+            return false;
+        }
+        self.profiles.insert(self.profile.clone(), self.values.clone());
+        self.profile = name.to_owned();
+        true
+    }
+
     /// `~/.config/vlc2/settings.toml` (or the platform equivalent).
     pub fn default_path() -> Option<PathBuf> {
         directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|d| d.config_dir().join("settings.toml"))
@@ -340,6 +380,39 @@ mod tests {
         s.values.insert("subtitles/text-color".into(), Value::Text("#FFFFFF".into()));
         s.save(&path).unwrap();
         assert_eq!(Settings::load(&path).unwrap(), s);
+    }
+
+    #[test]
+    fn profiles_keep_their_own_values() {
+        let mut s = Settings::default();
+        assert_eq!(s.profile_names(), ["Movies", "Music", "Shows", "Work"]);
+        s.values.insert("video/zoom".into(), Value::Number(0.5));
+
+        assert!(s.switch_profile("Music"));
+        assert!(s.values.is_empty());
+        s.values.insert("audio/volume".into(), Value::Number(0.8));
+        assert!(s.switch_profile("Movies"));
+        assert_eq!(s.values.get("video/zoom"), Some(&Value::Number(0.5)));
+        assert!(!s.values.contains_key("audio/volume"));
+        assert!(!s.switch_profile("Nope"));
+        assert_eq!(s.profile, "Movies");
+
+        // A new profile starts from the current values, which the old one keeps.
+        assert!(s.new_profile(" Late night "));
+        assert_eq!(s.profile, "Late night");
+        assert_eq!(s.values.get("video/zoom"), Some(&Value::Number(0.5)));
+        assert!(!s.new_profile("Music"));
+        assert!(!s.new_profile("  "));
+        assert!(s.switch_profile("Music"));
+        assert_eq!(s.values.get("audio/volume"), Some(&Value::Number(0.8)));
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        s.save(&path).unwrap();
+        let back = Settings::load(&path).unwrap();
+        assert_eq!(back.profile, "Music");
+        assert_eq!(back.profile_names(), ["Late night", "Movies", "Music", "Shows", "Work"]);
+        assert_eq!(back.profiles["Movies"].get("video/zoom"), Some(&Value::Number(0.5)));
     }
 
     #[test]
