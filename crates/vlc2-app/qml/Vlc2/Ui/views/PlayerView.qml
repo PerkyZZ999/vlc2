@@ -106,6 +106,29 @@ PlayerScreen {
     queuePanel.bookmarks.onAddRequested: LibraryBridge.addBookmark(PlayerBridge.path, PlayerBridge.position, qsTr("%1 %2").arg(PlayerBridge.title).arg(queuePanel.bookmarks.bookmarks.length + 1))
     queuePanel.bookmarks.onRemoveRequested: id => LibraryBridge.removeBookmark(id)
     queuePanel.bookmarks.onChosen: position => PlayerBridge.seek(position)
+    playbackPanel.onSpeedRequested: speed => {
+        playbackPanel.speed = speed
+        PlayerBridge.setOption("speed", String(speed))
+    }
+    playbackPanel.onReverseRequested: on => {
+        playbackPanel.reverse = on
+        PlayerBridge.setOption("play-direction", on ? "backward" : "forward")
+    }
+    playbackPanel.onSleepTimerRequested: choice => playbackPanel.sleepTimer = choice
+
+    // Pauses playback when the sleep timer runs out.
+    Timer {
+        readonly property int minutes: [0, 15, 30, 45, 60][view.playbackPanel.sleepTimers.indexOf(view.playbackPanel.sleepTimer)]
+
+        interval: minutes * 60000
+        running: minutes > 0
+        onTriggered: {
+            if (!PlayerBridge.paused)
+                PlayerBridge.togglePause()
+            view.playbackPanel.sleepTimer = view.playbackPanel.sleepTimers[0]
+        }
+    }
+
     queuePanel.chapters.chapters: JSON.parse(PlayerBridge.chapters || "[]")
     queuePanel.chapters.current: PlayerBridge.chapter
     queuePanel.chapters.onChosen: index => PlayerBridge.setChapter(index)

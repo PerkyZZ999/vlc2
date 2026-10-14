@@ -64,3 +64,6 @@ Not themed: the video area and thumbnails stay dark. The "add" marks of the New 
 
 ## Settings search (derived, D-012)
 Figma draws the search box only empty. With text in it the page shows every row whose label contains the text, grouped under the category's name as a heading (the page's own heading style), rows 8 px apart, groups 20 px; the title reads "Search Results" or "No Settings Found"; no category is highlighted. Picking a category clears the search.
+
+## Playback panel (derived parts, D-012)
+Figma draws the panel with every switch off, the sleep timer on "Off" and the speed at 1x. Derived: the sleep timer's choices (Off, 15 / 30 / 45 minutes, 1 hour) and that it pauses playback; the speed snaps to 0.05 steps and shows as "1.5x"; rows without a feature behind them are at 40 % and inert, like inert menu rows.

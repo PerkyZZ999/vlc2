@@ -330,3 +330,8 @@
 - `cargo test --workspace`: 46 pass (new `bookmarks_are_kept_per_file_in_playing_order`; the migration test covers v7); clippy clean; 54 visual cases pass.
 - Isolated kwin-mcp session: "+" twice, two seconds apart, listed "chapters.mkv 1 00:00:04:003" and "chapters.mkv 2 00:00:06:106" under "2 Bookmarks" at Figma's positions; a click on the first moved mpv to 4.004 s; "-" then left only the second in the database.
 - Not covered: a pixel comparison with the Figma variant (W-015); bookmarks for streams; the selected-row look is derived.
+
+## Playback panel (2026-10-14)
+- 54 visual cases pass; clippy clean. No reference case for the panel yet (W-015).
+- Isolated kwin-mcp session: the gear button opened the panel, laid out as in Figma; dragging the speed thumb to the 1.5 mark showed "1.5x" and mpv reported `speed = 1.5`; the Reverse switch set `play-direction = backward` and the position ran from 5.00 s down to 4.44 s.
+- Not covered: the sleep timer firing (set, not waited for); reverse playback was slower than 1.5x in that second and its smoothness was not judged; speed and reverse are not kept across files or restarts; the sleep-timer choices are ours (Figma shows only "Off").

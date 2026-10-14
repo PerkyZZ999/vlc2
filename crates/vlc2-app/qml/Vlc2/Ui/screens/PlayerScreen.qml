@@ -16,6 +16,7 @@ Item {
     property alias controls: controls
     property alias tracksPanel: tracksPanel
     property alias queuePanel: queuePanel
+    property alias playbackPanel: playbackPanel
     default property alias video: videoArea.data
     readonly property Item videoFrame: videoArea
     property bool immersive: false
@@ -23,7 +24,7 @@ Item {
     property string caption
     property bool barsShown: true
     property int hideDelay: 3000
-    // Panel shown above the control bar: "" (closed), a track tab ("video", "audio", "subtitle") or "queue".
+    // Panel shown above the control bar: "" (closed), a track tab ("video", "audio", "subtitle"), "queue" or "playback".
     property string panel
     readonly property bool barsVisible: !immersive || barsShown
 
@@ -200,6 +201,7 @@ Item {
     Blurred { over: controls; visible: root.immersive && !root.music }
     Blurred { over: tracksPanel; radius: 10; shadow: true }
     Blurred { over: queuePanel; radius: 10; shadow: true }
+    Blurred { over: playbackPanel; radius: 10; shadow: true }
 
     TopBar {
         id: topBar
@@ -223,6 +225,7 @@ Item {
         onAudioRequested: root.panel = root.panel === "audio" ? "" : "audio"
         onSubtitlesRequested: root.panel = root.panel === "subtitle" ? "" : "subtitle"
         onPlaylistRequested: root.panel = root.panel === "queue" ? "" : "queue"
+        onSettingsRequested: root.panel = root.panel === "playback" ? "" : "playback"
 
         Behavior on y { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
         HoverHandler { id: controlsHover }
@@ -233,7 +236,7 @@ Item {
 
         x: root.width - width - 20
         y: controls.y - height - 20
-        visible: root.panel !== "" && root.panel !== "queue"
+        visible: ["video", "audio", "subtitle"].includes(root.panel)
         tab: visible ? root.panel : "subtitle"
         onTabRequested: kind => root.panel = kind
     }
@@ -245,5 +248,15 @@ Item {
         y: topBar.height + 20
         height: controls.y - 20 - y
         visible: root.panel === "queue"
+    }
+
+    PlaybackPanel {
+        id: playbackPanel
+
+        x: root.width - width - 20
+        y: topBar.height + 20
+        height: controls.y - 20 - y
+        visible: root.panel === "playback"
+        onTabRequested: kind => root.panel = kind
     }
 }
