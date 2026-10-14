@@ -17,6 +17,8 @@ OpenNetworkStream figma/open-network-stream.png 000000 1.0 0.005
 TracksSubtitles figma/tracks-subtitles.png 000000 1.0 0.005
 TracksAudio  figma/tracks-audio.png 000000  1.0   0.005
 PlayerMusic  figma/player-music.png 000000  1.0   0.005
+# Player - Music 4778:25123: the same with the library open on the songs.
+PlayerMusic@browser figma/player-music-browser.png 000000 1.0 0.005
 # Library 970:2703: the inside of each thumbnail and of the mini-player's picture
 # (picture resampling) is masked; a 4 px rim with the corners and the progress bars is compared.
 Library      figma/library.png      000000    1.0   0.005  1535,747,367,203 241,135,308,170 577,135,308,170 913,135,308,170 1249,135,308,170 1585,135,308,170 241,392,308,170 577,392,308,170 913,392,308,170 1249,392,308,170 1585,392,308,170 241,649,308,169 577,649,308,169 913,649,308,169 1249,649,308,169 1585,649,308,169
