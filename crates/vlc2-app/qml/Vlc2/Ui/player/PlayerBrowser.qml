@@ -19,6 +19,9 @@ Item {
     property bool canGoForward: false
     property bool sorted: false
     property var rows: []
+    // The search field replaces the item count while it is open.
+    property bool searching: false
+    property alias searchText: search.text
 
     signal sectionRequested(string section)
     signal addRequested()
@@ -34,6 +37,7 @@ Item {
     signal rowMenuRequested(int index, point position)
 
     implicitWidth: 427
+    onSearchingChanged: if (searching) search.forceActiveFocus()
     implicitHeight: 986
 
     // Takes presses so they do not reach the video underneath.
@@ -168,13 +172,49 @@ Item {
     UiText {
         x: 70
         y: 67.5
+        visible: !root.searching
         text: root.rows.filter(row => row.kind !== "add").length === 1 ? qsTr("1 item") : qsTr("%1 items").arg(root.rows.filter(row => row.kind !== "add").length)
         color: Theme.fgA3
         font.pixelSize: 14
     }
     Tool { id: sort; x: 311; y: 64; iconName: root.sorted ? "sort-active" : "sort"; onClicked: root.sortRequested(sort.mapToItem(null, 0, 28)) }
     Tool { id: view; x: 347; y: 64; iconName: "list"; onClicked: root.viewRequested(view.mapToItem(null, 0, 28)) }
-    Tool { x: 383; y: 64; iconName: "search"; onClicked: root.searchRequested() }
+    Tool { x: 383; y: 64; iconName: "search"; color: root.searching ? Theme.accentMain : Theme.fgA3; onClicked: root.searchRequested() }
+
+    // Not in Figma: the search box takes the place of the item count (derived, STATES.md).
+    RoundRect {
+        x: 70
+        y: 60
+        width: 230
+        height: 32
+        radius: 6
+        visible: root.searching
+        color: Theme.bgA5
+
+        UiText {
+            x: 12
+            y: 7.5
+            visible: search.text === ""
+            text: qsTr("Search")
+            color: Theme.fgA4
+            font.pixelSize: 14
+        }
+        TextInput {
+            id: search
+
+            x: 12
+            y: 7
+            width: parent.width - 24
+            clip: true
+            color: Theme.fg2
+            selectionColor: Theme.bgAccentBright
+            selectedTextColor: Theme.fg1
+            font.family: Theme.fontFamily
+            font.pixelSize: 14
+            Keys.onEscapePressed: root.searchRequested()
+            Accessible.name: qsTr("Search")
+        }
+    }
 
     Rectangle {
         x: 70

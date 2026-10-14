@@ -394,3 +394,8 @@
 
 ## Second music frame (2026-10-14)
 - New case `PlayerMusic@browser` against "Player - Music" 4778:25123 (music playing, library open on "... ▸ Songs ▸ My Songs" with Add and three songs): 0.243 % (limit 0.5 %). 57 visual cases pass.
+
+## Library beside the player: sort and search (2026-10-14)
+- 57 visual cases pass; clippy clean.
+- Private kwin-mcp session with a seeded library: the search icon opened the box with the keyboard in it, "top" listed top.mp4 with its thumbnail; the sort icon opened six orders with Title A-Z ticked.
+- Found on the way: the box did not take the keyboard until it is focused explicitly when it opens (typed letters went to the player's shortcuts, "m" muted).

@@ -70,3 +70,6 @@ Figma draws the panel with every switch off, the sleep timer on "Off" and the sp
 
 ## Player: a file that cannot be played (derived, D-012)
 Figma has no error state. In place of the picture, centred in the video frame: the `info` icon at 32 px in FG-A3, "This file cannot be played" in 16 px Medium FG-2, and under it "name: reason" (mpv's message) in 14 px FG-A3, elided in the middle. It goes away when another file opens.
+
+## Library beside the player: search (derived, D-012)
+The search icon turns accent and a 230 x 32 search box (BG-A5, 6 px corners, the library toolbar's field) replaces the item count; the list then shows the files whose name matches, of the section's kind. The icon again, or Escape, closes it.

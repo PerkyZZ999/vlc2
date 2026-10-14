@@ -83,6 +83,8 @@ PlayerScreen {
     property var browsePlaylist: null
     property var browseBack: []
     property var browseForward: []
+    // Name of a `SortOrder` of the index.
+    property string browseSort: "title"
     readonly property string browseKind: browseSection === "videos" ? "video" : browseSection === "music" ? "audio" : ""
     readonly property string browseRoot: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => browseFolder === r || browseFolder.startsWith(r + "/")) ?? "") : ""
     readonly property var browseEntries: {
@@ -93,12 +95,14 @@ PlayerScreen {
         if (browseSection === "playlists")
             return browsePlaylist ? JSON.parse(LibraryBridge.playlist(browsePlaylist.id))
                 : [{ kind: "add", title: qsTr("Create playlist") }].concat(JSON.parse(LibraryBridge.playlists()))
+        if (browser.searching && browser.searchText !== "")
+            return JSON.parse(LibraryBridge.search(browser.searchText, browseSort)).filter(entry => browseKind === "" || entry.kind === browseKind)
         if (browseSection === "recent")
             return JSON.parse(LibraryBridge.recent())
         const rows = browseFolder === ""
             ? LibraryBridge.roots().filter(path => browseKind === "" || JSON.parse(LibraryBridge.folder(path, "title", browseKind)).length > 0)
                 .map(path => ({ kind: "folder", path: path, title: name(path) }))
-            : JSON.parse(LibraryBridge.folder(browseFolder, "title", browseKind))
+            : JSON.parse(LibraryBridge.folder(browseFolder, browseSort, browseKind))
         return browseFolder === "" ? [{ kind: "add", title: qsTr("Add") }].concat(rows) : rows
     }
 
@@ -147,6 +151,12 @@ PlayerScreen {
         browseFolder = browseForward[0]
         browseForward = browseForward.slice(1)
     }
+    browser.sorted: browseSort !== "title"
+    browser.onSortRequested: position => browseSortMenu.openAt(position)
+    browser.onSearchRequested: {
+        browser.searching = !browser.searching
+        browser.searchText = ""
+    }
     browser.onOpenRequested: view.libraryRequested()
     browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : addFolder.open()
     browser.onRowActivated: index => {
@@ -160,6 +170,23 @@ PlayerScreen {
             const at = media.indexOf(entry)
             play(media.slice(at).concat(media.slice(0, at)).map(e => e.path))
         }
+    }
+
+    // The sort orders of the library's own menu (Figma `Sorting Options` 856:2215) that apply here.
+    OptionMenu {
+        id: browseSortMenu
+
+        readonly property var orders: [
+            { order: "unwatched", label: qsTr("Unwatched First") },
+            { order: "watched", label: qsTr("Watched First") },
+            { order: "newest", label: qsTr("Newest First") },
+            { order: "oldest", label: qsTr("Oldest First") },
+            { order: "title", label: qsTr("Title A-Z") },
+            { order: "title-desc", label: qsTr("Title Z-A") },
+        ]
+
+        options: orders.map(option => ({ label: option.label, checked: option.order === view.browseSort }))
+        onChosen: index => view.browseSort = orders[index].order
     }
 
     FolderDialog {
