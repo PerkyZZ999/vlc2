@@ -291,4 +291,5 @@
 - Isolated kwin-mcp session: Equalizer switched on by click, preset "Club" chosen: mpv's `af` became `lavfi [equalizer 310 Hz +8.0, 600 Hz +5.6, 1 kHz +5.6, 3 kHz +5.6, 6 kHz +3.2]`, the Club row of the table. This also covers the switch, which the equalizer entry above had only seeded.
 - A dropdown opened near the bottom of the window (19 presets) ran past its edge; with `margins` it now moves up and shows 8 rows, scrollable (screenshot checked).
 - Wheel scrolling of the settings page is fine with wheel-click units (40 units moved 24 px, 300 moved 180 px); the earlier jumps came from the tool's "smooth" events. The open loop in STATE.md is closed.
-- Not covered: the preset tables against VLC's source; presets other than Club; no automated test for `Equalizer.js` (no QML test harness yet).
+- The 17 preset rows match VLC's `modules/audio_filter/equalizer_presets.h` value for value.
+- Not covered: presets other than Club in the live window; no automated test for `Equalizer.js` (no QML test harness yet).
