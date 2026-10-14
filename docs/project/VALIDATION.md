@@ -341,3 +341,8 @@
 - Isolated kwin-mcp session on a clip with two audio and two subtitle tracks: gear, then the Subtitles tab, showed the panel over the video with its footer pinned; dragging the delay thumb to three quarters set mpv's `sub-delay` to 5.0; Video, "Horizontal" mirrored the picture (watermark reversed, subtitle text not) with `vf = hflip` and `hwdec-current = vaapi-copy`.
 - Before the fix `hflip` failed on VA-API frames ("failed to configure the filter graph"); hence the switch to copying decode while a flip is on.
 - Not covered: the audio delay slider (same code path as the subtitle one), vertical flip, going back to "None" restoring `vaapi`, the track / language fields after switching tracks, the cost of copying decode at 4K.
+
+## More rows of the player's settings panels (2026-10-14)
+- 46 unit tests and 54 visual cases pass; clippy clean.
+- Isolated kwin-mcp session: a tap on the Rotate field showed "90 deg", turned the picture (subtitle upright) and set `video-rotate = 90`; the Zoom dropdown listed four sizes and "2:1 Double" set `video-zoom = 1`.
+- Not covered live: aspect ratio, subtitle font size, outline thickness, background opacity, embedded format (same table and code path, `PlayerView.panelRows`); how the subtitle options look on ASS subtitles. The "Embedded Sub Format" switch starts on (mpv keeps embedded styling by default) where Figma draws it off.

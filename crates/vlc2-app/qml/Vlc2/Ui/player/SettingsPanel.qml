@@ -17,6 +17,9 @@ Item {
     // Text of a field for its value, e.g. "-4.000 s"; undefined keeps Figma's.
     property var textOf: (key, value) => undefined
 
+    // Choices of a dropdown; without any it does not open.
+    property var optionsOf: key => []
+
     signal tabRequested(string kind)
     signal changed(string key, var value)
     signal pressed(string key)

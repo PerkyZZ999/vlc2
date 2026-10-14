@@ -72,6 +72,7 @@ Repeater {
                     radius: 2
                     color: slot.modelData.swatch?.color ?? "transparent"
                 }
+                TapHandler { onTapped: list.panel.pressed(slot.modelData.key) }
             }
         }
         Component {
@@ -191,6 +192,10 @@ Repeater {
             id: dropdown
 
             RoundRect {
+                id: closed
+
+                readonly property var choices: list.panel.optionsOf(slot.modelData.key)
+
                 radius: 6
                 color: Theme.bgB2
 
@@ -205,11 +210,25 @@ Repeater {
                 Caption {
                     origin: slot.modelData
                     from: slot.modelData.text
+                    text: slot.value ?? from.text
                 }
                 Icon {
                     x: slot.modelData.chevron.x - slot.modelData.x
                     y: slot.modelData.chevron.y - slot.modelData.y
                     name: slot.modelData.chevron.name
+                }
+                DropdownMenu {
+                    id: choicesMenu
+
+                    width: closed.width
+                    rowHeight: closed.height - 4
+                    options: closed.choices
+                    current: slot.value ?? slot.modelData.text.text
+                    onChosen: option => list.panel.set(slot.modelData.key, option)
+                }
+                TapHandler {
+                    enabled: closed.choices.length > 0
+                    onTapped: choicesMenu.open()
                 }
             }
         }

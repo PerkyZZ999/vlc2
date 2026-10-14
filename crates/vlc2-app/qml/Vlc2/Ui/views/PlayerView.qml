@@ -106,12 +106,41 @@ PlayerScreen {
     queuePanel.bookmarks.onAddRequested: LibraryBridge.addBookmark(PlayerBridge.path, PlayerBridge.position, qsTr("%1 %2").arg(PlayerBridge.title).arg(queuePanel.bookmarks.bookmarks.length + 1))
     queuePanel.bookmarks.onRemoveRequested: id => LibraryBridge.removeBookmark(id)
     queuePanel.bookmarks.onChosen: position => PlayerBridge.seek(position)
-    // Nothing is delayed until the user says so (Figma draws -4 s as an example).
-    settingsPanel.values: ({ "subtitle/synchronization/subtitle-track-delay": 0.5, "audio/synchronization/audio-track-delay": 0.5 })
-    // The delay sliders run from -10 s to +10 s; the track fields name the selected track.
+    // What the panels' rows do, by key: `to` turns the row's value into mpv options,
+    // `text` shows it in the row's field, `options` fill a dropdown, `next` is the value a tap moves to.
+    readonly property var panelRows: ({
+        "subtitle/synchronization/subtitle-track-delay": { start: 0.5, to: v => ({ "sub-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
+        "audio/synchronization/audio-track-delay": { start: 0.5, to: v => ({ "audio-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
+        // Figma's thumbs mark the neutral size and thickness.
+        "subtitle/appearance/font-size": { to: v => ({ "sub-scale": v / 0.6023 }) },
+        "subtitle/appearance/outline-thickness": { to: v => ({ "sub-outline-size": 3 * v / 0.6676 }) },
+        "subtitle/appearance/background-opacity": { to: v => ({ "sub-back-color": "0/0/0/" + v.toFixed(2) }) },
+        "subtitle/appearance/embedded-sub-format": { start: true, to: on => ({ "sub-ass-override": on ? "scale" : "force" }) },
+        "video/defaults/rotate": { start: 0, next: v => (v + 90) % 360, to: v => ({ "video-rotate": v }), text: v => qsTr("%1 deg").arg(v) },
+        "video/defaults/zoom": {
+            options: [qsTr("1:4 Quarter"), qsTr("1:2 Half"), qsTr("1:1 Original"), qsTr("2:1 Double")],
+            to: v => ({ "video-zoom": [-2, -1, 0, 1][[qsTr("1:4 Quarter"), qsTr("1:2 Half"), qsTr("1:1 Original"), qsTr("2:1 Double")].indexOf(v)] }),
+        },
+        "video/defaults/aspect-ratio": {
+            options: [qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.21:1", "2.35:1", "2.39:1"],
+            to: v => ({ "video-aspect-override": v === qsTr("Default") ? "-1" : v }),
+        },
+    })
+
+    settingsPanel.values: {
+        const values = {}
+        for (const key in panelRows) {
+            if (panelRows[key].start !== undefined)
+                values[key] = panelRows[key].start
+        }
+        return values
+    }
+    settingsPanel.optionsOf: key => panelRows[key]?.options ?? []
+    // Fields show their row's value; the track fields name the selected track.
     settingsPanel.textOf: (key, value) => {
-        if (value !== undefined && key.endsWith("-track-delay"))
-            return qsTr("%1 s").arg(((value * 2 - 1) * 10).toFixed(3))
+        const show = panelRows[key]?.text
+        if (show && value !== undefined)
+            return show(value)
         const [kind, section, field] = key.split("/")
         if (section !== "defaults" || kind === "video")
             return undefined
@@ -123,15 +152,20 @@ PlayerScreen {
         return undefined
     }
     settingsPanel.onChanged: (key, value) => {
-        const delay = ({ "subtitle/synchronization/subtitle-track-delay": "sub-delay", "audio/synchronization/audio-track-delay": "audio-delay" })[key]
-        if (delay)
-            PlayerBridge.setOption(delay, String((value * 2 - 1) * 10))
-        else if (key === "video/defaults/flip")
+        if (key === "video/defaults/flip") {
             PlayerBridge.setFlip(["", "hflip", "vflip"][value])
+            return
+        }
+        const row = panelRows[key]
+        const options = row ? row.to(value) : {}
+        for (const name in options)
+            PlayerBridge.setOption(name, String(options[name]))
     }
     settingsPanel.onPressed: key => {
         if (key.endsWith("/open-advanced-settings"))
             view.settingsRequested()
+        else if (panelRows[key]?.next)
+            settingsPanel.set(key, panelRows[key].next(settingsPanel.values[key]))
     }
     playbackPanel.onSpeedRequested: speed => {
         playbackPanel.speed = speed
