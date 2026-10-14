@@ -34,7 +34,7 @@ ask() { printf '{"command":["get_property","%s"]}\n' "$1" | socat - "UNIX-CONNEC
 ticks() { awk '{ print $14 + $15 }' "/proc/$1/stat"; }
 now() { date +%s.%N; }
 
-printf '%-34s %-11s %6s %7s %8s %8s %6s %7s\n' clip decoder fps dropped delayed dec-drop cpu% start-s
+printf '%-34s %-11s %6s %8s %7s %8s %8s %6s %7s\n' clip decoder fps at-start dropped delayed dec-drop cpu% start-s
 failed=0
 for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     [[ -e "$path" ]] || continue
@@ -62,11 +62,14 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     fi
     # The clips loop so that a run can be longer than the clip.
     printf '{"command":["set_property","loop-file","inf"]}\n' | socat - "UNIX-CONNECT:$out/mpv.sock" > /dev/null
+    # Drops while the first frames settle are counted apart from the steady run.
+    sleep 2
+    early="$(ask frame-drop-count)"
     before="$(ticks "$pid")"
     sleep "$seconds"
     cpu="$(awk -v a="$before" -v b="$(ticks "$pid")" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }')"
-    printf '%-34s %-11s %6.1f %7s %8s %8s %6s %7.2f\n' "$name" "$(ask hwdec-current)" "$(ask container-fps)" \
-        "$(ask frame-drop-count)" "$(ask vo-delayed-frame-count)" "$(ask decoder-frame-drop-count)" "$cpu" \
+    printf '%-34s %-11s %6.1f %8s %7s %8s %8s %6s %7.2f\n' "$name" "$(ask hwdec-current)" "$(ask container-fps)" \
+        "$early" "$(( $(ask frame-drop-count) - early ))" "$(ask vo-delayed-frame-count)" "$(ask decoder-frame-drop-count)" "$cpu" \
         "$(awk -v a="$launched" -v b="$started" 'BEGIN { print b - a }')"
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true

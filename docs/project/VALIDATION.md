@@ -356,3 +356,18 @@
 - Found with the corpus: a file that failed left an empty black player. Now the video frame shows "This file cannot be played" with the name and mpv's reason.
 - Isolated kwin-mcp session with `text.mp4` (a text file): the message read "text.mp4: Unrecognized file format". 54 visual cases pass.
 - Not covered: the message for a missing file or a stream that fails; in music mode; that it clears on the next file (the bridge clears `error` on open).
+
+## Slice S9: performance (N-001), first harness run (2026-10-14)
+`tests/perf/run.sh` (release build, private KWin session on the real GPU, Arc B580; that session's screen is virtual at 60 Hz). 20 s per clip after a 2 s settle; synthetic clips are 30 s of `testsrc2` with noise.
+
+| clip | decoder | fps | dropped | delayed | decoder drops | CPU (one core) | to first frame |
+|---|---|---|---|---|---|---|---|
+| 2160p60 AV1 / H.264 / HEVC / VP9 (synthetic) | vaapi | 60 | 0 | 0 | 0 | 15-17 % | 0.74-0.95 s |
+| jellyfish 2160p60 HEVC (real) | vaapi | 60 | 0 | 0 | 0 | 19-22 % | 0.81-0.84 s |
+| jellyfish 1080p30 H.264 / HEVC | vaapi | 30 | 0 | 0 | 0 | 12 % | 0.72-0.78 s |
+| 1080p120 AV1 / H.264 / HEVC / VP9 | vaapi | 120 | ~1200 in 20 s | 0 | 0 | 16-17 % | 0.65-1.11 s |
+
+- 4K60 meets N-001 in this run (no dropped or delayed frames, hardware decoding for all four codecs). A first run without the settle period counted 3-11 drops per synthetic 4K clip, all in the first two seconds; the second run had none at start either (one counter went from 1 to 0, so mpv's counter is not strictly monotonic).
+- 1080p120 cannot be judged here: the virtual screen shows 60 frames a second, so half the frames are dropped at the display by design; the decoder kept up (0 decoder drops). Needs a run on the maintainer's 120 Hz+ screen.
+- Start-up (launch to first frame) is 0.65-1.11 s, under the 1.5 s of N-001.
+- Not covered: 5-minute runs (N-001 says 5 minutes; this run is 20 s per clip), VLC side by side (VLC is not installed here), GPU load, the UI frame rate with overlays open.

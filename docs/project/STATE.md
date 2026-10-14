@@ -14,11 +14,10 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: unplayable-file message, 2026-10-14
+- Latest validation entry: S9 performance run, 2026-10-14
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
-- 4K60 start-up frame drops (4 in the first ~1.6 s) vs N-001: measure in W-010.
 - Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
 - S1 to S4 demos to the maintainer pending.
 - Core tests: one test times out (10 s) in the first `cargo test` run started right after a kwin-mcp GUI session is stopped (seen five times on 2026-10-14, different tests: seek, queue, chapters); 10 runs in a row pass otherwise, also under full CPU load. Suspected: mpv start-up waits on the audio system while the stopped session's services go away. Not a product fault as far as seen; to confirm in S9 (W-010).
