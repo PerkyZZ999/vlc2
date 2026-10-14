@@ -36,6 +36,9 @@ MiniPlayer 1.0 player/MiniPlayer.qml
 QueueList 1.0 player/QueueList.qml
 ChapterList 1.0 player/ChapterList.qml
 PlaybackPanel 1.0 player/PlaybackPanel.qml
+PanelTabs 1.0 player/PanelTabs.qml
+SettingsPanel 1.0 player/SettingsPanel.qml
+PanelItems 1.0 player/PanelItems.qml
 BookmarkList 1.0 player/BookmarkList.qml
 NewPlaylist 1.0 dialogs/NewPlaylist.qml
 SettingsWindow 1.0 settings/SettingsWindow.qml

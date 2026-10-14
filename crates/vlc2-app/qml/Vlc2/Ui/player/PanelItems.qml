@@ -1,0 +1,262 @@
+import QtQuick
+import Vlc2.Ui
+
+// The rows of a settings panel (tools/figma-panels.py), one item per entry of
+// the model; `panel` is the SettingsPanel that holds the values.
+Repeater {
+    id: list
+
+    required property Item panel
+    // Offset of the item coordinates: the list's own origin in the panel.
+    property real originY: 0
+
+    component Caption: UiText {
+        required property var from
+
+        // The item this caption belongs to: `from` is then placed inside it.
+        property var origin: null
+
+        x: from.x - (origin?.x ?? 0)
+        y: from.y - (origin?.y ?? 0)
+        text: from.text
+        color: Theme[from.color]
+        font.pixelSize: from.size
+        font.weight: from.weight >= 500 ? Font.Medium : Font.Normal
+    }
+
+    Loader {
+        id: slot
+
+        required property var modelData
+        readonly property var value: list.panel.values[modelData.key]
+
+        x: modelData.x ?? 0
+        y: modelData.y - list.originY
+        width: modelData.w ?? list.panel.width
+        height: modelData.h ?? 0
+        sourceComponent: ({
+            text: caption, divider: divider, field: field, toggle: toggle, segments: segments, slider: slider,
+            dropdown: dropdown, expander: expander, button: button,
+        })[modelData.type]
+
+        Component {
+            id: caption
+
+            Item {
+                Caption { from: Object.assign({}, slot.modelData, { x: 0, y: 0 }) }
+            }
+        }
+        Component {
+            id: divider
+
+            Rectangle { color: Theme.dividerDim; height: 1 }
+        }
+        Component {
+            id: field
+
+            RoundRect {
+                radius: 6
+                color: Theme.bgB2
+
+                Caption {
+                    origin: slot.modelData
+                    from: slot.modelData.text
+                    text: list.panel.textOf(slot.modelData.key, list.panel.values[slot.modelData.key.split("#")[0]]) ?? from.text
+                }
+                RoundRect {
+                    visible: !!slot.modelData.swatch
+                    x: (slot.modelData.swatch?.x ?? 0) - slot.modelData.x
+                    y: (slot.modelData.swatch?.y ?? 0) - slot.modelData.y
+                    width: 22
+                    height: 22
+                    radius: 2
+                    color: slot.modelData.swatch?.color ?? "transparent"
+                }
+            }
+        }
+        Component {
+            id: toggle
+
+            Toggle {
+                checked: slot.value ?? slot.modelData.on
+                onToggled: list.panel.set(slot.modelData.key, checked)
+            }
+        }
+        Component {
+            id: segments
+
+            RoundRect {
+                radius: 6
+                color: Theme.bgB2
+
+                Repeater {
+                    model: slot.modelData.options
+
+                    RoundRect {
+                        id: option
+
+                        required property var modelData
+                        required property int index
+                        readonly property bool current: index === (slot.value ?? slot.modelData.selected)
+
+                        x: modelData.x - slot.modelData.x
+                        y: modelData.y - slot.modelData.y
+                        width: modelData.w
+                        height: modelData.h
+                        radius: 4
+                        color: current ? Theme.bgAccentBright : Theme.bgA4
+
+                        UiText {
+                            x: option.modelData.text.x - option.modelData.x
+                            y: option.modelData.text.y - option.modelData.y
+                            text: option.modelData.text.text
+                            color: option.current ? Theme.accentMain : Theme.fgA3
+                            font.pixelSize: 14
+                        }
+                        TapHandler { onTapped: list.panel.set(slot.modelData.key, option.index) }
+                    }
+                }
+            }
+        }
+        Component {
+            id: slider
+
+            Item {
+                id: range
+
+                readonly property real travel: width - 8
+                readonly property real position: drag.pressed ? drag.fraction : slot.value ?? slot.modelData.value
+                readonly property real origin: slot.modelData.centred ? 0.5 : 0
+
+                RoundRect {
+                    width: parent.width
+                    height: 16
+                    radius: 6
+                    color: Theme.bgB2
+
+                    RoundRect {
+                        x: Math.min(range.position, range.origin) * range.travel + (slot.modelData.centred ? 4 : 2)
+                        y: 2
+                        width: Math.abs(range.position - range.origin) * range.travel + (slot.modelData.centred ? 0 : 6)
+                        height: 12
+                        radius: 4
+                        color: Theme.bgAccentBright
+                    }
+                    Repeater {
+                        model: slot.modelData.ticks
+
+                        Rectangle {
+                            required property real modelData
+
+                            x: modelData - 1
+                            y: 5
+                            width: 2
+                            height: 6
+                            color: Theme.sliderTick
+                        }
+                    }
+                    RoundRect {
+                        x: range.position * range.travel
+                        y: -4
+                        width: 8
+                        height: 24
+                        radius: 4
+                        color: Theme.accentDim
+                    }
+                }
+                MouseArea {
+                    id: drag
+
+                    readonly property real fraction: Math.max(0, Math.min(1, (mouseX - 4) / range.travel))
+
+                    y: -4
+                    width: parent.width
+                    height: 24
+                    preventStealing: true
+                    onReleased: list.panel.set(slot.modelData.key, fraction)
+                }
+                Repeater {
+                    model: slot.modelData.labels
+
+                    Caption {
+                        origin: slot.modelData
+                        required property var modelData
+
+                        from: modelData
+                    }
+                }
+            }
+        }
+        Component {
+            id: dropdown
+
+            RoundRect {
+                radius: 6
+                color: Theme.bgB2
+
+                RoundRect {
+                    x: 2
+                    y: 2
+                    width: parent.width - 4
+                    height: parent.height - 4
+                    radius: 4
+                    color: slot.modelData.chip ? Theme.bgA4 : "transparent"
+                }
+                Caption {
+                    origin: slot.modelData
+                    from: slot.modelData.text
+                }
+                Icon {
+                    x: slot.modelData.chevron.x - slot.modelData.x
+                    y: slot.modelData.chevron.y - slot.modelData.y
+                    name: slot.modelData.chevron.name
+                }
+            }
+        }
+        Component {
+            id: expander
+
+            RoundRect {
+                radius: 6
+                color: Theme.bgB2
+
+                Caption {
+                    origin: slot.modelData
+                    from: slot.modelData.text
+                }
+                Icon {
+                    x: slot.modelData.chevron.x - slot.modelData.x
+                    y: slot.modelData.chevron.y - slot.modelData.y
+                    name: slot.modelData.chevron.name
+                    color: Theme.fgA3
+                }
+            }
+        }
+        Component {
+            id: button
+
+            RoundRect {
+                radius: 4
+                color: slot.modelData.filled ? Theme.sliderTick : pushHover.hovered ? Theme.bgA4 : "transparent"
+
+                Icon {
+                    visible: !!slot.modelData.icon
+                    x: (slot.modelData.icon?.x ?? 0) - slot.modelData.x
+                    y: (slot.modelData.icon?.y ?? 0) - slot.modelData.y
+                    width: 20
+                    height: 20
+                    name: slot.modelData.icon?.name ?? "settings"
+                    color: Theme.fgA3
+                }
+                Caption {
+                    origin: slot.modelData
+                    from: slot.modelData.text
+                }
+                HoverHandler { id: pushHover }
+                TapHandler { onTapped: list.panel.pressed(slot.modelData.key) }
+                Accessible.role: Accessible.Button
+                Accessible.name: slot.modelData.text.text
+            }
+        }
+    }
+}

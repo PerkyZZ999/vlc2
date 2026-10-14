@@ -335,3 +335,9 @@
 - 54 visual cases pass; clippy clean. No reference case for the panel yet (W-015).
 - Isolated kwin-mcp session: the gear button opened the panel, laid out as in Figma; dragging the speed thumb to the 1.5 mark showed "1.5x" and mpv reported `speed = 1.5`; the Reverse switch set `play-direction = backward` and the position ran from 5.00 s down to 4.44 s.
 - Not covered: the sleep timer firing (set, not waited for); reverse playback was slower than 1.5x in that second and its smoothness was not judged; speed and reverse are not kept across files or restarts; the sleep-timer choices are ours (Figma shows only "Off").
+
+## Video / audio / subtitle settings panels (2026-10-14)
+- 46 unit tests and 54 visual cases pass; clippy clean. The three panels have a scene (`SettingsPanel@video|audio|subtitle`) but no reference renders yet (W-015); their renders were compared by eye with the Figma node data (positions, texts, selected segment, slider thumbs).
+- Isolated kwin-mcp session on a clip with two audio and two subtitle tracks: gear, then the Subtitles tab, showed the panel over the video with its footer pinned; dragging the delay thumb to three quarters set mpv's `sub-delay` to 5.0; Video, "Horizontal" mirrored the picture (watermark reversed, subtitle text not) with `vf = hflip` and `hwdec-current = vaapi-copy`.
+- Before the fix `hflip` failed on VA-API frames ("failed to configure the filter graph"); hence the switch to copying decode while a flip is on.
+- Not covered: the audio delay slider (same code path as the subtitle one), vertical flip, going back to "None" restoring `vaapi`, the track / language fields after switching tracks, the cost of copying decode at 4K.

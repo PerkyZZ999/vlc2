@@ -46,6 +46,8 @@ pub struct PlayerBridge {
     waveform: String,
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
+    /// The configured hardware decoding mode.
+    hwdec: String,
     /// JSON array of `{ title, time }`.
     chapters: String,
     /// Index of the chapter being played, -1 for none.
@@ -227,6 +229,16 @@ impl PlayerBridge {
         }
     }
 
+    /// Mirrors the picture: "hflip", "vflip" or "" for none. The filter works on
+    /// frames in system memory, so hardware decoding copies its frames back while it is on.
+    #[qslot]
+    fn set_flip(&mut self, filter: String) {
+        if let Some(p) = &self.player {
+            p.set_option("hwdec", if filter.is_empty() { &self.hwdec } else { "auto-copy" });
+            p.set_option("vf", &filter);
+        }
+    }
+
     #[qslot]
     fn set_chapter(&mut self, index: i32) {
         if let (Some(p), Ok(index)) = (&self.player, usize::try_from(index)) {
@@ -312,6 +324,7 @@ impl PlayerBridge {
                 invoker.invoke_method("pumpEvents");
             }
         };
+        self.hwdec = config.hwdec.clone();
         match Player::new(&config, on_event) {
             Ok(player) => {
                 player.set_volume(settings.audio.volume);

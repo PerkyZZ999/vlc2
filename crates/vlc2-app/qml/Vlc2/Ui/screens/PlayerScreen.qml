@@ -17,6 +17,7 @@ Item {
     property alias tracksPanel: tracksPanel
     property alias queuePanel: queuePanel
     property alias playbackPanel: playbackPanel
+    property alias settingsPanel: settingsPanel
     default property alias video: videoArea.data
     readonly property Item videoFrame: videoArea
     property bool immersive: false
@@ -24,7 +25,7 @@ Item {
     property string caption
     property bool barsShown: true
     property int hideDelay: 3000
-    // Panel shown above the control bar: "" (closed), a track tab ("video", "audio", "subtitle"), "queue" or "playback".
+    // Panel shown above the control bar: "" (closed), a track tab ("video", "audio", "subtitle"), "queue", "playback" or the settings of a kind ("video-settings", "audio-settings", "subtitle-settings").
     property string panel
     readonly property bool barsVisible: !immersive || barsShown
 
@@ -202,6 +203,7 @@ Item {
     Blurred { over: tracksPanel; radius: 10; shadow: true }
     Blurred { over: queuePanel; radius: 10; shadow: true }
     Blurred { over: playbackPanel; radius: 10; shadow: true }
+    Blurred { over: settingsPanel; radius: 10; shadow: true }
 
     TopBar {
         id: topBar
@@ -257,6 +259,17 @@ Item {
         y: topBar.height + 20
         height: controls.y - 20 - y
         visible: root.panel === "playback"
-        onTabRequested: kind => root.panel = kind
+        onTabRequested: kind => root.panel = kind + "-settings"
+    }
+
+    SettingsPanel {
+        id: settingsPanel
+
+        x: root.width - width - 20
+        y: topBar.height + 20
+        height: controls.y - 20 - y
+        visible: root.panel.endsWith("-settings")
+        kind: visible ? root.panel.replace("-settings", "") : "video"
+        onTabRequested: kind => root.panel = kind === "playback" ? kind : kind + "-settings"
     }
 }

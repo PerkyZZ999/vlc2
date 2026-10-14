@@ -106,6 +106,33 @@ PlayerScreen {
     queuePanel.bookmarks.onAddRequested: LibraryBridge.addBookmark(PlayerBridge.path, PlayerBridge.position, qsTr("%1 %2").arg(PlayerBridge.title).arg(queuePanel.bookmarks.bookmarks.length + 1))
     queuePanel.bookmarks.onRemoveRequested: id => LibraryBridge.removeBookmark(id)
     queuePanel.bookmarks.onChosen: position => PlayerBridge.seek(position)
+    // Nothing is delayed until the user says so (Figma draws -4 s as an example).
+    settingsPanel.values: ({ "subtitle/synchronization/subtitle-track-delay": 0.5, "audio/synchronization/audio-track-delay": 0.5 })
+    // The delay sliders run from -10 s to +10 s; the track fields name the selected track.
+    settingsPanel.textOf: (key, value) => {
+        if (value !== undefined && key.endsWith("-track-delay"))
+            return qsTr("%1 s").arg(((value * 2 - 1) * 10).toFixed(3))
+        const [kind, section, field] = key.split("/")
+        if (section !== "defaults" || kind === "video")
+            return undefined
+        const track = tracksPanel.tracks.find(t => t.kind === kind && t.selected)
+        if (field === kind + "-track")
+            return track ? String(track.id) : qsTr("Off")
+        if (field === kind + "-language")
+            return track ? track.title : ""
+        return undefined
+    }
+    settingsPanel.onChanged: (key, value) => {
+        const delay = ({ "subtitle/synchronization/subtitle-track-delay": "sub-delay", "audio/synchronization/audio-track-delay": "audio-delay" })[key]
+        if (delay)
+            PlayerBridge.setOption(delay, String((value * 2 - 1) * 10))
+        else if (key === "video/defaults/flip")
+            PlayerBridge.setFlip(["", "hflip", "vflip"][value])
+    }
+    settingsPanel.onPressed: key => {
+        if (key.endsWith("/open-advanced-settings"))
+            view.settingsRequested()
+    }
     playbackPanel.onSpeedRequested: speed => {
         playbackPanel.speed = speed
         PlayerBridge.setOption("speed", String(speed))

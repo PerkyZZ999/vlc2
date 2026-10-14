@@ -31,65 +31,9 @@ Item {
         radius: 10
         color: Theme.overlay(Theme.bgB1Transparent)
     }
-    RoundRect {
-        width: root.width
-        height: 50
-        topRadius: 10
-        bottomRadius: 0
-        color: Theme.bgB2
-    }
-
-    Repeater {
-        model: [
-            { kind: "playback", x: 6, w: 108, icon: "playback", selected: "playback-selected-twotone", label: qsTr("Playback") },
-            { kind: "video", x: 114, w: 85, icon: "video", label: qsTr("Video") },
-            { kind: "audio", x: 200, w: 85, icon: "audio", label: qsTr("Audio") },
-            { kind: "subtitle", x: 286, w: 108, icon: "subtitles", label: qsTr("Subtitles") },
-        ]
-
-        Item {
-            id: tab
-
-            required property var modelData
-            readonly property bool current: modelData.kind === "playback"
-            readonly property real contentX: (width - 28 - tabLabel.width) / 2
-
-            x: modelData.x
-            width: modelData.w
-            height: 50
-
-            Icon {
-                x: tab.contentX
-                y: 14
-                width: 20
-                height: 20
-                name: tab.current ? tab.modelData.selected : tab.modelData.icon
-                color: tab.current ? figmaColor : Theme.fgA4
-            }
-            UiText {
-                id: tabLabel
-
-                x: tab.contentX + 28
-                y: 16.5
-                text: tab.modelData.label
-                color: tab.current ? Theme.fgA2 : Theme.fgA3
-                font.pixelSize: 12
-            }
-            Rectangle {
-                x: 8
-                y: 48
-                width: tab.width - 16
-                height: 2
-                color: Theme.accentMain
-                visible: tab.current
-            }
-            TapHandler {
-                enabled: !tab.current
-                onTapped: root.tabRequested(tab.modelData.kind)
-            }
-            Accessible.role: Accessible.PageTab
-            Accessible.name: tab.modelData.label
-        }
+    PanelTabs {
+        current: "playback"
+        onRequested: kind => root.tabRequested(kind)
     }
 
     component Label: UiText {
