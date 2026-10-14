@@ -181,7 +181,7 @@ Item {
         y: 105
         width: 337
         height: 1
-        color: Theme.dividerDim
+        color: Theme.browserDivider
     }
 
     ListView {

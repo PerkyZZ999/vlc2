@@ -6,10 +6,11 @@ ToggleOn     figma/toggle-on.png    292929    1.0   0.01
 ToggleOff    figma/toggle-off.png   292929    1.0   0.01
 # Player 247:445: whole frame; the Figma picture stands in for the video.
 Player       figma/player.png       000000    1.0   0.005
+# Player 187:328: the library beside the player, on Playlists.
 PlayerBrowser figma/player-browser.png 000000 1.0   0.005
-# Player - Light 2425:13624 cannot be compared yet: it shows the sidebar over the player (W-045)
-# and other control states than the dark frame. `Player@light` renders our player with the light tokens.
-# Player@light figma/player-light.png 000000   1.0   0.005
+# Player - Light 2425:13624: frameless light player (D-022) with the library open beside it. Its mock
+# shows previous / next and the settings button dimmed; ours are enabled (counted in the ratio).
+Player@light figma/player-light.png 000000   1.0   0.005
 PlayerHidden figma/player-hidden.png 000000  1.0   0.005
 OpenNetworkStream figma/open-network-stream.png 000000 1.0 0.005
 # Track panels: crops of the Controls board 491:1780 (variants subtitles and audio).

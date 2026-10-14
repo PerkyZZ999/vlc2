@@ -133,3 +133,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020)
 - **Decision:** Figma's "Profiles" menu (6648:20666) shows Movies, Shows, Music, Work and New but not what a profile holds. A profile is a named set of the Settings window's values; switching keeps the current values under the old profile and loads the new one's; New copies the current values. The four Figma profiles exist from the start, Movies first.
 - **Reopen criteria:** the maintainer wants profiles to cover something else (shortcuts, theme only, per-folder use).
+
+## D-022 — The light player is frameless
+- **Status:** assumption (agent decision under D-020)
+- **Decision:** Figma's dark player (247:445) holds the video in a rounded frame between opaque bars; its only light player (2425:13624) shows the picture full-bleed under 75 % bars with no frame. Each theme follows its frame: dark framed, light frameless. Also from that frame: no 20 % shade over the volume meter in light, and the library list keeps its fixed greys in both themes.
+- **Reopen criteria:** the maintainer prefers one layout for both themes, or Figma adds a framed light player.

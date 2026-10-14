@@ -38,7 +38,7 @@ Rectangle {
 
     implicitWidth: 1920
     implicitHeight: 54
-    color: overlay ? Theme.overlay(Theme.bgA3Transparent) : Theme.bgA3
+    color: overlay ? Theme.barOverlay : Theme.bgA3
     border.width: overlay ? 1 : 0
     border.color: Theme.dividerDim
 

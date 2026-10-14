@@ -387,3 +387,7 @@
 - New visual case `PlayerBrowser` against Figma "Player" 187:328 (Playlists open beside the player): 0.152 % (limit 0.5 %). On the way: header tool icons are FG-A3 and the arrows FG-A2 (back stays bright even at the top), list icons are the 24 px icons centred in Figma's 32 px boxes, the title bar's sidebar button shows `sidebar-active` while the library is open. 55 visual cases pass.
 - Private kwin-mcp session with a seeded library: the sidebar button slid the browser in over the playing video with the picture blurred under it; Videos listed Add and `lib`; `lib` showed Shows and top.mp4 with its thumbnail and "Videos ▸ lib"; a click on top.mp4 played it.
 - Not covered: the Music, Network, Recent and Playlists sections live (Playlists is the scene), its menus (more, sort, view, search are inert), the slide animation, the light theme (next).
+
+## R-002: light player against Figma (2026-10-14)
+- `Player@light` is back in the visual cases and passes against "Player - Light" 2425:13624 at 0.267 % (limit 0.5 %), no masks: frameless light player (D-022), bars at 75 % (`Theme.barOverlay`), the library beside it on S01 with the 15 episode rows (list-view fixtures), watched rows in the darker grey with their progress line. 56 visual cases pass; the dark cases are unchanged.
+- Remaining differences in that case: the mock's dimmed previous / next / settings buttons, thumbnails, text edges.

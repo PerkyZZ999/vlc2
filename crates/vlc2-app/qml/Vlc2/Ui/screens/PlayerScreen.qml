@@ -24,6 +24,9 @@ Item {
     default property alias video: videoArea.data
     readonly property Item videoFrame: videoArea
     property bool immersive: false
+    // The video sits in a rounded frame between the bars (247:445); without it, it runs under
+    // translucent bars, as in the light player (2425:13624, D-022).
+    property bool framed: Theme.dark
     property bool music: false
     property string caption
     // Name of a file that could not be played, and why; shown in place of the picture.
@@ -76,15 +79,15 @@ Item {
     Item {
         id: videoArea
 
-        x: root.music ? art.x : 10
-        y: root.music ? art.y : root.immersive ? 10 : topBar.height + 1
-        width: root.music ? art.width : root.width - 20
-        height: root.music ? art.height : root.height - y - (root.immersive ? 10 : controls.height)
+        x: root.music ? art.x : root.framed ? 10 : 0
+        y: root.music ? art.y : !root.framed ? 0 : root.immersive ? 10 : topBar.height + 1
+        width: root.music ? art.width : root.width - 2 * x
+        height: root.music ? art.height : !root.framed ? root.height : root.height - y - (root.immersive ? 10 : controls.height)
     }
 
     // "Frame 312": everything around the video, with 9 px inner corners.
     Shape {
-        visible: !root.music
+        visible: !root.music && root.framed
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -252,7 +255,7 @@ Item {
 
         y: root.barsVisible ? 0 : -height
         width: root.width
-        overlay: root.immersive
+        overlay: root.immersive || !root.framed
         sidebarOpen: root.browserOpen
 
         Behavior on y { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
@@ -264,7 +267,7 @@ Item {
 
         y: root.barsVisible ? root.height - height : root.height
         width: root.width
-        overlay: root.immersive || root.music
+        overlay: root.immersive || root.music || !root.framed
         music: root.music
         openPanel: root.panel
         onAudioRequested: root.panel = root.panel === "audio" ? "" : "audio"

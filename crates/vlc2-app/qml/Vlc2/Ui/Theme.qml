@@ -55,12 +55,12 @@ QtObject {
     // Back of the small "add" marks; Figma fills them with FG-B1, which has no light value.
     readonly property color markBack: dark ? fgB1 : "#C8C8C8"
 
-    // Volume meter gradient (component "volume" 244:184), under a 20 % black shade.
+    // Volume meter gradient (component "volume" 244:184), under a 20 % black shade (none in the light frame).
     readonly property color volumeLow: "#95D318"
     readonly property color volumeMid: "#B2A918"
     readonly property color volumeHigh: "#D37918"
     readonly property color volumeOver: "#FF3737"
-    readonly property color volumeShade: "#33000000"
+    readonly property color volumeShade: dark ? "#33000000" : "transparent"
     readonly property color volumeTrack: dark ? bgB2 : "#888888"
 
     // Grey of the same luminosity: Figma's "Luminosity" blend over the neutral
@@ -91,6 +91,8 @@ QtObject {
     readonly property color keyShadow: "#405C5C5C"
     // Shadow under an open dropdown (#000000 at 35 %).
     readonly property color dropdownShadow: dark ? "#59000000" : "#33000000"
+    // Bars floating over the picture: 95 % in the dark frames, 75 % in the light one (2425:13624).
+    readonly property color barOverlay: dark ? overlay(bgA3Transparent) : "#BFD5D5D5"
     // The library beside the player (848:1996): the section icons and the browser behind its list.
     readonly property color browserNavBack: dark ? "#191919" : "#BFD5D5D5"
     readonly property color browserBack: dark ? overlay(bgB1Transparent) : "#CCE7E7E7"
@@ -98,6 +100,7 @@ QtObject {
     readonly property color rowUnwatched: "#969696"
     readonly property color rowWatched: "#6B6B6B"
     readonly property color crumbDim: "#8F8F8F"
+    readonly property color browserDivider: "#222222"
     // Tick marks of the settings sliders.
     readonly property color sliderTick: dark ? "#1A1611" : "#BFB3A6"
     // Hovered or checked row of a menu (Figma `option` 2107:5935).
