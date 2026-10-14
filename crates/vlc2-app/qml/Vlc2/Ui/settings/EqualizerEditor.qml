@@ -116,6 +116,14 @@ Item {
                 Accessible.role: Accessible.Slider
                 Accessible.name: band.modelData.label
             }
+            KeyTarget {
+                stepping: true
+                anchors.fill: undefined
+                x: 18
+                width: 24
+                height: track.height
+                onStepped: direction => root.levelChanged(band.modelData.label, Math.max(0, Math.min(1, band.level + direction * 0.025)))
+            }
             UiText {
                 y: 353
                 width: parent.width

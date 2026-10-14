@@ -97,6 +97,13 @@ Item {
                     root.chosen(row.modelData.position)
                 }
             }
+            KeyTarget {
+                radius: 4
+                onActivated: {
+                    root.selected = row.index
+                    root.chosen(row.modelData.position)
+                }
+            }
             Accessible.role: Accessible.ListItem
             Accessible.name: row.modelData.title
         }

@@ -184,6 +184,7 @@ Item {
                 onTapped: root.selected = row.index
                 onDoubleTapped: root.playRequested(row.index)
             }
+            KeyTarget { radius: 4; onActivated: root.playRequested(row.index) }
             Accessible.role: Accessible.ListItem
             Accessible.name: row.modelData.title
         }

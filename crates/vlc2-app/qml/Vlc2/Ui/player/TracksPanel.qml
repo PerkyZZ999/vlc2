@@ -55,6 +55,7 @@ Item {
             font.pixelSize: 14
         }
         TapHandler { onTapped: row.clicked() }
+        KeyTarget { radius: 4; onActivated: row.clicked() }
         Accessible.role: Accessible.RadioButton
         Accessible.name: row.label
         Accessible.checked: row.selected
@@ -125,6 +126,7 @@ Item {
                 visible: tabItem.current
             }
             TapHandler { onTapped: root.tabRequested(tabItem.modelData.kind) }
+            KeyTarget { radius: 4; onActivated: root.tabRequested(tabItem.modelData.kind) }
             Accessible.role: Accessible.PageTab
             Accessible.name: tabItem.modelData.label
         }
@@ -216,6 +218,7 @@ Item {
         }
         HoverHandler { id: preferencesHover }
         TapHandler { onTapped: root.preferencesRequested() }
+        KeyTarget { radius: 4; onActivated: root.preferencesRequested() }
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("Show Preferences")
     }

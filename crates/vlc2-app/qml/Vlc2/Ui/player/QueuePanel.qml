@@ -73,6 +73,7 @@ Item {
                 visible: tab.modelData.current
             }
             TapHandler { onTapped: root.tab = tab.modelData.name }
+            KeyTarget { radius: 4; onActivated: root.tab = tab.modelData.name }
             Accessible.role: Accessible.PageTab
             Accessible.name: tab.modelData.label
         }

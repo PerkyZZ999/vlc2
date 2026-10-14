@@ -87,6 +87,7 @@ Item {
             onChosen: option => choice.chosen(option)
         }
         TapHandler { onTapped: menu.open() }
+        KeyTarget { onActivated: menu.open() }
         Accessible.role: Accessible.ComboBox
         Accessible.name: choice.text
     }
@@ -199,6 +200,14 @@ Item {
             width: parent.width
             height: 24
             onReleased: root.speedRequested(range.shown)
+        }
+        KeyTarget {
+            stepping: true
+            anchors.fill: undefined
+            y: 4
+            width: parent.width
+            height: 16
+            onStepped: direction => root.speedRequested(Math.max(root.slowest, Math.min(root.fastest, Math.round((root.speed + direction * 0.05) * 20) / 20)))
         }
         Repeater {
             model: ["0.25", "0.5", "0.75", "1", "1.25", "1.5", "1.75", "2"]

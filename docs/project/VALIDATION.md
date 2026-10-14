@@ -418,3 +418,8 @@
 - Static audit: every QML file with more click handlers than accessible names was looked at; names and roles added (see W-091). 57 visual cases pass unchanged (focus rings only show with keyboard focus); 47 unit tests; clippy clean.
 - Isolated kwin-mcp session: Ctrl+P, then Tab three times put the ring on "Interface" in the settings sidebar; Return opened Interface Settings.
 - Not covered: a screen reader (no AT-SPI client run), Tab order across the whole window, the other places that got `KeyTarget`.
+
+## Keyboard, second pass (2026-10-14)
+- 57 visual cases pass; clippy clean.
+- Isolated kwin-mcp session: the gear opened the playback panel, Shift+Tab put focus on the speed slider, Right twice set mpv's speed to 1.1 and did not seek (position 4.37 s, so the player's Right shortcut did not fire).
+- Found on the way: window-level shortcuts took the arrow keys and Space before the focused control; `KeyTarget` now accepts the shortcut override for them.

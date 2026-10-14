@@ -67,6 +67,7 @@ ListView {
         }
         HoverHandler { id: rowHover }
         TapHandler { onTapped: root.chosen(row.index) }
+        KeyTarget { radius: 4; onActivated: root.chosen(row.index) }
         Accessible.role: Accessible.ListItem
         Accessible.name: row.modelData.title
     }

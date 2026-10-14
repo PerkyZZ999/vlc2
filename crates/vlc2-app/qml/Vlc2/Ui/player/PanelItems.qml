@@ -75,6 +75,7 @@ Repeater {
                     color: slot.modelData.swatch?.color ?? "transparent"
                 }
                 TapHandler { onTapped: list.panel.pressed(slot.modelData.key) }
+                KeyTarget { onActivated: list.panel.pressed(slot.modelData.key) }
                 Accessible.role: Accessible.StaticText
                 Accessible.name: slot.label
             }
@@ -120,6 +121,7 @@ Repeater {
                             font.pixelSize: 14
                         }
                         TapHandler { onTapped: list.panel.set(slot.modelData.key, option.index) }
+                        KeyTarget { radius: 4; onActivated: list.panel.set(slot.modelData.key, option.index) }
                         Accessible.role: Accessible.RadioButton
                         Accessible.name: option.modelData.text.text
                         Accessible.checked: option.current
@@ -187,6 +189,13 @@ Repeater {
                     preventStealing: true
                     onReleased: list.panel.set(slot.modelData.key, fraction)
                 }
+                KeyTarget {
+                    stepping: true
+                    anchors.fill: undefined
+                    width: parent.width
+                    height: 16
+                    onStepped: direction => list.panel.set(slot.modelData.key, Math.max(0, Math.min(1, range.position + direction * 0.05)))
+                }
                 Repeater {
                     model: slot.modelData.labels
 
@@ -241,6 +250,7 @@ Repeater {
                     enabled: closed.choices.length > 0
                     onTapped: choicesMenu.open()
                 }
+                KeyTarget { enabled: closed.choices.length > 0; onActivated: choicesMenu.open() }
                 Accessible.role: Accessible.ComboBox
                 Accessible.name: slot.label
             }
@@ -286,6 +296,7 @@ Repeater {
                 }
                 HoverHandler { id: pushHover }
                 TapHandler { onTapped: list.panel.pressed(slot.modelData.key) }
+                KeyTarget { radius: 4; onActivated: list.panel.pressed(slot.modelData.key) }
                 Accessible.role: Accessible.Button
                 Accessible.name: slot.modelData.text.text
             }

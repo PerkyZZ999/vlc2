@@ -70,6 +70,7 @@ Item {
                 enabled: !tab.current
                 onTapped: root.requested(tab.modelData.kind)
             }
+            KeyTarget { radius: 4; enabled: !tab.current; onActivated: root.requested(tab.modelData.kind) }
             Accessible.role: Accessible.PageTab
             Accessible.name: tab.modelData.label
         }

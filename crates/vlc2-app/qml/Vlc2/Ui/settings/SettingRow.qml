@@ -401,6 +401,14 @@ Item {
                 height: 24
                 onReleased: root.changed(fraction)
             }
+            KeyTarget {
+                stepping: true
+                y: root.control.trackY - 4
+                height: 24
+                anchors.fill: undefined
+                width: parent.width
+                onStepped: direction => root.changed(Math.max(0, Math.min(1, range.position + direction * 0.05)))
+            }
             Repeater {
                 model: root.control.labels
 
