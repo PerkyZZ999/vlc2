@@ -313,4 +313,5 @@
 - `cargo test --workspace`: 44 pass (`clear_history` is part of the recent-files test); clippy clean; 54 visual cases pass.
 - Isolated kwin-mcp session with seeded picture values (brightness 0.75, gamma 0.5417, saturation 0.1): mpv started with brightness 50, gamma 50, saturation -69, so each slider is neutral at Figma's thumb position; "Reset" on the Video page brought all three to 0.
 - Found on the way: Qt's JS engine parses `f?.()` but does not call `f`; the first version of the button handler did nothing because of it.
-- Not covered: Clear history now, Open configurations folder, Reset all settings, Reset all shortcuts and Edit Keyboard Shortcuts were not clicked in a live window (the library side of clearing history is unit-tested). "Reset all settings" and "Clear history now" act at once, without a confirmation: Figma shows none.
+- Same kind of session: "Clear" on the Privacy page took the played entries in the test library from 3 to 0; "Reset" under General > Advanced Options emptied `[values]` in settings.toml.
+- Not covered: Open configurations folder, Reset all shortcuts and Edit Keyboard Shortcuts were not clicked. After "Reset all settings" mpv keeps the options it already has until the next start. "Reset all settings" and "Clear history now" act at once, without a confirmation: Figma shows none.
