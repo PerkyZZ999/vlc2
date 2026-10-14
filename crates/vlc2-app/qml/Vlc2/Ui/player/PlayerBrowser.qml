@@ -5,7 +5,9 @@ import "../icons/IconData.js" as IconData
 // The library beside the player (Figma `sidebar` 848:1996, as placed in
 // "Player" 187:328 and "Player - Light" 2425:13624): the sections as icons,
 // then a compact browser of the current one. Rows are
-// `{ kind: "add" | "folder" | "playlist" | "video" | "audio", title, watched?, progress?, thumbnail? }`.
+// `{ kind: "add" | "folder" | "playlist" | "artist" | "video" | "audio", title, watched?, progress?, thumbnail? }`;
+// Home (variant "home" 1106:5633) adds `{ kind: "heading", title }` rows over
+// its groups, whose rows carry `shelf` and are all drawn dim.
 Item {
     id: root
 
@@ -19,6 +21,7 @@ Item {
     property bool canGoForward: false
     property bool sorted: false
     property var rows: []
+    property int itemCount: rows.filter(row => row.kind !== "add").length
     // The search field replaces the item count while it is open.
     property bool searching: false
     property alias searchText: search.text
@@ -175,7 +178,7 @@ Item {
         x: 70
         y: 67.5
         visible: !root.searching
-        text: root.rows.filter(row => row.kind !== "add").length === 1 ? qsTr("1 item") : qsTr("%1 items").arg(root.rows.filter(row => row.kind !== "add").length)
+        text: root.itemCount === 1 ? qsTr("1 item") : qsTr("%1 items").arg(root.itemCount)
         color: Theme.fgA3
         font.pixelSize: 14
     }
@@ -243,9 +246,29 @@ Item {
             required property var modelData
             required property int index
             readonly property bool media: modelData.kind === "video" || modelData.kind === "audio"
+            readonly property bool heading: modelData.kind === "heading"
+            // A heading is 32 px with 15 px under it, and 30 px above it after a group.
+            readonly property real gap: heading && index > 0 ? 20 : 0
 
             width: 337
-            height: 32
+            height: heading ? gap + 37 : 32
+
+            Item {
+                y: row.gap
+                width: 337
+                height: 32
+                visible: row.heading
+
+                UiText {
+                    y: 6.5
+                    width: 303
+                    text: row.modelData.title
+                    color: Theme.rowUnwatched
+                    elide: Text.ElideRight
+                    font.pixelSize: 16
+                }
+                Icon { x: 313; y: 4; name: "chevron-right" }
+            }
 
             // Figma's 32 px icon boxes hold the 24 px icons.
             Icon {
@@ -253,7 +276,7 @@ Item {
                 y: row.media ? 0 : 4
                 width: row.media ? 32 : 24
                 height: row.media ? 32 : 24
-                visible: !row.media || !row.modelData.thumbnail
+                visible: !row.heading && (!row.media || !row.modelData.thumbnail)
                 name: row.modelData.kind === "add" ? "add" : row.media ? "thumbnail" : row.modelData.kind
             }
             Item {
@@ -277,8 +300,9 @@ Item {
                 x: 42
                 y: 7.5
                 width: 295
+                visible: !row.heading
                 text: row.modelData.title
-                color: row.modelData.kind === "playlist" || row.media && !row.modelData.watched ? Theme.rowUnwatched : Theme.rowWatched
+                color: !row.modelData.shelf && (row.modelData.kind === "playlist" || row.media && !row.modelData.watched) ? Theme.rowUnwatched : Theme.rowWatched
                 elide: Text.ElideRight
                 font.pixelSize: 14
             }
@@ -288,7 +312,7 @@ Item {
                 acceptedButtons: Qt.RightButton
                 onTapped: point => root.rowMenuRequested(row.index, row.mapToItem(null, point.position.x, point.position.y))
             }
-            Accessible.role: Accessible.ListItem
+            Accessible.role: row.heading ? Accessible.Heading : Accessible.ListItem
             Accessible.name: row.modelData.title
         }
     }

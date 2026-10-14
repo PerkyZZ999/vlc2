@@ -8,6 +8,8 @@ ToggleOff    figma/toggle-off.png   292929    1.0   0.01
 Player       figma/player.png       000000    1.0   0.005
 # Player 187:328: the library beside the player, on Playlists.
 PlayerBrowser figma/player-browser.png 000000 1.0   0.005
+# sidebar 848:1996, variant home 1106:5633: the library beside the player on Home (95 % fill over black).
+PlayerBrowserHome figma/player-browser-home.png 000000 1.0 0.005
 # Player - Light 2425:13624: frameless light player (D-022) with the library open beside it. Its mock
 # shows previous / next and the settings button dimmed; ours are enabled (counted in the ratio).
 Player@light figma/player-light.png 000000   1.0   0.005

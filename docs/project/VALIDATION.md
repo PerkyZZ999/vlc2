@@ -434,3 +434,9 @@
 - Isolated kwin-mcp session: Tab to the app-menu button, Return opened the menu (before this, icon buttons only answered Space, so Return did nothing); Down ×4 went Open File(s), Open Folder, Open Network Stream, then skipped the three dimmed rows to Open Recent; Down, Right opened the Profile submenu at its place, Down ×2 ringed Music. In the library sidebar Down, Down, Up went Home, Videos, Music, Videos. In Settings > General the Log details list opened, Down ×2 ringed Warnings and Return stored `"Warnings"` in settings.toml.
 - Found on the way: the thumbnail icons had a raw colour instead of a token (logged "Unable to assign [undefined] to QColor" in the player scenes); fixed in `tools/figma-icons.py`, see dc93df0.
 - Not covered: walking lists longer than their view (the focused row is not scrolled into view), Left to close a submenu, a screen reader.
+
+## Compact Home beside the player (2026-10-14, D-023)
+- New visual case `PlayerBrowserHome` against the `sidebar` variant "home" 1106:5633: 0.273 % (limit 0.5 %; the rest is text edges and the thumbnails). 58 visual cases pass; `cargo test --workspace` passes (new `frequent_playlists_and_artists_follow_plays`; reversing either ordering fails it; the pause test now opens a second file after pausing and fails without the fix below); clippy clean.
+- Private kwin-mcp session with a seeded library (a video in progress, a tagged song played twice, a playlist holding it): Home listed jellyfish and a.mp4 with progress lines, "untangle - juxtopposed", three folders, Coolest Songs and juxtopposed, "3 items"; the artist row played the song; the playlist row opened Playlists ▸ Coolest Songs.
+- Found on the way: a file opened after the last one ended (or while paused) stayed paused at 0:00. Opening a file now clears the pause (`Command::Open`), as in VLC.
+- Not covered: heading chevrons were not clicked live; the list jumps back to the top when the library changes (a play updates the history).

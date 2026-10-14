@@ -5,7 +5,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crossbeam_channel::{Sender, unbounded};
 use qtbridge::{QmlObject, qobject};
 use serde_json::json;
-use vlc2_library::{Entry, Library, MediaItem, MediaKind, SortOrder, is_subtitle, matching_subtitles};
+use vlc2_library::{Entry, Library, MediaItem, MediaKind, Playlist, SortOrder, is_subtitle, matching_subtitles};
 
 /// The media library as the `LibraryBridge` QML singleton.
 ///
@@ -66,16 +66,21 @@ impl LibraryBridge {
         serde_json::Value::from_iter(found.iter().map(|item| self.media_json(item))).to_string()
     }
 
-    /// JSON object for the Home view: `{ watching, listening, folders }`, each an
-    /// array as `folder` returns; songs also carry `subtitle` (the artist).
+    /// JSON object for the Home views: `{ watching, listening, folders, playlists,
+    /// artists, count }`, the first five arrays as `folder` / `playlists` return
+    /// (artists are `{ kind: "artist", title }`), `count` the media in the library;
+    /// songs also carry `subtitle` (the artist).
     #[qslot]
     fn home(&mut self) -> String {
         const SHELF: usize = 12;
-        let (watching, listening, folders) = match self.library() {
+        let (watching, listening, folders, playlists, artists, count) = match self.library() {
             Some(lib) => (
                 lib.continue_watching(SHELF).unwrap_or_default(),
                 lib.listen_again(SHELF).unwrap_or_default(),
                 lib.frequent_folders(SHELF).unwrap_or_default(),
+                lib.frequent_playlists(SHELF).unwrap_or_default(),
+                lib.frequent_artists(SHELF).unwrap_or_default(),
+                lib.media_count().unwrap_or_default(),
             ),
             None => Default::default(),
         };
@@ -83,6 +88,9 @@ impl LibraryBridge {
             "watching": watching.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
             "listening": listening.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
             "folders": folders.iter().map(|path| json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 })).collect::<Vec<_>>(),
+            "playlists": playlists.iter().map(playlist_json).collect::<Vec<_>>(),
+            "artists": artists.iter().map(|name| json!({ "kind": "artist", "title": name, "progress": 0 })).collect::<Vec<_>>(),
+            "count": count,
         })
         .to_string()
     }
@@ -152,10 +160,14 @@ impl LibraryBridge {
     #[qslot]
     fn playlists(&mut self) -> String {
         let playlists = self.library().and_then(|lib| lib.playlists().ok()).unwrap_or_default();
-        serde_json::Value::from_iter(playlists.iter().map(
-            |list| json!({ "kind": "playlist", "id": list.id, "title": list.name, "length": list.length, "progress": 0 }),
-        ))
-        .to_string()
+        serde_json::Value::from_iter(playlists.iter().map(playlist_json)).to_string()
+    }
+
+    /// JSON array (as `folder`) of the songs tagged with `artist`.
+    #[qslot]
+    fn artist(&mut self, artist: String) -> String {
+        let items = self.library().and_then(|lib| lib.artist_songs(&artist).ok()).unwrap_or_default();
+        serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
     }
 
     /// JSON array (as `folder`) of the entries of a playlist.
@@ -408,6 +420,10 @@ fn subtitle_files(folder: &str) -> Vec<String> {
 /// 64-bit FNV-1a: a stable hash for cache file names (std's hasher may change between releases).
 fn fnv1a(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, byte| (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3))
+}
+
+fn playlist_json(list: &Playlist) -> serde_json::Value {
+    json!({ "kind": "playlist", "id": list.id, "title": list.name, "length": list.length, "progress": 0 })
 }
 
 fn file_name(path: &str) -> &str {

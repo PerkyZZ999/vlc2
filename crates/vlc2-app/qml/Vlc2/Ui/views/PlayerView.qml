@@ -99,11 +99,42 @@ PlayerScreen {
             return JSON.parse(LibraryBridge.search(browser.searchText, browseSort)).filter(entry => browseKind === "" || entry.kind === browseKind)
         if (browseSection === "recent")
             return JSON.parse(LibraryBridge.recent())
+        if (browseHome)
+            return homeEntries(browseHome)
         const rows = browseFolder === ""
             ? LibraryBridge.roots().filter(path => browseKind === "" || JSON.parse(LibraryBridge.folder(path, "title", browseKind)).length > 0)
                 .map(path => ({ kind: "folder", path: path, title: name(path) }))
             : JSON.parse(LibraryBridge.folder(browseFolder, browseSort, browseKind))
         return browseFolder === "" ? [{ kind: "add", title: qsTr("Add") }].concat(rows) : rows
+    }
+
+    // The compact Home of Figma's `sidebar` (variant "home", 1106:5633): a heading
+    // over the first three entries of each shelf that has any.
+    readonly property var homeShelves: [
+        { shelf: "watching", title: qsTr("Continue Watching") },
+        { shelf: "listening", title: qsTr("Listen Again") },
+        { shelf: "folders", title: qsTr("Frequently Visited Folders") },
+        { shelf: "playlists", title: qsTr("Frequently Visited Playlists") },
+        { shelf: "artists", title: qsTr("Frequently Listened Artists") },
+    ]
+    // Where a heading's chevron leads.
+    readonly property var homeSections: ({ watching: "recent", listening: "music", folders: "videos", playlists: "playlists", artists: "music" })
+    readonly property var browseHome: LibraryBridge.revision >= 0 && browserOpen && browseSection === "home" && browseFolder === ""
+        ? JSON.parse(LibraryBridge.home()) : null
+
+    function homeEntries(home) {
+        return homeShelves.filter(group => home[group.shelf].length > 0).map(group =>
+            [{ kind: "heading", title: group.title, shelf: group.shelf }].concat(home[group.shelf].slice(0, 3).map(entry =>
+                Object.assign({}, entry, { shelf: group.shelf, title: entry.subtitle ? entry.title + " - " + entry.subtitle : entry.title }))))
+            .reduce((rows, group) => rows.concat(group), [])
+    }
+
+    function showSection(section) {
+        browseSection = section
+        browseFolder = ""
+        browsePlaylist = null
+        browseBack = []
+        browseForward = []
     }
 
     function browseTo(folder) {
@@ -126,17 +157,9 @@ PlayerScreen {
     browser.canGoBack: browseSection === "playlists" ? !!browsePlaylist : browseBack.length > 0
     browser.canGoForward: browseForward.length > 0
     browser.rows: browseEntries.map(entry => Object.assign({}, entry, { watched: entry.progress >= 1, thumbnail: entry.thumbnail || "" }))
-    browser.onSectionRequested: section => {
-        if (section === "home") {
-            view.libraryRequested()
-            return
-        }
-        browseSection = section
-        browseFolder = ""
-        browsePlaylist = null
-        browseBack = []
-        browseForward = []
-    }
+    browser.onSectionRequested: section => showSection(section)
+    browser.itemCount: browseHome && !(browser.searching && browser.searchText !== "") ? browseHome.count
+        : browseEntries.filter(entry => entry.kind !== "add").length
     browser.onBackRequested: {
         if (browseSection === "playlists") {
             browsePlaylist = null
@@ -161,12 +184,18 @@ PlayerScreen {
     browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : addFolder.open()
     browser.onRowActivated: index => {
         const entry = browseEntries[index]
-        if (entry.kind === "folder")
+        if (entry.kind === "heading")
+            showSection(homeSections[entry.shelf])
+        else if (entry.kind === "folder")
             browseTo(entry.path)
-        else if (entry.kind === "playlist")
+        else if (entry.kind === "playlist") {
+            if (browseSection !== "playlists")
+                showSection("playlists")
             browsePlaylist = entry
+        } else if (entry.kind === "artist")
+            play(JSON.parse(LibraryBridge.artist(entry.title)).map(e => e.path))
         else {
-            const media = browseEntries.filter(e => e.kind === "video" || e.kind === "audio")
+            const media = browseEntries.filter(e => (e.kind === "video" || e.kind === "audio") && e.shelf === entry.shelf)
             const at = media.indexOf(entry)
             play(media.slice(at).concat(media.slice(0, at)).map(e => e.path))
         }

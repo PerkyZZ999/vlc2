@@ -138,3 +138,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020)
 - **Decision:** Figma's dark player (247:445) holds the video in a rounded frame between opaque bars; its only light player (2425:13624) shows the picture full-bleed under 75 % bars with no frame. Each theme follows its frame: dark framed, light frameless. Also from that frame: no 20 % shade over the volume meter in light, and the library list keeps its fixed greys in both themes.
 - **Reopen criteria:** the maintainer prefers one layout for both themes, or Figma adds a framed light player.
+
+## D-023 — What the compact Home lists
+- **Status:** assumption (agent decision under D-020)
+- **Decision:** Figma's `sidebar` variant "home" (1106:5633) shows five groups of three. Continue Watching, Listen Again and Frequently Visited Folders are the full Home's shelves. "Frequently Visited Playlists" are the playlists whose entries were played most (no separate visit count is kept), "Frequently Listened Artists" the artist tags with the most plays; an artist row plays that artist's songs. A heading's chevron opens the matching section (Recent, Music, Videos, Playlists, Music); empty groups are left out; the item count is the number of files in the library. The "TV Channels" group below the frame's edge is not built (there are no channels).
+- **Reopen criteria:** the maintainer wants playlist visits counted, an artist page, or the channels group.

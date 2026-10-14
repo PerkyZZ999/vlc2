@@ -380,7 +380,8 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
     for command in queue {
         let quit = matches!(command, Command::Quit);
         let result = match command {
-            Command::Open(url) => mpv.command("loadfile", &[&url, "replace"]),
+            // Opening a file is asking to watch it, even after a pause or the end of the last one.
+            Command::Open(url) => mpv.set_property("pause", false).and_then(|()| mpv.command("loadfile", &[&url, "replace"])),
             Command::Enqueue(url) => mpv.command("loadfile", &[&url, "append-play"]),
             Command::PlayQueued(index) => mpv.set_property("playlist-pos", index as i64),
             Command::RemoveQueued(index) => mpv.command("playlist-remove", &[&index.to_string()]),
@@ -722,6 +723,8 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Paused(true)));
         player.set_volume(42.0);
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Volume(42.0)));
+        player.open("av://lavfi:sine=duration=5");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::Paused(false)), "opening a file plays it");
     }
 
     #[test]

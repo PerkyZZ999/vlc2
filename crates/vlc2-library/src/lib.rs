@@ -392,6 +392,33 @@ impl Library {
         )
     }
 
+    /// Playlists whose entries were played most often.
+    pub fn frequent_playlists(&self, limit: usize) -> Result<Vec<Playlist>> {
+        self.playlists_where(
+            "WHERE plays > 0 ORDER BY plays DESC, lower(name), id LIMIT ?1",
+            [limit as i64],
+        )
+    }
+
+    /// Artists whose songs were played most often (by their tag).
+    pub fn frequent_artists(&self, limit: usize) -> Result<Vec<String>> {
+        self.strings(
+            "SELECT artist FROM media WHERE kind = 'audio' AND play_count > 0 AND coalesce(artist, '') != ''
+             GROUP BY artist ORDER BY sum(play_count) DESC, lower(artist) LIMIT ?1",
+            [limit as i64],
+        )
+    }
+
+    /// Songs tagged with `artist`, by title.
+    pub fn artist_songs(&self, artist: &str) -> Result<Vec<MediaItem>> {
+        self.media("WHERE kind = 'audio' AND artist = ?1 ORDER BY lower(coalesce(title, path)), path", [artist])
+    }
+
+    /// Number of media files in the library folders.
+    pub fn media_count(&self) -> Result<usize> {
+        Ok(self.db.query_row("SELECT COUNT(*) FROM media WHERE indexed = 1", [], |row| row.get::<_, i64>(0))? as usize)
+    }
+
     /// Counts a playback of `path` that started at `unix_time`.
     pub fn record_play(&self, path: &str, unix_time: i64) -> Result<()> {
         let file = Path::new(path);
@@ -463,11 +490,19 @@ impl Library {
 
     /// All playlists by name.
     pub fn playlists(&self) -> Result<Vec<Playlist>> {
-        let mut query = self.db.prepare(
-            "SELECT id, name, (SELECT COUNT(*) FROM playlist_items WHERE playlist = id) FROM playlists
-             ORDER BY lower(name), id",
-        )?;
-        let rows = query.query_map([], |row| {
+        self.playlists_where("ORDER BY lower(name), id", [])
+    }
+
+    fn playlists_where(&self, clause: &str, params: impl rusqlite::Params) -> Result<Vec<Playlist>> {
+        let mut query = self.db.prepare(&format!(
+            "SELECT id, name, length FROM (
+                SELECT id, name,
+                    (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id) AS length,
+                    (SELECT coalesce(sum(media.play_count), 0) FROM playlist_items JOIN media ON media.path = playlist_items.path
+                     WHERE playlist = playlists.id) AS plays
+                FROM playlists) {clause}"
+        ))?;
+        let rows = query.query_map(params, |row| {
             Ok(Playlist { id: row.get(0)?, name: row.get(1)?, length: row.get::<_, i64>(2)? as usize })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -731,6 +766,30 @@ mod tests {
         assert_eq!(paths(lib.listen_again(10).unwrap()), ["/m/x.flac", "/m/y.mp3"]);
         assert_eq!(paths(lib.listen_again(1).unwrap()), ["/m/x.flac"]);
         assert_eq!(lib.frequent_folders(10).unwrap(), ["/m", "/v"]);
+    }
+
+    #[test]
+    fn frequent_playlists_and_artists_follow_plays() {
+        let mut lib = Library::open_in_memory().unwrap();
+        for (path, artist) in [("/m/a.flac", "Zed"), ("/m/b.flac", "abba"), ("/m/c.flac", "abba"), ("/m/d.flac", "")] {
+            lib.record_play(path, 1).unwrap();
+            lib.set_tags(path, path, artist).unwrap();
+        }
+        lib.record_play("/m/a.flac", 2).unwrap();
+        lib.record_play("/m/a.flac", 3).unwrap();
+        lib.record_play("/v/x.mkv", 4).unwrap();
+        assert_eq!(lib.frequent_artists(10).unwrap(), ["Zed", "abba"]);
+        assert_eq!(lib.frequent_artists(1).unwrap(), ["Zed"]);
+        let titles = |items: Vec<MediaItem>| items.into_iter().map(|m| m.path).collect::<Vec<_>>();
+        assert_eq!(titles(lib.artist_songs("abba").unwrap()), ["/m/b.flac", "/m/c.flac"]);
+
+        let small = lib.create_playlist("small", &["/m/b.flac".into(), "/m/c.flac".into()]).unwrap();
+        let big = lib.create_playlist("big", &["/m/a.flac".into()]).unwrap();
+        lib.create_playlist("unplayed", &["/m/never.flac".into()]).unwrap();
+        let ids = |lists: Vec<Playlist>| lists.into_iter().map(|p| (p.id, p.length)).collect::<Vec<_>>();
+        assert_eq!(ids(lib.frequent_playlists(10).unwrap()), [(big, 1), (small, 2)]);
+        assert_eq!(lib.playlists().unwrap().len(), 3);
+        assert_eq!(lib.media_count().unwrap(), 0, "played files outside the library folders are not counted");
     }
 
     fn item(path: &str) -> MediaItem {
