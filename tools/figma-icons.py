@@ -217,7 +217,7 @@ def key(name: str) -> str:
 def theme_tokens() -> dict:
     """Dark-theme hex -> token name, first definition wins."""
     tokens: dict = {}
-    for name, value in re.findall(r'readonly property color (\w+): (?:dark \? )?"(#[0-9A-Fa-f]{6})"', THEME.read_text()):
+    for name, value in re.findall(r'readonly property color (\w+): (?:accent > 0 \? [^:]+ : )?(?:dark \? )?"(#[0-9A-Fa-f]{6})"', THEME.read_text()):
         tokens.setdefault(value.upper(), name)
     return tokens
 
