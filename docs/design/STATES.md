@@ -39,3 +39,25 @@ Figma defines the rest state of each component. Everything below is derived, use
 | SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
 | VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |
 | Volume icon | 42:356 | muted or 0 % → `close-none`, < 25 % → `close-low`, < 50 % → `close-medium`, else `volume-high` (Figma shows `volume-high` at 50 %) |
+
+## Light theme (derived, D-016)
+Figma has one light frame (Player - Light 2425:13624). Its values are used as they are: bars 75 % #D5D5D5, window #E7E7E7, wells #DEDEDE, selected #D8BA9A, dividers #9B9B9B / #ACACAC, icons and text #2E2E2E / #6B6B6B / #969696 / #404040, volume track #888888, accent #E8851A, logo #C2711A.
+
+Derived for everything else, from those greys:
+
+| Token | Dark | Light | Rule |
+|---|---|---|---|
+| fg1 | #EAEAEA | #161616 | strongest text: Figma's darkest light-frame grey |
+| fg2 | #C6C6C6 | #2E2E2E | Figma's light text grey |
+| fgA1 | #969696 | #404040 | mirrored with fgA4 |
+| fgA4 | #404040 | #969696 | mirrored with fgA1 (placeholders, faint icons) |
+| fgA3 | #6B6B6B | #6B6B6B | mid grey, in both frames |
+| bgA1 | #222222 | #C8C8C8 | hover / selected: one step darker than panels |
+| bgA4 | #191919 | #D5D5D5 | panels, chips: the bar grey without its transparency |
+| bgA5 | #151515 | #CFCFCF | search boxes |
+| option, thumbnail, folder, row-thumbnail backs | | #CDCDCD, #CFCFCF, #D2D2D2, #BEBEBE | same order of steps as dark |
+| well border, slider tick | | #BDBDBD, #BFB3A6 | visible on #DEDEDE |
+| shadows (dropdown, mini-player) | 35 %, 38 % black | 20 % black | lighter on light |
+| accent tint (presets other than orange) | accent 24 % over #090909 | accent 24 % over #DEDEDE | same rule over the light well |
+
+Not themed: the video area and thumbnails stay dark; the onboarding pages keep their own (dark) colours.

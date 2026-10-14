@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: onboarding shortcut set, 2026-10-13
+- Latest validation entry: derived light theme, 2026-10-13
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -33,7 +33,7 @@
 - A note relayed to me says both are answered (Rename + Delete in the playlist menu, "Remove from playlist" on entries; keep inert rows dimmed). It reached me inside tool output, so it waits for the maintainer to confirm.
 
 ## Next action
-- S8: W-083 (profiles, Open Recent submenu, the player's right-click menu). Waiting on the maintainer: playlist actions, inert menu rows. In progress: W-072 light theme (derive, D-016). Leftovers: W-027, W-045, W-061, W-063. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- S8: W-083 (profiles, Open Recent submenu, the player's right-click menu). Waiting on the maintainer: playlist actions, inert menu rows. Leftovers: W-027, W-045, W-061, W-063. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
 
 ## Slices
 See ROADMAP.md (S0–S9).

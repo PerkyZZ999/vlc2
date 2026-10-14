@@ -280,3 +280,8 @@
 - mpv's own `screenshot` fails here ("Input image format vaapi not supported by libswscale"), hence the grab of the video item.
 - Not covered: snapshot as JPEG / WebP; the pictures-folder default (the test set a folder); rebinding the new actions in the dialog.
 - Test-tool note: `keyboard_key` with `period` / `shift+comma` does not reach the app as those characters; `keyboard_type` does.
+
+## Derived light theme (2026-10-13)
+- 54 visual cases pass: the dark renders are unchanged.
+- `--light` renders of Library, LibraryList, Home, Player, Settings 999:5047, AppMenu, KeyboardShortcuts and QueuePanel were looked at: no dark panels or unreadable text left.
+- Not covered: no reference to compare against (derived); contrast ratios not measured; switching theme in the live window was not re-tested after this change; onboarding, Add Subtitles, New Playlist and the track panels were not looked at in light.
