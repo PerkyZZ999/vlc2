@@ -3,6 +3,7 @@ singleton Theme 1.0 Theme.qml
 singleton Hotkeys 1.0 Hotkeys.qml
 Main 1.0 Main.qml
 RoundRect 1.0 primitives/RoundRect.qml
+Backdrop 1.0 primitives/Backdrop.qml
 UiText 1.0 primitives/UiText.qml
 Icon 1.0 primitives/Icon.qml
 Toggle 1.0 controls/Toggle.qml

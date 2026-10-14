@@ -298,3 +298,8 @@
 - `cargo test --workspace`: 44 pass (the scan test now asks for one kind; dropping the filter fails it); clippy clean; 54 visual cases pass.
 - Isolated kwin-mcp session with a library of `Shows/a.mp4`, `Music/song.mp3`, `top.mp4`: Music listed `lib` and inside it only `Music`; Videos listed `Shows` and `top.mp4`; the first crumb was the section's name. Choosing List View wrote `library/view/list = true` to settings.toml.
 - Not covered: starting again and seeing the list view come back; a root folder without media of the kind (hidden by the same check); search still looks through both kinds.
+
+## Backdrop blur under the player's panels (2026-10-14)
+- 54 visual cases pass (the scenes have no video under their panels, so they are unchanged).
+- Isolated kwin-mcp session, 1080p clip playing: the queue panel and, in fullscreen, both bars showed a smooth blurred picture under their 95 % fill, no artefacts at the rounded corners; mpv reported 0 dropped and 0 delayed frames.
+- Not covered: comparison with a Figma frame (none shows a panel over real video); 4K60 cost of the blur (W-010); the shadow is barely visible on a dark picture and was not measured.

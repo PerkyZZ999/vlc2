@@ -183,6 +183,24 @@ Item {
         }
     }
 
+    // The video blurred under whatever floats over it; music mode has its own backdrop.
+    component Blurred: Backdrop {
+        required property Item over
+
+        x: over.x
+        y: over.y
+        width: over.width
+        height: over.height
+        visible: over.visible && !root.music
+        source: videoArea
+        origin: Qt.point(x - videoArea.x, y - videoArea.y)
+    }
+
+    Blurred { over: topBar; visible: root.immersive && !root.music }
+    Blurred { over: controls; visible: root.immersive && !root.music }
+    Blurred { over: tracksPanel; radius: 10; shadow: true }
+    Blurred { over: queuePanel; radius: 10; shadow: true }
+
     TopBar {
         id: topBar
 
