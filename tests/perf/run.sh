@@ -5,6 +5,8 @@
 # (runs in a private KWin session with the real GPU, see tools/headless.sh;
 # that session's screen is virtual, 60 Hz, so clips above 60 fps drop frames
 # at the display by design: read their decoder drops instead.)
+# With VLC installed, each clip is also played in VLC for the same time, for
+# its "frames displayed" and "frames lost" (counted from the start).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -73,5 +75,11 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
         "$(awk -v a="$launched" -v b="$started" 'BEGIN { print b - a }')"
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
+    if command -v vlc > /dev/null; then
+        { sleep "$((seconds + 2))"; echo stats; sleep 1; echo quit; } |
+            vlc -I cli --loop --no-video-title-show "$path" > "$out/$name.vlc" 2> /dev/null || true
+        printf '%-34s VLC: %s frames displayed, %s lost\n' "" \
+            "$(sed -n 's/.*frames displayed *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$(sed -n 's/.*frames lost *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")"
+    fi
 done
 exit $failed
