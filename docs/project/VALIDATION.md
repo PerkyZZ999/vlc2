@@ -428,3 +428,9 @@
 - mpv restarts `frame-drop-count` (and the other counters) each time a looping clip starts over; the harness read it once at the end, so the 5-minute figures above only covered the last pass of the 30 s clip (and the "counter went from 1 to 0" was a loop restart). The "1 drop in 18 000" results are void.
 - `tests/perf/run.sh` now polls the counters four times a second and adds them up across loops; `VLC2_PERF_PLAYER=mpv` plays the same clips in plain mpv as a baseline; `VLC2_PERF_OPTIONS` sets mpv options; `VLC2_PERF_VLC=0` skips VLC.
 - First corrected 5-minute numbers (2160p60, vaapi): AV1 0 dropped (2 at start), H.264 46 dropped. Plain mpv and VLC2 both dropped 0 in a 60 s HEVC run. N-001 is therefore not met for H.264 4K60 yet; the rest of the runs wait for the end of S9 at the maintainer's request.
+
+## Keyboard, third pass: arrows in menus and lists (2026-10-14)
+- 57 visual cases, 47 unit tests pass; clippy clean.
+- Isolated kwin-mcp session: Tab to the app-menu button, Return opened the menu (before this, icon buttons only answered Space, so Return did nothing); Down ×4 went Open File(s), Open Folder, Open Network Stream, then skipped the three dimmed rows to Open Recent; Down, Right opened the Profile submenu at its place, Down ×2 ringed Music. In the library sidebar Down, Down, Up went Home, Videos, Music, Videos. In Settings > General the Log details list opened, Down ×2 ringed Warnings and Return stored `"Warnings"` in settings.toml.
+- Found on the way: the thumbnail icons had a raw colour instead of a token (logged "Unable to assign [undefined] to QColor" in the player scenes); fixed in `tools/figma-icons.py`, see dc93df0.
+- Not covered: walking lists longer than their view (the focused row is not scrolled into view), Left to close a submenu, a screen reader.

@@ -13,6 +13,8 @@ AbstractButton {
     implicitHeight: 32
     padding: 0
     focusPolicy: Qt.StrongFocus
+    // With focus it keeps Space (play / pause elsewhere) for itself.
+    Keys.onShortcutOverride: event => event.accepted = event.key === Qt.Key_Space
 
     background: RoundRect {
         radius: 6

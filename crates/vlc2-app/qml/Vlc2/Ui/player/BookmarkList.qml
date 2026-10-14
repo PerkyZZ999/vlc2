@@ -99,6 +99,7 @@ Item {
             }
             KeyTarget {
                 radius: 4
+                walking: true
                 onActivated: {
                     root.selected = row.index
                     root.chosen(row.modelData.position)

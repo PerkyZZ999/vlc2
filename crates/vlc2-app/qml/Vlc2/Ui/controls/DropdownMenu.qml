@@ -20,6 +20,14 @@ Popup {
     // Keeps a list opened near the window's edge inside the window.
     margins: 8
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    // The arrow keys walk the options (ringed, D-012) and Return chooses one.
+    focus: true
+    onOpened: choices.currentIndex = -1
+
+    function choose(option) {
+        close()
+        chosen(option)
+    }
 
     background: Item {
         RectangularShadow {
@@ -37,12 +45,19 @@ Popup {
     }
 
     contentItem: ListView {
+        id: choices
+
+        focus: true
         clip: true
         topMargin: 2
         bottomMargin: 2
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: root.options
+        Keys.onShortcutOverride: event => event.accepted = [Qt.Key_Up, Qt.Key_Down, Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)
+        Keys.onReturnPressed: if (currentIndex >= 0) root.choose(root.options[currentIndex])
+        Keys.onEnterPressed: if (currentIndex >= 0) root.choose(root.options[currentIndex])
+        Keys.onSpacePressed: if (currentIndex >= 0) root.choose(root.options[currentIndex])
 
         delegate: RoundRect {
             id: row
@@ -72,11 +87,13 @@ Popup {
                 name: "check-active"
             }
             HoverHandler { id: rowHover }
-            TapHandler {
-                onTapped: {
-                    root.close()
-                    root.chosen(row.modelData)
-                }
+            TapHandler { onTapped: root.choose(row.modelData) }
+            RoundRect {
+                anchors.fill: parent
+                radius: 4
+                borderWidth: 1
+                borderColor: Theme.accentMain
+                visible: row.ListView.isCurrentItem
             }
             Accessible.role: Accessible.MenuItem
             Accessible.name: row.modelData

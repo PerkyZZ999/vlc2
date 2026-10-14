@@ -55,7 +55,7 @@ Item {
             font.pixelSize: 14
         }
         TapHandler { onTapped: row.clicked() }
-        KeyTarget { radius: 4; onActivated: row.clicked() }
+        KeyTarget { radius: 4; walking: true; onActivated: row.clicked() }
         Accessible.role: Accessible.RadioButton
         Accessible.name: row.label
         Accessible.checked: row.selected

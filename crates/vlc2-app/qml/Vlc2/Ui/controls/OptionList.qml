@@ -14,6 +14,16 @@ Item {
 
     signal chosen(int index)
 
+    // Gives the keyboard focus to the next available row from `from` in `step` (+1 down, -1 up).
+    function focusRow(from, step) {
+        for (let i = from + step; i >= 0 && i < options.length; i += step) {
+            if (options[i].enabled ?? true) {
+                rows.itemAt(i).keys.forceActiveFocus(Qt.TabFocusReason)
+                return
+            }
+        }
+    }
+
     implicitWidth: 265
     readonly property var tops: options.reduce((tops, option, i) => tops.concat([(i ? tops[i - 1] + 48 : 4) + (option.spaceBefore ?? 0)]), [])
     implicitHeight: (tops.length ? tops[tops.length - 1] + 48 : 4) + 4
@@ -25,6 +35,8 @@ Item {
     }
 
     Repeater {
+        id: rows
+
         model: root.options
 
         Item {
@@ -33,6 +45,7 @@ Item {
             required property var modelData
             required property int index
             readonly property bool available: modelData.enabled ?? true
+            readonly property alias keys: keys
 
             x: 4
             y: root.tops[index]
@@ -82,7 +95,20 @@ Item {
                 enabled: row.available
                 onTapped: root.chosen(row.index)
             }
-            KeyTarget { enabled: row.available; onActivated: root.chosen(row.index) }
+            KeyTarget {
+                id: keys
+
+                enabled: row.available
+                stepping: true
+                onActivated: root.chosen(row.index)
+                // Up and down move along the menu; right opens a submenu.
+                onStepped: (direction, vertical) => {
+                    if (vertical)
+                        root.focusRow(row.index, -direction)
+                    else if (direction > 0 && row.modelData.more)
+                        root.chosen(row.index)
+                }
+            }
             Accessible.role: Accessible.MenuItem
             Accessible.name: row.modelData.label
         }

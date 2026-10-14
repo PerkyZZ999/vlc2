@@ -220,6 +220,7 @@ Item {
                             }
                             KeyTarget {
                                 radius: 2
+                                walking: true
                                 onActivated: {
                                     search.text = ""
                                     root.category = entry.modelData.label

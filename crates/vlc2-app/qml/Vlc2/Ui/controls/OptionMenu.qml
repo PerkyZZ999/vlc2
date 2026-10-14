@@ -43,10 +43,16 @@ Popup {
         color: Theme.shadowColor
     }
 
+    // Down or up from the opened menu focuses its first or last row.
+    focus: true
     contentItem: Flickable {
+        focus: true
         clip: true
         contentHeight: list.implicitHeight
         boundsBehavior: Flickable.StopAtBounds
+        Keys.onShortcutOverride: event => event.accepted = [Qt.Key_Up, Qt.Key_Down].includes(event.key)
+        Keys.onDownPressed: list.focusRow(-1, 1)
+        Keys.onUpPressed: list.focusRow(list.options.length, -1)
 
         OptionList {
             id: list
