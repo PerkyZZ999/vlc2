@@ -346,3 +346,8 @@
 - 46 unit tests and 54 visual cases pass; clippy clean.
 - Isolated kwin-mcp session: a tap on the Rotate field showed "90 deg", turned the picture (subtitle upright) and set `video-rotate = 90`; the Zoom dropdown listed four sizes and "2:1 Double" set `video-zoom = 1`.
 - Not covered live: aspect ratio, subtitle font size, outline thickness, background opacity, embedded format (same table and code path, `PlayerView.panelRows`); how the subtitle options look on ASS subtitles. The "Embedded Sub Format" switch starts on (mpv keeps embedded styling by default) where Figma draws it off.
+
+## Slice S9: fixture corpus (2026-10-14)
+- `tests/corpus/run.sh`: 18 of 18 as expected. Played: av1.mkv, h264-aac.mp4, hevc-10bit.mkv, hevc-opus.mkv, mpeg2.ts, odd-size.mp4 (322x242, 4:4:4), "spaces and ünïcode.mp4", tone.flac / mp3 / ogg / wav, video-only.mp4, vp9-vorbis.webm. Left idle without a crash: empty.mkv, noise.mkv, text.mp4, truncated.mp4, missing.mp4.
+- The script has both outcomes among its expectations, so a wrong classification of either kind shows as WRONG.
+- Not covered: what the window shows for a file that fails (only mpv's state is read); the files are three seconds long and synthetic.

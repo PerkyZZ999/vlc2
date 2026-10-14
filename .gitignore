@@ -3,3 +3,4 @@ spikes/**/*.png
 .DS_Store
 tests/visual/out/
 tests/media/
+tests/corpus/out/
