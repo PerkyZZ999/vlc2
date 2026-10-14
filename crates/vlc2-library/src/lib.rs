@@ -441,6 +441,21 @@ impl Library {
         Ok(())
     }
 
+    pub fn rename_playlist(&self, id: i64, name: &str) -> Result<()> {
+        self.db.execute("UPDATE playlists SET name = ?2 WHERE id = ?1", params![id, name])?;
+        Ok(())
+    }
+
+    /// Takes the entry at `index` (in playing order) out of a playlist.
+    pub fn remove_from_playlist(&self, id: i64, index: usize) -> Result<()> {
+        self.db.execute(
+            "DELETE FROM playlist_items WHERE playlist = ?1 AND position =
+             (SELECT position FROM playlist_items WHERE playlist = ?1 ORDER BY position LIMIT 1 OFFSET ?2)",
+            params![id, index as i64],
+        )?;
+        Ok(())
+    }
+
     pub fn delete_playlist(&self, id: i64) -> Result<()> {
         self.db.execute("DELETE FROM playlists WHERE id = ?1", [id])?;
         Ok(())
@@ -793,6 +808,17 @@ mod tests {
                 ("/v/a.mkv", MediaKind::Video, 0.0)
             ]
         );
+
+        lib.remove_from_playlist(zed, 1).unwrap();
+        lib.remove_from_playlist(zed, 5).unwrap();
+        let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();
+        assert_eq!(paths, ["/v/b.mkv", "/v/a.mkv"]);
+        // A later entry goes after the others even with a gap in the positions.
+        lib.add_to_playlist(zed, "/v/c.mkv").unwrap();
+        let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();
+        assert_eq!(paths, ["/v/b.mkv", "/v/a.mkv", "/v/c.mkv"]);
+        lib.rename_playlist(zed, "Best of").unwrap();
+        assert_eq!(lib.playlists().unwrap()[1], Playlist { id: zed, name: "Best of".into(), length: 3 });
 
         lib.delete_playlist(zed).unwrap();
         assert_eq!(lib.playlists().unwrap().len(), 1);

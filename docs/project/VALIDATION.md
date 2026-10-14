@@ -372,3 +372,8 @@
 - Start-up (launch to first frame) is 0.65-1.11 s, under the 1.5 s of N-001.
 - VLC side by side (VLC 3.0.24, same private session, `vlc -I cli --loop`, its `stats` after the same time; its counters restart with each loop, so they cover the last pass only): jellyfish 1080p30 H.264 / HEVC: 0 frames lost for both players; jellyfish 2160p60 HEVC: VLC showed 50 frames and lost 58 in its last pass, VLC2 dropped none over the whole run.
 - Not covered: 5-minute runs (N-001 says 5 minutes; this run is 20 s per clip), GPU load, the UI frame rate with overlays open, VLC on the maintainer's real desktop (where it may do better than in a virtual session).
+
+## Playlist rename, delete, remove entry (2026-10-14, D-018)
+- `cargo test --workspace`: 46 pass (the playlist test now removes entries by index, renames, and adds after a gap; removing the wrong index fails it); clippy clean; 54 visual cases pass.
+- Private kwin-mcp session with a seeded three-entry playlist: Rename opened the dialog with the old name, "Summer mix" + Enter stored it and the breadcrumb showed it; "Remove from Playlist" on the second entry left top.mp4 and song.mp3; Delete removed the playlist and its entries from the database.
+- Noted: Rename and Delete use the single-tone `edit` and `close` icons (there are no two-tone versions); Delete acts at once, like the other menu actions.

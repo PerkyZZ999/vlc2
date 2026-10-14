@@ -178,6 +178,19 @@ impl LibraryBridge {
     }
 
     #[qslot]
+    fn rename_playlist(&mut self, id: i32, name: String) {
+        self.change(|lib| lib.rename_playlist(id.into(), &name));
+    }
+
+    /// Takes the entry at `index` of the playlist's list out of it.
+    #[qslot]
+    fn remove_from_playlist(&mut self, id: i32, index: i32) {
+        if let Ok(index) = usize::try_from(index) {
+            self.change(|lib| lib.remove_from_playlist(id.into(), index));
+        }
+    }
+
+    #[qslot]
     fn delete_playlist(&mut self, id: i32) {
         self.change(|lib| lib.delete_playlist(id.into()));
     }

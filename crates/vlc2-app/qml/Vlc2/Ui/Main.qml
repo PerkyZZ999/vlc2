@@ -157,6 +157,10 @@ ApplicationWindow {
                     subtitlesDialog.source = target === "folder" ? path : path.substring(0, path.lastIndexOf("/"))
                     subtitlesDialog.show()
                 }
+                onRenamePlaylistRequested: playlist => {
+                    renameDialog.playlist = playlist
+                    renameDialog.show()
+                }
                 onNewPlaylistRequested: files => {
                     playlistDialog.files = files
                     playlistDialog.show()
@@ -380,6 +384,40 @@ ApplicationWindow {
                 onShortcutsRequested: shortcutsDialog.show()
                 onCloseRequested: settingsDialog.close()
                 Keys.onEscapePressed: settingsDialog.close()
+            }
+        }
+    }
+
+    Window {
+        id: renameDialog
+
+        // `{ id, title }` of the playlist being renamed.
+        property var playlist: ({})
+
+        width: 581
+        height: 262
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        title: qsTr("Rename Playlist")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: renameDialog.visible
+            focus: true
+            onLoaded: item.focusName()
+            sourceComponent: RenamePlaylist {
+                focus: true
+                name: renameDialog.playlist.title ?? ""
+                onMoveRequested: renameDialog.startSystemMove()
+                onCloseRequested: renameDialog.close()
+                onAccepted: name => {
+                    LibraryBridge.renamePlaylist(renameDialog.playlist.id, name)
+                    renameDialog.close()
+                }
+                Keys.onEscapePressed: renameDialog.close()
             }
         }
     }

@@ -73,6 +73,8 @@ LibraryScreen {
     signal subtitlesRequested(string target, string path)
     // Asks for the "new playlist" dialog, starting with these files.
     signal newPlaylistRequested(var files)
+    // Asks for a new name for a playlist `{ id, title }`.
+    signal renamePlaylistRequested(var playlist)
 
     // A value of the settings file, read once.
     function stored(key, fallback) {
@@ -196,6 +198,7 @@ LibraryScreen {
         if (!menu)
             return
         menu.entry = entries[index]
+        menu.index = index
         menu.openAt(position)
     }
 
@@ -234,6 +237,8 @@ LibraryScreen {
         id: fileMenu
 
         property var entry: ({})
+        property int index: -1
+        // Inside a playlist the menu ends with taking the entry out of it (D-018).
         readonly property var actions: [
             { label: qsTr("Play"), icon: "playback-twotone", run: () => view.activate(entry, view.entries) },
             { label: qsTr("Mark as Watched"), icon: "check-selected-twotone", run: () => LibraryBridge.markWatched(entry.path) },
@@ -247,7 +252,7 @@ LibraryScreen {
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.subtitlesRequested("file", entry.path) },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
-        ]
+        ].concat(view.playlist ? [{ label: qsTr("Remove from Playlist"), icon: "remove", run: () => LibraryBridge.removeFromPlaylist(view.playlist.id, fileMenu.index) }] : [])
 
         options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))
         onChosen: index => actions[index].run()
@@ -268,6 +273,7 @@ LibraryScreen {
         id: playlistMenu
 
         property var entry: ({})
+        property int index: -1
         readonly property var actions: [
             { label: qsTr("Play"), icon: "playback-twotone", run: () => view.playRequested(view.playlistPaths(entry.id)) },
             { label: qsTr("Favorite"), icon: "favorite-twotone" },
@@ -277,6 +283,9 @@ LibraryScreen {
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone" },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
+            // Rename and Delete are not in Figma (D-018).
+            { label: qsTr("Rename"), icon: "edit", run: () => view.renamePlaylistRequested(entry) },
+            { label: qsTr("Delete"), icon: "close", run: () => LibraryBridge.deletePlaylist(entry.id) },
         ]
 
         options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))
