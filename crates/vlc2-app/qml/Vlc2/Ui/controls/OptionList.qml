@@ -32,6 +32,9 @@ Item {
         anchors.fill: parent
         radius: 10
         color: Theme.overlay(Theme.bgA4)
+
+        // Presses on the menu never reach what lies under it.
+        MouseArea { anchors.fill: parent }
     }
 
     Repeater {
@@ -93,6 +96,7 @@ Item {
             HoverHandler { id: hover }
             TapHandler {
                 enabled: row.available
+                gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: root.chosen(row.index)
             }
             KeyTarget {

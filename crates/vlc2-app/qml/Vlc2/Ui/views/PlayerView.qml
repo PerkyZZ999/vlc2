@@ -40,6 +40,7 @@ PlayerScreen {
     // Asks for the "new playlist" dialog.
     signal newPlaylistRequested()
     signal openMediaRequested()
+    signal subtitlesRequested(string target, string path)
 
     // Bars hidden in a window, as in fullscreen ("Hide UI").
     property bool hideUi: false
@@ -181,6 +182,8 @@ PlayerScreen {
         browser.searchText = ""
     }
     browser.onOpenRequested: view.libraryRequested()
+    browser.onMoreRequested: position => browseFolderMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
+    browser.onViewRequested: position => browseViewMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
     browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : addFolder.open()
     browser.onRowActivated: index => {
         const entry = browseEntries[index]
@@ -216,6 +219,24 @@ PlayerScreen {
 
         options: orders.map(option => ({ label: option.label, checked: option.order === view.browseSort }))
         onChosen: index => view.browseSort = orders[index].order
+    }
+
+    FolderMenu {
+        id: browseFolderMenu
+
+        folder: browseFolder
+        onAddFolderRequested: addFolder.open()
+        onSubtitlesRequested: folder => view.subtitlesRequested("folder", folder)
+    }
+
+    // Figma `View Options` 858:3290; the browser beside the player has no grid in Figma.
+    OptionMenu {
+        id: browseViewMenu
+
+        options: [
+            { label: qsTr("Grid View"), icon: "grid", enabled: false },
+            { label: qsTr("List View"), icon: "list", checked: true },
+        ]
     }
 
     FolderDialog {

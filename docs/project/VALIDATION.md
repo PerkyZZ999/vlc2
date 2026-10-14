@@ -440,3 +440,9 @@
 - Private kwin-mcp session with a seeded library (a video in progress, a tagged song played twice, a playlist holding it): Home listed jellyfish and a.mp4 with progress lines, "untangle - juxtopposed", three folders, Coolest Songs and juxtopposed, "3 items"; the artist row played the song; the playlist row opened Playlists ▸ Coolest Songs.
 - Found on the way: a file opened after the last one ended (or while paused) stayed paused at 0:00. Opening a file now clears the pause (`Command::Open`), as in VLC.
 - Not covered: heading chevrons were not clicked live; the list jumps back to the top when the library changes (a play updates the history).
+
+## Browser menus beside the player; clicks through menus (2026-10-14)
+- 58 visual cases pass (Library cases unchanged after the folder menu moved to `library/FolderMenu`); tests and clippy clean.
+- Private kwin-mcp session, seeded library, in Videos ▸ lib: "more" opened the folder menu (Add File, Edit Audio Tracks and Info dimmed); Edit Subtitle Tracks opened Add Subtitles on lib; "view" showed Grid View dimmed and List View ticked.
+- Found on the way: a click on a menu row also reached the list row under it (the click on Edit Subtitle Tracks opened the Shows folder beneath; earlier it played top.mp4). Menu rows only took a passive grab, so the press went on down; making the popups modal did not stop it. Rows of menus and dropdown lists now take the press for themselves (`ReleaseWithinBounds`) and the menu body swallows presses between rows; the same click then left the list alone.
+- Not covered: the same check in the full library and the settings dropdowns (same components).

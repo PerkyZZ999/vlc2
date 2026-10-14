@@ -133,6 +133,14 @@ ApplicationWindow {
         playRequested(urls)
     }
 
+    // Opens Add Subtitles for a file or a folder (`target` "file" / "folder").
+    function editSubtitles(target, path) {
+        subtitlesDialog.target = target
+        subtitlesDialog.path = path
+        subtitlesDialog.source = target === "folder" ? path : path.substring(0, path.lastIndexOf("/"))
+        subtitlesDialog.show()
+    }
+
     // "player" or "library"
     property string view: AppContext.startMedia().length > 0 ? "player" : "library"
 
@@ -168,6 +176,7 @@ ApplicationWindow {
                     }
                 }
                 onLibraryRequested: window.view = "library"
+                onSubtitlesRequested: (target, path) => window.editSubtitles(target, path)
                 onSettingsRequested: settingsDialog.show()
                 onOpenMediaRequested: openFiles.open()
                 onNewPlaylistRequested: {
@@ -190,12 +199,7 @@ ApplicationWindow {
                 onPlayerRequested: window.view = "player"
                 onPlayRequested: paths => window.play(paths)
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
-                onSubtitlesRequested: (target, path) => {
-                    subtitlesDialog.target = target
-                    subtitlesDialog.path = path
-                    subtitlesDialog.source = target === "folder" ? path : path.substring(0, path.lastIndexOf("/"))
-                    subtitlesDialog.show()
-                }
+                onSubtitlesRequested: (target, path) => window.editSubtitles(target, path)
                 onRenamePlaylistRequested: playlist => nameDialog.ask(qsTr("Rename Playlist"), qsTr("Playlist Name"), playlist.title,
                     name => LibraryBridge.renamePlaylist(playlist.id, name))
                 onNewPlaylistRequested: files => {

@@ -292,21 +292,12 @@ LibraryScreen {
         onChosen: index => actions[index].run()
     }
 
-    // Figma `folder context menu` 2139:8935, opened from the toolbar's "more" button.
-    OptionMenu {
+    FolderMenu {
         id: folderMenu
 
-        readonly property var actions: [
-            { label: qsTr("Add File"), icon: "add" },
-            { label: qsTr("Add Folder"), icon: "new-folder-twotone", run: () => folderDialog.open() },
-            { label: qsTr("Edit Subtitle Tracks"), icon: "subtitles-twotone", run: view.folder !== "" ? () => view.subtitlesRequested("folder", view.folder) : undefined },
-            { label: qsTr("Edit Audio Tracks"), icon: "audio-twotone" },
-            { label: qsTr("Resync"), icon: "refresh-twotone", run: () => LibraryBridge.roots().forEach(path => LibraryBridge.addFolder(path)) },
-            { label: qsTr("Info"), icon: "info-twotone" },
-        ]
-
-        options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))
-        onChosen: index => actions[index].run()
+        folder: view.folder
+        onAddFolderRequested: folderDialog.open()
+        onSubtitlesRequested: folder => view.subtitlesRequested("folder", folder)
     }
 
     FileDialog {

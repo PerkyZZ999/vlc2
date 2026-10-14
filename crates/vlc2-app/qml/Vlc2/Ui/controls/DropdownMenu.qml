@@ -42,6 +42,8 @@ Popup {
             radius: 6
             color: Theme.bgA4
         }
+        // Presses on the list never reach what lies under it.
+        MouseArea { anchors.fill: parent }
     }
 
     contentItem: ListView {
@@ -87,7 +89,10 @@ Popup {
                 name: "check-active"
             }
             HoverHandler { id: rowHover }
-            TapHandler { onTapped: root.choose(row.modelData) }
+            TapHandler {
+                gesturePolicy: TapHandler.ReleaseWithinBounds
+                onTapped: root.choose(row.modelData)
+            }
             RoundRect {
                 anchors.fill: parent
                 radius: 4
