@@ -144,6 +144,8 @@ DialogFrame {
         }
 
         TapHandler { onTapped: root.filesRequested() }
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Select files")
         DropArea {
             id: drop
 

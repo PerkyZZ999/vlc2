@@ -88,4 +88,6 @@ Item {
 
     HoverHandler { id: hover }
     TapHandler { enabled: !root.editing; onTapped: root.clicked() }
+    Accessible.role: Accessible.Button
+    Accessible.name: root.prefix + root.format(root.seconds)
 }

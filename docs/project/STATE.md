@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: library beside the player, 2026-10-14
+- Latest validation entry: accessibility first pass, 2026-10-14
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -29,7 +29,7 @@
 - None open: per D-020 open design questions are decided and recorded in DECISIONS.md.
 
 ## Next action
-- S8: W-083 (profiles, Open Recent submenu, the player's right-click menu). Waiting on the maintainer: playlist actions, inert menu rows. Leftovers: W-027, W-045, W-061, W-063. W-045 collects the S4 leftovers. Leftovers of S2/S3 are W-027 and W-030.
+- S9 hardening: keyboard reach (W-091, KeyTarget added to menus, settings controls, sidebars, library items; to verify live), 5-minute performance runs (W-010), then the one-week daily-use trial with the maintainer. Post-MVP items (L-001 to L-007: customize player, video / audio effect panels, functional privacy / network / extensions) wait for the MVP to be accepted. Leftovers: W-027, W-045, W-061, W-063, W-071, W-072, W-082.
 
 ## Slices
 See ROADMAP.md (S0–S9).

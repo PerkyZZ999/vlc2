@@ -76,6 +76,7 @@ Rectangle {
             }
             HoverHandler { id: hover }
             TapHandler { onTapped: item.modelData.section === "" ? root.addRequested() : root.selected(item.modelData.section) }
+            KeyTarget { onActivated: item.modelData.section === "" ? root.addRequested() : root.selected(item.modelData.section) }
             Accessible.role: Accessible.Button
             Accessible.name: item.modelData.label
         }

@@ -52,4 +52,7 @@ Item {
         onPressed: root.seekRequested(fraction)
         onPositionChanged: root.seekRequested(fraction)
     }
+
+    Accessible.role: Accessible.Slider
+    Accessible.name: qsTr("Position")
 }

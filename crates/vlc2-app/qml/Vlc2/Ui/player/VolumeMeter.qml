@@ -98,4 +98,7 @@ Item {
         onPressed: mouse => request(mouse.x)
         onPositionChanged: mouse => request(mouse.x)
     }
+
+    Accessible.role: Accessible.Slider
+    Accessible.name: qsTr("Volume")
 }

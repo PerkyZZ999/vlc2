@@ -122,7 +122,7 @@ Item {
         acceptedButtons: Qt.RightButton
         onTapped: point => root.menuRequested(point.position)
     }
-    Keys.onReturnPressed: root.activated()
+    KeyTarget { onActivated: root.activated() }
     Accessible.role: Accessible.ListItem
     Accessible.name: root.title
 }

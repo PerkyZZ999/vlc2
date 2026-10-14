@@ -29,6 +29,8 @@ Repeater {
 
         required property var modelData
         readonly property var value: list.panel.values[modelData.key]
+        // A readable name from the key's last part ("subtitle-track-delay" → "subtitle track delay").
+        readonly property string label: (modelData.key ?? "").split("/").pop().split("#")[0].replace(/-/g, " ")
 
         x: modelData.x ?? 0
         y: modelData.y - list.originY
@@ -73,6 +75,8 @@ Repeater {
                     color: slot.modelData.swatch?.color ?? "transparent"
                 }
                 TapHandler { onTapped: list.panel.pressed(slot.modelData.key) }
+                Accessible.role: Accessible.StaticText
+                Accessible.name: slot.label
             }
         }
         Component {
@@ -81,6 +85,7 @@ Repeater {
             Toggle {
                 checked: slot.value ?? slot.modelData.on
                 onToggled: list.panel.set(slot.modelData.key, checked)
+                Accessible.name: slot.label
             }
         }
         Component {
@@ -115,6 +120,9 @@ Repeater {
                             font.pixelSize: 14
                         }
                         TapHandler { onTapped: list.panel.set(slot.modelData.key, option.index) }
+                        Accessible.role: Accessible.RadioButton
+                        Accessible.name: option.modelData.text.text
+                        Accessible.checked: option.current
                     }
                 }
             }
@@ -128,6 +136,9 @@ Repeater {
                 readonly property real travel: width - 8
                 readonly property real position: drag.pressed ? drag.fraction : slot.value ?? slot.modelData.value
                 readonly property real origin: slot.modelData.centred ? 0.5 : 0
+
+                Accessible.role: Accessible.Slider
+                Accessible.name: slot.label
 
                 RoundRect {
                     width: parent.width
@@ -230,6 +241,8 @@ Repeater {
                     enabled: closed.choices.length > 0
                     onTapped: choicesMenu.open()
                 }
+                Accessible.role: Accessible.ComboBox
+                Accessible.name: slot.label
             }
         }
         Component {

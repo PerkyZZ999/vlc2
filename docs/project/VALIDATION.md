@@ -399,3 +399,22 @@
 - 57 visual cases pass; clippy clean.
 - Private kwin-mcp session with a seeded library: the search icon opened the box with the keyboard in it, "top" listed top.mp4 with its thumbnail; the sort icon opened six orders with Title A-Z ticked.
 - Found on the way: the box did not take the keyboard until it is focused explicitly when it opens (typed letters went to the player's shortcuts, "m" muted).
+
+## Slice S9: 5-minute 4K60 runs (2026-10-14)
+`tests/perf/run.sh 300 2160` (release build, machine otherwise idle; a first attempt was stopped because I compiled during it).
+
+| clip (2160p60) | decoder | dropped in 5 min (after the 2 s settle) | delayed | decoder drops | CPU | VLC 3.0.24, last pass |
+|---|---|---|---|---|---|---|
+| AV1 (synthetic) | vaapi | 0 (counter read 1 at start, 0 at the end) | 0 | 0 | 16 % | 290 shown, 1058 lost |
+| H.264 (synthetic) | vaapi | 1 | 0 | 0 | 15 % | 850 shown, 950 lost |
+| HEVC (synthetic) | vaapi | 1 | 0 | 0 | 15 % | 852 shown, 949 lost |
+| VP9 (synthetic) | vaapi | 0 | 0 | 0 | 15 % | 802 shown, 895 lost |
+| jellyfish HEVC (real) | vaapi | 0 | 0 | 0 | 16 % | 163 shown, 186 lost |
+
+- N-001 asks for zero dropped frames over 5 minutes: met for AV1, VP9 and the real HEVC clip; H.264 and HEVC synthetic clips dropped one frame each in 18 000. Not yet explained (no decoder drops, so it is at the display); to look at with `--video-sync` and the render loop's timing.
+- VLC in the same private session loses more than half its frames at 4K60, so VLC2 does better here; its counters restart with each loop, and it may do better on a real desktop.
+
+## Accessibility, first pass (2026-10-14)
+- Static audit: every QML file with more click handlers than accessible names was looked at; names and roles added (see W-091). 57 visual cases pass unchanged (focus rings only show with keyboard focus); 47 unit tests; clippy clean.
+- Isolated kwin-mcp session: Ctrl+P, then Tab three times put the ring on "Interface" in the settings sidebar; Return opened Interface Settings.
+- Not covered: a screen reader (no AT-SPI client run), Tab order across the whole window, the other places that got `KeyTarget`.

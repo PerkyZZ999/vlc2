@@ -113,6 +113,8 @@ Item {
                 height: track.height
                 preventStealing: true
                 onReleased: root.levelChanged(band.modelData.label, fraction)
+                Accessible.role: Accessible.Slider
+                Accessible.name: band.modelData.label
             }
             UiText {
                 y: 353

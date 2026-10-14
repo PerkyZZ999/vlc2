@@ -80,6 +80,7 @@ Item {
         }
         HoverHandler { id: pushHover }
         TapHandler { onTapped: push.clicked() }
+        KeyTarget { onActivated: push.clicked() }
         Accessible.role: Accessible.Button
         Accessible.name: caption.text
     }
@@ -90,6 +91,7 @@ Item {
         Toggle {
             checked: root.current(root.control.on)
             onToggled: root.changed(checked)
+            Accessible.name: root.row.label
         }
     }
 
@@ -98,6 +100,10 @@ Item {
 
         Well {
             id: closed
+
+            Accessible.role: Accessible.ComboBox
+            Accessible.name: root.row.label
+            Accessible.description: root.current(root.control.value)
 
             readonly property var choices: SettingsOptions.options[root.row.key] ?? []
 
@@ -114,6 +120,7 @@ Item {
                 enabled: closed.choices.length > 0
                 onTapped: choicesMenu.open()
             }
+            KeyTarget { enabled: closed.choices.length > 0; onActivated: choicesMenu.open() }
             Chip {
                 x: 2
                 y: 2
@@ -166,6 +173,10 @@ Item {
                         font.pixelSize: 14
                     }
                     TapHandler { onTapped: root.changed(segment.index) }
+                    KeyTarget { radius: 4; onActivated: root.changed(segment.index) }
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: segment.modelData
+                    Accessible.checked: segment.current
                 }
             }
         }
@@ -217,6 +228,10 @@ Item {
                         }
                     }
                     TapHandler { onTapped: root.changed(choice.index) }
+                    KeyTarget { radius: 4; onActivated: root.changed(choice.index) }
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: choice.modelData.text
+                    Accessible.checked: choice.current
                 }
             }
         }
@@ -257,6 +272,10 @@ Item {
                         opacity: swatch.current ? 1 : 0.7
                     }
                     TapHandler { onTapped: root.changed(swatch.index) }
+                    KeyTarget { radius: 4; onActivated: root.changed(swatch.index) }
+                    Accessible.role: Accessible.RadioButton
+                    Accessible.name: qsTr("Accent %1").arg(swatch.index + 1)
+                    Accessible.checked: swatch.current
                 }
             }
         }
@@ -268,6 +287,7 @@ Item {
         InputField {
             text: root.current(root.control.text)
             onAccepted: root.changed(text)
+            Accessible.name: root.row.label
         }
     }
 
@@ -329,6 +349,9 @@ Item {
 
         Item {
             id: range
+
+            Accessible.role: Accessible.Slider
+            Accessible.name: root.row.label
 
             readonly property real travel: width - 8
             readonly property real position: drag.pressed ? drag.fraction : root.current(root.control.value)
@@ -400,6 +423,9 @@ Item {
         id: colorWell
 
         Well {
+            Accessible.role: Accessible.StaticText
+            Accessible.name: root.row.label + ": " + root.current(root.control.text)
+
             UiText {
                 x: 12
                 y: 7.5

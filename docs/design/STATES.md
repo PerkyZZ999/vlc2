@@ -73,3 +73,6 @@ Figma has no error state. In place of the picture, centred in the video frame: t
 
 ## Library beside the player: search (derived, D-012)
 The search icon turns accent and a 230 x 32 search box (BG-A5, 6 px corners, the library toolbar's field) replaces the item count; the list then shows the files whose name matches, of the section's kind. The icon again, or Escape, closes it.
+
+## Keyboard focus (D-012)
+`KeyTarget` adds Tab focus to controls built from shapes; while focused they show the D-012 ring: 1 px Accent/Main, 2 px outside the control, corners 2 px rounder than the control's. Clicking does not give focus, so the ring only appears from the keyboard. Return, Enter and Space do what a click does.

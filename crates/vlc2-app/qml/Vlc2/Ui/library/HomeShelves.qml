@@ -42,6 +42,8 @@ Flickable {
             font.pixelSize: 20
 
             TapHandler { onTapped: root.shelfRequested(shelf.name) }
+            Accessible.role: Accessible.Button
+            Accessible.name: shelf.heading
         }
         Icon { x: headingText.width + 5; y: 20; name: "chevron-right"; color: Theme.fgA1 }
 

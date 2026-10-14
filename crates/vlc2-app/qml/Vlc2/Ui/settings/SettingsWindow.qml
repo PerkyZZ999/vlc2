@@ -218,6 +218,13 @@ Item {
                                     root.category = entry.modelData.label
                                 }
                             }
+                            KeyTarget {
+                                radius: 2
+                                onActivated: {
+                                    search.text = ""
+                                    root.category = entry.modelData.label
+                                }
+                            }
                             Accessible.role: Accessible.PageTab
                             Accessible.name: entry.modelData.label
                         }

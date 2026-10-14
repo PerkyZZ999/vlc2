@@ -82,6 +82,7 @@ Item {
                 enabled: row.available
                 onTapped: root.chosen(row.index)
             }
+            KeyTarget { enabled: row.available; onActivated: root.chosen(row.index) }
             Accessible.role: Accessible.MenuItem
             Accessible.name: row.modelData.label
         }

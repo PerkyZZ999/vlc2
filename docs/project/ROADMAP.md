@@ -50,7 +50,7 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S9 — MVP hardening
 - **Acceptance:** full visual-diff sweep of all MVP screens; fixture corpus without crashes; N-001 performance checks; one-week daily-use trial starts.
 - **Requirements:** N-001…N-006, BRIEF success signal
-- **Status:** in progress (2026-10-14)
+- **Status:** in progress (2026-10-14): fixture corpus (W-090, 18/18), performance harness with a VLC comparison (W-010), every MVP screen in the visual cases (57 pass, the light player included), accessible names (W-091); open: keyboard reach (W-091), 5-minute runs, the one-week daily-use trial with the maintainer
 
 ## Traceability
 | Requirement | Slice(s) | Validation |

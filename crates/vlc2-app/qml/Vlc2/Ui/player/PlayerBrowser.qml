@@ -85,6 +85,7 @@ Item {
                 }
                 HoverHandler { id: navHover }
                 TapHandler { onTapped: entry.modelData.section ? root.sectionRequested(entry.modelData.section) : root.addRequested() }
+                KeyTarget { radius: 4; onActivated: entry.modelData.section ? root.sectionRequested(entry.modelData.section) : root.addRequested() }
                 Accessible.role: Accessible.Button
                 Accessible.name: entry.modelData.section || qsTr("Add")
             }
@@ -112,6 +113,7 @@ Item {
 
         Icon { anchors.fill: parent; name: tool.iconName; color: tool.color }
         TapHandler { onTapped: tool.clicked() }
+        KeyTarget { radius: 4; onActivated: tool.clicked() }
         Accessible.role: Accessible.Button
         Accessible.name: tool.iconName
     }
@@ -281,6 +283,7 @@ Item {
                 font.pixelSize: 14
             }
             TapHandler { onTapped: row.modelData.kind === "add" ? root.addRequested() : root.rowActivated(row.index) }
+            KeyTarget { radius: 4; onActivated: row.modelData.kind === "add" ? root.addRequested() : root.rowActivated(row.index) }
             TapHandler {
                 acceptedButtons: Qt.RightButton
                 onTapped: point => root.rowMenuRequested(row.index, row.mapToItem(null, point.position.x, point.position.y))
