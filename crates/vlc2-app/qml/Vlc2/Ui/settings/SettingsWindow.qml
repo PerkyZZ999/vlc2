@@ -19,6 +19,9 @@ Item {
     // Reads and writes the settings file; off, the controls show Figma's values.
     property bool live: false
     readonly property var pageData: SettingsData.frames[frame]
+    // Text of the search box; not empty, the page lists the matching rows of every category.
+    property alias filter: search.text
+    readonly property var found: filter.trim() === "" ? null : matches(filter.trim().toLowerCase())
 
     signal closeRequested()
     signal moveRequested()
@@ -32,6 +35,33 @@ Item {
     function withEqualizer(label, open) {
         return Object.keys(SettingsData.frames).find(id => SettingsData.frames[id].category === label
             && SettingsData.frames[id].items.some(item => item.type === "equalizer" && item.open === open))
+    }
+
+    // Rows whose label contains `text`, under a heading per category, laid out like a page.
+    function matches(text) {
+        const items = []
+        let y = 10
+        for (const group of SettingsData.groups) {
+            for (const category of group.categories) {
+                const rows = SettingsData.frames[fullest(category.label)].items.filter(item => item.type === "row" && item.label.toLowerCase().includes(text))
+                if (rows.length === 0)
+                    continue
+                items.push({ type: "heading", text: category.label, x: 0, y: y, w: 784, h: 19 })
+                y += 34
+                for (const row of rows) {
+                    const shift = y - row.y
+                    items.push(Object.assign({}, row, { y: y, labelY: row.labelY + shift, opacity: 1, control: Object.assign({}, row.control, { y: row.control.y + shift }) }))
+                    y += row.h + 8
+                }
+                y += 20
+            }
+        }
+        return items
+    }
+
+    function equalizerLabels() {
+        const editor = Object.values(SettingsData.frames).map(frame => frame.items.find(item => item.type === "equalizer" && item.open)).find(item => item)
+        return editor.bands.map(band => band.label)
     }
 
     implicitWidth: 1048
@@ -67,15 +97,30 @@ Item {
             UiText {
                 x: 42
                 y: 8.5
+                visible: search.text === ""
                 text: qsTr("Search")
                 color: Theme.fgA4
                 font.pixelSize: 14
+            }
+            TextInput {
+                id: search
+
+                x: 42
+                y: 8
+                width: parent.width - 50
+                clip: true
+                color: Theme.fg2
+                selectionColor: Theme.bgAccentBright
+                selectedTextColor: Theme.fg1
+                font.family: Theme.fontFamily
+                font.pixelSize: 14
+                Accessible.name: qsTr("Search")
             }
         }
         UiText {
             x: 240
             y: 15.5
-            text: root.pageData.title
+            text: root.found ? (root.found.length > 0 ? qsTr("Search Results") : qsTr("No Settings Found")) : root.pageData.title
             color: Theme.fgA1
             font.pixelSize: 16
         }
@@ -134,7 +179,7 @@ Item {
                             id: entry
 
                             required property var modelData
-                            readonly property bool current: modelData.label === root.category
+                            readonly property bool current: !root.found && modelData.label === root.category
 
                             width: 188
                             height: 40
@@ -154,7 +199,12 @@ Item {
                                 font.pixelSize: 14
                             }
                             HoverHandler { id: entryHover }
-                            TapHandler { onTapped: root.category = entry.modelData.label }
+                            TapHandler {
+                                onTapped: {
+                                    search.text = ""
+                                    root.category = entry.modelData.label
+                                }
+                            }
                             Accessible.role: Accessible.PageTab
                             Accessible.name: entry.modelData.label
                         }
@@ -171,7 +221,7 @@ Item {
         y: 70
         width: 784
         height: root.height - y
-        items: root.pageData.items
+        items: root.found ?? root.pageData.items
         valueOf: row => {
             const stored = root.live && SettingsBridge.revision >= 0 ? SettingsBridge.value(row.key) : ""
             return stored === "" ? undefined : JSON.parse(stored)
@@ -182,8 +232,7 @@ Item {
                 return
             SettingsBridge.setValue(row.key, JSON.stringify(value))
             if (row.key === Equalizer.presetKey) {
-                const labels = SettingsData.frames[root.withEqualizer(root.category, true)].items.find(item => item.type === "equalizer").bands.map(band => band.label)
-                for (const [key, level] of Equalizer.presetLevels(value, labels))
+                for (const [key, level] of Equalizer.presetLevels(value, root.equalizerLabels()))
                     SettingsBridge.setValue(key, JSON.stringify(level))
             }
         }

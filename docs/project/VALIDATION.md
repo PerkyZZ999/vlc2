@@ -303,3 +303,8 @@
 - 54 visual cases pass (the scenes have no video under their panels, so they are unchanged).
 - Isolated kwin-mcp session, 1080p clip playing: the queue panel and, in fullscreen, both bars showed a smooth blurred picture under their 95 % fill, no artefacts at the rounded corners; mpv reported 0 dropped and 0 delayed frames.
 - Not covered: comparison with a Figma frame (none shows a panel over real video); 4K60 cost of the blur (W-010); the shadow is barely visible on a dark picture and was not measured.
+
+## Settings search (2026-10-14)
+- 19 settings visual cases pass unchanged.
+- Isolated kwin-mcp session: typing "volume" showed "Search Results" with the heading Audio and its three volume rows, controls in place; clicking Video cleared the box and showed the Video page.
+- Not covered: a search without matches; changing a value from the results; matching on anything but the label.
