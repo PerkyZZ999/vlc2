@@ -293,3 +293,8 @@
 - Wheel scrolling of the settings page is fine with wheel-click units (40 units moved 24 px, 300 moved 180 px); the earlier jumps came from the tool's "smooth" events. The open loop in STATE.md is closed.
 - The 17 preset rows match VLC's `modules/audio_filter/equalizer_presets.h` value for value.
 - Not covered: presets other than Club in the live window; no automated test for `Equalizer.js` (no QML test harness yet).
+
+## Videos / Music sections, remembered view (2026-10-14)
+- `cargo test --workspace`: 44 pass (the scan test now asks for one kind; dropping the filter fails it); clippy clean; 54 visual cases pass.
+- Isolated kwin-mcp session with a library of `Shows/a.mp4`, `Music/song.mp3`, `top.mp4`: Music listed `lib` and inside it only `Music`; Videos listed `Shows` and `top.mp4`; the first crumb was the section's name. Choosing List View wrote `library/view/list = true` to settings.toml.
+- Not covered: starting again and seeing the list view come back; a root folder without media of the kind (hidden by the same check); search still looks through both kinds.

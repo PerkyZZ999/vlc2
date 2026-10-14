@@ -316,12 +316,16 @@ impl Library {
         self.strings("SELECT path FROM roots ORDER BY path", [])
     }
 
-    /// Sub-folders with media below them by name, then the media directly in `folder` in `order`.
-    pub fn folder(&self, folder: &str, order: SortOrder) -> Result<Vec<Entry>> {
+    /// Sub-folders with media below them by name, then the media directly in `folder` in `order`;
+    /// with a `kind`, only that kind of media counts.
+    pub fn folder(&self, folder: &str, order: SortOrder, kind: Option<MediaKind>) -> Result<Vec<Entry>> {
         let folder = folder.trim_end_matches('/');
         let prefix = format!("{folder}/");
+        let only = kind.map(|kind| format!(" AND kind = '{}'", kind.as_str())).unwrap_or_default();
         let below = self.strings(
-            "SELECT DISTINCT folder FROM media WHERE indexed = 1 AND substr(folder, 1, length(?1)) = ?1",
+            &format!(
+                "SELECT DISTINCT folder FROM media WHERE indexed = 1 AND substr(folder, 1, length(?1)) = ?1{only}"
+            ),
             [&prefix],
         )?;
         let children: BTreeSet<String> = below
@@ -330,7 +334,7 @@ impl Library {
             .map(|name| format!("{prefix}{name}"))
             .collect();
         let mut entries: Vec<Entry> = children.into_iter().map(Entry::Folder).collect();
-        let mut media = self.media("WHERE indexed = 1 AND folder = ?1", [folder])?;
+        let mut media = self.media(&format!("WHERE indexed = 1 AND folder = ?1{only}"), [folder])?;
         order.sort(&mut media);
         entries.extend(media.into_iter().map(Entry::Media));
         Ok(entries)
@@ -573,13 +577,26 @@ mod tests {
         assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 4, removed: 0 });
         assert_eq!(lib.roots().unwrap(), [root]);
 
-        assert_eq!(names(&lib.folder(root, SortOrder::default()).unwrap(), root), ["Music/", "Shows/", "top.webm"]);
-        assert_eq!(names(&lib.folder(&format!("{root}/Shows"), SortOrder::default()).unwrap(), root), ["Shows/S01/"]);
-        let season = lib.folder(&format!("{root}/Shows/S01/"), SortOrder::default()).unwrap();
+        assert_eq!(
+            names(&lib.folder(root, SortOrder::default(), None).unwrap(), root),
+            ["Music/", "Shows/", "top.webm"]
+        );
+        assert_eq!(
+            names(&lib.folder(&format!("{root}/Shows"), SortOrder::default(), None).unwrap(), root),
+            ["Shows/S01/"]
+        );
+        let season = lib.folder(&format!("{root}/Shows/S01/"), SortOrder::default(), None).unwrap();
         assert_eq!(names(&season, root), ["Shows/S01/e1.mkv", "Shows/S01/e2.MP4"]);
         assert!(matches!(&season[0], Entry::Media(item) if item.kind == MediaKind::Video && item.position == 0.0));
-        let music = lib.folder(&format!("{root}/Music"), SortOrder::default()).unwrap();
+        let music = lib.folder(&format!("{root}/Music"), SortOrder::default(), None).unwrap();
         assert!(matches!(&music[0], Entry::Media(item) if item.kind == MediaKind::Audio));
+
+        // A kind keeps only that media, and only the folders that hold some.
+        let videos = lib.folder(root, SortOrder::default(), Some(MediaKind::Video)).unwrap();
+        assert_eq!(names(&videos, root), ["Shows/", "top.webm"]);
+        let audio = lib.folder(root, SortOrder::default(), Some(MediaKind::Audio)).unwrap();
+        assert_eq!(names(&audio, root), ["Music/"]);
+        assert!(lib.folder(&format!("{root}/Music"), SortOrder::default(), Some(MediaKind::Video)).unwrap().is_empty());
     }
 
     #[test]
@@ -594,11 +611,11 @@ mod tests {
         std::fs::write(dir.path().join("Music/b.mp3"), b"").unwrap();
         assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 1, removed: 1 });
         assert_eq!(
-            names(&lib.folder(&format!("{root}/Shows/S01"), SortOrder::default()).unwrap(), root),
+            names(&lib.folder(&format!("{root}/Shows/S01"), SortOrder::default(), None).unwrap(), root),
             ["Shows/S01/e2.MP4"]
         );
         assert_eq!(
-            names(&lib.folder(&format!("{root}/Music"), SortOrder::default()).unwrap(), root),
+            names(&lib.folder(&format!("{root}/Music"), SortOrder::default(), None).unwrap(), root),
             ["Music/a.flac", "Music/b.mp3"]
         );
         // A rescan keeps what is known about the files that are still there.

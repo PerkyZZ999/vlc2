@@ -6,7 +6,7 @@
 - **Current phase:** 6 Implement, slice S8
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-10-13
+- **Last updated:** 2026-10-14
 
 ## Authority boundaries
 - Agent may decide: stack-local, reversible details consistent with the locks (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: equalizer presets, 2026-10-13
+- Latest validation entry: Videos / Music sections, 2026-10-14
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.

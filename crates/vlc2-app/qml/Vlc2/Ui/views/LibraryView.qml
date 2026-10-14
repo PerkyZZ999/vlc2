@@ -9,8 +9,10 @@ LibraryScreen {
     id: view
 
     readonly property Window window: Window.window
-    // Sidebar section; all but "home" show the folder browser for now. Home comes first once there is something on it.
+    // Sidebar section. "videos" and "music" browse the folders for that kind of media, "network" for both.
+    // Home comes first once there is something on it.
     property string section: "videos"
+    readonly property string mediaKind: section === "videos" ? "video" : section === "music" ? "audio" : ""
     // The open playlist `{ id, title }` of the "playlists" section; null lists them all.
     property var playlist: null
     readonly property bool inPlaylists: section === "playlists"
@@ -22,7 +24,10 @@ LibraryScreen {
     // Library folder that contains `folder`.
     readonly property string root: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => folder === r || folder.startsWith(r + "/")) ?? "") : ""
     // Name of a `SortOrder` of the index.
-    property string sortOrder: "title"
+    property string sortOrder: stored("library/view/sort-order", "title")
+    onSortOrderChanged: SettingsBridge.setValue("library/view/sort-order", JSON.stringify(sortOrder))
+    listView: stored("library/view/list", false)
+    onListViewChanged: SettingsBridge.setValue("library/view/list", JSON.stringify(listView))
     readonly property var sortOrders: [
         { order: "unwatched", label: qsTr("Unwatched First") },
         { order: "watched", label: qsTr("Watched First") },
@@ -52,12 +57,14 @@ LibraryScreen {
         else if (section === "recent")
             found = JSON.parse(LibraryBridge.recent())
         else if (folder === "")
-            found = LibraryBridge.roots().map(path => ({ kind: "folder", path: path, title: name(path), progress: 0 }))
+            found = LibraryBridge.roots().filter(path => holds(path, mediaKind)).map(path => ({ kind: "folder", path: path, title: name(path), progress: 0 }))
         else
-            found = JSON.parse(LibraryBridge.folder(folder, sortOrder))
+            found = JSON.parse(LibraryBridge.folder(folder, sortOrder, mediaKind))
         found.forEach(entry => entry.playing = entry.path === PlayerBridge.path)
         return found
     }
+
+    readonly property string sectionTitle: section === "videos" ? qsTr("Videos") : section === "music" ? qsTr("Music") : qsTr("Library")
 
     signal playerRequested()
     signal playRequested(var paths)
@@ -66,6 +73,17 @@ LibraryScreen {
     signal subtitlesRequested(string target, string path)
     // Asks for the "new playlist" dialog, starting with these files.
     signal newPlaylistRequested(var files)
+
+    // A value of the settings file, read once.
+    function stored(key, fallback) {
+        const text = SettingsBridge.value(key)
+        return text === "" ? fallback : JSON.parse(text)
+    }
+
+    // Whether a folder has media of a kind ("" for any) in or below it.
+    function holds(path, kind) {
+        return kind === "" || JSON.parse(LibraryBridge.folder(path, "title", kind)).length > 0
+    }
 
     function name(path) {
         return path.substring(path.lastIndexOf("/") + 1)
@@ -115,7 +133,8 @@ LibraryScreen {
         }
         if (entry.kind === "folder") {
             toolbar.searchText = ""
-            section = "videos"
+            if (!holds(entry.path, mediaKind) || section === "home" || section === "recent")
+                section = holds(entry.path, "video") ? "videos" : "music"
             show(entry.path)
             return
         }
@@ -150,7 +169,7 @@ LibraryScreen {
     }
     sidebar.onAddRequested: add()
 
-    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [qsTr("Playlists")].concat(playlist ? [playlist.title] : []) : section === "recent" ? [qsTr("Recent")] : folder === "" ? [qsTr("Library")] : [qsTr("Library"), name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
+    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [qsTr("Playlists")].concat(playlist ? [playlist.title] : []) : section === "recent" ? [qsTr("Recent")] : folder === "" ? [sectionTitle] : [sectionTitle, name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
     toolbar.canGoBack: inPlaylists ? !!playlist : section !== "recent" && backStack.length > 0
     toolbar.canGoForward: !inPlaylists && section !== "recent" && forwardStack.length > 0
     toolbar.onBackRequested: {

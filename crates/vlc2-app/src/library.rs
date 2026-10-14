@@ -43,9 +43,14 @@ impl LibraryBridge {
     /// `thumbnail` is a file URL, or empty until the picture has been made.
     /// `order` is a `SortOrder` name.
     #[qslot]
-    fn folder(&mut self, folder: String, order: String) -> String {
+    fn folder(&mut self, folder: String, order: String, kind: String) -> String {
         let order = SortOrder::from_name(&order);
-        let entries = self.library().and_then(|lib| lib.folder(&folder, order).ok()).unwrap_or_default();
+        let kind = match kind.as_str() {
+            "video" => Some(MediaKind::Video),
+            "audio" => Some(MediaKind::Audio),
+            _ => None,
+        };
+        let entries = self.library().and_then(|lib| lib.folder(&folder, order, kind).ok()).unwrap_or_default();
         serde_json::Value::from_iter(entries.iter().map(|entry| match entry {
             Entry::Folder(path) => json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 }),
             Entry::Media(item) => self.media_json(item),
@@ -183,7 +188,8 @@ impl LibraryBridge {
     #[qslot]
     fn subtitle_pairs(&mut self, folder: String, source: String) -> String {
         let available = subtitle_files(&source);
-        let entries = self.library().and_then(|lib| lib.folder(&folder, SortOrder::default()).ok()).unwrap_or_default();
+        let entries =
+            self.library().and_then(|lib| lib.folder(&folder, SortOrder::default(), None).ok()).unwrap_or_default();
         let videos = entries.iter().filter_map(|entry| match entry {
             Entry::Media(item) if item.kind == MediaKind::Video => Some(item.path.as_str()),
             _ => None,
