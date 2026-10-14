@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: S9 fixture corpus, 2026-10-14
+- Latest validation entry: unplayable-file message, 2026-10-14
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.

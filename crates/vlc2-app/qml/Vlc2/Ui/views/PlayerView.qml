@@ -64,6 +64,8 @@ PlayerScreen {
     music: PlayerBridge.music
     caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
     topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
+    failed: PlayerBridge.error ? PlayerBridge.title || PlayerBridge.path : ""
+    failedReason: PlayerBridge.error
     topBar.fullscreen: view.window.visibility === Window.FullScreen
     topBar.onMoveRequested: view.window.startSystemMove()
     topBar.onMinimizeRequested: view.window.showMinimized()

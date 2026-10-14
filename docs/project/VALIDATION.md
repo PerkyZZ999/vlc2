@@ -351,3 +351,8 @@
 - `tests/corpus/run.sh`: 18 of 18 as expected. Played: av1.mkv, h264-aac.mp4, hevc-10bit.mkv, hevc-opus.mkv, mpeg2.ts, odd-size.mp4 (322x242, 4:4:4), "spaces and ünïcode.mp4", tone.flac / mp3 / ogg / wav, video-only.mp4, vp9-vorbis.webm. Left idle without a crash: empty.mkv, noise.mkv, text.mp4, truncated.mp4, missing.mp4.
 - The script has both outcomes among its expectations, so a wrong classification of either kind shows as WRONG.
 - Not covered: what the window shows for a file that fails (only mpv's state is read); the files are three seconds long and synthetic.
+
+## Message for an unplayable file (2026-10-14)
+- Found with the corpus: a file that failed left an empty black player. Now the video frame shows "This file cannot be played" with the name and mpv's reason.
+- Isolated kwin-mcp session with `text.mp4` (a text file): the message read "text.mp4: Unrecognized file format". 54 visual cases pass.
+- Not covered: the message for a missing file or a stream that fails; in music mode; that it clears on the next file (the bridge clears `error` on open).

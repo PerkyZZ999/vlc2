@@ -23,6 +23,9 @@ Item {
     property bool immersive: false
     property bool music: false
     property string caption
+    // Name of a file that could not be played, and why; shown in place of the picture.
+    property string failed
+    property string failedReason
     property bool barsShown: true
     property int hideDelay: 3000
     // Panel shown above the control bar: "" (closed), a track tab ("video", "audio", "subtitle"), "queue", "playback" or the settings of a kind ("video-settings", "audio-settings", "subtitle-settings").
@@ -182,6 +185,36 @@ Item {
             color: Theme.fgA1
             font.pixelSize: 24
             font.weight: Font.Medium
+        }
+    }
+
+    Column {
+        x: videoArea.x + (videoArea.width - width) / 2
+        y: videoArea.y + (videoArea.height - height) / 2
+        visible: root.failed !== ""
+        spacing: 10
+
+        Icon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 32
+            height: 32
+            name: "info"
+            color: Theme.fgA3
+        }
+        UiText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("This file cannot be played")
+            color: Theme.fg2
+            font.pixelSize: 16
+            font.weight: Font.Medium
+        }
+        UiText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Math.min(implicitWidth, videoArea.width - 80)
+            text: root.failedReason ? qsTr("%1: %2").arg(root.failed).arg(root.failedReason) : root.failed
+            color: Theme.fgA3
+            elide: Text.ElideMiddle
+            font.pixelSize: 14
         }
     }
 

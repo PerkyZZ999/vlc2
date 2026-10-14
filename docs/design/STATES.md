@@ -67,3 +67,6 @@ Figma draws the search box only empty. With text in it the page shows every row 
 
 ## Playback panel (derived parts, D-012)
 Figma draws the panel with every switch off, the sleep timer on "Off" and the speed at 1x. Derived: the sleep timer's choices (Off, 15 / 30 / 45 minutes, 1 hour) and that it pauses playback; the speed snaps to 0.05 steps and shows as "1.5x"; rows without a feature behind them are at 40 % and inert, like inert menu rows.
+
+## Player: a file that cannot be played (derived, D-012)
+Figma has no error state. In place of the picture, centred in the video frame: the `info` icon at 32 px in FG-A3, "This file cannot be played" in 16 px Medium FG-2, and under it "name: reason" (mpv's message) in 14 px FG-A3, elided in the middle. It goes away when another file opens.
