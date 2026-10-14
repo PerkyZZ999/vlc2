@@ -35,22 +35,22 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S6 — Settings window
 - **Acceptance:** all 13 categories render pixel-perfect; the 8 functional ones persist and apply; search; Advanced Options.
 - **Requirements:** R-030
-- **Status:** in progress: all 13 categories render and match Figma, values persist, theme, accent and 23 playback settings apply, 10 dropdowns open; search, the remaining dropdown lists and the equalizer are open (W-061, W-063)
+- **Status:** done (2026-10-14) with leftovers in W-061 and W-063: all 13 categories match Figma, values persist, search, Advanced Options, dropdowns for 10 rows, buttons, the equalizer with presets; about 30 settings act on playback, the rest are stored only
 
 ## Slice S7 — Theming + onboarding
 - **Acceptance:** Light/System themes, 9 accents live; onboarding wizard on first run.
 - **Requirements:** R-002, R-031
-- **Status:** in progress: onboarding done (W-070); light theme waits for a decision (W-072)
+- **Status:** done (2026-10-14) with leftovers in W-071 and W-072: onboarding on first run with its shortcut set as defaults (D-015), Dark / Light / System and nine accents live, the light theme derived from Figma's one light frame (D-016); The maintainer to look at light
 
 ## Slice S8 — Remaining dialogs + subtitle flow
 - **Acceptance:** the Add Subtitles to Playlist/Folder 4-step flow; any dialogs not yet done.
 - **Requirements:** R-013, R-032
-- **Status:** todo
+- **Status:** done (2026-10-14) with leftovers in W-027, W-082, W-083: Add Subtitles, Keyboard Shortcuts, app and player menus, queue / bookmarks / chapters, the playback panel and the video / audio / subtitle settings panels; profiles and menu submenus are open
 
 ## Slice S9 — MVP hardening
 - **Acceptance:** full visual-diff sweep of all MVP screens; fixture corpus without crashes; N-001 performance checks; one-week daily-use trial starts.
 - **Requirements:** N-001…N-006, BRIEF success signal
-- **Status:** todo
+- **Status:** in progress (2026-10-14)
 
 ## Traceability
 | Requirement | Slice(s) | Validation |

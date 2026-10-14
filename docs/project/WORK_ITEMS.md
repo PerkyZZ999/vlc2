@@ -1,9 +1,10 @@
 # Work items (current slice)
 
 ## Current slice
-S8 — Remaining dialogs and the subtitle flow. Open from earlier slices: W-061, W-063, W-071, W-072.
+S9 — MVP hardening. Open from earlier slices: W-027, W-045, W-061, W-063, W-071, W-072, W-083.
 
 ## Queue
+- [ ] W-090 — Fixture corpus: `tests/corpus/run.sh` makes a set of media files (common codecs and containers, audio only, broken and empty files) and plays each in the app in a private session; no crash, and every file either plays or is reported as unplayable
 - [x] W-085 — Queue panel of the player (`Queue` 463:831): the control bar's playlist button opens it; the same list as the mini-player's, plus repeat (mpv `loop-playlist`) and shuffle / unshuffle. The Chapters tab (6321:14024) lists the file's chapters with their start, marks the one playing and jumps on a click. The Bookmarks tab (6320:13763) keeps bookmarks per file in the library database (v7): "+" marks the current position as "<title> n", a click on one jumps there and selects it, "-" removes the selected one; renaming is not built. Takes the queue part out of W-027
 - [x] W-080 — Keyboard Shortcuts dialog (2437:14832): lists the app's 18 actions (Figma's nine in "Basic" and "Playback", the rest in the same form), search, click a hotkey and press a key to rebind, Save writes them; every shortcut in the app follows at once (`Hotkeys` singleton). DM Mono bundled for the key names. Global hotkeys and the "All Fields" filter are inert
 - [x] W-081 — App menu (6062:13354) on the title bar's "more" button: Open File(s), Open Folder, Open Network Stream, Open Recent, Keyboard Shortcuts, Settings act; the rest is dimmed. Ctrl+O and Ctrl+F added. Takes this part out of W-027
