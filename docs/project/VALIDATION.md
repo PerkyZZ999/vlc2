@@ -423,3 +423,8 @@
 - 57 visual cases pass; clippy clean.
 - Isolated kwin-mcp session: the gear opened the playback panel, Shift+Tab put focus on the speed slider, Right twice set mpv's speed to 1.1 and did not seek (position 4.37 s, so the player's Right shortcut did not fire).
 - Found on the way: window-level shortcuts took the arrow keys and Space before the focused control; `KeyTarget` now accepts the shortcut override for them.
+
+## Correction: the perf harness under-counted drops (2026-10-14)
+- mpv restarts `frame-drop-count` (and the other counters) each time a looping clip starts over; the harness read it once at the end, so the 5-minute figures above only covered the last pass of the 30 s clip (and the "counter went from 1 to 0" was a loop restart). The "1 drop in 18 000" results are void.
+- `tests/perf/run.sh` now polls the counters four times a second and adds them up across loops; `VLC2_PERF_PLAYER=mpv` plays the same clips in plain mpv as a baseline; `VLC2_PERF_OPTIONS` sets mpv options; `VLC2_PERF_VLC=0` skips VLC.
+- First corrected 5-minute numbers (2160p60, vaapi): AV1 0 dropped (2 at start), H.264 46 dropped. Plain mpv and VLC2 both dropped 0 in a 60 s HEVC run. N-001 is therefore not met for H.264 4K60 yet; the rest of the runs wait for the end of S9 at the maintainer's request.

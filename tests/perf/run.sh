@@ -6,7 +6,9 @@
 # that session's screen is virtual, 60 Hz, so clips above 60 fps drop frames
 # at the display by design: read their decoder drops instead.)
 # With VLC installed, each clip is also played in VLC for the same time, for
-# its "frames displayed" and "frames lost" (counted from the start).
+# its "frames displayed" and "frames lost" (counted from the start); VLC2_PERF_VLC=0
+# skips it. VLC2_PERF_OPTIONS="name=value ..." sets mpv options once a clip plays.
+# VLC2_PERF_PLAYER=mpv plays the clips in plain mpv instead, as a baseline.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -44,8 +46,12 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     [[ -n "$filter" && "$name" != *"$filter"* ]] && continue
     rm -f "$out/mpv.sock"
     launched="$(now)"
-    XDG_CONFIG_HOME="$out/home/config" XDG_DATA_HOME="$out/home/data" XDG_CACHE_HOME="$out/home/cache" \
-        VLC2_MPV_IPC="$out/mpv.sock" "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
+    if [[ "${VLC2_PERF_PLAYER:-}" == mpv ]]; then
+        mpv --no-config --hwdec=auto-safe --fs --input-ipc-server="$out/mpv.sock" "$path" > "$out/$name.log" 2>&1 &
+    else
+        XDG_CONFIG_HOME="$out/home/config" XDG_DATA_HOME="$out/home/data" XDG_CACHE_HOME="$out/home/cache" \
+            VLC2_MPV_IPC="$out/mpv.sock" "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
+    fi
     pid=$!
     started=""
     for _ in $(seq 1 200); do
@@ -62,20 +68,36 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
         kill "$pid" 2>/dev/null || true
         continue
     fi
+    for option in ${VLC2_PERF_OPTIONS:-}; do
+        printf '{"command":["set_property","%s","%s"]}\n' "${option%%=*}" "${option#*=}" | socat - "UNIX-CONNECT:$out/mpv.sock" > /dev/null
+    done
     # The clips loop so that a run can be longer than the clip.
     printf '{"command":["set_property","loop-file","inf"]}\n' | socat - "UNIX-CONNECT:$out/mpv.sock" > /dev/null
     # Drops while the first frames settle are counted apart from the steady run.
     sleep 2
     early="$(ask frame-drop-count)"
     before="$(ticks "$pid")"
-    sleep "$seconds"
+    # mpv restarts its counters each time the clip loops, so they are polled and summed.
+    declare -A last=([frame-drop-count]="$early") total=()
+    end=$((SECONDS + seconds))
+    while ((SECONDS < end)); do
+        sleep 0.25
+        for counter in frame-drop-count vo-delayed-frame-count decoder-frame-drop-count; do
+            value="$(ask "$counter")"
+            [[ "$value" =~ ^[0-9]+$ ]] || continue
+            ((value < ${last[$counter]:-0})) && total[$counter]=$((${total[$counter]:-0} + ${last[$counter]}))
+            last[$counter]=$value
+        done
+    done
+    count() { echo $((${total[$1]:-0} + ${last[$1]:-0})); }
     cpu="$(awk -v a="$before" -v b="$(ticks "$pid")" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }')"
     printf '%-34s %-11s %6.1f %8s %7s %8s %8s %6s %7.2f\n' "$name" "$(ask hwdec-current)" "$(ask container-fps)" \
-        "$early" "$(( $(ask frame-drop-count) - early ))" "$(ask vo-delayed-frame-count)" "$(ask decoder-frame-drop-count)" "$cpu" \
+        "$early" "$(($(count frame-drop-count) - early))" "$(count vo-delayed-frame-count)" "$(count decoder-frame-drop-count)" "$cpu" \
         "$(awk -v a="$launched" -v b="$started" 'BEGIN { print b - a }')"
+    unset last total
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
-    if command -v vlc > /dev/null; then
+    if [[ "${VLC2_PERF_VLC:-1}" != 0 ]] && command -v vlc > /dev/null; then
         { sleep "$((seconds + 2))"; echo stats; sleep 1; echo quit; } |
             vlc -I cli --loop --no-video-title-show "$path" > "$out/$name.vlc" 2> /dev/null || true
         printf '%-34s VLC: %s frames displayed, %s lost\n' "" \
