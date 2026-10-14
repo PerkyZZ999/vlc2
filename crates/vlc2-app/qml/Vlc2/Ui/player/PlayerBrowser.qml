@@ -1,0 +1,252 @@
+import QtQuick
+import Vlc2.Ui
+import "../icons/IconData.js" as IconData
+
+// The library beside the player (Figma `sidebar` 848:1996, as placed in
+// "Player" 187:328 and "Player - Light" 2425:13624): the sections as icons,
+// then a compact browser of the current one. Rows are
+// `{ kind: "add" | "folder" | "playlist" | "video" | "audio", title, watched?, progress?, thumbnail? }`.
+Item {
+    id: root
+
+    // "home", "videos", "music", "network", "playlists" or "recent".
+    property string section: "videos"
+    // In a folder below the section's top (the icon is then filled grey, not accent).
+    property bool atRoot: true
+    // The path shown in the header: one entry is a plain title, more are crumbs.
+    property var crumbs: []
+    property bool canGoBack: false
+    property bool canGoForward: false
+    property bool sorted: false
+    property var rows: []
+
+    signal sectionRequested(string section)
+    signal addRequested()
+    signal backRequested()
+    signal forwardRequested()
+    signal crumbRequested(int index)
+    signal moreRequested(point position)
+    signal openRequested()
+    signal sortRequested(point position)
+    signal viewRequested(point position)
+    signal searchRequested()
+    signal rowActivated(int index)
+    signal rowMenuRequested(int index, point position)
+
+    implicitWidth: 427
+    implicitHeight: 986
+
+    // Takes presses so they do not reach the video underneath.
+    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+
+    Rectangle {
+        width: 50
+        height: root.height
+        color: Theme.browserNavBack
+
+        Repeater {
+            model: [
+                { section: "home", icon: "home" },
+                { section: "videos", icon: "videos" },
+                { section: "music", icon: "songs" },
+                { section: "network", icon: "streaming" },
+                { section: "playlists", icon: "playlist" },
+                { section: "recent", icon: "recent" },
+                { section: "", icon: "add" },
+            ]
+
+            Item {
+                id: entry
+
+                required property var modelData
+                required property int index
+                readonly property bool current: modelData.section !== "" && modelData.section === root.section
+                readonly property string state: !current ? "" : root.atRoot ? "-active" : "-selected"
+
+                x: 9
+                y: 8 + index * 46
+                width: 32
+                height: 32
+
+                RoundRect {
+                    anchors.fill: parent
+                    radius: 4
+                    color: Theme.optionBack
+                    visible: navHover.hovered
+                }
+                Icon {
+                    x: 4
+                    y: 4
+                    name: IconData.icons[entry.modelData.icon + entry.state] ? entry.modelData.icon + entry.state : entry.modelData.icon
+                }
+                HoverHandler { id: navHover }
+                TapHandler { onTapped: entry.modelData.section ? root.sectionRequested(entry.modelData.section) : root.addRequested() }
+                Accessible.role: Accessible.Button
+                Accessible.name: entry.modelData.section || qsTr("Add")
+            }
+        }
+    }
+
+    Rectangle {
+        x: 50
+        width: 377
+        height: root.height
+        color: Theme.browserBack
+    }
+
+    component Tool: Item {
+        id: tool
+
+        property string iconName
+        property color color: Theme.fgA3
+
+        signal clicked()
+
+        width: 24
+        height: 24
+        opacity: enabled ? 1 : 0.3
+
+        Icon { anchors.fill: parent; name: tool.iconName; color: tool.color }
+        TapHandler { onTapped: tool.clicked() }
+        Accessible.role: Accessible.Button
+        Accessible.name: tool.iconName
+    }
+
+    // Figma keeps "back" bright even at the top of a section.
+    Tool { x: 70; y: 20; iconName: "arrow-left"; color: Theme.fgA2; onClicked: if (root.canGoBack) root.backRequested() }
+    Tool { x: 106; y: 20; iconName: "arrow-right"; color: Theme.fgA2; enabled: root.canGoForward; onClicked: root.forwardRequested() }
+
+    UiText {
+        x: 140
+        y: 20
+        lineHeight: 24
+        visible: root.crumbs.length === 1
+        text: root.crumbs[0] ?? ""
+        color: Theme.fgA2
+        font.pixelSize: 16
+    }
+    // Longer paths keep the last two folders: "... ▸ parent ▸ current".
+    Row {
+        x: 140
+        y: 22.5
+        visible: root.crumbs.length > 1
+        spacing: 6
+
+        Repeater {
+            model: root.crumbs.length > 2 ? ["..."].concat(root.crumbs.slice(-2)) : root.crumbs
+
+            Row {
+                id: crumb
+
+                required property string modelData
+                required property int index
+                readonly property bool last: index === (root.crumbs.length > 2 ? 2 : root.crumbs.length - 1)
+
+                spacing: 6
+
+                UiText {
+                    text: crumb.modelData
+                    color: crumb.last || crumb.modelData === "..." ? Theme.crumbDim : Theme.fgA2
+                    font.pixelSize: 16
+
+                    TapHandler { onTapped: root.crumbRequested(root.crumbs.length > 2 ? root.crumbs.length - 3 + crumb.index : crumb.index) }
+                }
+                UiText {
+                    visible: !crumb.last
+                    text: "\u25B6"
+                    color: Theme.fgA4
+                    font.pixelSize: 8
+                    y: 5.5
+                }
+            }
+        }
+    }
+
+    Tool { id: more; x: 347; y: 20; iconName: "more"; onClicked: root.moreRequested(more.mapToItem(null, 0, 28)) }
+    Tool { x: 383; y: 20; iconName: "open"; onClicked: root.openRequested() }
+
+    UiText {
+        x: 70
+        y: 67.5
+        text: root.rows.filter(row => row.kind !== "add").length === 1 ? qsTr("1 item") : qsTr("%1 items").arg(root.rows.filter(row => row.kind !== "add").length)
+        color: Theme.fgA3
+        font.pixelSize: 14
+    }
+    Tool { id: sort; x: 311; y: 64; iconName: root.sorted ? "sort-active" : "sort"; onClicked: root.sortRequested(sort.mapToItem(null, 0, 28)) }
+    Tool { id: view; x: 347; y: 64; iconName: "list"; onClicked: root.viewRequested(view.mapToItem(null, 0, 28)) }
+    Tool { x: 383; y: 64; iconName: "search"; onClicked: root.searchRequested() }
+
+    Rectangle {
+        x: 70
+        y: 105
+        width: 337
+        height: 1
+        color: Theme.dividerDim
+    }
+
+    ListView {
+        x: 70
+        y: 106
+        width: 337
+        height: root.height - y
+        clip: true
+        topMargin: 19
+        spacing: 10
+        boundsBehavior: Flickable.StopAtBounds
+        model: root.rows
+
+        delegate: Item {
+            id: row
+
+            required property var modelData
+            required property int index
+            readonly property bool media: modelData.kind === "video" || modelData.kind === "audio"
+
+            width: 337
+            height: 32
+
+            // Figma's 32 px icon boxes hold the 24 px icons.
+            Icon {
+                x: row.media ? 0 : 4
+                y: row.media ? 0 : 4
+                width: row.media ? 32 : 24
+                height: row.media ? 32 : 24
+                visible: !row.media || !row.modelData.thumbnail
+                name: row.modelData.kind === "add" ? "add" : row.media ? "thumbnail" : row.modelData.kind
+            }
+            Item {
+                width: 32
+                height: 32
+                visible: row.media && !!row.modelData.thumbnail
+                Image {
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectCrop
+                    mipmap: true
+                    source: row.modelData.thumbnail ?? ""
+                }
+                Rectangle {
+                    y: 29
+                    width: 32 * Math.min(1, row.modelData.progress ?? 0)
+                    height: 3
+                    color: Theme.accentMain
+                }
+            }
+            UiText {
+                x: 42
+                y: 7.5
+                width: 295
+                text: row.modelData.title
+                color: row.modelData.kind === "playlist" || row.media && !row.modelData.watched ? Theme.rowUnwatched : Theme.rowWatched
+                elide: Text.ElideRight
+                font.pixelSize: 14
+            }
+            TapHandler { onTapped: row.modelData.kind === "add" ? root.addRequested() : root.rowActivated(row.index) }
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: point => root.rowMenuRequested(row.index, row.mapToItem(null, point.position.x, point.position.y))
+            }
+            Accessible.role: Accessible.ListItem
+            Accessible.name: row.modelData.title
+        }
+    }
+}

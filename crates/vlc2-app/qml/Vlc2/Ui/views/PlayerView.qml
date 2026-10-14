@@ -37,6 +37,8 @@ PlayerScreen {
     signal menuRequested()
     signal settingsRequested()
     signal playlistsRequested()
+    // Asks for the "new playlist" dialog.
+    signal newPlaylistRequested()
     signal openMediaRequested()
 
     // Bars hidden in a window, as in fullscreen ("Hide UI").
@@ -72,7 +74,100 @@ PlayerScreen {
     topBar.onMaximizeRequested: view.window.visibility === Window.Maximized ? view.window.showNormal() : view.window.showMaximized()
     topBar.onFullscreenRequested: toggleFullscreen()
     topBar.onCloseRequested: view.window.close()
-    topBar.onSidebarRequested: view.libraryRequested()
+    topBar.onSidebarRequested: browserOpen = !browserOpen
+
+    // The library beside the player: where it is, then what it lists.
+    property string browseSection: "videos"
+    property string browseFolder
+    // `{ id, title }` of the playlist open in the Playlists section.
+    property var browsePlaylist: null
+    property var browseBack: []
+    property var browseForward: []
+    readonly property string browseKind: browseSection === "videos" ? "video" : browseSection === "music" ? "audio" : ""
+    readonly property string browseRoot: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => browseFolder === r || browseFolder.startsWith(r + "/")) ?? "") : ""
+    readonly property var browseEntries: {
+        LibraryBridge.revision
+        if (!browserOpen)
+            return []
+        const name = path => path.substring(path.lastIndexOf("/") + 1)
+        if (browseSection === "playlists")
+            return browsePlaylist ? JSON.parse(LibraryBridge.playlist(browsePlaylist.id))
+                : [{ kind: "add", title: qsTr("Create playlist") }].concat(JSON.parse(LibraryBridge.playlists()))
+        if (browseSection === "recent")
+            return JSON.parse(LibraryBridge.recent())
+        const rows = browseFolder === ""
+            ? LibraryBridge.roots().filter(path => browseKind === "" || JSON.parse(LibraryBridge.folder(path, "title", browseKind)).length > 0)
+                .map(path => ({ kind: "folder", path: path, title: name(path) }))
+            : JSON.parse(LibraryBridge.folder(browseFolder, "title", browseKind))
+        return browseFolder === "" ? [{ kind: "add", title: qsTr("Add") }].concat(rows) : rows
+    }
+
+    function browseTo(folder) {
+        browseBack = browseBack.concat([browseFolder])
+        browseForward = []
+        browseFolder = folder
+    }
+
+    browser.section: browseSection
+    browser.atRoot: browseSection === "playlists" ? !browsePlaylist : browseFolder === ""
+    browser.crumbs: {
+        const title = ({ home: qsTr("Home"), videos: qsTr("Videos"), music: qsTr("Music"), network: qsTr("Network"), playlists: qsTr("Playlists"), recent: qsTr("Recent") })[browseSection]
+        if (browseSection === "playlists")
+            return browsePlaylist ? [title, browsePlaylist.title] : [title]
+        if (browseFolder === "")
+            return [title]
+        const root = browseRoot
+        return [title, root.substring(root.lastIndexOf("/") + 1)].concat(browseFolder.substring(root.length).split("/").filter(part => part !== ""))
+    }
+    browser.canGoBack: browseSection === "playlists" ? !!browsePlaylist : browseBack.length > 0
+    browser.canGoForward: browseForward.length > 0
+    browser.rows: browseEntries.map(entry => Object.assign({}, entry, { watched: entry.progress >= 1, thumbnail: entry.thumbnail || "" }))
+    browser.onSectionRequested: section => {
+        if (section === "home") {
+            view.libraryRequested()
+            return
+        }
+        browseSection = section
+        browseFolder = ""
+        browsePlaylist = null
+        browseBack = []
+        browseForward = []
+    }
+    browser.onBackRequested: {
+        if (browseSection === "playlists") {
+            browsePlaylist = null
+            return
+        }
+        browseForward = [browseFolder].concat(browseForward)
+        browseFolder = browseBack[browseBack.length - 1]
+        browseBack = browseBack.slice(0, -1)
+    }
+    browser.onForwardRequested: {
+        browseBack = browseBack.concat([browseFolder])
+        browseFolder = browseForward[0]
+        browseForward = browseForward.slice(1)
+    }
+    browser.onOpenRequested: view.libraryRequested()
+    browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : addFolder.open()
+    browser.onRowActivated: index => {
+        const entry = browseEntries[index]
+        if (entry.kind === "folder")
+            browseTo(entry.path)
+        else if (entry.kind === "playlist")
+            browsePlaylist = entry
+        else {
+            const media = browseEntries.filter(e => e.kind === "video" || e.kind === "audio")
+            const at = media.indexOf(entry)
+            play(media.slice(at).concat(media.slice(0, at)).map(e => e.path))
+        }
+    }
+
+    FolderDialog {
+        id: addFolder
+
+        title: qsTr("Add a folder to the library")
+        onAccepted: LibraryBridge.addFolder(selectedFolder)
+    }
     topBar.onMenuRequested: view.menuRequested()
 
     controls.position: PlayerBridge.position

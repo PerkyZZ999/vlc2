@@ -17,6 +17,9 @@ Rectangle {
     property bool menuVisible: true
 
     signal menuRequested()
+    // The library is open beside the player.
+    property bool sidebarOpen: false
+
     signal sidebarRequested()
     signal locationRequested()
     signal minimizeRequested()
@@ -59,7 +62,7 @@ Rectangle {
         width: 28
         height: 28
         radius: 6
-        iconName: "sidebar-left"
+        iconName: root.sidebarOpen ? "sidebar-active" : "sidebar-left"
         visible: !root.compact
         Accessible.name: qsTr("Toggle sidebar")
         onClicked: root.sidebarRequested()

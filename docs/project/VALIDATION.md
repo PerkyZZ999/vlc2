@@ -382,3 +382,8 @@
 - `cargo test --workspace`: 47 pass (new `profiles_keep_their_own_values`: switching, unknown names, new from current values, duplicate and blank names, save and load); clippy clean; 54 visual cases pass.
 - Isolated kwin-mcp session: "Profile (Movies)" opened the submenu at Figma's place (x + 386, level with the row) listing Movies (ticked), Music, Shows, Work and New; choosing Music wrote `profile = "Music"` and kept Movies under `[profiles.Movies]`.
 - Not covered: New (the name dialog is the playlist rename dialog, checked there); the Open Recent submenu was built but not opened live; Figma shows the app menu staying open under its submenu, here it closes.
+
+## The library beside the player (2026-10-14)
+- New visual case `PlayerBrowser` against Figma "Player" 187:328 (Playlists open beside the player): 0.152 % (limit 0.5 %). On the way: header tool icons are FG-A3 and the arrows FG-A2 (back stays bright even at the top), list icons are the 24 px icons centred in Figma's 32 px boxes, the title bar's sidebar button shows `sidebar-active` while the library is open. 55 visual cases pass.
+- Private kwin-mcp session with a seeded library: the sidebar button slid the browser in over the playing video with the picture blurred under it; Videos listed Add and `lib`; `lib` showed Shows and top.mp4 with its thumbnail and "Videos ▸ lib"; a click on top.mp4 played it.
+- Not covered: the Music, Network, Recent and Playlists sections live (Playlists is the scene), its menus (more, sort, view, search are inert), the slide animation, the light theme (next).

@@ -170,6 +170,10 @@ ApplicationWindow {
                 onLibraryRequested: window.view = "library"
                 onSettingsRequested: settingsDialog.show()
                 onOpenMediaRequested: openFiles.open()
+                onNewPlaylistRequested: {
+                    playlistDialog.files = []
+                    playlistDialog.show()
+                }
                 onPlaylistsRequested: {
                     libraryView.section = "playlists"
                     window.view = "library"

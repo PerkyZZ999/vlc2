@@ -18,6 +18,9 @@ Item {
     property alias queuePanel: queuePanel
     property alias playbackPanel: playbackPanel
     property alias settingsPanel: settingsPanel
+    property alias browser: browser
+    // The library slid in beside the player from the title bar's sidebar button.
+    property bool browserOpen: false
     default property alias video: videoArea.data
     readonly property Item videoFrame: videoArea
     property bool immersive: false
@@ -237,6 +240,12 @@ Item {
     Blurred { over: queuePanel; radius: 10; shadow: true }
     Blurred { over: playbackPanel; radius: 10; shadow: true }
     Blurred { over: settingsPanel; radius: 10; shadow: true }
+    Blurred {
+        over: browser
+        x: browser.x + 50
+        width: 377
+        visible: browser.x > -browser.width && !root.music
+    }
 
     TopBar {
         id: topBar
@@ -244,6 +253,7 @@ Item {
         y: root.barsVisible ? 0 : -height
         width: root.width
         overlay: root.immersive
+        sidebarOpen: root.browserOpen
 
         Behavior on y { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
         HoverHandler { id: topHover }
@@ -283,6 +293,17 @@ Item {
         y: topBar.height + 20
         height: controls.y - 20 - y
         visible: root.panel === "queue"
+    }
+
+    PlayerBrowser {
+        id: browser
+
+        x: root.browserOpen ? 0 : -width - 10
+        y: topBar.height
+        height: controls.y - y
+        visible: x > -width
+
+        Behavior on x { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
     }
 
     PlaybackPanel {

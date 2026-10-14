@@ -91,6 +91,13 @@ QtObject {
     readonly property color keyShadow: "#405C5C5C"
     // Shadow under an open dropdown (#000000 at 35 %).
     readonly property color dropdownShadow: dark ? "#59000000" : "#33000000"
+    // The library beside the player (848:1996): the section icons and the browser behind its list.
+    readonly property color browserNavBack: dark ? "#191919" : "#BFD5D5D5"
+    readonly property color browserBack: dark ? overlay(bgB1Transparent) : "#CCE7E7E7"
+    // Its rows and crumbs keep these greys in both themes (2425:13624 uses them as they are).
+    readonly property color rowUnwatched: "#969696"
+    readonly property color rowWatched: "#6B6B6B"
+    readonly property color crumbDim: "#8F8F8F"
     // Tick marks of the settings sliders.
     readonly property color sliderTick: dark ? "#1A1611" : "#BFB3A6"
     // Hovered or checked row of a menu (Figma `option` 2107:5935).
