@@ -60,7 +60,7 @@ Derived for everything else, from those greys:
 | shadows (dropdown, mini-player) | 35 %, 38 % black | 20 % black | lighter on light |
 | accent tint (presets other than orange) | accent 24 % over #090909 | accent 24 % over #DEDEDE | same rule over the light well |
 
-Not themed: the video area and thumbnails stay dark; the onboarding pages keep their own (dark) colours.
+Not themed: the video area and thumbnails stay dark. The "add" marks of the New Playlist dialog (FG-B1 in Figma) are #C8C8C8 in light.
 
 ## Settings search (derived, D-012)
 Figma draws the search box only empty. With text in it the page shows every row whose label contains the text, grouped under the category's name as a heading (the page's own heading style), rows 8 px apart, groups 20 px; the title reads "Search Results" or "No Settings Found"; no category is highlighted. Picking a category clears the search.

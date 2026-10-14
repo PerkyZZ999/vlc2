@@ -43,7 +43,7 @@ DialogFrame {
     component AddMark: RoundRect {
         height: 30
         radius: 5
-        color: Theme.fgB1
+        color: Theme.markBack
 
         Icon {
             x: (parent.width - width) / 2

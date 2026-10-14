@@ -315,3 +315,7 @@
 - Found on the way: Qt's JS engine parses `f?.()` but does not call `f`; the first version of the button handler did nothing because of it.
 - Same kind of session: "Clear" on the Privacy page took the played entries in the test library from 3 to 0; "Reset" under General > Advanced Options emptied `[values]` in settings.toml.
 - Not covered: Open configurations folder, Reset all shortcuts and Edit Keyboard Shortcuts were not clicked. After "Reset all settings" mpv keeps the options it already has until the next start. "Reset all settings" and "Clear history now" act at once, without a confirmation: Figma shows none.
+
+## Light theme, second look (2026-10-14)
+- `--light` renders of the three onboarding pages, Add Subtitles, New Playlist, Open Network Stream, both track panels and the player menu were looked at. Only New Playlist had dark leftovers (its two "add" marks); fixed with a `markBack` token. The dark New Playlist case still passes (0.177 %).
+- Native-resolution snapshots were looked into and left: mpv cannot read VA-API frames for its own screenshot through the render API, and a grab at another size would need the picture's rectangle inside the item.

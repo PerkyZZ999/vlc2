@@ -52,6 +52,8 @@ QtObject {
     readonly property color fgA3: "#6B6B6B"
     readonly property color fgA4: dark ? "#404040" : "#969696"
     readonly property color fgB1: "#161616"
+    // Back of the small "add" marks; Figma fills them with FG-B1, which has no light value.
+    readonly property color markBack: dark ? fgB1 : "#C8C8C8"
 
     // Volume meter gradient (component "volume" 244:184), under a 20 % black shade.
     readonly property color volumeLow: "#95D318"
