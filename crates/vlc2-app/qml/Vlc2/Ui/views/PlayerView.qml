@@ -58,8 +58,17 @@ PlayerScreen {
         urls.forEach((url, i) => i === 0 ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
     }
 
+    // Fullscreen goes to the screen "Open fullscreen on" names, or stays on the window's own.
     function toggleFullscreen() {
-        view.window.visibility === Window.FullScreen ? view.window.showNormal() : view.window.showFullScreen()
+        if (view.window.visibility === Window.FullScreen) {
+            view.window.showNormal()
+            return
+        }
+        const name = setting("interface/window/open-fullscreen-on", "Current screen")
+        const screen = Qt.application.screens.find(screen => screen.name === name)
+        if (screen)
+            view.window.screen = screen
+        view.window.showFullScreen()
     }
 
     // A value of the settings file, or `fallback` while the row was never changed.
@@ -119,6 +128,11 @@ PlayerScreen {
     onContextMenuRequested: position => contextMenu.openAt(position)
     immersive: view.window.visibility === Window.FullScreen || hideUi || autoHideControls === "Always"
     autoHide: hideUi || autoHideControls !== "Never"
+    // "Hide after" (0 to 10 s in half-second steps, D-025): 3 s until the slider is moved.
+    hideDelay: {
+        const position = setting("interface/playback-controls/hide-after", undefined)
+        return position === undefined ? 3000 : Math.max(500, Math.round(position * 20) * 500)
+    }
     music: PlayerBridge.music
     caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
     topBar.title: PlayerBridge.title || qsTr("VLC Media Player")

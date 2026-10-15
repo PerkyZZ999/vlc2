@@ -482,3 +482,9 @@
 - Private kwin-mcp session, "Resize window to fit video" = When a video starts: a 640x360 clip first gave a 660x455 window with the picture at exactly 640x360, but the control bar was cramped (times over the seek bar) because the size bypassed the window's 960x660 minimum; the size is now clamped to that minimum. A 1600x900 clip gave a 1560x878 picture (90 % of the 1080 px screen height, aspect kept).
 - Limit: Wayland does not let an app move its window, so a window grown from where it stands can run past the screen's edge (seen with the 1600x900 clip, the window's top-left stayed put).
 - 59 visual cases, tests, clippy pass.
+
+## Fullscreen screen and hide delay (2026-10-15, D-025)
+- Private kwin-mcp session: "Open fullscreen on" listed Current screen and Virtual-0 (Qt's screen names); with Virtual-0 chosen, F went fullscreen on it.
+- With "Auto-hide the controls" = Always: "Hide after" at 1 s showed the bars 0.3 s after a pointer move and had hidden them by 1.8 s; at 10 s they were still shown after 5 s.
+- 59 visual cases, tests, clippy pass.
+- Not covered: two screens (the test compositor has one output), the untouched 3 s delay (unchanged code path).

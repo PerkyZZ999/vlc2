@@ -106,7 +106,7 @@ Item {
             Accessible.name: root.row.label
             Accessible.description: root.current(root.control.value)
 
-            readonly property var choices: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices)
+            readonly property var choices: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices, Qt.application.screens.map(screen => screen.name))
 
             DropdownMenu {
                 id: choicesMenu

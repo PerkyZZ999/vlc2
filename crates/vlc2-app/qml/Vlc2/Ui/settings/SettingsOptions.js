@@ -2,7 +2,7 @@
 // dropdown closed (its current value is the first entry here, or among them);
 // the lists are the app's own, except the equalizer presets (Figma `EQ
 // presets` 2372:8487) and the visualizers (`Audio Visualizer` 2372:8639).
-// A dropdown without a list here does not open. The output devices are mpv's.
+// A dropdown without a list here does not open. The output devices are mpv's, the screens Qt's.
 .pragma library
 
 // The languages SettingsEffects.languageCodes knows.
@@ -44,8 +44,10 @@ const options = {
     "playback/tracks/preferred-video-quality": ["Best available", "2160p", "1440p", "1080p", "720p", "480p"],
 }
 
-// The list of a dropdown row; `audioDevices` is PlayerBridge.audioDevices (JSON).
-function choices(key, audioDevices) {
+// The list of a dropdown row; `audioDevices` is PlayerBridge.audioDevices (JSON), `screens` the screens' names.
+function choices(key, audioDevices, screens) {
+    if (key === "interface/window/open-fullscreen-on")
+        return ["Current screen"].concat(screens)
     if (key === "audio/output/output-device") {
         // mpv lists a device once per audio API under the same description; the first is the one used.
         const descriptions = JSON.parse(audioDevices || "[]").filter(device => device.name !== "auto").map(device => device.description)
