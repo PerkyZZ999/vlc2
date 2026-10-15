@@ -457,3 +457,10 @@
 - Private KWin session with a settings file holding a non-default choice for each row: over mpv's IPC socket the player had `sub-scale` 1.25, `sub-outline-size` 5, `sub-shadow-offset` 4, `sub-back-color` #FF000000, `sub-align-y` top, `slang` fr,fra,fre, `alang` ja,jpn, `sub-codepage` Windows-1252, `sub-auto` all, `panscan` 1, `video-align-x` -1, `hwdec` no, `vd-lavc-skiploopfilter` all, `cache-secs` 120. All option names checked against `mpv --list-options` (0.41).
 - 59 visual cases pass (the closed dropdowns are unchanged).
 - Not covered: the look of these subtitles on screen, hardware decoding switched off mid-file.
+
+## Mouse actions and auto-hide from the settings (2026-10-14)
+- Private kwin-mcp session, defaults: two wheel notches up over the video raised mpv's volume (100 to 200 for a long touchpad-style scroll). With `scroll-wheel = "Seek"`, `single-click-on-the-video = "Nothing"` and `auto-hide-the-controls = "Always"`: scrolling down sought back to 0 with the volume left at 100; two clicks on the video left `pause` as it was; the windowed player used the floating bars over the full-size picture and hid them after 3 s.
+- A WheelHandler on the video item received no wheel events here; a MouseArea without buttons does (kept, with a comment). 59 visual cases pass; clippy clean.
+- Tests: `cargo test --workspace` passed 3 runs in a row; it failed twice in `vlc2-core` (queue test, 10 s wait) when run soon after a KWin session stopped, the known flake.
+- Testing note: a click on the title bar starts a window move in the test compositor that keeps the pointer, and a scroll right after launch is lost; wait for the window first.
+- Not covered: a real mouse wheel's step size (5 % or 5 s per notch by design), horizontal scrolling, "Never" in fullscreen.

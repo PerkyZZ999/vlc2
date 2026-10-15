@@ -33,4 +33,9 @@ const options = {
     "performance/decoding/hardware-accelerated-decoding": ["Automatic", "Off"],
     "performance/decoding/skip-the-h-264-loop-filter": ["Never", "Non-reference frames", "Always"],
     "network/buffering/buffering": ["Low", "Normal", "High"],
+    "interface/playback-controls/auto-hide-the-controls": ["Always", "In fullscreen only", "Never"],
+    "controls/mouse/single-click-on-the-video": ["Play / Pause", "Toggle fullscreen", "Nothing"],
+    "controls/mouse/double-click-on-the-video": ["Toggle fullscreen", "Play / Pause", "Nothing"],
+    "controls/mouse/scroll-wheel": ["Volume", "Seek", "Nothing"],
+    "controls/mouse/horizontal-scroll": ["Seek", "Volume", "Nothing"],
 }

@@ -34,6 +34,8 @@ Item {
     property string failedReason
     property bool barsShown: true
     property int hideDelay: 3000
+    // Whether the floating bars slide away at all.
+    property bool autoHide: true
     // Panel shown above the control bar: "" (closed), a track tab ("video", "audio", "subtitle"), "queue", "playback" or the settings of a kind ("video-settings", "audio-settings", "subtitle-settings").
     property string panel
     readonly property bool barsVisible: !immersive || barsShown
@@ -55,7 +57,7 @@ Item {
         id: idle
 
         interval: root.hideDelay
-        running: root.immersive && root.barsShown && root.panel === "" && !topHover.hovered && !controlsHover.hovered
+        running: root.immersive && root.autoHide && root.barsShown && root.panel === "" && !topHover.hovered && !controlsHover.hovered
         onTriggered: root.barsShown = false
     }
 

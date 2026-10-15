@@ -62,8 +62,37 @@ PlayerScreen {
         view.window.visibility === Window.FullScreen ? view.window.showNormal() : view.window.showFullScreen()
     }
 
+    // A value of the settings file, or `fallback` while the row was never changed.
+    function setting(key, fallback) {
+        const text = SettingsBridge.revision >= 0 ? SettingsBridge.value(key) : ""
+        return text === "" ? fallback : JSON.parse(text)
+    }
+
+    // What the mouse rows of the Controls settings can do on the video.
+    function mouseAction(key, fallback) {
+        const actions = {
+            "Play / Pause": () => PlayerBridge.togglePause(),
+            "Toggle fullscreen": () => view.toggleFullscreen(),
+        }
+        const action = actions[setting(key, fallback)]
+        if (action)
+            action()
+    }
+
+    // `steps` wheel notches (up or right positive) as the row of `key` says.
+    function wheelAction(key, fallback, steps) {
+        const action = setting(key, fallback)
+        if (action === "Volume")
+            PlayerBridge.setVolume(Math.max(0, Math.min(200, PlayerBridge.volume + steps * view.volumeStep)))
+        else if (action === "Seek")
+            PlayerBridge.seekBy(steps * 5)
+    }
+
+    readonly property string autoHideControls: setting("interface/playback-controls/auto-hide-the-controls", "In fullscreen only")
+
     onContextMenuRequested: position => contextMenu.openAt(position)
-    immersive: view.window.visibility === Window.FullScreen || hideUi
+    immersive: view.window.visibility === Window.FullScreen || hideUi || autoHideControls === "Always"
+    autoHide: hideUi || autoHideControls !== "Never"
     music: PlayerBridge.music
     caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
     topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
@@ -394,8 +423,21 @@ PlayerScreen {
         TapHandler {
             enabled: !view.videoHost
             gesturePolicy: TapHandler.ReleaseWithinBounds
-            onTapped: view.panel !== "" ? view.panel = "" : PlayerBridge.togglePause()
-            onDoubleTapped: view.toggleFullscreen()
+            onTapped: view.panel !== "" ? view.panel = "" : view.mouseAction("controls/mouse/single-click-on-the-video", "Play / Pause")
+            onDoubleTapped: view.mouseAction("controls/mouse/double-click-on-the-video", "Toggle fullscreen")
+        }
+        // A MouseArea, not a WheelHandler: a WheelHandler on the video item receives no wheel events.
+        MouseArea {
+            anchors.fill: parent
+            enabled: !view.videoHost
+            acceptedButtons: Qt.NoButton
+            onWheel: event => {
+                if (event.angleDelta.y !== 0)
+                    view.wheelAction("controls/mouse/scroll-wheel", "Volume", event.angleDelta.y / 120)
+                // Qt counts a scroll to the left as positive.
+                if (event.angleDelta.x !== 0)
+                    view.wheelAction("controls/mouse/horizontal-scroll", "Seek", -event.angleDelta.x / 120)
+            }
         }
     }
 
