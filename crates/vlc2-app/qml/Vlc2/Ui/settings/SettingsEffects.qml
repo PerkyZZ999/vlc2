@@ -36,7 +36,8 @@ QtObject {
         "subtitles/tracks-languages/preferred-language": choice => ({ "slang": root.languageCodes(choice) }),
         "subtitles/tracks-languages/text-encoding": choice => ({ "sub-codepage": choice === "Automatic" ? "auto" : choice }),
         "audio/tracks/preferred-audio-language": choice => ({ "alang": root.languageCodes(choice) }),
-        "video/framing/zoom": choice => ({ "panscan": choice === "Fill" ? 1 : 0, "video-unscaled": choice === "Original size" ? "yes" : "no" }),
+        "video/framing/zoom": () => root.framing(),
+        "video/framing/scale-video-to-the-window": () => root.framing(),
         "video/framing/position-in-the-window": choice => ({
             "video-align-x": ({ Left: -1, Right: 1 })[choice] ?? 0,
             "video-align-y": ({ Top: -1, Bottom: 1 })[choice] ?? 0,
@@ -44,7 +45,17 @@ QtObject {
         "performance/decoding/hardware-accelerated-decoding": choice => ({ "hwdec": choice === "Off" ? "no" : "auto-safe" }),
         "performance/decoding/skip-the-h-264-loop-filter": choice => ({ "vd-lavc-skiploopfilter": ({ "Non-reference frames": "nonref", Always: "all" })[choice] ?? "default" }),
         "network/buffering/buffering": choice => ({ "cache-secs": ({ Low: 5, High: 120 })[choice] ?? 30 }),
-        "audio/output/enable-audio": on => ({ "aid": on ? "auto" : "no" }),
+        "audio/output/enable-audio": () => root.audioTrack(),
+        "playback/tracks/default-audio-track": () => root.audioTrack(),
+        "playback/tracks/default-subtitle-track": text => ({ "sid": parseInt(text) > 0 ? parseInt(text) : "auto" }),
+        "video/output/enable-video": on => ({ "vid": on ? "auto" : "no" }),
+        "playback/files-discs/load-matching-mkv-files-from-the-same-folder": on => ({ "ordered-chapters": on ? "yes" : "no" }),
+        "audio/visualization/pass-compressed-audio-to-the-receiver": on => ({ "audio-spdif": on ? "ac3,eac3,dts,dts-hd,truehd" : "" }),
+        "audio/loudness/replay-gain-preamp": text => ({ "replaygain-preamp": Math.max(-15, Math.min(15, parseFloat(text) || 0)) }),
+        "network/security/verify-certificates-against-the-system-trust-store": on => ({ "tls-verify": on ? "yes" : "no" }),
+        "general/diagnostics/save-a-log": () => root.logFile(),
+        "general/diagnostics/log-file": () => root.logFile(),
+        "general/diagnostics/additional-command-line-options": text => root.commandLine(text),
         "playback/order/shuffle": on => ({ "shuffle": on ? "yes" : "no" }),
         // Keep each file open at its end, not only the last one: playback stops after every item.
         "playback/order/stop-after-each-item": on => ({ "keep-open": on ? "always" : "yes" }),
@@ -67,6 +78,40 @@ QtObject {
             return { "sub-auto": "no" }
         const matching = stored("subtitles/loading-subtitles/file-name-matching", "Title with extra characters")
         return { "sub-auto": ({ "Exact title": "exact", "Any file in the folder": "all" })[matching] ?? "fuzzy" }
+    }
+
+    // "Original size" or not scaling to the window both show the picture pixel for pixel.
+    function framing() {
+        const zoom = stored("video/framing/zoom", "Fit")
+        const unscaled = zoom === "Original size" || !stored("video/framing/scale-video-to-the-window", true)
+        return { "panscan": zoom === "Fill" ? 1 : 0, "video-unscaled": unscaled ? "yes" : "no" }
+    }
+
+    // mpv numbers tracks from 1; anything else picks by language.
+    function audioTrack() {
+        if (!stored("audio/output/enable-audio", true))
+            return { "aid": "no" }
+        const track = parseInt(stored("playback/tracks/default-audio-track", ""))
+        return { "aid": track > 0 ? track : "auto" }
+    }
+
+    // With no file chosen the log goes next to settings.toml.
+    function logFile() {
+        if (!stored("general/diagnostics/save-a-log", true))
+            return { "log-file": "" }
+        const chosen = stored("general/diagnostics/log-file", "")
+        return { "log-file": chosen || SettingsBridge.configFolder().replace("file://", "") + "/vlc2.log" }
+    }
+
+    // mpv command-line options: "--name=value", "--name" (yes) and "--no-name" (no).
+    function commandLine(text) {
+        const options = {}
+        for (const word of text.split(/\s+/)) {
+            const match = word.match(/^--(no-)?([a-z0-9-]+)(?:=(.*))?$/)
+            if (match)
+                options[match[2]] = match[3] ?? (match[1] ? "no" : "yes")
+        }
+        return options
     }
 
     // mpv's track language list for a language row: ISO 639-1 and -2 codes; "System language" is the UI locale's.

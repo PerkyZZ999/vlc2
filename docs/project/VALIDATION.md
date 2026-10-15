@@ -536,3 +536,7 @@
 - Private kwin-mcp session, Interface Settings: Shift+Tab from the sidebar went to the last rows ("Popup duration", "Show the playlist as a tree") and the page scrolled down to them. Shift+Tab fourteen more times reached "Browse" on the skin row and the page scrolled back up.
 - 59 visual cases and clippy pass. In the full test run, the known core flake right after a kwin session failed once and passed when rerun.
 - Not covered: Home shelf headings by keyboard on a filled library (built, not run).
+
+## More settings reach mpv (2026-10-15)
+- Private kwin-mcp session with a settings.toml that sets the new rows, playing a generated MKV with two audio and two subtitle tracks. Over mpv's IPC socket: `vid` no (and back to auto), `ordered-chapters` no, `audio-spdif` ac3,eac3,dts,dts-hd,truehd, `replaygain-preamp` 4.5, `tls-verify` no, `log-file` set to vlc2.log next to settings.toml (the file was written), `osd-level` 3, `osc` no and `sub-gray` yes from the command-line options row, audio and subtitle track 2 chosen, and chosen again after loading the file a second time. `video-unscaled` was yes with "Scale video to the window" off, and the 640x360 picture showed at its own size with subtitle 2 on screen.
+- 59 visual cases pass.
