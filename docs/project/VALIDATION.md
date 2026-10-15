@@ -506,3 +506,9 @@
 - Private KWin session with karaoke, stereo widening and pitch +3: mpv's `af` was a lavfi graph `pan=stereo|c0=c0-c1|c1=c1-c0,stereowiden` and `rubberband=pitch-scale=1.1892`.
 - 59 visual cases, tests, clippy pass.
 - Not covered: listening to the result (the tests are silent), spatial audio.
+
+## Library rows: hidden files, opening folders (2026-10-15)
+- `Library::scan` takes `hidden`; new test `hidden_files_and_folders_are_indexed_only_on_request` (a dot file, a file in a dot folder and a dot file in a normal folder are left out, included on request, and forgotten again when it is turned off). The default follows Figma's switch (off), so scans no longer index hidden files.
+- Private KWin session: `--add-folder` on a folder with `open/a.mp4`, `.secret/b.mp4` and `.c.mp4` indexed only `open/a.mp4`; with "When opening a folder" = Only this folder, mpv had `directory-mode` ignore.
+- Pause when the window is minimized is not built: on Wayland the app is not told when its window is minimized.
+- 59 visual cases, corpus, tests, clippy pass.

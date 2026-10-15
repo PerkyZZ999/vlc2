@@ -52,6 +52,7 @@ QtObject {
         "performance/decoding/decoding-threads": text => ({ "vd-lavc-threads": parseInt(text) || 0 }),
         "subtitles/appearance/font": text => ({ "sub-font": text === "System, sans-serif" ? "sans-serif" : text }),
         "subtitles/appearance/text-opacity": position => ({ "sub-color": "1/1/1/" + position.toFixed(2) }),
+        "library/opening-files/when-opening-a-folder": choice => ({ "directory-mode": choice === "Only this folder" ? "ignore" : "recursive" }),
         "network/proxy/http-proxy": text => ({ "http-proxy": text === "System proxy" ? "" : text }),
         "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
         // Streams opened through yt-dlp: the best picture no taller than the choice.
@@ -141,8 +142,11 @@ QtObject {
     })
     property bool started: false
 
+    Component.onCompleted: LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
+
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
+        LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
         applyRepeat()
         applyAudioFilters()
         applyAudioDevice()

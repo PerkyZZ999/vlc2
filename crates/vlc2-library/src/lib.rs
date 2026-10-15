@@ -297,8 +297,9 @@ impl Library {
     }
 
     /// Indexes every media file below `root` and forgets indexed files that are
-    /// gone. `root` becomes a library folder.
-    pub fn scan(&mut self, root: &Path) -> Result<ScanReport> {
+    /// gone. `root` becomes a library folder. Files and folders whose names start
+    /// with a dot are left out unless `hidden`.
+    pub fn scan(&mut self, root: &Path, hidden: bool) -> Result<ScanReport> {
         let root_text = root.to_string_lossy().trim_end_matches('/').to_owned();
         let tx = self.db.transaction()?;
         tx.execute("INSERT OR IGNORE INTO roots (path) VALUES (?1)", [&root_text])?;
@@ -307,7 +308,8 @@ impl Library {
             [&root_text],
         )?;
         let mut added = 0;
-        for file in WalkDir::new(root).follow_links(true).into_iter().filter_map(|entry| entry.ok()) {
+        let shown = |entry: &walkdir::DirEntry| hidden || entry.depth() == 0 || !entry.file_name().to_string_lossy().starts_with('.');
+        for file in WalkDir::new(root).follow_links(true).into_iter().filter_entry(shown).filter_map(|entry| entry.ok()) {
             let Some(kind) = MediaKind::of(file.path()).filter(|_| file.file_type().is_file()) else {
                 continue;
             };
@@ -674,7 +676,7 @@ mod tests {
         let dir = sample_tree();
         let root = dir.path().to_str().unwrap();
         let mut lib = Library::open_in_memory().unwrap();
-        assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 4, removed: 0 });
+        assert_eq!(lib.scan(dir.path(), false).unwrap(), ScanReport { added: 4, removed: 0 });
         assert_eq!(lib.roots().unwrap(), [root]);
 
         assert_eq!(
@@ -700,16 +702,30 @@ mod tests {
     }
 
     #[test]
+    fn hidden_files_and_folders_are_indexed_only_on_request() {
+        let dir = tempfile::tempdir().unwrap();
+        for name in ["a.mkv", ".b.mkv", ".hidden/c.mkv", "shown/.d.mp3", "shown/e.mp3"] {
+            let path = dir.path().join(name);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, b"").unwrap();
+        }
+        let mut lib = Library::open_in_memory().unwrap();
+        assert_eq!(lib.scan(dir.path(), false).unwrap(), ScanReport { added: 2, removed: 0 });
+        assert_eq!(lib.scan(dir.path(), true).unwrap(), ScanReport { added: 3, removed: 0 });
+        assert_eq!(lib.scan(dir.path(), false).unwrap(), ScanReport { added: 0, removed: 3 }, "turning it off forgets them again");
+    }
+
+    #[test]
     fn rescan_adds_new_files_and_drops_deleted_ones() {
         let dir = sample_tree();
         let root = dir.path().to_str().unwrap();
         let mut lib = Library::open_in_memory().unwrap();
-        lib.scan(dir.path()).unwrap();
+        lib.scan(dir.path(), false).unwrap();
         lib.save_position(&format!("{root}/top.webm"), 42.0, 7).unwrap();
 
         std::fs::remove_file(dir.path().join("Shows/S01/e1.mkv")).unwrap();
         std::fs::write(dir.path().join("Music/b.mp3"), b"").unwrap();
-        assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 1, removed: 1 });
+        assert_eq!(lib.scan(dir.path(), false).unwrap(), ScanReport { added: 1, removed: 1 });
         assert_eq!(
             names(&lib.folder(&format!("{root}/Shows/S01"), SortOrder::default(), None).unwrap(), root),
             ["Shows/S01/e2.MP4"]
@@ -720,7 +736,7 @@ mod tests {
         );
         // A rescan keeps what is known about the files that are still there.
         assert_eq!(lib.position(&format!("{root}/top.webm")).unwrap(), Some(42.0));
-        assert_eq!(lib.scan(dir.path()).unwrap(), ScanReport { added: 0, removed: 0 });
+        assert_eq!(lib.scan(dir.path(), false).unwrap(), ScanReport { added: 0, removed: 0 });
     }
 
     #[test]
@@ -728,7 +744,7 @@ mod tests {
         let dir = sample_tree();
         let root = dir.path().to_str().unwrap();
         let mut lib = Library::open_in_memory().unwrap();
-        lib.scan(dir.path()).unwrap();
+        lib.scan(dir.path(), false).unwrap();
         let found = |text: &str| {
             lib.search(text, SortOrder::default())
                 .unwrap()
@@ -826,7 +842,7 @@ mod tests {
     fn marking_as_watched_fills_the_progress_until_played_again() {
         let dir = sample_tree();
         let mut lib = Library::open_in_memory().unwrap();
-        lib.scan(dir.path()).unwrap();
+        lib.scan(dir.path(), false).unwrap();
         let path = dir.path().join("top.webm").to_string_lossy().into_owned();
         let top = |lib: &Library| lib.search("top", SortOrder::default()).unwrap().remove(0);
         assert!(top(&lib).modified.is_some_and(|time| time > 1_600_000_000));
@@ -888,7 +904,7 @@ mod tests {
     fn recent_lists_played_files_newest_first() {
         let dir = sample_tree();
         let mut lib = Library::open_in_memory().unwrap();
-        lib.scan(dir.path()).unwrap();
+        lib.scan(dir.path(), false).unwrap();
         lib.save_position("/elsewhere/old.mkv", 1.0, 10).unwrap();
         lib.save_position("https://example.com/live", 0.0, 30).unwrap();
         lib.save_position(&dir.path().join("top.webm").to_string_lossy(), 5.0, 20).unwrap();

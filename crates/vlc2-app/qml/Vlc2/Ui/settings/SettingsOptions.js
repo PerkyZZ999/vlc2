@@ -41,6 +41,7 @@ const options = {
     "audio/output/speaker-setup": ["Automatic", "Stereo", "5.1", "7.1"],
     "playback/order/when-playback-finishes": ["Stop", "Quit"],
     "interface/window/resize-window-to-fit-video": ["Never", "When a video starts"],
+    "library/opening-files/when-opening-a-folder": ["Include subfolders", "Only this folder"],
     "playback/tracks/preferred-video-quality": ["Best available", "2160p", "1440p", "1080p", "720p", "480p"],
 }
 

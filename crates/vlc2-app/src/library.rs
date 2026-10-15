@@ -18,6 +18,8 @@ pub struct LibraryBridge {
     /// Bumped whenever the index changed, so QML bindings re-run their queries.
     revision: i64,
     scanning: bool,
+    /// "Show hidden files" (Library settings): scans include dot files and folders.
+    include_hidden: bool,
     /// Queue of the thumbnail worker, started on first use.
     thumbnails: Option<Sender<(String, PathBuf)>>,
     /// Files already handed to the worker in this run (some have no picture).
@@ -31,6 +33,12 @@ impl LibraryBridge {
 
     #[qsignal]
     fn changed(&mut self);
+
+    /// Whether later scans include files and folders whose names start with a dot.
+    #[qslot]
+    fn set_include_hidden(&mut self, hidden: bool) {
+        self.include_hidden = hidden;
+    }
 
     /// The library folders.
     #[qslot]
@@ -108,11 +116,12 @@ impl LibraryBridge {
             return;
         };
         let folder = PathBuf::from(url.strip_prefix("file://").unwrap_or(&url));
+        let hidden = self.include_hidden;
         let invoker = self.get_qml_method_invoker();
         self.scanning = true;
         self.changed();
         std::thread::spawn(move || {
-            match Library::open(&database).and_then(|mut lib| lib.scan(&folder)) {
+            match Library::open(&database).and_then(|mut lib| lib.scan(&folder, hidden)) {
                 Ok(report) => tracing::info!("scanned {}: {report:?}", folder.display()),
                 Err(err) => tracing::error!("cannot scan {}: {err}", folder.display()),
             }
