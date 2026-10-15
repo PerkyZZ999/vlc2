@@ -28,6 +28,8 @@ Item {
 
         sourceItem: root.source
         sourceRect: Qt.rect(root.origin.x, root.origin.y, root.width, root.height)
+        // Sized with the backdrop: one created at 0x0 (a popup's) would stay empty.
+        anchors.fill: parent
         visible: false
     }
 

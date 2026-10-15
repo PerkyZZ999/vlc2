@@ -512,3 +512,9 @@
 - Private KWin session: `--add-folder` on a folder with `open/a.mp4`, `.secret/b.mp4` and `.c.mp4` indexed only `open/a.mp4`; with "When opening a folder" = Only this folder, mpv had `directory-mode` ignore.
 - Pause when the window is minimized is not built: on Wayland the app is not told when its window is minimized.
 - 59 visual cases, corpus, tests, clippy pass.
+
+## Blur under menus (2026-10-15)
+- `OptionMenu` draws Figma's "bg blur + shadow" with `Backdrop` over the window's content (the views; popups live in the overlay, outside it).
+- Found on the way: in a popup the backdrop drew nothing. Its hidden capture item had no size of its own, and a popup's background starts at 0x0, so the capture stayed empty; the panels never showed it because they are created at their size. The capture item now takes the backdrop's size.
+- Private kwin-mcp session: the player menu over a test picture showed only smooth colour under it (before: the picture's edges showed sharp through the menu's translucent fill).
+- 59 visual cases (incl. the panels' backdrops) pass; tests, clippy clean.

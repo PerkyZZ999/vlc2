@@ -3,8 +3,8 @@ import QtQuick.Controls.Basic
 import QtQuick.Effects
 import Vlc2.Ui
 
-// A Figma menu as a popup: an `OptionList` with the "bg blur + shadow" drop
-// shadow, kept inside the window and scrolled when it is taller.
+// A Figma menu as a popup: an `OptionList` over the "bg blur + shadow" effect,
+// kept inside the window and scrolled when it is taller.
 Popup {
     id: root
 
@@ -36,11 +36,12 @@ Popup {
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    background: RectangularShadow {
+    // Figma "bg blur + shadow": the window's content under the menu, blurred.
+    background: Backdrop {
         radius: 10
-        blur: Theme.shadowRadius
-        offset.y: Theme.shadowOffsetY
-        color: Theme.shadowColor
+        shadow: true
+        source: ApplicationWindow.contentItem
+        origin: Qt.point(root.x, root.y)
     }
 
     // Down or up from the opened menu focuses its first or last row.
