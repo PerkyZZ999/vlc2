@@ -647,27 +647,67 @@ pub struct Equalizer {
     pub bands: Vec<(f64, f64)>,
 }
 
-/// mpv's `af` value for loudness normalisation and the equalizer; empty when neither changes the sound.
-pub fn audio_filters(normalize: bool, equalizer: Option<&Equalizer>) -> String {
+/// The audio effects of the settings, applied around the equalizer.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AudioEffects {
+    pub normalize: bool,
+    pub night_mode: bool,
+    pub compressor: bool,
+    pub stereo_widening: bool,
+    /// Removes what is centred in a stereo mix, usually the voice.
+    pub karaoke: bool,
+    pub chorus: bool,
+    /// Pitch shift in semitones.
+    pub pitch: f64,
+    /// Runs the equalizer twice, for twice its effect.
+    pub two_pass: bool,
+}
+
+/// mpv's `af` value for the effects and the equalizer; empty when nothing changes the sound.
+pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> String {
     let mut filters = Vec::new();
-    if normalize {
+    if effects.normalize {
         filters.push("loudnorm".to_owned());
     }
+    let mut chain = Vec::new();
     if let Some(equalizer) = equalizer {
-        let mut chain = Vec::new();
+        let mut bands = Vec::new();
         if equalizer.preamp != 0.0 {
-            chain.push(format!("volume={:.1}dB", equalizer.preamp));
+            bands.push(format!("volume={:.1}dB", equalizer.preamp));
         }
-        chain.extend(
+        bands.extend(
             equalizer
                 .bands
                 .iter()
                 .filter(|(_, gain)| *gain != 0.0)
                 .map(|(frequency, gain)| format!("equalizer=f={frequency}:t=o:w=1:g={gain:.1}")),
         );
-        if !chain.is_empty() {
-            filters.push(format!("lavfi=[{}]", chain.join(",")));
+        let passes = if effects.two_pass { 2 } else { 1 };
+        for _ in 0..passes {
+            chain.extend(bands.iter().cloned());
         }
+    }
+    if effects.karaoke {
+        chain.push("pan=stereo|c0=c0-c1|c1=c1-c0".to_owned());
+    }
+    if effects.stereo_widening {
+        chain.push("stereowiden".to_owned());
+    }
+    if effects.chorus {
+        chain.push("chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3".to_owned());
+    }
+    if effects.compressor {
+        chain.push("acompressor".to_owned());
+    }
+    // Night mode: loud passages pressed down hard, the whole raised again.
+    if effects.night_mode {
+        chain.push("acompressor=threshold=0.05:ratio=10:attack=5:release=300:makeup=4".to_owned());
+    }
+    if !chain.is_empty() {
+        filters.push(format!("lavfi=[{}]", chain.join(",")));
+    }
+    if effects.pitch != 0.0 {
+        filters.push(format!("rubberband=pitch-scale={:.4}", 2f64.powf(effects.pitch / 12.0)));
     }
     filters.join(",")
 }
@@ -934,21 +974,73 @@ mod tests {
 
     #[test]
     fn audio_filters_chain_normalisation_and_the_changed_bands() {
+        let none = AudioEffects::default();
+        let normalize = AudioEffects { normalize: true, ..AudioEffects::default() };
         let flat = Equalizer { preamp: 0.0, bands: vec![(60.0, 0.0), (1000.0, 0.0)] };
-        assert_eq!(audio_filters(false, None), "");
-        assert_eq!(audio_filters(false, Some(&flat)), "");
-        assert_eq!(audio_filters(true, Some(&flat)), "loudnorm");
+        assert_eq!(audio_filters(&none, None), "");
+        assert_eq!(audio_filters(&none, Some(&flat)), "");
+        assert_eq!(audio_filters(&normalize, Some(&flat)), "loudnorm");
 
         let shaped = Equalizer { preamp: -3.0, bands: vec![(60.0, 4.5), (170.0, 0.0), (16000.0, -12.0)] };
         assert_eq!(
-            audio_filters(false, Some(&shaped)),
+            audio_filters(&none, Some(&shaped)),
             "lavfi=[volume=-3.0dB,equalizer=f=60:t=o:w=1:g=4.5,equalizer=f=16000:t=o:w=1:g=-12.0]"
         );
         assert_eq!(
-            audio_filters(true, Some(&Equalizer { preamp: 0.0, bands: vec![(600.0, 2.0)] })),
+            audio_filters(&normalize, Some(&Equalizer { preamp: 0.0, bands: vec![(600.0, 2.0)] })),
             "loudnorm,lavfi=[equalizer=f=600:t=o:w=1:g=2.0]"
         );
-        assert_eq!(audio_filters(true, None), "loudnorm");
+        assert_eq!(audio_filters(&normalize, None), "loudnorm");
+    }
+
+    #[test]
+    fn audio_effects_join_the_chain_in_order() {
+        let band = Equalizer { preamp: 0.0, bands: vec![(600.0, 2.0)] };
+        let two_pass = AudioEffects { two_pass: true, ..AudioEffects::default() };
+        assert_eq!(audio_filters(&two_pass, Some(&band)), "lavfi=[equalizer=f=600:t=o:w=1:g=2.0,equalizer=f=600:t=o:w=1:g=2.0]");
+        assert_eq!(audio_filters(&two_pass, None), "", "two-pass alone changes nothing");
+
+        let all = AudioEffects {
+            normalize: true,
+            night_mode: true,
+            compressor: true,
+            stereo_widening: true,
+            karaoke: true,
+            chorus: true,
+            pitch: 12.0,
+            two_pass: false,
+        };
+        assert_eq!(
+            audio_filters(&all, None),
+            "loudnorm,lavfi=[pan=stereo|c0=c0-c1|c1=c1-c0,stereowiden,chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,acompressor,\
+             acompressor=threshold=0.05:ratio=10:attack=5:release=300:makeup=4],rubberband=pitch-scale=2.0000"
+        );
+        let down = AudioEffects { pitch: -12.0, ..AudioEffects::default() };
+        assert_eq!(audio_filters(&down, None), "rubberband=pitch-scale=0.5000");
+    }
+
+    #[test]
+    fn mpv_accepts_the_full_effects_chain() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        let all = AudioEffects {
+            normalize: true,
+            night_mode: true,
+            compressor: true,
+            stereo_widening: true,
+            karaoke: true,
+            chorus: true,
+            pitch: 2.0,
+            two_pass: true,
+        };
+        let equalizer = Equalizer { preamp: 2.0, bands: vec![(60.0, 3.0)] };
+        player.set_option("af", &audio_filters(&all, Some(&equalizer)));
+        player.open("av://lavfi:sine=duration=1");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)), "audio plays through the chain");
     }
 
     #[test]

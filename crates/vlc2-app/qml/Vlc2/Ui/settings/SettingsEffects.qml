@@ -121,7 +121,18 @@ QtObject {
 
     function applyAudioFilters() {
         const equalizer = stored("audio/effects/equalizer", false) ? JSON.stringify(Equalizer.gains(bandLabels, key => stored(key))) : ""
-        PlayerBridge.setAudioFilters(stored("audio/loudness/normalize-loudness", false), equalizer)
+        const effects = {
+            normalize: stored("audio/loudness/normalize-loudness", false),
+            nightMode: stored("audio/loudness/night-mode", false),
+            compressor: stored("audio/effects/compressor", false),
+            stereoWidening: stored("audio/effects/stereo-widening", false),
+            karaoke: stored("audio/effects/karaoke", false),
+            chorus: stored("audio/effects/chorus-flanger", false),
+            // Semitones, typed in a field.
+            pitch: parseFloat(stored("audio/effects/pitch-shift", "0")) || 0,
+            twoPass: stored("audio/effects/two-pass", false),
+        }
+        PlayerBridge.setAudioFilters(JSON.stringify(effects), equalizer)
     }
 
     // Settings that only set how playback starts, applied once (later changes wait for the next start).

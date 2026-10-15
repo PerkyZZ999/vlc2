@@ -135,15 +135,28 @@ impl PlayerBridge {
         }
     }
 
-    /// Applies loudness normalisation and the equalizer; `equalizer` is JSON
-    /// `[preamp, [[frequency, gain], …]]` in Hz and dB, or empty when it is off.
+    /// Applies the audio effects and the equalizer. `effects` is a JSON object of
+    /// `vlc2_core::AudioEffects`' fields in camelCase (missing ones are off); `equalizer`
+    /// is JSON `[preamp, [[frequency, gain], …]]` in Hz and dB, or empty when it is off.
     #[qslot]
-    fn set_audio_filters(&mut self, normalize: bool, equalizer: String) {
+    fn set_audio_filters(&mut self, effects: String, equalizer: String) {
+        let effects = serde_json::from_str::<serde_json::Value>(&effects).unwrap_or_default();
+        let on = |name: &str| effects.get(name).and_then(serde_json::Value::as_bool).unwrap_or(false);
+        let effects = vlc2_core::AudioEffects {
+            normalize: on("normalize"),
+            night_mode: on("nightMode"),
+            compressor: on("compressor"),
+            stereo_widening: on("stereoWidening"),
+            karaoke: on("karaoke"),
+            chorus: on("chorus"),
+            pitch: effects.get("pitch").and_then(serde_json::Value::as_f64).unwrap_or(0.0),
+            two_pass: on("twoPass"),
+        };
         let equalizer = serde_json::from_str::<(f64, Vec<(f64, f64)>)>(&equalizer)
             .ok()
             .map(|(preamp, bands)| vlc2_core::Equalizer { preamp, bands });
         if let Some(p) = &self.player {
-            p.set_option("af", &vlc2_core::audio_filters(normalize, equalizer.as_ref()));
+            p.set_option("af", &vlc2_core::audio_filters(&effects, equalizer.as_ref()));
         }
     }
 

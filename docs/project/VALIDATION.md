@@ -500,3 +500,9 @@
 - kwin-mcp session with short skip "30 s" and reversed scrolling: Right moved from 3.8 s to 34 s; a scroll up lowered the volume.
 - Found on the way: Main.qml already wires "Volume step" and "Hide after" to the player; a second binding I had added in PlayerView for the hide delay was dead (Main's wins) and is removed, and D-025 now says where it is wired.
 - 59 visual cases, tests, clippy pass.
+
+## Audio effects (2026-10-15)
+- `vlc2_core::audio_filters` now takes `AudioEffects` (normalise, night mode, compressor, stereo widening, karaoke, chorus, pitch in semitones, two-pass equalizer). New tests: `audio_effects_join_the_chain_in_order` (order of the chain, two-pass doubles the bands, pitch +/-12 = scale 2 / 0.5) and `mpv_accepts_the_full_effects_chain` (a sine plays through every effect at once; a chain with an unknown filter fails it). Night mode uses a strong `acompressor`, since this FFmpeg has no `dynaudnorm`.
+- Private KWin session with karaoke, stereo widening and pitch +3: mpv's `af` was a lavfi graph `pan=stereo|c0=c0-c1|c1=c1-c0,stereowiden` and `rubberband=pitch-scale=1.1892`.
+- 59 visual cases, tests, clippy pass.
+- Not covered: listening to the result (the tests are silent), spatial audio.
