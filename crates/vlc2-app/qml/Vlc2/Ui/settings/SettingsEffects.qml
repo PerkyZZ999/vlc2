@@ -92,6 +92,19 @@ QtObject {
         .map(frame => frame.items.find(item => item.type === "equalizer" && item.open))
         .find(editor => editor).bands.map(band => band.label)
 
+    // The output device row stores mpv's description of the device; mpv lists the devices
+    // only once it runs, and changing the device lists them again, so set it only when it differs.
+    function applyAudioDevice() {
+        const choice = stored("audio/output/output-device")
+        if (choice === undefined)
+            return
+        const devices = JSON.parse(PlayerBridge.audioDevices || "[]")
+        const wanted = choice === "System default" ? "auto" : devices.find(device => device.description === choice)?.name
+        const current = devices.find(device => device.selected)?.name
+        if (wanted && wanted !== current)
+            PlayerBridge.setAudioDevice(wanted)
+    }
+
     function applyAudioFilters() {
         const equalizer = stored("audio/effects/equalizer", false) ? JSON.stringify(Equalizer.gains(bandLabels, key => stored(key))) : ""
         PlayerBridge.setAudioFilters(stored("audio/loudness/normalize-loudness", false), equalizer)
@@ -101,6 +114,7 @@ QtObject {
     function apply() {
         applyRepeat()
         applyAudioFilters()
+        applyAudioDevice()
         for (const key in mpvOptions) {
             const value = stored(key)
             if (value === undefined)
@@ -114,5 +128,9 @@ QtObject {
     property Connections changes: Connections {
         target: SettingsBridge
         function onChanged() { root.apply() }
+    }
+    property Connections devices: Connections {
+        target: PlayerBridge
+        function onTracksChanged() { root.applyAudioDevice() }
     }
 }

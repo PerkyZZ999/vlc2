@@ -464,3 +464,8 @@
 - Tests: `cargo test --workspace` passed 3 runs in a row; it failed twice in `vlc2-core` (queue test, 10 s wait) when run soon after a KWin session stopped, the known flake.
 - Testing note: a click on the title bar starts a window move in the test compositor that keeps the pointer, and a scroll right after launch is lost; wait for the window first.
 - Not covered: a real mouse wheel's step size (5 % or 5 s per notch by design), horizontal scrolling, "Never" in fullscreen.
+
+## Audio output device from the settings (2026-10-14)
+- Private KWin session, settings file with `output-device = "HDA Intel PCH Digital Stereo (HDMI)"`: mpv's `audio-device` became `pipewire/alsa_output.pci-0000_0a_00.0.hdmi-stereo` (the PipeWire entry; mpv lists the same device under PipeWire and Pulse with one description, so the list keeps the first). The Audio page showed the device in the row, and the open list showed System default, mpv's devices and the tick on the stored one.
+- The device is set again only when it differs from mpv's selected one, since setting it makes mpv list the devices again.
+- Not covered: switching while a file with sound plays (the test clips are silent), a device that disappears.

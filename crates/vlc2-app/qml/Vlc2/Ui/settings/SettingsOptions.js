@@ -2,7 +2,7 @@
 // dropdown closed (its current value is the first entry here, or among them);
 // the lists are the app's own, except the equalizer presets (Figma `EQ
 // presets` 2372:8487) and the visualizers (`Audio Visualizer` 2372:8639).
-// A dropdown without a list here does not open.
+// A dropdown without a list here does not open. The output devices are mpv's.
 .pragma library
 
 // The languages SettingsEffects.languageCodes knows.
@@ -38,4 +38,14 @@ const options = {
     "controls/mouse/double-click-on-the-video": ["Toggle fullscreen", "Play / Pause", "Nothing"],
     "controls/mouse/scroll-wheel": ["Volume", "Seek", "Nothing"],
     "controls/mouse/horizontal-scroll": ["Seek", "Volume", "Nothing"],
+}
+
+// The list of a dropdown row; `audioDevices` is PlayerBridge.audioDevices (JSON).
+function choices(key, audioDevices) {
+    if (key === "audio/output/output-device") {
+        // mpv lists a device once per audio API under the same description; the first is the one used.
+        const descriptions = JSON.parse(audioDevices || "[]").filter(device => device.name !== "auto").map(device => device.description)
+        return ["System default"].concat(descriptions.filter((description, i) => descriptions.indexOf(description) === i))
+    }
+    return options[key] ?? []
 }

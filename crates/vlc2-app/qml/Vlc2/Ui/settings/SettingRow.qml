@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import Vlc2.Ui
+import vlc2_app
 import "SettingsOptions.js" as SettingsOptions
 
 // A row of a settings page: label, optional info icon, and the control that
@@ -105,7 +106,7 @@ Item {
             Accessible.name: root.row.label
             Accessible.description: root.current(root.control.value)
 
-            readonly property var choices: SettingsOptions.options[root.row.key] ?? []
+            readonly property var choices: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices)
 
             DropdownMenu {
                 id: choicesMenu
