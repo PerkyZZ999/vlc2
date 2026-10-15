@@ -146,7 +146,8 @@ LibraryScreen {
         playRequested(media.slice(media.indexOf(entry)).map(e => e.path))
     }
 
-    topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
+    topBar.title: SettingsBridge.revision >= 0 && SettingsBridge.value("interface/window/show-the-file-name-in-the-title-bar") !== "false" && PlayerBridge.title
+        || qsTr("VLC Media Player")
     topBar.fullscreen: window.visibility === Window.FullScreen
     topBar.onMoveRequested: window.startSystemMove()
     topBar.onMinimizeRequested: window.showMinimized()

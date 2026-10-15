@@ -10,8 +10,17 @@ ApplicationWindow {
     readonly property string scene: AppContext.scene()
     readonly property string screenshotPath: AppContext.screenshotPath()
 
-    width: scene ? Math.max(1, sceneLoader.implicitWidth) : 1280
-    height: scene ? Math.max(1, sceneLoader.implicitHeight) : 720
+    // "Remember window size and position" (Wayland leaves the position to the compositor).
+    readonly property bool remembersSize: !scene && effects.stored("interface/window/remember-window-size-and-position", true)
+
+    width: scene ? Math.max(1, sceneLoader.implicitWidth) : remembersSize ? effects.stored("interface/window/last-width", 1280) : 1280
+    height: scene ? Math.max(1, sceneLoader.implicitHeight) : remembersSize ? effects.stored("interface/window/last-height", 720) : 720
+    onClosing: {
+        if (!remembersSize || visibility !== Window.Windowed)
+            return
+        SettingsBridge.setValue("interface/window/last-width", JSON.stringify(width))
+        SettingsBridge.setValue("interface/window/last-height", JSON.stringify(height))
+    }
     minimumWidth: scene ? 0 : 960
     minimumHeight: scene ? 0 : 660
     visible: true

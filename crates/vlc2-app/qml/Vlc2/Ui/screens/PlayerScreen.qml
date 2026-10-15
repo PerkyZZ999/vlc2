@@ -35,6 +35,8 @@ Item {
     property string failed
     property string failedReason
     property bool barsShown: true
+    // Whether pointer activity brings the floating bars back.
+    property bool wakes: true
     property int hideDelay: 3000
     // Whether the floating bars slide away at all.
     property bool autoHide: true
@@ -47,7 +49,7 @@ Item {
 
     // Shows the floating bars and restarts the hide countdown.
     function wake() {
-        barsShown = true
+        barsShown = wakes
         idle.restart()
     }
 

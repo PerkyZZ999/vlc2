@@ -135,7 +135,9 @@ PlayerScreen {
     }
     music: PlayerBridge.music
     caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
-    topBar.title: PlayerBridge.title || qsTr("VLC Media Player")
+    topBar.title: setting("interface/window/show-the-file-name-in-the-title-bar", true) && PlayerBridge.title || qsTr("VLC Media Player")
+    // "Show controls in fullscreen" off: the bars stay away in fullscreen, also on pointer moves.
+    wakes: view.window.visibility !== Window.FullScreen || setting("interface/playback-controls/show-controls-in-fullscreen", true)
     failed: PlayerBridge.error ? PlayerBridge.title || PlayerBridge.path : ""
     failedReason: PlayerBridge.error
     topBar.fullscreen: view.window.visibility === Window.FullScreen
