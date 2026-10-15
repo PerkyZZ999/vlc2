@@ -151,5 +151,5 @@ Owner of all decisions: The maintainer.
 
 ## D-025 — The bars hide after 3 s until "Hide after" is set
 - **Status:** assumption (agent decision under D-020)
-- **Decision:** Figma's Interface settings draw the "Hide after" slider (0 to 10 s, 20 ticks) with its thumb at about 0.45 s. Hiding the floating bars that fast would make them hard to reach, so while the row is untouched they hide after 3 s (as since W-021); once moved, the slider decides, in half-second steps, at least 0.5 s. The slider keeps Figma's thumb until then, so the settings page still matches Figma.
+- **Decision:** Figma's Interface settings draw the "Hide after" slider (0 to 10 s, 20 ticks) with its thumb at about 0.45 s. Hiding the floating bars that fast would make them hard to reach, so while the row is untouched they hide after 3 s (as since W-021); once moved, the slider decides (0 to 10 s, at least 0.5 s; wired in `Main.qml`). The slider keeps Figma's thumb until then, so the settings page still matches Figma.
 - **Reopen criteria:** the maintainer wants the untouched delay to be what the slider shows.

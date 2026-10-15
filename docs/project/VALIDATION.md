@@ -494,3 +494,9 @@
 - "Show controls in fullscreen" off: F went fullscreen without the bars, and pointer moves did not bring them back.
 - Found on the way: the settings values have no array type; a file holding one is rejected whole (kept as `settings.toml.bak`) and the defaults are used, so the size is stored as two numbers.
 - 59 visual cases, tests, clippy pass.
+
+## A batch of Playback, Audio, Subtitles, Performance, Network and Controls rows (2026-10-15)
+- Private KWin session, one non-default value per row: mpv had `aid` no, `shuffle` yes, `keep-open` always (stop after each item), `framedrop` no, `vd-lavc-threads` 4, `sub-font` DejaVu Serif, `sub-color` #CCFFFFFF (80 % text opacity), `http-proxy` set, `speed` 2.0 (slider at its end; the slider runs 0.25x to 2x, Figma's thumb is 1x). The default speed is sent once when playback starts, so later settings changes do not undo a speed picked in the player.
+- kwin-mcp session with short skip "30 s" and reversed scrolling: Right moved from 3.8 s to 34 s; a scroll up lowered the volume.
+- Found on the way: Main.qml already wires "Volume step" and "Hide after" to the player; a second binding I had added in PlayerView for the hide delay was dead (Main's wins) and is removed, and D-025 now says where it is wired.
+- 59 visual cases, tests, clippy pass.

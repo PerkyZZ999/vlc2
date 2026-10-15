@@ -88,13 +88,20 @@ PlayerScreen {
             action()
     }
 
+    // A skip amount of the Controls settings ("10 s"), or `fallback` seconds until it is set.
+    function skip(key, fallback) {
+        return parseFloat(setting(key, "")) || fallback
+    }
+
     // `steps` wheel notches (up or right positive) as the row of `key` says.
     function wheelAction(key, fallback, steps) {
+        if (setting("controls/mouse/reverse-scroll-direction", false))
+            steps = -steps
         const action = setting(key, fallback)
         if (action === "Volume")
             PlayerBridge.setVolume(Math.max(0, Math.min(200, PlayerBridge.volume + steps * view.volumeStep)))
         else if (action === "Seek")
-            PlayerBridge.seekBy(steps * 5)
+            PlayerBridge.seekBy(steps * skip("controls/skip-amounts/very-short-skip", 5))
     }
 
     // "When playback finishes" (Playback settings): Quit closes the app once the last file of the queue ends.
@@ -128,11 +135,6 @@ PlayerScreen {
     onContextMenuRequested: position => contextMenu.openAt(position)
     immersive: view.window.visibility === Window.FullScreen || hideUi || autoHideControls === "Always"
     autoHide: hideUi || autoHideControls !== "Never"
-    // "Hide after" (0 to 10 s in half-second steps, D-025): 3 s until the slider is moved.
-    hideDelay: {
-        const position = setting("interface/playback-controls/hide-after", undefined)
-        return position === undefined ? 3000 : Math.max(500, Math.round(position * 20) * 500)
-    }
     music: PlayerBridge.music
     caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
     topBar.title: setting("interface/window/show-the-file-name-in-the-title-bar", true) && PlayerBridge.title || qsTr("VLC Media Player")
@@ -558,8 +560,8 @@ PlayerScreen {
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_audio"); onActivated: PlayerBridge.cycleTrack("audio") }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_queue"); onActivated: view.panel = view.panel === "queue" ? "" : "queue" }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("snapshot"); onActivated: view.snapshot() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: PlayerBridge.seekBy(10) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: PlayerBridge.seekBy(-10) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: PlayerBridge.seekBy(view.skip("controls/skip-amounts/short-skip", 10)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: PlayerBridge.seekBy(-view.skip("controls/skip-amounts/short-skip", 10)) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + view.volumeStep)) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - view.volumeStep)) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("mute"); onActivated: PlayerBridge.setMuted(!PlayerBridge.muted) }

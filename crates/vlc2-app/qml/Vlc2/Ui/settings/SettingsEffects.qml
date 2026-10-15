@@ -44,6 +44,15 @@ QtObject {
         "performance/decoding/hardware-accelerated-decoding": choice => ({ "hwdec": choice === "Off" ? "no" : "auto-safe" }),
         "performance/decoding/skip-the-h-264-loop-filter": choice => ({ "vd-lavc-skiploopfilter": ({ "Non-reference frames": "nonref", Always: "all" })[choice] ?? "default" }),
         "network/buffering/buffering": choice => ({ "cache-secs": ({ Low: 5, High: 120 })[choice] ?? 30 }),
+        "audio/output/enable-audio": on => ({ "aid": on ? "auto" : "no" }),
+        "playback/order/shuffle": on => ({ "shuffle": on ? "yes" : "no" }),
+        // Keep each file open at its end, not only the last one: playback stops after every item.
+        "playback/order/stop-after-each-item": on => ({ "keep-open": on ? "always" : "yes" }),
+        "performance/smooth-playback/drop-frames-when-the-system-can-t-keep-up": on => ({ "framedrop": on ? "vo" : "no" }),
+        "performance/decoding/decoding-threads": text => ({ "vd-lavc-threads": parseInt(text) || 0 }),
+        "subtitles/appearance/font": text => ({ "sub-font": text === "System, sans-serif" ? "sans-serif" : text }),
+        "subtitles/appearance/text-opacity": position => ({ "sub-color": "1/1/1/" + position.toFixed(2) }),
+        "network/proxy/http-proxy": text => ({ "http-proxy": text === "System proxy" ? "" : text }),
         "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
         // Streams opened through yt-dlp: the best picture no taller than the choice.
         "playback/tracks/preferred-video-quality": choice => ({
@@ -115,18 +124,31 @@ QtObject {
         PlayerBridge.setAudioFilters(stored("audio/loudness/normalize-loudness", false), equalizer)
     }
 
+    // Settings that only set how playback starts, applied once (later changes wait for the next start).
+    readonly property var startOptions: ({
+        "playback/startup/default-playback-speed": position => ({ "speed": Math.round((0.25 + position * 1.75) * 20) / 20 }),
+    })
+    property bool started: false
+
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
         applyRepeat()
         applyAudioFilters()
         applyAudioDevice()
-        for (const key in mpvOptions) {
-            const value = stored(key)
-            if (value === undefined)
-                continue
-            const options = mpvOptions[key](value)
-            for (const name in options)
-                PlayerBridge.setOption(name, String(options[name]))
+        const send = table => {
+            for (const key in table) {
+                const value = stored(key)
+                if (value === undefined)
+                    continue
+                const options = table[key](value)
+                for (const name in options)
+                    PlayerBridge.setOption(name, String(options[name]))
+            }
+        }
+        send(mpvOptions)
+        if (!started) {
+            started = true
+            send(startOptions)
         }
     }
 
