@@ -492,6 +492,5 @@
 ## Interface switches: title, fullscreen controls, window size (2026-10-15)
 - Private kwin-mcp session with the stored size 1100x700 and "Show the file name in the title bar" off: the window opened at 1100x700 with "VLC Media Player" as its title while long.mp4 played; widened to 1200 by its edge and closed with its X, it stored 1200 x 700 and the process exited.
 - "Show controls in fullscreen" off: F went fullscreen without the bars, and pointer moves did not bring them back.
-- Found on the way: the settings values have no array type; a file holding one is rejected whole and replaced with the defaults (the size is stored as two numbers instead). Rejecting a bad file loses the user's other settings; see the follow-up.
+- Found on the way: the settings values have no array type; a file holding one is rejected whole (kept as `settings.toml.bak`) and the defaults are used, so the size is stored as two numbers.
 - 59 visual cases, tests, clippy pass.
-- Follow-up: keep a copy of a settings file that fails to load instead of overwriting it.
