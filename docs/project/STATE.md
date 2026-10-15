@@ -3,10 +3,10 @@
 - **Name:** VLC v2 (working name, see D-011)
 - **Artifact root:** docs/project/
 - **Workflow profile:** product. Rationale: a long-lived app with a public release planned; no regulated data.
-- **Current phase:** 6 Implement, slice S8
+- **Current phase:** 6 Implement, slice S9 (hardening)
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-10-14
+- **Last updated:** 2026-10-15
 
 ## Authority boundaries
 - Agent may decide: stack-local, reversible details consistent with the locks (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: accessibility first pass, 2026-10-14
+- Latest validation entry: library rows (hidden files, opening folders), 2026-10-15
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -29,7 +29,7 @@
 - None open: per D-020 open design questions are decided and recorded in DECISIONS.md.
 
 ## Next action
-- S9 hardening: keyboard reach (W-091, KeyTarget added to menus, settings controls, sidebars, library items; to verify live), 5-minute performance runs (W-010), then the one-week daily-use trial with the maintainer. Post-MVP items (L-001 to L-007: customize player, video / audio effect panels, functional privacy / network / extensions) wait for the MVP to be accepted. Leftovers: W-027, W-045, W-061, W-063, W-071, W-072, W-082.
+- S9 hardening, in this order: the remaining settings rows that can act (see W-061 / W-063 open lists; many settings now reach mpv or the player, D-025), the rest of W-045 / W-027 / W-071 / W-072 / W-082, then the performance pass at the end at the maintainer's request (2026-10-14): the corrected harness shows 46 dropped frames in 5 minutes for 4K60 H.264, so N-001 is not met yet; compare with plain mpv (`VLC2_PERF_PLAYER=mpv`), look at the render loop's timing (`mpv_render_context_report_swap`), a run on a 120 Hz screen, GPU load. Then the one-week daily-use trial with the maintainer. Post-MVP items (L-001 to L-007) wait for the MVP to be accepted.
 
 ## Slices
 See ROADMAP.md (S0–S9).
