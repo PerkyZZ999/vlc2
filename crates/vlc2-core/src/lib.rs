@@ -138,6 +138,8 @@ pub enum PlayerEvent {
     Title(String),
     /// mpv is idle: nothing loaded.
     Idle(bool),
+    /// The last file of the queue played to its end and stays on its last frame.
+    Ended(bool),
     /// The track list or the selection changed.
     Tracks(Vec<Track>),
     /// Follows every `Tracks` event while a file is loaded.
@@ -173,6 +175,7 @@ const OBSERVED: &[(&str, Format, u64)] = &[
     ("playlist-pos", Format::Int64, 12),
     ("chapter-list", Format::String, 13),
     ("chapter", Format::Int64, 14),
+    ("eof-reached", Format::Flag, 15),
 ];
 
 enum Command {
@@ -497,6 +500,7 @@ fn property_event(name: &str, change: PropertyData<'_>) -> Option<PlayerEvent> {
         ("mute", PropertyData::Flag(v)) => PlayerEvent::Muted(v),
         ("media-title", PropertyData::Str(v)) => PlayerEvent::Title(v.to_owned()),
         ("idle-active", PropertyData::Flag(v)) => PlayerEvent::Idle(v),
+        ("eof-reached", PropertyData::Flag(v)) => PlayerEvent::Ended(v),
         _ => return None,
     })
 }
@@ -708,6 +712,20 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Duration(d) if (*d - 3.0).abs() < 0.1)));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)));
+    }
+
+    #[test]
+    fn the_last_file_reports_its_end() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=duration=0.3");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::Ended(true)));
+        player.seek_to(0.0);
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::Ended(false)), "seeking back leaves the end");
     }
 
     #[test]

@@ -31,6 +31,7 @@ pub struct PlayerBridge {
     duration: f64,
     paused: bool,
     idle: bool,
+    ended: bool,
     volume: f64,
     muted: bool,
     title: String,
@@ -60,6 +61,7 @@ impl PlayerBridge {
     qproperty!("duration", Member = duration, Notify = time_changed);
     qproperty!("paused", Member = paused, Notify = state_changed);
     qproperty!("idle", Member = idle, Notify = state_changed);
+    qproperty!("ended", Member = ended, Notify = state_changed);
     qproperty!("volume", Member = volume, Notify = audio_changed);
     qproperty!("muted", Member = muted, Notify = audio_changed);
     qproperty!("title", Member = title, Notify = media_changed);
@@ -373,6 +375,10 @@ impl PlayerBridge {
             }
             PlayerEvent::Idle(i) => {
                 self.idle = i;
+                self.state_changed();
+            }
+            PlayerEvent::Ended(e) => {
+                self.ended = e;
                 self.state_changed();
             }
             PlayerEvent::Volume(v) => {

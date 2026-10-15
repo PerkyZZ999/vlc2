@@ -88,6 +88,15 @@ PlayerScreen {
             PlayerBridge.seekBy(steps * 5)
     }
 
+    // "When playback finishes" (Playback settings): Quit closes the app once the last file of the queue ends.
+    Connections {
+        target: PlayerBridge
+        function onStateChanged() {
+            if (PlayerBridge.ended && view.setting("playback/order/when-playback-finishes", "Stop") === "Quit")
+                view.window.close()
+        }
+    }
+
     readonly property string autoHideControls: setting("interface/playback-controls/auto-hide-the-controls", "In fullscreen only")
 
     onContextMenuRequested: position => contextMenu.openAt(position)

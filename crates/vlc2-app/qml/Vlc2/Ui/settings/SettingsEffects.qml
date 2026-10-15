@@ -44,6 +44,11 @@ QtObject {
         "performance/decoding/hardware-accelerated-decoding": choice => ({ "hwdec": choice === "Off" ? "no" : "auto-safe" }),
         "performance/decoding/skip-the-h-264-loop-filter": choice => ({ "vd-lavc-skiploopfilter": ({ "Non-reference frames": "nonref", Always: "all" })[choice] ?? "default" }),
         "network/buffering/buffering": choice => ({ "cache-secs": ({ Low: 5, High: 120 })[choice] ?? 30 }),
+        "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
+        // Streams opened through yt-dlp: the best picture no taller than the choice.
+        "playback/tracks/preferred-video-quality": choice => ({
+            "ytdl-format": choice === "Best available" ? "" : "bestvideo[height<=?%1]+bestaudio/best[height<=?%1]".arg(parseInt(choice)),
+        }),
     })
 
     // Two rows decide which subtitle files load with a video.

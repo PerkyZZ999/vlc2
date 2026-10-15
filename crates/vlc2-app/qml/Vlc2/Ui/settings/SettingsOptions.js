@@ -38,6 +38,9 @@ const options = {
     "controls/mouse/double-click-on-the-video": ["Toggle fullscreen", "Play / Pause", "Nothing"],
     "controls/mouse/scroll-wheel": ["Volume", "Seek", "Nothing"],
     "controls/mouse/horizontal-scroll": ["Seek", "Volume", "Nothing"],
+    "audio/output/speaker-setup": ["Automatic", "Stereo", "5.1", "7.1"],
+    "playback/order/when-playback-finishes": ["Stop", "Quit"],
+    "playback/tracks/preferred-video-quality": ["Best available", "2160p", "1440p", "1080p", "720p", "480p"],
 }
 
 // The list of a dropdown row; `audioDevices` is PlayerBridge.audioDevices (JSON).

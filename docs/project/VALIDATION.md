@@ -469,3 +469,10 @@
 - Private KWin session, settings file with `output-device = "HDA Intel PCH Digital Stereo (HDMI)"`: mpv's `audio-device` became `pipewire/alsa_output.pci-0000_0a_00.0.hdmi-stereo` (the PipeWire entry; mpv lists the same device under PipeWire and Pulse with one description, so the list keeps the first). The Audio page showed the device in the row, and the open list showed System default, mpv's devices and the tick on the stored one.
 - The device is set again only when it differs from mpv's selected one, since setting it makes mpv list the devices again.
 - Not covered: switching while a file with sound plays (the test clips are silent), a device that disappears.
+
+## Speaker setup, video quality, quit at the end (2026-10-15)
+- Settings file with speaker setup 5.1 and preferred video quality 720p: mpv had `audio-channels` 5.1 and `ytdl-format` `bestvideo[height<=?720]+bestaudio/best[height<=?720]`.
+- `vlc2_core` now reports `eof-reached` as `PlayerEvent::Ended` (the last file stays on its last frame with keep-open); new test `the_last_file_reports_its_end` (end, then a seek back clears it; mapping the wrong property fails it). The bridge exposes it as `ended`.
+- Private KWin session with "When playback finishes" = Quit and the 10 s jellyfish clip: the app exited with status 0 after 11 s.
+- 59 visual cases, tests, clippy pass.
+- Not covered: Quit with several files queued (`eof-reached` is only set on the last one, by mpv's design), the video quality with a real stream (no network in tests).
