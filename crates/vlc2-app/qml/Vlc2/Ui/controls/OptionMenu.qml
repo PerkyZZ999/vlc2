@@ -30,6 +30,8 @@ Popup {
     parent: Overlay.overlay
     // Figma's menus are 265 px wide, the app menu 375.
     property real menuWidth: 265
+    property alias inset: list.inset
+    property alias radius: list.radius
 
     width: menuWidth
     height: Math.min(list.implicitHeight, parent.height - 2 * margin)
@@ -38,7 +40,7 @@ Popup {
 
     // Figma "bg blur + shadow": the window's content under the menu, blurred.
     background: Backdrop {
-        radius: 10
+        radius: root.radius
         shadow: true
         source: ApplicationWindow.contentItem
         origin: Qt.point(root.x, root.y)

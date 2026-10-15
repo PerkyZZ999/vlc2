@@ -10,6 +10,10 @@ Item {
     id: root
 
     property var options: []
+    // Space around the rows and corner radius: 4 and 10 for the menus, 2 and 6 for
+    // the lists of the dialogs' pills (Figma `target` 1959:5325, `origin` 1963:5465).
+    property real inset: 4
+    property real radius: 10
     readonly property bool hasIcons: options.some(option => option.icon)
 
     signal chosen(int index)
@@ -25,12 +29,12 @@ Item {
     }
 
     implicitWidth: 265
-    readonly property var tops: options.reduce((tops, option, i) => tops.concat([(i ? tops[i - 1] + 48 : 4) + (option.spaceBefore ?? 0)]), [])
-    implicitHeight: (tops.length ? tops[tops.length - 1] + 48 : 4) + 4
+    readonly property var tops: options.reduce((tops, option, i) => tops.concat([(i ? tops[i - 1] + 48 : inset) + (option.spaceBefore ?? 0)]), [])
+    implicitHeight: (tops.length ? tops[tops.length - 1] + 48 : inset) + inset
 
     RoundRect {
         anchors.fill: parent
-        radius: 10
+        radius: root.radius
         color: Theme.overlay(Theme.bgA4)
 
         // Presses on the menu never reach what lies under it.
@@ -50,9 +54,9 @@ Item {
             readonly property bool available: modelData.enabled ?? true
             readonly property alias keys: keys
 
-            x: 4
+            x: root.inset
             y: root.tops[index]
-            width: root.width - 8
+            width: root.width - 2 * root.inset
             height: 48
             opacity: available ? 1 : 0.5
 

@@ -347,6 +347,9 @@ ApplicationWindow {
                 candidates: target === "file" ? found.map(file => Object.assign({}, file, { attached: ticks[file.path] ?? file.attached })) : []
                 onToggled: index => ticks = Object.assign({}, ticks, { [candidates[index].path]: !candidates[index].attached })
                 onBrowseRequested: subtitlesFolder.open()
+                // The pills' lists open over the pill, the current choice on it (Figma `target` 1959:5325).
+                onTargetRequested: pill => targetMenu.openAt(pill.mapToItem(null, -4, -9 - 48 * (target === "file" ? 0 : 1)))
+                onOriginRequested: pill => originMenu.openAt(pill.mapToItem(null, -4, -9))
                 onMoveRequested: subtitlesDialog.startSystemMove()
                 onCloseRequested: subtitlesDialog.close()
                 onSaved: {
@@ -357,6 +360,40 @@ ApplicationWindow {
                     subtitlesDialog.close()
                 }
                 Keys.onEscapePressed: subtitlesDialog.close()
+
+                OptionMenu {
+                    id: targetMenu
+
+                    menuWidth: 209
+                    inset: 2
+                    radius: 6
+                    // From a file, "To This Folder" moves to its folder; playlists have no subtitles yet.
+                    options: [
+                        { label: qsTr("To This File"), checked: subtitlesForm.target === "file", enabled: subtitlesForm.target === "file" },
+                        { label: qsTr("To This Folder"), checked: subtitlesForm.target === "folder" },
+                        { label: qsTr("To This Playlist"), enabled: false },
+                    ]
+                    onChosen: index => {
+                        if (index === 1 && subtitlesDialog.target === "file") {
+                            subtitlesDialog.path = subtitlesDialog.source
+                            subtitlesDialog.target = "folder"
+                        }
+                    }
+                }
+
+                // Figma `origin` 1963:5465; OpenSubtitles and links are drawn only.
+                OptionMenu {
+                    id: originMenu
+
+                    menuWidth: 209
+                    inset: 2
+                    radius: 6
+                    options: [
+                        { label: qsTr("From Computer"), checked: true },
+                        { label: qsTr("From OpenSubtitles"), enabled: false },
+                        { label: qsTr("From Link ..."), enabled: false },
+                    ]
+                }
 
                 FolderDialog {
                     id: subtitlesFolder

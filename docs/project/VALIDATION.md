@@ -524,3 +524,9 @@
 - Private kwin-mcp session: Shift+S on the 1080p jellyfish clip in a 1280x720 window wrote a 1920x1080 PNG of the frame on screen to the snapshot folder.
 - 59 visual cases, tests, clippy pass.
 - Not covered: subtitles are not in the full-size snapshot (they are in the window grab), a stream (falls back to the grab by design).
+
+## Add Subtitles: the pills' lists (2026-10-15)
+- Figma's `target` (1959:5325) and `origin` (1963:5465) lists open over their pill with the current choice on it: 209 px wide, rows of 48 px, inset 2, radius 6 (`OptionList` / `OptionMenu` now take an inset and a radius; the menus keep 4 and 10, their visual cases unchanged).
+- Private kwin-mcp session with a seeded library: "Add Subtitle Tracks" on top.mp4 opened the dialog on To This File; its pill showed To This File ticked on the pill, To This Folder, and To This Playlist dimmed; To This Folder switched the dialog to the folder and listed top.mp4. The origin pill showed From Computer ticked, From OpenSubtitles and From Link dimmed.
+- The folder case stays out of the visual run: 0.510 % (limit 0.5 %), from antialiasing at the top of the 30 file names (identical at 4x zoom).
+- 59 visual cases, tests, clippy pass.
