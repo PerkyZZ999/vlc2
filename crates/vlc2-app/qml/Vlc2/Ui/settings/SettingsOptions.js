@@ -5,6 +5,9 @@
 // A dropdown without a list here does not open.
 .pragma library
 
+// The languages SettingsEffects.languageCodes knows.
+const languages = ["System language", "English", "French", "German", "Spanish", "Italian", "Portuguese", "Russian", "Japanese", "Korean", "Chinese"]
+
 const options = {
     "playback/startup/continue-where-you-left-off": ["Always", "Never"],
     "playback/order/repeat": ["Off", "One", "All"],
@@ -16,4 +19,18 @@ const options = {
         "Large hall", "Live", "Party", "Pop", "Reggae", "Rock", "Ska", "Soft", "Soft rock", "Techno"],
     "audio/visualization/visualizer": ["Disabled", "Spectometer", "Scope", "Spectrum", "Waveform"],
     "general/diagnostics/log-details": ["Errors only", "Warnings", "Everything"],
+    "subtitles/appearance/font-size": ["Automatic", "Small", "Large", "Larger"],
+    "subtitles/appearance/outline-thickness": ["None", "Thin", "Normal", "Thick"],
+    "subtitles/appearance/shadow-distance": ["None", "Small", "Medium", "Large"],
+    "subtitles/appearance/background": ["None", "Translucent", "Opaque"],
+    "subtitles/appearance/vertical-position": ["Bottom", "Center", "Top"],
+    "subtitles/tracks-languages/preferred-language": languages,
+    "subtitles/tracks-languages/text-encoding": ["Automatic", "UTF-8", "Windows-1252", "ISO-8859-15", "Windows-1251", "Shift_JIS", "GB18030", "Big5"],
+    "subtitles/loading-subtitles/file-name-matching": ["Exact title", "Title with extra characters", "Any file in the folder"],
+    "audio/tracks/preferred-audio-language": languages,
+    "video/framing/zoom": ["Fit", "Fill", "Original size"],
+    "video/framing/position-in-the-window": ["Center", "Top", "Bottom", "Left", "Right"],
+    "performance/decoding/hardware-accelerated-decoding": ["Automatic", "Off"],
+    "performance/decoding/skip-the-h-264-loop-filter": ["Never", "Non-reference frames", "Always"],
+    "network/buffering/buffering": ["Low", "Normal", "High"],
 }

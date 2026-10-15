@@ -451,3 +451,9 @@
 - New visual case `LibraryList@right` against 970:3308 (list view, add button, mini-player bottom-right): 0.125 % (limit 0.5 %, same masks as `LibraryList` with the picture mask moved). 59 visual cases pass; tests and clippy clean.
 - Private kwin-mcp session: with a video playing, L showed the library with the mini-player bottom-right; dragging its picture to the left snapped it to the bottom-left corner and wrote `"library/mini-player/left" = true`; dragging it back snapped it right and wrote `false`. The drag did not toggle playback.
 - Not covered: a restart reading the stored side back (read through the same `stored()` as grid / list), dragging while the queue is open.
+
+## Fourteen more settings dropdowns (2026-10-14)
+- Each list is the app's own (Figma draws them closed), starting from the value Figma shows. Mapped to mpv in `settings/SettingsEffects.qml`, which now lets one row set several options (position in the window sets `video-align-x` and `-y`; the two subtitle-loading rows decide `sub-auto` together).
+- Private KWin session with a settings file holding a non-default choice for each row: over mpv's IPC socket the player had `sub-scale` 1.25, `sub-outline-size` 5, `sub-shadow-offset` 4, `sub-back-color` #FF000000, `sub-align-y` top, `slang` fr,fra,fre, `alang` ja,jpn, `sub-codepage` Windows-1252, `sub-auto` all, `panscan` 1, `video-align-x` -1, `hwdec` no, `vd-lavc-skiploopfilter` all, `cache-secs` 120. All option names checked against `mpv --list-options` (0.41).
+- 59 visual cases pass (the closed dropdowns are unchanged).
+- Not covered: the look of these subtitles on screen, hardware decoding switched off mid-file.

@@ -11,23 +11,55 @@ QtObject {
     id: root
 
     readonly property var mpvOptions: ({
-        "playback/seeking/seek-precisely": on => ["hr-seek", on ? "yes" : "no"],
-        "video/picture/hue": position => ["hue", root.around("video/picture/hue", position)],
-        "video/picture/brightness": position => ["brightness", root.around("video/picture/brightness", position)],
-        "video/picture/contrast": position => ["contrast", root.around("video/picture/contrast", position)],
-        "video/picture/saturation": position => ["saturation", root.around("video/picture/saturation", position)],
-        "video/picture/gamma": position => ["gamma", root.around("video/picture/gamma", position)],
-        "audio/volume/maximum-volume": position => ["volume-max", Math.round(100 + position * 200)],
-        "audio/loudness/replay-gain": choice => ["replaygain", ({ Track: "track", Album: "album" })[choice] ?? "no"],
-        "video/deinterlacing/deinterlacing": choice => ["deinterlace", ({ On: "yes", Off: "no" })[choice] ?? "auto"],
-        "video/framing/aspect-ratio": choice => ["video-aspect-override", choice === "Automatic" ? "-1" : choice],
-        "audio/tracks/audio-delay": seconds => ["audio-delay", Number(seconds) || 0],
-        "subtitles/tracks-languages/enable-subtitles": on => ["sub-visibility", on ? "yes" : "no"],
-        "subtitles/loading-subtitles/load-subtitle-files-automatically": on => ["sub-auto", on ? "fuzzy" : "no"],
-        "subtitles/appearance/bold": on => ["sub-bold", on ? "yes" : "no"],
-        "subtitles/timing/subtitle-delay": position => ["sub-delay", root.centred(position, 5)],
-        "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles": on => ["sub-ass-override", on ? "strip" : "scale"],
+        "playback/seeking/seek-precisely": on => ({ "hr-seek": on ? "yes" : "no" }),
+        "video/picture/hue": position => ({ "hue": root.around("video/picture/hue", position) }),
+        "video/picture/brightness": position => ({ "brightness": root.around("video/picture/brightness", position) }),
+        "video/picture/contrast": position => ({ "contrast": root.around("video/picture/contrast", position) }),
+        "video/picture/saturation": position => ({ "saturation": root.around("video/picture/saturation", position) }),
+        "video/picture/gamma": position => ({ "gamma": root.around("video/picture/gamma", position) }),
+        "audio/volume/maximum-volume": position => ({ "volume-max": Math.round(100 + position * 200) }),
+        "audio/loudness/replay-gain": choice => ({ "replaygain": ({ Track: "track", Album: "album" })[choice] ?? "no" }),
+        "video/deinterlacing/deinterlacing": choice => ({ "deinterlace": ({ On: "yes", Off: "no" })[choice] ?? "auto" }),
+        "video/framing/aspect-ratio": choice => ({ "video-aspect-override": choice === "Automatic" ? "-1" : choice }),
+        "audio/tracks/audio-delay": seconds => ({ "audio-delay": Number(seconds) || 0 }),
+        "subtitles/tracks-languages/enable-subtitles": on => ({ "sub-visibility": on ? "yes" : "no" }),
+        "subtitles/loading-subtitles/load-subtitle-files-automatically": () => root.subtitleLoading(),
+        "subtitles/loading-subtitles/file-name-matching": () => root.subtitleLoading(),
+        "subtitles/appearance/bold": on => ({ "sub-bold": on ? "yes" : "no" }),
+        "subtitles/timing/subtitle-delay": position => ({ "sub-delay": root.centred(position, 5) }),
+        "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles": on => ({ "sub-ass-override": on ? "strip" : "scale" }),
+        "subtitles/appearance/font-size": choice => ({ "sub-scale": ({ Small: 0.75, Large: 1.25, Larger: 1.5 })[choice] ?? 1 }),
+        "subtitles/appearance/outline-thickness": choice => ({ "sub-outline-size": ({ None: 0, Thin: 1.5, Thick: 5 })[choice] ?? 3 }),
+        "subtitles/appearance/shadow-distance": choice => ({ "sub-shadow-offset": ({ None: 0, Small: 1, Medium: 2, Large: 4 })[choice] ?? 1 }),
+        "subtitles/appearance/background": choice => ({ "sub-back-color": ({ Translucent: "0/0/0/0.5", Opaque: "0/0/0/1" })[choice] ?? "0/0/0/0" }),
+        "subtitles/appearance/vertical-position": choice => ({ "sub-align-y": choice.toLowerCase() }),
+        "subtitles/tracks-languages/preferred-language": choice => ({ "slang": root.languageCodes(choice) }),
+        "subtitles/tracks-languages/text-encoding": choice => ({ "sub-codepage": choice === "Automatic" ? "auto" : choice }),
+        "audio/tracks/preferred-audio-language": choice => ({ "alang": root.languageCodes(choice) }),
+        "video/framing/zoom": choice => ({ "panscan": choice === "Fill" ? 1 : 0, "video-unscaled": choice === "Original size" ? "yes" : "no" }),
+        "video/framing/position-in-the-window": choice => ({
+            "video-align-x": ({ Left: -1, Right: 1 })[choice] ?? 0,
+            "video-align-y": ({ Top: -1, Bottom: 1 })[choice] ?? 0,
+        }),
+        "performance/decoding/hardware-accelerated-decoding": choice => ({ "hwdec": choice === "Off" ? "no" : "auto-safe" }),
+        "performance/decoding/skip-the-h-264-loop-filter": choice => ({ "vd-lavc-skiploopfilter": ({ "Non-reference frames": "nonref", Always: "all" })[choice] ?? "default" }),
+        "network/buffering/buffering": choice => ({ "cache-secs": ({ Low: 5, High: 120 })[choice] ?? 30 }),
     })
+
+    // Two rows decide which subtitle files load with a video.
+    function subtitleLoading() {
+        if (!stored("subtitles/loading-subtitles/load-subtitle-files-automatically", true))
+            return { "sub-auto": "no" }
+        const matching = stored("subtitles/loading-subtitles/file-name-matching", "Title with extra characters")
+        return { "sub-auto": ({ "Exact title": "exact", "Any file in the folder": "all" })[matching] ?? "fuzzy" }
+    }
+
+    // mpv's track language list for a language row: ISO 639-1 and -2 codes; "System language" is the UI locale's.
+    function languageCodes(choice) {
+        const codes = { English: "en,eng", French: "fr,fra,fre", German: "de,deu,ger", Spanish: "es,spa", Italian: "it,ita",
+            Portuguese: "pt,por", Russian: "ru,rus", Japanese: "ja,jpn", Korean: "ko,kor", Chinese: "zh,zho,chi" }
+        return codes[choice] ?? Qt.locale().name.split("_")[0]
+    }
 
     // A picture slider's position 0..1 as -100..100, neutral where Figma draws the thumb.
     function around(key, position) {
@@ -73,8 +105,9 @@ QtObject {
             const value = stored(key)
             if (value === undefined)
                 continue
-            const [name, text] = mpvOptions[key](value)
-            PlayerBridge.setOption(name, String(text))
+            const options = mpvOptions[key](value)
+            for (const name in options)
+                PlayerBridge.setOption(name, String(options[name]))
         }
     }
 
