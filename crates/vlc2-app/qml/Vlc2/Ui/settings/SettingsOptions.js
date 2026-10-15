@@ -14,6 +14,7 @@ const options = {
     "video/deinterlacing/deinterlacing": ["Automatic", "On", "Off"],
     "video/framing/aspect-ratio": ["Automatic", "16:9", "16:10", "4:3", "5:4", "1:1", "2.21:1", "2.35:1", "2.39:1"],
     "video/snapshots/format": ["PNG", "JPEG", "WebP"],
+    "video/snapshots/size": ["Same as video", "Same as window"],
     "audio/loudness/replay-gain": ["Off", "Track", "Album"],
     "audio/effects/equalizer-preset": ["None", "Flat", "Classical", "Club", "Dance", "Full base", "Full base & treble", "Full treble", "Headphones",
         "Large hall", "Live", "Party", "Pop", "Reggae", "Rock", "Ska", "Soft", "Soft rock", "Techno"],

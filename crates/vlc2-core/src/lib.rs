@@ -18,7 +18,7 @@ use std::thread::JoinHandle;
 use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
-pub use thumbnail::thumbnail;
+pub use thumbnail::{frame, thumbnail};
 pub use waveform::waveform;
 
 #[derive(Debug, thiserror::Error)]

@@ -518,3 +518,9 @@
 - Found on the way: in a popup the backdrop drew nothing. Its hidden capture item had no size of its own, and a popup's background starts at 0x0, so the capture stayed empty; the panels never showed it because they are created at their size. The capture item now takes the backdrop's size.
 - Private kwin-mcp session: the player menu over a test picture showed only smooth colour under it (before: the picture's edges showed sharp through the menu's translucent fill).
 - 59 visual cases (incl. the panels' backdrops) pass; tests, clippy clean.
+
+## Snapshots at the video's size (2026-10-15)
+- mpv's `screenshot-to-file` fails under VA-API through the render API, also with `screenshot-sw` (checked over IPC). `vlc2_core::frame(url, seconds, target)` decodes the frame in software in a private mpv (the thumbnail code, generalised); new test `frame_is_full_size_and_taken_where_asked` (640x360 PNG, a different time gives a different picture, `.JPG` gives a JPEG, no scratch files left).
+- Private kwin-mcp session: Shift+S on the 1080p jellyfish clip in a 1280x720 window wrote a 1920x1080 PNG of the frame on screen to the snapshot folder.
+- 59 visual cases, tests, clippy pass.
+- Not covered: subtitles are not in the full-size snapshot (they are in the window grab), a stream (falls back to the grab by design).

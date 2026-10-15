@@ -22,14 +22,33 @@ PlayerScreen {
     property string snapshotFolder
     property string snapshotFormat: "png"
 
-    // Saves the picture as shown, subtitles included. mpv's own screenshot
-    // cannot read hardware-decoded frames through the render API.
+    // Snapshot size "Same as video" (Video settings, the default): a local file's frame at
+    // its own size, decoded apart since mpv's screenshot cannot read hardware-decoded
+    // frames. Otherwise, or when that fails, the picture as shown at window size.
     function snapshot() {
         const file = "%1/vlc2-%2.%3".arg(snapshotFolder).arg(Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmmss-zzz")).arg(snapshotFormat)
+        if (setting("video/snapshots/size", "Same as video") === "Same as video" && PlayerBridge.path.startsWith("/")) {
+            pendingSnapshot = file
+            PlayerBridge.saveFrame(file)
+        } else
+            grabSnapshot(file)
+    }
+    property string pendingSnapshot
+
+    function grabSnapshot(file) {
         video.grabToImage(result => {
             if (!result.saveToFile(file))
                 console.warn("cannot write", file)
         })
+    }
+
+    Connections {
+        target: PlayerBridge
+        function onSnapshotChanged() {
+            if (PlayerBridge.snapshot === "" && view.pendingSnapshot !== "")
+                view.grabSnapshot(view.pendingSnapshot)
+            view.pendingSnapshot = ""
+        }
     }
 
     signal libraryRequested()

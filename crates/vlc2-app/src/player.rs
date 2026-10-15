@@ -14,6 +14,8 @@ enum Message {
         path: String,
         peaks: Vec<f32>,
     },
+    /// A full-size snapshot was written to this file, or none could be made (empty).
+    Snapshot(String),
 }
 
 /// The playback engine as the `PlayerBridge` QML singleton.
@@ -47,6 +49,8 @@ pub struct PlayerBridge {
     artist: String,
     /// JSON array of loudness levels 0..1 over the file; empty until computed.
     waveform: String,
+    /// The last snapshot file `saveFrame` wrote; empty when it failed.
+    snapshot: String,
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
     /// The configured hardware decoding mode.
@@ -76,6 +80,7 @@ impl PlayerBridge {
     qproperty!("music", Member = music, Notify = media_changed);
     qproperty!("artist", Member = artist, Notify = media_changed);
     qproperty!("waveform", Member = waveform, Notify = media_changed);
+    qproperty!("snapshot", Member = snapshot, Notify = snapshot_changed);
     qproperty!("queue", Member = queue, Notify = queue_changed);
     qproperty!("chapters", Member = chapters, Notify = chapters_changed);
     qproperty!("chapter", Member = chapter, Notify = chapters_changed);
@@ -87,6 +92,33 @@ impl PlayerBridge {
     /// The picture's size as shown changed (a new video, or its aspect).
     #[qsignal]
     fn video_size_changed(&mut self);
+    /// `saveFrame` finished; see `snapshot`.
+    #[qsignal]
+    fn snapshot_changed(&mut self);
+
+    /// Writes the frame being shown, at the video's own size, to `file` (its type by
+    /// extension) on a worker thread; `snapshot` then names the file, or is empty if
+    /// no picture could be made (streams, audio).
+    #[qslot]
+    fn save_frame(&mut self, file: String) {
+        let Some((tx, _)) = self.events.clone() else {
+            return;
+        };
+        let (path, position, invoker) = (self.path.clone(), self.position, self.get_qml_method_invoker());
+        std::thread::spawn(move || {
+            let saved = match vlc2_core::frame(&path, position, std::path::Path::new(&file)) {
+                Ok(true) => file,
+                Ok(false) => String::new(),
+                Err(err) => {
+                    tracing::warn!("no snapshot of {path}: {err}");
+                    String::new()
+                }
+            };
+            if tx.send(Message::Snapshot(saved)).is_ok() {
+                invoker.invoke_method("pumpEvents");
+            }
+        });
+    }
     /// A file finished opening: its own and its neighbouring tracks are known to mpv.
     #[qsignal]
     fn file_loaded(&mut self);
@@ -325,6 +357,10 @@ impl PlayerBridge {
                     self.media_changed();
                 }
                 Message::Waveform { .. } => {}
+                Message::Snapshot(file) => {
+                    self.snapshot = file;
+                    self.snapshot_changed();
+                }
             }
         }
     }

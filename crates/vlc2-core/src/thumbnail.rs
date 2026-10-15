@@ -12,9 +12,38 @@ use crate::{Result, ensure_c_numeric_locale};
 /// is taken a tenth into the file; music files give their cover art. Blocks
 /// while a private mpv instance decodes, so call it from a worker thread.
 pub fn thumbnail(url: &str, target: &Path, width: u32) -> Result<bool> {
+    still(url, target, &Still { start: "10%".to_owned(), width: Some(width), format: "jpg", exact: false })
+}
+
+/// Writes the frame of `url` shown at `seconds`, at the video's own size, to
+/// `target` (PNG, JPEG or WebP by its extension; PNG otherwise) and reports
+/// whether a picture was produced. Decodes in software, so it also works while
+/// the player's frames stay on the GPU. Blocks like `thumbnail`.
+pub fn frame(url: &str, seconds: f64, target: &Path) -> Result<bool> {
+    let format = match target.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase).as_deref() {
+        Some("jpg" | "jpeg") => "jpg",
+        Some("webp") => "webp",
+        _ => "png",
+    };
+    still(url, target, &Still { start: format!("{seconds:.3}"), width: None, format, exact: true })
+}
+
+/// What `render` takes from a file.
+struct Still {
+    /// mpv `start` value.
+    start: String,
+    /// Scaled to this width, or the video's own size.
+    width: Option<u32>,
+    /// mpv `vo-image-format`.
+    format: &'static str,
+    /// Seek to the exact frame, not the keyframe before it.
+    exact: bool,
+}
+
+fn still(url: &str, target: &Path, still: &Still) -> Result<bool> {
     let scratch = tempdir(target)?;
-    let frame = scratch.join("00000001.jpg");
-    render(url, &scratch, width)?;
+    let frame = scratch.join(format!("00000001.{}", still.format));
+    render(url, &scratch, still)?;
     let produced = frame.exists();
     if produced {
         std::fs::rename(&frame, target)?;
@@ -31,17 +60,19 @@ fn tempdir(target: &Path) -> std::io::Result<std::path::PathBuf> {
     Ok(dir)
 }
 
-fn render(url: &str, outdir: &Path, width: u32) -> Result<()> {
+fn render(url: &str, outdir: &Path, still: &Still) -> Result<()> {
     ensure_c_numeric_locale();
     let mpv = Mpv::with_initializer(|init| {
         init.set_property("vo", "image")?;
-        init.set_property("vo-image-format", "jpg")?;
+        init.set_property("vo-image-format", still.format)?;
         init.set_property("vo-image-jpeg-quality", 85i64)?;
         init.set_property("vo-image-outdir", outdir.to_string_lossy().as_ref())?;
-        init.set_property("vf", format!("scale={width}:-2").as_str())?;
+        if let Some(width) = still.width {
+            init.set_property("vf", format!("scale={width}:-2").as_str())?;
+        }
         init.set_property("frames", 1i64)?;
-        init.set_property("start", "10%")?;
-        init.set_property("hr-seek", "no")?;
+        init.set_property("start", still.start.as_str())?;
+        init.set_property("hr-seek", if still.exact { "yes" } else { "no" })?;
         init.set_property("ao", "null")?;
         init.set_property("aid", "no")?;
         init.set_property("sid", "no")?;
@@ -81,6 +112,26 @@ mod tests {
         let size = |at: usize| u16::from_be_bytes([bytes[sof + at], bytes[sof + at + 1]]);
         assert_eq!((size(7), size(5)), (320, 180));
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "scratch files left behind");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn frame_is_full_size_and_taken_where_asked() {
+        let dir = scratch("frame");
+        let target = dir.join("shot.png");
+        assert!(frame("av://lavfi:testsrc=duration=5:size=640x360:rate=10", 2.0, &target).unwrap());
+        let bytes = std::fs::read(&target).unwrap();
+        assert_eq!(bytes[1..4], *b"PNG");
+        // IHDR: width and height, big endian, at bytes 16 and 20.
+        let size = |at: usize| u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap());
+        assert_eq!((size(16), size(20)), (640, 360));
+        let early = dir.join("early.png");
+        assert!(frame("av://lavfi:testsrc=duration=5:size=640x360:rate=10", 0.0, &early).unwrap());
+        assert_ne!(std::fs::read(&early).unwrap(), bytes, "a different time gives a different frame");
+        let jpeg = dir.join("shot.JPG");
+        assert!(frame("av://lavfi:testsrc=duration=5:size=640x360:rate=10", 1.0, &jpeg).unwrap());
+        assert_eq!(std::fs::read(&jpeg).unwrap()[..2], [0xFF, 0xD8], "the extension picks the format");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 3, "scratch files left behind");
         std::fs::remove_dir_all(dir).unwrap();
     }
 
