@@ -32,6 +32,8 @@ pub struct PlayerBridge {
     paused: bool,
     idle: bool,
     ended: bool,
+    video_width: u32,
+    video_height: u32,
     volume: f64,
     muted: bool,
     title: String,
@@ -62,6 +64,8 @@ impl PlayerBridge {
     qproperty!("paused", Member = paused, Notify = state_changed);
     qproperty!("idle", Member = idle, Notify = state_changed);
     qproperty!("ended", Member = ended, Notify = state_changed);
+    qproperty!("videoWidth", Member = video_width, Notify = video_size_changed);
+    qproperty!("videoHeight", Member = video_height, Notify = video_size_changed);
     qproperty!("volume", Member = volume, Notify = audio_changed);
     qproperty!("muted", Member = muted, Notify = audio_changed);
     qproperty!("title", Member = title, Notify = media_changed);
@@ -80,6 +84,9 @@ impl PlayerBridge {
     fn queue_changed(&mut self);
     #[qsignal]
     fn chapters_changed(&mut self);
+    /// The picture's size as shown changed (a new video, or its aspect).
+    #[qsignal]
+    fn video_size_changed(&mut self);
     /// A file finished opening: its own and its neighbouring tracks are known to mpv.
     #[qsignal]
     fn file_loaded(&mut self);
@@ -380,6 +387,11 @@ impl PlayerBridge {
             PlayerEvent::Ended(e) => {
                 self.ended = e;
                 self.state_changed();
+            }
+            PlayerEvent::VideoSize { width, height } => {
+                self.video_width = width;
+                self.video_height = height;
+                self.video_size_changed();
             }
             PlayerEvent::Volume(v) => {
                 self.volume = v;

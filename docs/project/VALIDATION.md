@@ -476,3 +476,9 @@
 - Private KWin session with "When playback finishes" = Quit and the 10 s jellyfish clip: the app exited with status 0 after 11 s.
 - 59 visual cases, tests, clippy pass.
 - Not covered: Quit with several files queued (`eof-reached` is only set on the last one, by mpv's design), the video quality with a real stream (no network in tests).
+
+## Window fitted to the video (2026-10-15)
+- `vlc2_core` reports the picture's size as shown (mpv `dwidth` / `dheight`, `PlayerEvent::VideoSize`); new test `reports_the_size_of_the_picture` (320x240 lavfi source). The bridge exposes `videoWidth` / `videoHeight` with their own change signal.
+- Private kwin-mcp session, "Resize window to fit video" = When a video starts: a 640x360 clip first gave a 660x455 window with the picture at exactly 640x360, but the control bar was cramped (times over the seek bar) because the size bypassed the window's 960x660 minimum; the size is now clamped to that minimum. A 1600x900 clip gave a 1560x878 picture (90 % of the 1080 px screen height, aspect kept).
+- Limit: Wayland does not let an app move its window, so a window grown from where it stands can run past the screen's edge (seen with the 1600x900 clip, the window's top-left stayed put).
+- 59 visual cases, tests, clippy pass.

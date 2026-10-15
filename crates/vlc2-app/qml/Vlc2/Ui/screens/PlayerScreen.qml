@@ -23,6 +23,8 @@ Item {
     property bool browserOpen: false
     default property alias video: videoArea.data
     readonly property Item videoFrame: videoArea
+    // Room the bars and frame take around the picture, for fitting the window to a video.
+    readonly property size chrome: Qt.size(width - videoArea.width, height - videoArea.height)
     property bool immersive: false
     // The video sits in a rounded frame between the bars (247:445); without it, it runs under
     // translucent bars, as in the light player (2425:13624, D-022).

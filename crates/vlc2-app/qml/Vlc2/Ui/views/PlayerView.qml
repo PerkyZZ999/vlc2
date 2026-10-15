@@ -97,6 +97,23 @@ PlayerScreen {
         }
     }
 
+    // "Resize window to fit video" (Interface settings): the window takes the picture's size
+    // plus the bars, scaled down to fit the screen, never below the window's minimum.
+    Connections {
+        target: PlayerBridge
+        function onVideoSizeChanged() {
+            const width = PlayerBridge.videoWidth, height = PlayerBridge.videoHeight
+            if (width === 0 || height === 0 || PlayerBridge.music || view.window.visibility !== Window.Windowed
+                    || view.setting("interface/window/resize-window-to-fit-video", "Never") !== "When a video starts")
+                return
+            const screen = view.window.screen
+            const scale = Math.min(1, (screen.desktopAvailableWidth * 0.9 - view.chrome.width) / width,
+                (screen.desktopAvailableHeight * 0.9 - view.chrome.height) / height)
+            view.window.width = Math.max(view.window.minimumWidth, Math.round(width * scale + view.chrome.width))
+            view.window.height = Math.max(view.window.minimumHeight, Math.round(height * scale + view.chrome.height))
+        }
+    }
+
     readonly property string autoHideControls: setting("interface/playback-controls/auto-hide-the-controls", "In fullscreen only")
 
     onContextMenuRequested: position => contextMenu.openAt(position)

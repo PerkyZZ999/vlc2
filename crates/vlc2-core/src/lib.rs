@@ -140,6 +140,8 @@ pub enum PlayerEvent {
     Idle(bool),
     /// The last file of the queue played to its end and stays on its last frame.
     Ended(bool),
+    /// Size of the picture as shown (after aspect correction); zero without video.
+    VideoSize { width: u32, height: u32 },
     /// The track list or the selection changed.
     Tracks(Vec<Track>),
     /// Follows every `Tracks` event while a file is loaded.
@@ -176,6 +178,8 @@ const OBSERVED: &[(&str, Format, u64)] = &[
     ("chapter-list", Format::String, 13),
     ("chapter", Format::Int64, 14),
     ("eof-reached", Format::Flag, 15),
+    ("dwidth", Format::Int64, 16),
+    ("dheight", Format::Int64, 17),
 ];
 
 enum Command {
@@ -452,6 +456,10 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
             Ok(Event::PropertyChange { name: "audio-device-list" | "audio-device", .. }) => {
                 Some(PlayerEvent::AudioDevices(read_audio_devices(mpv)))
             }
+            Ok(Event::PropertyChange { name: "dwidth" | "dheight", .. }) => {
+                let size = |name| mpv.get_property::<i64>(name).ok().and_then(|v| u32::try_from(v).ok()).unwrap_or(0);
+                Some(PlayerEvent::VideoSize { width: size("dwidth"), height: size("dheight") })
+            }
             Ok(Event::PropertyChange { name: "chapter-list", .. }) => Some(PlayerEvent::Chapters(read_chapters(mpv))),
             Ok(Event::PropertyChange { name: "chapter", .. }) => Some(PlayerEvent::Chapter(
                 mpv.get_property::<i64>("chapter").ok().and_then(|index| usize::try_from(index).ok()),
@@ -726,6 +734,17 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Ended(true)));
         player.seek_to(0.0);
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Ended(false)), "seeking back leaves the end");
+    }
+
+    #[test]
+    fn reports_the_size_of_the_picture() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:testsrc=size=320x240:rate=10:duration=2");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 320, height: 240 }));
     }
 
     #[test]
