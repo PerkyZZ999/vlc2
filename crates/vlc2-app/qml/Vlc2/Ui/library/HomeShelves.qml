@@ -42,6 +42,7 @@ Flickable {
             font.pixelSize: 20
 
             TapHandler { onTapped: root.shelfRequested(shelf.name) }
+            KeyTarget { radius: 4; onActivated: root.shelfRequested(shelf.name) }
             Accessible.role: Accessible.Button
             Accessible.name: shelf.heading
         }

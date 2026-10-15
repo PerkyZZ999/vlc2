@@ -3,9 +3,11 @@ import QtQuick.Controls.Basic
 import QtQuick.Dialogs
 import Vlc2.Ui
 import vlc2_app
+import "primitives/Reveal.js" as Reveal
 
 ApplicationWindow {
     id: window
+    onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
     readonly property string scene: AppContext.scene()
     readonly property string screenshotPath: AppContext.screenshotPath()
@@ -232,6 +234,7 @@ ApplicationWindow {
 
     Window {
         id: networkDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1048
         height: 631
@@ -265,6 +268,7 @@ ApplicationWindow {
     // First run: welcome, theme and accent, shortcuts.
     Window {
         id: onboardingDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1090
         height: 759
@@ -313,6 +317,7 @@ ApplicationWindow {
 
     Window {
         id: subtitlesDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         // "folder": `path` is a library folder; "file": a media file.
         property string target: "folder"
@@ -407,6 +412,7 @@ ApplicationWindow {
 
     Window {
         id: shortcutsDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1048
         height: 800
@@ -451,6 +457,7 @@ ApplicationWindow {
 
     Window {
         id: settingsDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1048
         height: 865
@@ -478,6 +485,7 @@ ApplicationWindow {
     // Asks for a name, then calls `done` with it.
     Window {
         id: nameDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         property string heading
         property string name
@@ -522,6 +530,7 @@ ApplicationWindow {
 
     Window {
         id: playlistDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         // Files the dialog starts with.
         property var files: []

@@ -530,3 +530,9 @@
 - Private kwin-mcp session with a seeded library: "Add Subtitle Tracks" on top.mp4 opened the dialog on To This File; its pill showed To This File ticked on the pill, To This Folder, and To This Playlist dimmed; To This Folder switched the dialog to the folder and listed top.mp4. The origin pill showed From Computer ticked, From OpenSubtitles and From Link dimmed.
 - The folder case stays out of the visual run: 0.510 % (limit 0.5 %), from antialiasing at the top of the 30 file names (identical at 4x zoom).
 - 59 visual cases, tests, clippy pass.
+
+## Focused controls scroll into view (2026-10-15)
+- Each window calls `Reveal.reveal(activeFocusItem)` when focus moves: the nearest Flickable or list scrolls so the control shows with 8 px around it. A first try put this in `KeyTarget` only and missed the switches, sliders and buttons, which take focus themselves.
+- Private kwin-mcp session, Interface Settings: Shift+Tab from the sidebar went to the last rows ("Popup duration", "Show the playlist as a tree") and the page scrolled down to them. Shift+Tab fourteen more times reached "Browse" on the skin row and the page scrolled back up.
+- 59 visual cases and clippy pass. In the full test run, the known core flake right after a kwin session failed once and passed when rerun.
+- Not covered: Home shelf headings by keyboard on a filled library (built, not run).
