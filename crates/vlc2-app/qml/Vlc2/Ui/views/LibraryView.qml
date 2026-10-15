@@ -28,6 +28,8 @@ LibraryScreen {
     onSortOrderChanged: SettingsBridge.setValue("library/view/sort-order", JSON.stringify(sortOrder))
     listView: stored("library/view/list", false)
     onListViewChanged: SettingsBridge.setValue("library/view/list", JSON.stringify(listView))
+    miniPlayerOnLeft: stored("library/mini-player/left", false)
+    onMiniPlayerOnLeftChanged: SettingsBridge.setValue("library/mini-player/left", JSON.stringify(miniPlayerOnLeft))
     readonly property var sortOrders: [
         { order: "unwatched", label: qsTr("Unwatched First") },
         { order: "watched", label: qsTr("Watched First") },

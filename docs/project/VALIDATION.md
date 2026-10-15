@@ -446,3 +446,8 @@
 - Private kwin-mcp session, seeded library, in Videos ▸ lib: "more" opened the folder menu (Add File, Edit Audio Tracks and Info dimmed); Edit Subtitle Tracks opened Add Subtitles on lib; "view" showed Grid View dimmed and List View ticked.
 - Found on the way: a click on a menu row also reached the list row under it (the click on Edit Subtitle Tracks opened the Shows folder beneath; earlier it played top.mp4). Menu rows only took a passive grab, so the press went on down; making the popups modal did not stop it. Rows of menus and dropdown lists now take the press for themselves (`ReleaseWithinBounds`) and the menu body swallows presses between rows; the same click then left the list alone.
 - Not covered: the same check in the full library and the settings dropdowns (same components).
+
+## Mini-player corners (2026-10-14, D-024)
+- New visual case `LibraryList@right` against 970:3308 (list view, add button, mini-player bottom-right): 0.125 % (limit 0.5 %, same masks as `LibraryList` with the picture mask moved). 59 visual cases pass; tests and clippy clean.
+- Private kwin-mcp session: with a video playing, L showed the library with the mini-player bottom-right; dragging its picture to the left snapped it to the bottom-left corner and wrote `"library/mini-player/left" = true`; dragging it back snapped it right and wrote `false`. The drag did not toggle playback.
+- Not covered: a restart reading the stored side back (read through the same `stored()` as grid / list), dragging while the queue is open.

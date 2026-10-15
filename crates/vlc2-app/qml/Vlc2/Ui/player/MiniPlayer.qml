@@ -33,6 +33,8 @@ Item {
     signal playPauseRequested()
     signal seekRequested(real fraction)
     signal queueRequested()
+    // The picture was dragged sideways and let go (the screen snaps it to a corner).
+    signal dropped()
 
     implicitWidth: 391
     implicitHeight: 339 + queueHeight
@@ -136,6 +138,11 @@ Item {
         TapHandler {
             gesturePolicy: TapHandler.ReleaseWithinBounds
             onDoubleTapped: root.expandRequested()
+        }
+        DragHandler {
+            target: root
+            yAxis.enabled: false
+            onActiveChanged: if (!active) root.dropped()
         }
     }
 

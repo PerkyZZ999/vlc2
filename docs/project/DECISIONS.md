@@ -143,3 +143,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020)
 - **Decision:** Figma's `sidebar` variant "home" (1106:5633) shows five groups of three. Continue Watching, Listen Again and Frequently Visited Folders are the full Home's shelves. "Frequently Visited Playlists" are the playlists whose entries were played most (no separate visit count is kept), "Frequently Listened Artists" the artist tags with the most plays; an artist row plays that artist's songs. A heading's chevron opens the matching section (Recent, Music, Videos, Playlists, Music); empty groups are left out; the item count is the number of files in the library. The "TV Channels" group below the frame's edge is not built (there are no channels).
 - **Reopen criteria:** the maintainer wants playlist visits counted, an artist page, or the channels group.
+
+## D-024 — The mini-player moves between the bottom corners
+- **Status:** assumption (agent decision under D-020)
+- **Decision:** Figma shows the mini-player bottom-left in the list view (970:3792) and bottom-right in the same view with the add button (970:3308), with nothing saying what decides the corner. Dragging its picture sideways moves it; on release it goes to the nearer bottom corner, which is remembered (`library/mini-player/left`). Bottom-right is the default.
+- **Reopen criteria:** the maintainer wants the corner tied to something else (view mode, sidebar state) or free placement.

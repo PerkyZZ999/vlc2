@@ -11,7 +11,8 @@ Rectangle {
     property alias toolbar: toolbar
     property alias home: home
     property alias miniPlayer: miniPlayer
-    // The mini-player sits in the bottom-right corner, or the bottom-left one (Figma 970:3792).
+    // The mini-player sits in the bottom-right corner (970:3308), or the bottom-left one
+    // (970:3792); dragging its picture moves it to the nearer one.
     property bool miniPlayerOnLeft: false
     // Shows the Home shelves instead of the folder grid.
     property bool showHome: false
@@ -94,6 +95,10 @@ Rectangle {
         y: root.height - height - 6
         maxHeight: root.height - topBar.height - 12
         visible: false
+        onDropped: {
+            root.miniPlayerOnLeft = x + width / 2 < root.width / 2
+            x = Qt.binding(() => root.miniPlayerOnLeft ? 6 : root.width - width - 6)
+        }
     }
 
     Component {

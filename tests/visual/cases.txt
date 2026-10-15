@@ -30,6 +30,8 @@ LibraryPlain figma/library-plain.png 000000  1.0   0.005  241,135,308,170 577,13
 Home         figma/home.png         000000    1.0   0.005  241,196,308,170 577,196,308,170 913,196,308,170 1249,196,308,170 241,534,192,192 461,534,192,192 681,534,192,192
 # Library list view 970:3792: the 32 px pictures and the inside of the mini-player's picture masked.
 LibraryList  figma/library-list.png 000000    1.0   0.005  18,747,367,203 237,141,32,32 653,141,32,32 1069,141,32,32 1485,141,32,32 237,183,32,32 653,183,32,32 1069,183,32,32 1485,183,32,32 237,225,32,32 653,225,32,32 1069,225,32,32 1485,225,32,32 237,267,32,32 653,267,32,32 1069,267,32,32
+# 970:3308: the same with the add button and the mini-player on the right.
+LibraryList@right figma/library-list-right.png 000000 1.0 0.005 1535,747,367,203 237,141,32,32 653,141,32,32 1069,141,32,32 1485,141,32,32 237,183,32,32 653,183,32,32 1069,183,32,32 1485,183,32,32 237,225,32,32 653,225,32,32 1069,225,32,32 1485,225,32,32 237,267,32,32 653,267,32,32 1069,267,32,32
 # Menus: whole frames 858:3290, 856:2215 and 2404:13340 (95 % opaque panels over black).
 ViewOptions  figma/view-options.png 000000    1.0   0.005
 SortOptions  figma/sort-options.png 000000    1.0   0.005
