@@ -553,3 +553,12 @@
 - Private kwin-mcp session with a generated 60 s MKV: Shift+R at about 8.5 s, Shift+R again some 13 s later. The file in the recordings folder holds video and audio, 13.6 s long, and its first frame shows 00:00:08 (the keyframe before the start). Earlier run: with recording on, the player menu's Record row showed the active (accent) record icon and "Shift + R", and a click on it stopped the recording. When the file ended during a recording, the recording stopped with it.
 - 59 visual cases, workspace tests and clippy pass.
 - Not covered: recording a network stream (no stream in the private session).
+
+## Folder card menu, Go to Source, Export Playlist (2026-10-16)
+- New tests: `m3u_lists_length_title_and_path` (library; seeded bug: lengths cut, not rounded, made it fail) and `file_urls_become_paths` (app; seeded bug: `%XX` not decoded made it fail).
+- Found on the way: `file://` URLs from QML dialogs reached Rust with `%20` and other escapes left in, so a library folder with a space in its name, picked in the folder dialog, would be stored under a path that does not exist. `paths::local_path` now decodes them for adding folders, adding subtitle files and exporting.
+- Private kwin-mcp session with a library folder "My Media" (with "Sub Folder") and a playlist "Road Trip":
+  - Right-clicking the folder card opened Figma's folder menu. Edit Subtitle Tracks opened Add Subtitles on ".../t5 / My Media".
+  - Export Playlist on the playlist card opened a save dialog in the (isolated) Music folder. Typing "Road Trip" wrote "Road Trip.m3u8" with both entries.
+  - Inside the playlist, Go to Source on tracks.mkv opened Videos › My Media › Sub Folder. A first try stayed in Playlists; `activate` now leaves the Playlists section too.
+- 59 visual cases, workspace tests (the known core flake failed once right after the kwin session and passed when rerun) and clippy pass.

@@ -232,6 +232,24 @@ pub struct Playlist {
     pub length: usize,
 }
 
+/// An extended M3U playlist of `items` (UTF-8, for `.m3u8`): each entry's length and title, then its path or URL.
+pub fn m3u(items: &[MediaItem]) -> String {
+    let mut text = String::from("#EXTM3U\n");
+    for item in items {
+        let title = item.title.clone().unwrap_or_else(|| {
+            let name = Path::new(&item.path).file_stem().and_then(|stem| stem.to_str());
+            name.unwrap_or(&item.path).to_owned()
+        });
+        let title = match &item.artist {
+            Some(artist) => format!("{artist} - {title}"),
+            None => title,
+        };
+        let seconds = item.duration.map_or(-1, |d| d.round() as i64);
+        text += &format!("#EXTINF:{seconds},{}\n{}\n", title.replace('\n', " "), item.path);
+    }
+    text
+}
+
 /// Whether `path` has a subtitle file extension.
 pub fn is_subtitle(path: &Path) -> bool {
     let extension = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
@@ -625,6 +643,19 @@ fn unix_seconds(time: SystemTime) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn m3u_lists_length_title_and_path() {
+        let mut song = MediaItem::unindexed("/m/one.flac".to_owned());
+        (song.title, song.artist, song.duration) = (Some("Song".to_owned()), Some("Band".to_owned()), Some(181.6));
+        let film = MediaItem::unindexed("/v/A film.mkv".to_owned());
+        let stream = MediaItem::unindexed("https://example.com/live.m3u8".to_owned());
+        assert_eq!(
+            m3u(&[song, film, stream]),
+            "#EXTM3U\n#EXTINF:182,Band - Song\n/m/one.flac\n#EXTINF:-1,A film\n/v/A film.mkv\n#EXTINF:-1,live\nhttps://example.com/live.m3u8\n"
+        );
+        assert_eq!(m3u(&[]), "#EXTM3U\n");
+    }
 
     #[test]
     fn resume_position_round_trip() {

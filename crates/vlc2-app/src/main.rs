@@ -5,6 +5,7 @@ mod args;
 mod context;
 mod fonts;
 mod library;
+mod paths;
 mod player;
 mod settings;
 

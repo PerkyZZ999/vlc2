@@ -360,7 +360,7 @@ impl PlayerBridge {
     #[qslot]
     fn add_subtitle(&mut self, url: String) {
         if let Some(p) = &self.player {
-            p.add_subtitle(url.strip_prefix("file://").unwrap_or(&url));
+            p.add_subtitle(&crate::paths::local_path(&url));
         }
     }
 

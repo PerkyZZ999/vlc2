@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import QtQuick.Dialogs
 import Vlc2.Ui
@@ -144,8 +145,9 @@ LibraryScreen {
         }
         if (entry.kind === "folder") {
             toolbar.searchText = ""
-            if (!holds(entry.path, mediaKind) || section === "home" || section === "recent")
+            if (!holds(entry.path, mediaKind) || ["home", "recent", "playlists"].includes(section))
                 section = holds(entry.path, "video") ? "videos" : "music"
+            playlist = null
             show(entry.path)
             return
         }
@@ -204,9 +206,12 @@ LibraryScreen {
     toolbar.onViewRequested: viewMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 369, 44))
     toolbar.onMoreRequested: folderMenu.openAt(toolbar.mapToItem(view, toolbar.width - 265, 44))
     onItemMenuRequested: (index, position) => {
-        const menu = entries[index].kind === "playlist" ? playlistMenu : entries[index].kind === "folder" ? null : fileMenu
-        if (!menu)
+        if (entries[index].kind === "folder") {
+            folderCardMenu.folder = entries[index].path
+            folderCardMenu.openAt(position)
             return
+        }
+        const menu = entries[index].kind === "playlist" ? playlistMenu : fileMenu
         menu.entry = entries[index]
         menu.index = index
         menu.openAt(position)
@@ -258,7 +263,7 @@ LibraryScreen {
             { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => PlayerBridge.enqueue(entry.path) },
             { label: qsTr("Add to Playlist"), icon: "playlist-twotone", run: () => playlistPicker.openAt(Qt.point(fileMenu.x, fileMenu.y)) },
             { label: qsTr("Show in File Explorer"), icon: "folder-twotone", run: () => Qt.openUrlExternally("file://" + entry.path.substring(0, entry.path.lastIndexOf("/"))) },
-            { label: qsTr("Go to Source"), icon: "arrow-right-twotone" },
+            { label: qsTr("Go to Source"), icon: "arrow-right-twotone", run: entry.path?.startsWith("/") ? () => view.activate({ kind: "folder", path: entry.path.substring(0, entry.path.lastIndexOf("/")) }, []) : undefined },
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.subtitlesRequested("file", entry.path) },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
@@ -288,7 +293,7 @@ LibraryScreen {
             { label: qsTr("Play"), icon: "playback-twotone", run: () => view.playRequested(view.playlistPaths(entry.id)) },
             { label: qsTr("Favorite"), icon: "favorite-twotone" },
             { label: qsTr("Shuffle"), icon: "shuffle-right-twotone", run: () => view.playRequested(view.shuffled(view.playlistPaths(entry.id))) },
-            { label: qsTr("Export Playlist"), icon: "save-twotone" },
+            { label: qsTr("Export Playlist"), icon: "save-twotone", run: () => exportDialog.open() },
             { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => view.playlistPaths(entry.id).forEach(path => PlayerBridge.enqueue(path)) },
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone" },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
@@ -308,6 +313,25 @@ LibraryScreen {
         folder: view.folder
         onAddFolderRequested: folderDialog.open()
         onSubtitlesRequested: folder => view.subtitlesRequested("folder", folder)
+    }
+
+    // The same menu for a folder card.
+    FolderMenu {
+        id: folderCardMenu
+
+        onAddFolderRequested: folderDialog.open()
+        onSubtitlesRequested: folder => view.subtitlesRequested("folder", folder)
+    }
+
+    FileDialog {
+        id: exportDialog
+
+        title: qsTr("Export Playlist")
+        fileMode: FileDialog.SaveFile
+        currentFolder: StandardPaths.writableLocation(StandardPaths.MusicLocation)
+        defaultSuffix: "m3u8"
+        nameFilters: [qsTr("Playlists (*.m3u8 *.m3u)")]
+        onAccepted: LibraryBridge.exportPlaylist(playlistMenu.entry.id, selectedFile)
     }
 
     FileDialog {

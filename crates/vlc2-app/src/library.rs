@@ -115,7 +115,7 @@ impl LibraryBridge {
         let Some(database) = database_path() else {
             return;
         };
-        let folder = PathBuf::from(url.strip_prefix("file://").unwrap_or(&url));
+        let folder = PathBuf::from(crate::paths::local_path(&url));
         let hidden = self.include_hidden;
         let invoker = self.get_qml_method_invoker();
         self.scanning = true;
@@ -184,6 +184,16 @@ impl LibraryBridge {
     fn playlist(&mut self, id: i32) -> String {
         let items = self.library().and_then(|lib| lib.playlist_items(id.into()).ok()).unwrap_or_default();
         serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
+    }
+
+    /// Writes the playlist as an extended M3U file at `url` (a `file://` URL or a path).
+    #[qslot]
+    fn export_playlist(&mut self, id: i32, url: String) {
+        let items = self.library().and_then(|lib| lib.playlist_items(id.into()).ok()).unwrap_or_default();
+        let path = crate::paths::local_path(&url);
+        if let Err(err) = std::fs::write(&path, vlc2_library::m3u(&items)) {
+            tracing::warn!("cannot export the playlist to {path}: {err}");
+        }
     }
 
     /// Saves a playlist with these entries (a JSON array of paths or URLs).
