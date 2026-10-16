@@ -592,3 +592,6 @@
 ## Four more settings dropdowns (2026-10-16)
 - Private kwin-mcp session with the four rows set in settings.toml: `audio-resample-filter-size` 32, `deband` yes with 2 passes, `video-sync` display-resample, `index` recreate (IPC), and the file played. In the settings window, Video post-processing showed Medium and its list (Off, Low, Medium ticked, High); Off set `deband` to no.
 - 60 visual cases and the workspace tests pass.
+
+## Crop, not built (2026-10-16)
+- mpv 0.41 reads `video-crop=16:9` as an offset (+16+9), not as an aspect ratio, and refuses "2.35:1". Crop to an aspect ratio has to be computed from each file's picture size (`video-crop=WxH+X+Y`), so the settings and panel crop rows stay without a list for now.
