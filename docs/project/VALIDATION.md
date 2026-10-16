@@ -587,3 +587,4 @@
 
 ## The flaky queue test (2026-10-16)
 - `queue_lists_jumps_moves_and_removes` failed now and then right after kwin sessions. Under full CPU load it failed 1 in 10. Logging every event showed that the jump to entry 3 never happened: it arrived while mpv was still starting the first file, and mpv drops a jump made then (`playlist-play-index` instead of setting `playlist-pos` failed the same way, 4 in 20). People cannot jump that fast after opening a file, so the player is unchanged, and the test now waits for the first file to load before jumping: 0 failures in 25 runs under full load.
+- In one workspace run, made while about 50 busy processes from my load loops were still running, `the_last_file_reports_its_end` timed out once. With one busy process per CPU, it and the queue test passed 10 out of 10 each. Idle runs pass.
