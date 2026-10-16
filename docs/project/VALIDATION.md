@@ -569,3 +569,12 @@
 - Private kwin-mcp session, library with "Road Trip" (local files) and the URL playlists "Podcasts" and "Radio": Network showed Podcasts and Radio with the streaming icon ("2 items"), "+" opened Open Network Stream, Playlists showed only Road Trip, and Network › Radio listed live.aac and other.mp3.
 - 60 visual cases, workspace tests and clippy pass.
 - Not covered: the Latest Streams shelf beside the player was not looked at in the GUI.
+
+## Player panels: audio filters, stereo mode, HDR (2026-10-16)
+- Core test `audio_effects_join_the_chain_in_order` extended: each stereo mode's `pan` filter, placed first in the chain. Seeded bug (pan placed last) made it fail. `mpv_accepts_the_full_effects_chain` now runs with Mono too.
+- Private kwin-mcp session playing a 60 s MKV, mpv's IPC socket:
+  - Audio panel: Stereo mode Reverse put `pan=stereo|c0=c1|c1=c0` in `af` and stored "Reverse". Stereo Widener on and pitch at three quarters (6.0 semitones, the caption followed) gave `…stereowiden,rubberband=pitch-scale=1.4142`, stored as the settings window's rows. Equalizer "Classical" added its four bands and stored the preset and the band levels.
+  - Video panel: HDR Off set `target-colorspace-hint` to no; mpv also accepts auto and yes.
+- Found on the way: scrolling the audio panel past its end dropped mpv's volume from 100 to 25, because the wheel fell through to the video. After `OverVideo`, the same scroll left it at 100.
+- Not a bug: some kwin-mcp screenshots swap red and blue (the orange accent then shows as #1879D3, and the test picture's colours flip between frames).
+- 60 visual cases, workspace tests and clippy pass.

@@ -23,8 +23,7 @@ Item {
     implicitWidth: 400
     implicitHeight: 946
 
-    // Takes the press so it does not fall through to the video underneath.
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+    OverVideo {}
 
     RoundRect {
         anchors.fill: parent

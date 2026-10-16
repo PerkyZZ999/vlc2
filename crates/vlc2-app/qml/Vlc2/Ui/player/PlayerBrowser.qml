@@ -44,8 +44,7 @@ Item {
     onSearchingChanged: if (searching) search.forceActiveFocus()
     implicitHeight: 986
 
-    // Takes presses so they do not reach the video underneath.
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+    OverVideo {}
 
     Rectangle {
         width: 50

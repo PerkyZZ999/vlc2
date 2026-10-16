@@ -651,9 +651,38 @@ pub struct Equalizer {
     pub bands: Vec<(f64, f64)>,
 }
 
+/// How the two channels of stereo sound reach the speakers.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum StereoMode {
+    #[default]
+    Stereo,
+    /// Both channels mixed into each.
+    Mono,
+    /// The left channel on both sides.
+    Left,
+    /// The right channel on both sides.
+    Right,
+    /// Left and right swapped.
+    Reverse,
+}
+
+impl StereoMode {
+    /// The lavfi `pan` filter for the mode; none for plain stereo.
+    fn pan(self) -> Option<&'static str> {
+        match self {
+            Self::Stereo => None,
+            Self::Mono => Some("pan=stereo|c0=0.5*c0+0.5*c1|c1=0.5*c0+0.5*c1"),
+            Self::Left => Some("pan=stereo|c0=c0|c1=c0"),
+            Self::Right => Some("pan=stereo|c0=c1|c1=c1"),
+            Self::Reverse => Some("pan=stereo|c0=c1|c1=c0"),
+        }
+    }
+}
+
 /// The audio effects of the settings, applied around the equalizer.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AudioEffects {
+    pub stereo_mode: StereoMode,
     pub normalize: bool,
     pub night_mode: bool,
     pub compressor: bool,
@@ -673,7 +702,7 @@ pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> S
     if effects.normalize {
         filters.push("loudnorm".to_owned());
     }
-    let mut chain = Vec::new();
+    let mut chain: Vec<String> = effects.stereo_mode.pan().into_iter().map(str::to_owned).collect();
     if let Some(equalizer) = equalizer {
         let mut bands = Vec::new();
         if equalizer.preamp != 0.0 {
@@ -1005,6 +1034,7 @@ mod tests {
         assert_eq!(audio_filters(&two_pass, None), "", "two-pass alone changes nothing");
 
         let all = AudioEffects {
+            stereo_mode: StereoMode::Stereo,
             normalize: true,
             night_mode: true,
             compressor: true,
@@ -1021,6 +1051,16 @@ mod tests {
         );
         let down = AudioEffects { pitch: -12.0, ..AudioEffects::default() };
         assert_eq!(audio_filters(&down, None), "rubberband=pitch-scale=0.5000");
+
+        // The stereo mode comes first, so the effects work on what the speakers will get.
+        let swapped = AudioEffects { stereo_mode: StereoMode::Reverse, compressor: true, ..AudioEffects::default() };
+        assert_eq!(audio_filters(&swapped, None), "lavfi=[pan=stereo|c0=c1|c1=c0,acompressor]");
+        let mono = AudioEffects { stereo_mode: StereoMode::Mono, ..AudioEffects::default() };
+        assert_eq!(audio_filters(&mono, None), "lavfi=[pan=stereo|c0=0.5*c0+0.5*c1|c1=0.5*c0+0.5*c1]");
+        let left = AudioEffects { stereo_mode: StereoMode::Left, ..AudioEffects::default() };
+        assert_eq!(audio_filters(&left, None), "lavfi=[pan=stereo|c0=c0|c1=c0]");
+        let right = AudioEffects { stereo_mode: StereoMode::Right, ..AudioEffects::default() };
+        assert_eq!(audio_filters(&right, None), "lavfi=[pan=stereo|c0=c1|c1=c1]");
     }
 
     #[test]
@@ -1031,6 +1071,7 @@ mod tests {
         })
         .unwrap();
         let all = AudioEffects {
+            stereo_mode: StereoMode::Mono,
             normalize: true,
             night_mode: true,
             compressor: true,

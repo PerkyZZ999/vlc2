@@ -42,8 +42,7 @@ Rectangle {
     border.width: overlay ? 1 : 0
     border.color: Theme.dividerDim
 
-    // Takes the press so it does not fall through to the video underneath.
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+    OverVideo {}
 
     IconButton {
         x: 20

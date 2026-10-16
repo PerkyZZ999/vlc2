@@ -12,10 +12,14 @@ Item {
     // "video", "audio" or "subtitle".
     property string kind: "video"
     readonly property var panel: PanelData.panels[kind]
-    // What the user set, by item key; a key without a value shows Figma's.
+    // What the user set, by item key; a key without a value shows Figma's. The owner
+    // keeps it up to date from `changed`.
     property var values: ({})
     // Text of a field for its value, e.g. "-4.000 s"; undefined keeps Figma's.
     property var textOf: (key, value) => undefined
+
+    // Text for one of Figma's captions that stands for a value, e.g. "4.0 semitones"; undefined keeps it.
+    property var captionOf: text => undefined
 
     // Choices of a dropdown; without any it does not open.
     property var optionsOf: key => []
@@ -25,7 +29,6 @@ Item {
     signal pressed(string key)
 
     function set(key, value) {
-        values = Object.assign({}, values, { [key]: value })
         changed(key, value)
     }
 
@@ -35,8 +38,7 @@ Item {
     // The scrolling part cannot be taller than the room above the footer.
     readonly property real footerY: height - (panel.height - panel.footerY)
 
-    // Takes the press so it does not fall through to the video underneath.
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+    OverVideo {}
 
     RoundRect {
         anchors.fill: parent

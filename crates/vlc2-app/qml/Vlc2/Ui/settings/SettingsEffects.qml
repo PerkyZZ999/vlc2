@@ -1,7 +1,6 @@
 import QtQuick
 import vlc2_app
 import "Equalizer.js" as Equalizer
-import "SettingsData.js" as SettingsData
 import "SettingsRows.js" as SettingsRows
 
 // Makes stored settings act on playback: each key below maps its value to an
@@ -155,9 +154,7 @@ QtObject {
         PlayerBridge.setOption("loop-playlist", choice === "All" ? "inf" : "no")
     }
 
-    readonly property var bandLabels: Object.values(SettingsData.frames)
-        .map(frame => frame.items.find(item => item.type === "equalizer" && item.open))
-        .find(editor => editor).bands.map(band => band.label)
+    readonly property var bandLabels: Equalizer.labels()
 
     // The output device row stores mpv's description of the device; mpv lists the devices
     // only once it runs, and changing the device lists them again, so set it only when it differs.
@@ -175,6 +172,8 @@ QtObject {
     function applyAudioFilters() {
         const equalizer = stored("audio/effects/equalizer", false) ? JSON.stringify(Equalizer.gains(bandLabels, key => stored(key))) : ""
         const effects = {
+            // Set from the player's audio panel.
+            stereoMode: stored("audio/stereo-mode", "Stereo").toLowerCase(),
             normalize: stored("audio/loudness/normalize-loudness", false),
             nightMode: stored("audio/loudness/night-mode", false),
             compressor: stored("audio/effects/compressor", false),

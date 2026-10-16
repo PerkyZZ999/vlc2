@@ -30,8 +30,7 @@ Item {
     implicitWidth: 400
     implicitHeight: 524
 
-    // Takes the press so it does not fall through to the video underneath.
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+    OverVideo {}
 
     component Row: Item {
         id: row

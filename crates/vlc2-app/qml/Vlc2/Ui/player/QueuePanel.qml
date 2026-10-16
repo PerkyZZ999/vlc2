@@ -107,6 +107,5 @@ Item {
         visible: root.tab === "chapters"
     }
 
-    // Presses on the panel must not reach the video underneath.
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds }
+    OverVideo {}
 }

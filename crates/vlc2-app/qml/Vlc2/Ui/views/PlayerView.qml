@@ -3,6 +3,7 @@ import QtQuick.Dialogs
 import Vlc2.Ui
 import Vlc2.Video
 import vlc2_app
+import "../settings/Equalizer.js" as Equalizer
 
 // The player screen bound to the playback engine, with its shortcuts.
 PlayerScreen {
@@ -420,7 +421,41 @@ PlayerScreen {
     queuePanel.bookmarks.onChosen: position => PlayerBridge.seek(position)
     // What the panels' rows do, by key: `to` turns the row's value into mpv options,
     // `text` shows it in the row's field, `options` fill a dropdown, `next` is the value a tap moves to.
+    // Rows with `stored` / `store` are settings of the settings window too: they show and change
+    // the stored value, and `SettingsEffects` applies it.
     readonly property var panelRows: ({
+        "audio/filters/2-pass": settingRow("audio/effects/two-pass"),
+        "audio/filters/compressor": settingRow("audio/effects/compressor"),
+        "audio/filters/spatializer": settingRow("audio/effects/spatial-audio"),
+        "audio/filters/stereo-widener": settingRow("audio/effects/stereo-widening"),
+        // Semitones, -12 to +12 across the slider.
+        "audio/filters/adjust-pitch": Object.assign(settingRow("audio/effects/pitch-shift",
+            text => (parseFloat(text) || 0) / 24 + 0.5, position => String(Math.round((position * 2 - 1) * 12))), { start: 0.5 }),
+        "audio/filters/equalizer": {
+            options: [qsTr("None")].concat(Object.keys(Equalizer.presets)),
+            stored: () => setting("audio/effects/equalizer", false) ? setting(Equalizer.presetKey, "Flat") : qsTr("None"),
+            store: choice => {
+                SettingsBridge.setValue("audio/effects/equalizer", JSON.stringify(choice !== qsTr("None")))
+                if (choice === qsTr("None"))
+                    return
+                SettingsBridge.setValue(Equalizer.presetKey, JSON.stringify(choice))
+                for (const [key, level] of Equalizer.presetLevels(choice, Equalizer.labels()))
+                    SettingsBridge.setValue(key, JSON.stringify(level))
+            },
+        },
+        "audio/defaults/stereo-mode#2": Object.assign(settingRow("audio/stereo-mode"), {
+            options: [qsTr("Stereo"), qsTr("Mono"), qsTr("Left"), qsTr("Right"), qsTr("Reverse")],
+            start: qsTr("Stereo"),
+        }),
+        "video/defaults/hdr": {
+            options: [qsTr("Auto"), qsTr("On"), qsTr("Off")],
+            to: v => ({ "target-colorspace-hint": v === qsTr("On") ? "yes" : v === qsTr("Off") ? "no" : "auto" }),
+        },
+        // Streams opened through yt-dlp, as "Preferred video quality" in the settings.
+        "video/defaults/resolution": {
+            options: [qsTr("Best Available"), "2160p", "1440p", "1080p", "720p", "480p"],
+            to: v => ({ "ytdl-format": v === qsTr("Best Available") ? "" : "bestvideo[height<=?%1]+bestaudio/best[height<=?%1]".arg(parseInt(v)) }),
+        },
         "subtitle/synchronization/subtitle-track-delay": { start: 0.5, to: v => ({ "sub-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
         "audio/synchronization/audio-track-delay": { start: 0.5, to: v => ({ "audio-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
         // Figma's thumbs mark the neutral size and thickness.
@@ -439,11 +474,23 @@ PlayerScreen {
         },
     })
 
+    // A panel row that is the settings row `key`, with `read` / `write` between the stored and the shown value.
+    function settingRow(key, read = v => v, write = v => v) {
+        return {
+            stored: () => { const value = setting(key, undefined); return value === undefined ? undefined : read(value) },
+            store: value => SettingsBridge.setValue(key, JSON.stringify(write(value))),
+        }
+    }
+
+    // What the panels' rows were set to in this session, by key.
+    property var panelChoices: ({})
     settingsPanel.values: {
-        const values = {}
+        SettingsBridge.revision
+        const values = Object.assign({}, panelChoices)
         for (const key in panelRows) {
-            if (panelRows[key].start !== undefined)
-                values[key] = panelRows[key].start
+            const value = panelRows[key].stored?.() ?? panelChoices[key] ?? panelRows[key].start
+            if (value !== undefined)
+                values[key] = value
         }
         return values
     }
@@ -463,7 +510,14 @@ PlayerScreen {
             return track ? track.title : ""
         return undefined
     }
+    settingsPanel.captionOf: text => text.endsWith(" semitones")
+        ? qsTr("%1 semitones").arg((parseFloat(setting("audio/effects/pitch-shift", "0")) || 0).toFixed(1)) : undefined
     settingsPanel.onChanged: (key, value) => {
+        if (panelRows[key]?.store) {
+            panelRows[key].store(value)
+            return
+        }
+        panelChoices = Object.assign({}, panelChoices, { [key]: value })
         if (key === "video/defaults/flip") {
             PlayerBridge.setFlip(["", "hflip", "vflip"][value])
             return

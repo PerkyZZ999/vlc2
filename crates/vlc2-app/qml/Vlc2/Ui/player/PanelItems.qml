@@ -45,7 +45,10 @@ Repeater {
             id: caption
 
             Item {
-                Caption { from: Object.assign({}, slot.modelData, { x: 0, y: 0 }) }
+                Caption {
+                    from: Object.assign({}, slot.modelData, { x: 0, y: 0 })
+                    text: list.panel.captionOf(slot.modelData.text) ?? from.text
+                }
             }
         }
         Component {
