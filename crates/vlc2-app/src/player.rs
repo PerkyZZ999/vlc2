@@ -51,6 +51,8 @@ pub struct PlayerBridge {
     waveform: String,
     /// The last snapshot file `saveFrame` wrote; empty when it failed.
     snapshot: String,
+    /// The last numbered snapshot handed out, by folder, prefix and extension: it may not be written yet.
+    numbered: (String, u64),
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
     /// The configured hardware decoding mode.
@@ -119,6 +121,16 @@ impl PlayerBridge {
             }
         });
     }
+    /// The next free name `<folder>/<prefix><number>.<extension>` for numbered snapshots.
+    #[qslot]
+    fn numbered_snapshot(&mut self, folder: String, prefix: String, extension: String) -> String {
+        let series = format!("{folder}\0{prefix}\0{extension}");
+        let after = if self.numbered.0 == series { self.numbered.1 } else { 0 };
+        let (file, number) = numbered_file(std::path::Path::new(&folder), &prefix, &extension, after);
+        self.numbered = (series, number);
+        file.display().to_string()
+    }
+
     /// A file finished opening: its own and its neighbouring tracks are known to mpv.
     #[qsignal]
     fn file_loaded(&mut self);
@@ -513,5 +525,42 @@ impl PlayerBridge {
             PlayerEvent::FileLoaded => self.file_loaded(),
             PlayerEvent::EndFile { error: None } | PlayerEvent::Shutdown => {}
         }
+    }
+}
+
+/// One past the highest number of the `<prefix><digits>.<extension>` files in `folder` and
+/// `after`, five digits wide, and that number.
+fn numbered_file(folder: &std::path::Path, prefix: &str, extension: &str, after: u64) -> (std::path::PathBuf, u64) {
+    let suffix = format!(".{extension}");
+    let last = std::fs::read_dir(folder)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            name.strip_prefix(prefix)?.strip_suffix(&suffix)?.parse::<u64>().ok()
+        })
+        .fold(after, u64::max);
+    (folder.join(format!("{prefix}{:05}{suffix}", last + 1)), last + 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbered_snapshots_follow_the_highest_number() {
+        let dir = tempfile::tempdir().unwrap();
+        let name = |prefix, extension, after| numbered_file(dir.path(), prefix, extension, after).0;
+        assert_eq!(name("snap-", "png", 0), dir.path().join("snap-00001.png"));
+        for name in ["snap-00002.png", "snap-00009.png", "snap-00012.jpg", "other-00050.png", "snap-x.png"] {
+            std::fs::write(dir.path().join(name), b"").unwrap();
+        }
+        assert_eq!(name("snap-", "png", 0), dir.path().join("snap-00010.png"));
+        assert_eq!(name("snap-", "jpg", 0), dir.path().join("snap-00013.jpg"));
+        // A name handed out but not written yet is not given again.
+        assert_eq!(numbered_file(dir.path(), "snap-", "png", 10), (dir.path().join("snap-00011.png"), 11));
+        assert_eq!(name("snap-", "png", 3), dir.path().join("snap-00010.png"));
+        assert_eq!(numbered_file(&dir.path().join("missing"), "snap-", "png", 0).0, dir.path().join("missing/snap-00001.png"));
     }
 }

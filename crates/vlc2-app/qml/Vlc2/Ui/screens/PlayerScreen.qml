@@ -38,6 +38,8 @@ Item {
     // Whether pointer activity brings the floating bars back.
     property bool wakes: true
     property int hideDelay: 3000
+    // Opacity of the floating bars ("Fullscreen controls opacity").
+    property real floatingOpacity: 1
     // Whether the floating bars slide away at all.
     property bool autoHide: true
     // Panel shown above the control bar: "" (closed), a track tab ("video", "audio", "subtitle"), "queue", "playback" or the settings of a kind ("video-settings", "audio-settings", "subtitle-settings").
@@ -243,8 +245,8 @@ Item {
         origin: Qt.point(x - videoArea.x, y - videoArea.y)
     }
 
-    Blurred { over: topBar; visible: root.immersive && !root.music }
-    Blurred { over: controls; visible: root.immersive && !root.music }
+    Blurred { over: topBar; visible: root.immersive && !root.music; opacity: topBar.opacity }
+    Blurred { over: controls; visible: root.immersive && !root.music; opacity: controls.opacity }
     Blurred { over: tracksPanel; radius: 10; shadow: true }
     Blurred { over: queuePanel; radius: 10; shadow: true }
     Blurred { over: playbackPanel; radius: 10; shadow: true }
@@ -263,6 +265,7 @@ Item {
         width: root.width
         overlay: root.immersive || !root.framed
         sidebarOpen: root.browserOpen
+        opacity: root.immersive ? root.floatingOpacity : 1
 
         Behavior on y { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
         HoverHandler { id: topHover }
@@ -275,6 +278,7 @@ Item {
         width: root.width
         overlay: root.immersive || root.music || !root.framed
         music: root.music
+        opacity: root.immersive ? root.floatingOpacity : 1
         openPanel: root.panel
         onAudioRequested: root.panel = root.panel === "audio" ? "" : "audio"
         onSubtitlesRequested: root.panel = root.panel === "subtitle" ? "" : "subtitle"

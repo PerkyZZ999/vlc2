@@ -114,6 +114,13 @@ QtObject {
         return options
     }
 
+    // "Always starts at:" uses the level in its box, within the maximum volume (mpv's 130 % until that row is set).
+    function startVolume() {
+        const level = parseInt(SettingsRows.row("audio/volume/startup-volume").control.options[1].field.text)
+        const maximum = stored("audio/volume/maximum-volume")
+        return Math.min(level, maximum === undefined ? 130 : Math.round(100 + maximum * 200))
+    }
+
     // mpv's track language list for a language row: ISO 639-1 and -2 codes; "System language" is the UI locale's.
     function languageCodes(choice) {
         const codes = { English: "en,eng", French: "fr,fra,fre", German: "de,deu,ger", Spanish: "es,spa", Italian: "it,ita",
@@ -184,6 +191,7 @@ QtObject {
     // Settings that only set how playback starts, applied once (later changes wait for the next start).
     readonly property var startOptions: ({
         "playback/startup/default-playback-speed": position => ({ "speed": Math.round((0.25 + position * 1.75) * 20) / 20 }),
+        "audio/volume/startup-volume": choice => choice === 1 ? { "volume": root.startVolume() } : ({}),
     })
     property bool started: false
 

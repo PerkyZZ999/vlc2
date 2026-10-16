@@ -26,7 +26,10 @@ PlayerScreen {
     // its own size, decoded apart since mpv's screenshot cannot read hardware-decoded
     // frames. Otherwise, or when that fails, the picture as shown at window size.
     function snapshot() {
-        const file = "%1/vlc2-%2.%3".arg(snapshotFolder).arg(Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmmss-zzz")).arg(snapshotFormat)
+        const prefix = setting("video/snapshots/file-name-prefix", "vlc2-")
+        const file = setting("video/snapshots/number-files-sequentially", true)
+            ? PlayerBridge.numberedSnapshot(snapshotFolder, prefix, snapshotFormat)
+            : "%1/%2%3.%4".arg(snapshotFolder).arg(prefix).arg(Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmmss-zzz")).arg(snapshotFormat)
         if (setting("video/snapshots/size", "Same as video") === "Same as video" && PlayerBridge.path.startsWith("/")) {
             pendingSnapshot = file
             PlayerBridge.saveFrame(file)
@@ -68,13 +71,17 @@ PlayerScreen {
         return Hotkeys.of(action).split("+").join(" + ")
     }
 
-    // Plays the first URL and queues the rest, as soon as the video item is ready.
+    // Plays the first URL and queues the rest, as soon as the video item is ready; with
+    // "Add to the playlist instead of replacing it" all of them join what is playing.
     function play(urls) {
         if (!videoReady) {
             pending = urls
             return
         }
-        urls.forEach((url, i) => i === 0 ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
+        const adding = !PlayerBridge.idle && setting("library/opening-files/add-to-the-playlist-instead-of-replacing-it", false)
+        urls.forEach((url, i) => i === 0 && !adding ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
+        if (!adding && !setting("playback/startup/start-playing-as-soon-as-a-file-opens", true))
+            PlayerBridge.setPaused(true)
     }
 
     // Fullscreen goes to the screen "Open fullscreen on" names, or stays on the window's own.
@@ -159,6 +166,8 @@ PlayerScreen {
     topBar.title: setting("interface/window/show-the-file-name-in-the-title-bar", true) && PlayerBridge.title || qsTr("VLC Media Player")
     // "Show controls in fullscreen" off: the bars stay away in fullscreen, also on pointer moves.
     wakes: view.window.visibility !== Window.FullScreen || setting("interface/playback-controls/show-controls-in-fullscreen", true)
+    // The slider runs from 10 % to 100 %.
+    floatingOpacity: view.window.visibility === Window.FullScreen ? 0.1 + 0.9 * setting("interface/playlist/fullscreen-controls-opacity", 1) : 1
     failed: PlayerBridge.error ? PlayerBridge.title || PlayerBridge.path : ""
     failedReason: PlayerBridge.error
     topBar.fullscreen: view.window.visibility === Window.FullScreen

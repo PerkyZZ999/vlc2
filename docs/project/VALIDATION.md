@@ -540,3 +540,9 @@
 ## More settings reach mpv (2026-10-15)
 - Private kwin-mcp session with a settings.toml that sets the new rows, playing a generated MKV with two audio and two subtitle tracks. Over mpv's IPC socket: `vid` no (and back to auto), `ordered-chapters` no, `audio-spdif` ac3,eac3,dts,dts-hd,truehd, `replaygain-preamp` 4.5, `tls-verify` no, `log-file` set to vlc2.log next to settings.toml (the file was written), `osd-level` 3, `osc` no and `sub-gray` yes from the command-line options row, audio and subtitle track 2 chosen, and chosen again after loading the file a second time. `video-unscaled` was yes with "Scale video to the window" off, and the 640x360 picture showed at its own size with subtitle 2 on screen.
 - 59 visual cases pass.
+
+## Settings that change the app's behaviour (2026-10-16)
+- New unit test `numbered_snapshots_follow_the_highest_number` (other prefixes, extensions and non-numbers are ignored; a number already handed out is not handed out again; a missing folder starts at 00001). Seeded bugs (`last` instead of `last + 1`, and ignoring the last number handed out) made it fail.
+- Private kwin-mcp session, settings.toml with the new rows, opening tracks.mkv and small.mp4: over mpv's IPC socket, the first file was paused at 0 s, the volume was 130 (the box says 200 %; mpv's maximum is 130 until that row is set), and the queue held 2 entries. Three quick Shift+S presses wrote shot-00001.png to shot-00003.png. A first try without the remembered number wrote one file three times, because the frame is written after the name is chosen. With "never remember" set to "Secret, TRACKS", the library database got no row for tracks.mkv; small.mp4, played next, got one with its progress. In fullscreen, the bars showed at 30 % opacity.
+- 59 visual cases, the workspace tests and clippy pass.
+- Not covered: "Add to the playlist instead of replacing it" was not run in the GUI (the code path is the same `enqueue` the queue already uses).

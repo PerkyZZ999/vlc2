@@ -84,6 +84,13 @@ LibraryScreen {
         return text === "" ? fallback : JSON.parse(text)
     }
 
+    // The Privacy rows: no history at all, or none for paths holding one of the comma-separated words.
+    function remembered(path) {
+        const words = stored("privacy/history/never-remember-items-matching", "").toLowerCase().split(",")
+            .map(word => word.trim()).filter(word => word !== "")
+        return stored("privacy/history/save-recently-played-items", true) && !words.some(word => path.toLowerCase().includes(word))
+    }
+
     // Whether a folder has media of a kind ("" for any) in or below it.
     function holds(path, kind) {
         return kind === "" || JSON.parse(LibraryBridge.folder(path, "title", kind)).length > 0
@@ -362,8 +369,11 @@ LibraryScreen {
             if (path === counted)
                 return
             counted = path
-            const choice = SettingsBridge.value("playback/startup/continue-where-you-left-off")
-            const resume = choice === "\"Never\"" ? 0 : LibraryBridge.resumePosition(path)
+            if (!view.remembered(path))
+                return
+            const resumes = view.stored("privacy/history/remember-the-playback-position", true)
+                && view.stored("playback/startup/continue-where-you-left-off", "Always") !== "Never"
+            const resume = resumes ? LibraryBridge.resumePosition(path) : 0
             LibraryBridge.recordPlay(path)
             if (resume > 5)
                 PlayerBridge.seek(resume)
@@ -374,6 +384,9 @@ LibraryScreen {
         interval: 5000
         repeat: true
         running: !PlayerBridge.idle && !PlayerBridge.paused && PlayerBridge.duration > 0
-        onTriggered: LibraryBridge.saveProgress(PlayerBridge.path, PlayerBridge.position, PlayerBridge.duration)
+        onTriggered: {
+            if (view.remembered(PlayerBridge.path))
+                LibraryBridge.saveProgress(PlayerBridge.path, PlayerBridge.position, PlayerBridge.duration)
+        }
     }
 }
