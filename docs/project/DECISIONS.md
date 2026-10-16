@@ -153,3 +153,9 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020)
 - **Decision:** Figma's Interface settings draw the "Hide after" slider (0 to 10 s, 20 ticks) with its thumb at about 0.45 s. Hiding the floating bars that fast would make them hard to reach, so while the row is untouched they hide after 3 s (as since W-021); once moved, the slider decides (0 to 10 s, at least 0.5 s; wired in `Main.qml`). The slider keeps Figma's thumb until then, so the settings page still matches Figma.
 - **Reopen criteria:** the maintainer wants the untouched delay to be what the slider shows.
+
+## D-026 — Recordings: local files are cut with ffmpeg, streams are written by mpv
+- **Status:** assumption (agent decision under D-020)
+- **Decision:** Record (Shift+R, the player menu's Record row) starts and stops a recording into "Save recordings to" (the videos folder by default), as `vlc2-record-<time>.mkv`. mpv's `stream-record` only writes what its demuxer reads after recording starts (it reads ahead), and on MKV sources it writes broken timestamps. mpv's encoder cannot copy streams either. So for a local file, the span between the positions where recording started and stopped is copied out of the file with the `ffmpeg` program (`vlc2_core::clip`, stream copy from the keyframe at or before the start), when recording stops or the file ends. A stream, or a local file when `ffmpeg` is not installed, is written by mpv's `stream-record` while it plays. "Record without re-encoding when possible" is always the case, so the row only stores its value.
+- **Consequences:** `ffmpeg` becomes an optional runtime dependency (packaging should recommend it). Seeking while recording a local file records the whole span between the two positions, not what was watched.
+- **Reopen criteria:** a libavformat binding in the build (remux in process), or the maintainer wants recordings to follow seeks.

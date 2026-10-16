@@ -121,6 +121,22 @@ impl PlayerBridge {
             }
         });
     }
+    /// Whether recordings of local files can be cut from the file (`ffmpeg` is installed).
+    #[qslot]
+    fn can_clip(&self) -> bool {
+        vlc2_core::can_clip()
+    }
+
+    /// Writes `from`..`to` seconds of the local file `source` to `file` without re-encoding, on a worker thread.
+    #[qslot]
+    fn save_clip(&self, source: String, from: f64, to: f64, file: String) {
+        std::thread::spawn(move || {
+            if let Err(err) = vlc2_core::clip(std::path::Path::new(&source), from, to, std::path::Path::new(&file)) {
+                tracing::warn!("no recording of {source}: {err}");
+            }
+        });
+    }
+
     /// The next free name `<folder>/<prefix><number>.<extension>` for numbered snapshots.
     #[qslot]
     fn numbered_snapshot(&mut self, folder: String, prefix: String, extension: String) -> String {

@@ -546,3 +546,10 @@
 - Private kwin-mcp session, settings.toml with the new rows, opening tracks.mkv and small.mp4: over mpv's IPC socket, the first file was paused at 0 s, the volume was 130 (the box says 200 %; mpv's maximum is 130 until that row is set), and the queue held 2 entries. Three quick Shift+S presses wrote shot-00001.png to shot-00003.png. A first try without the remembered number wrote one file three times, because the frame is written after the name is chosen. With "never remember" set to "Secret, TRACKS", the library database got no row for tracks.mkv; small.mp4, played next, got one with its progress. In fullscreen, the bars showed at 30 % opacity.
 - 59 visual cases, the workspace tests and clippy pass.
 - Not covered: "Add to the playlist instead of replacing it" was not run in the GUI (the code path is the same `enqueue` the queue already uses).
+
+## Recording (2026-10-16)
+- New core test `a_span_is_copied_with_every_stream`: a 10 s file with a keyframe every 0.4 s is cut from 2 s to 5 s (3.6 s with packet padding) with video and audio. A stop before the start gives the span between. A missing source fails and leaves no file. Seeded bug (no `-t`, so the copy runs to the end) made it fail. `every_shortcut_can_be_read_and_rebound` now counts 28 actions, `shortcuts_default_to_figma…` checks Shift+R.
+- Found on the way: mpv's `stream-record` on an MKV source logged invalid, non-increasing timestamps. Its file was 1.7 s for about 10 s of playback, and a `dump-cache` copy of a range came out 20 s long. Hence D-026.
+- Private kwin-mcp session with a generated 60 s MKV: Shift+R at about 8.5 s, Shift+R again some 13 s later. The file in the recordings folder holds video and audio, 13.6 s long, and its first frame shows 00:00:08 (the keyframe before the start). Earlier run: with recording on, the player menu's Record row showed the active (accent) record icon and "Shift + R", and a click on it stopped the recording. When the file ended during a recording, the recording stopped with it.
+- 59 visual cases, workspace tests and clippy pass.
+- Not covered: recording a network stream (no stream in the private session).

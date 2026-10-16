@@ -8,6 +8,7 @@
 //! completes once the UI's render thread has drawn a frame, so a synchronous
 //! mpv call from the UI thread would stall playback.
 
+mod clip;
 mod thumbnail;
 mod waveform;
 
@@ -18,6 +19,7 @@ use std::thread::JoinHandle;
 use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
+pub use clip::{can_clip, clip};
 pub use thumbnail::{frame, thumbnail};
 pub use waveform::waveform;
 
@@ -27,6 +29,8 @@ pub enum Error {
     Mpv(#[from] libmpv2::Error),
     #[error("file: {0}")]
     Io(#[from] std::io::Error),
+    #[error("ffmpeg: {0}")]
+    Clip(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

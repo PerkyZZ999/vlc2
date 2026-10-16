@@ -144,6 +144,7 @@ pub struct Shortcuts {
     pub toggle_queue: String,
     pub toggle_library: String,
     pub snapshot: String,
+    pub record: String,
 }
 
 impl Default for Shortcuts {
@@ -176,6 +177,7 @@ impl Default for Shortcuts {
             toggle_queue: "Q".into(),
             toggle_library: "L".into(),
             snapshot: "Shift+S".into(),
+            record: "Shift+R".into(),
         }
     }
 }
@@ -210,6 +212,7 @@ impl Shortcuts {
         "toggle_queue",
         "toggle_library",
         "snapshot",
+        "record",
     ];
 
     /// Key sequence for an action named like its field (`play_pause`).
@@ -242,6 +245,7 @@ impl Shortcuts {
             "toggle_queue" => &self.toggle_queue,
             "toggle_library" => &self.toggle_library,
             "snapshot" => &self.snapshot,
+            "record" => &self.record,
             _ => return None,
         })
     }
@@ -276,6 +280,7 @@ impl Shortcuts {
             "toggle_queue" => &mut self.toggle_queue,
             "toggle_library" => &mut self.toggle_library,
             "snapshot" => &mut self.snapshot,
+            "record" => &mut self.record,
             _ => return false,
         };
         *slot = keys.to_owned();
@@ -435,7 +440,7 @@ mod tests {
             assert!(shortcuts.set(action, "Ctrl+J"));
             assert_eq!(shortcuts.get(action), Some("Ctrl+J"));
         }
-        assert_eq!(Shortcuts::ACTIONS.len(), 27);
+        assert_eq!(Shortcuts::ACTIONS.len(), 28);
         assert!(!shortcuts.set("no_such_action", "A"));
         assert_eq!(shortcuts.get("no_such_action"), None);
     }
@@ -465,6 +470,7 @@ mod tests {
         assert_eq!(shortcuts.get("next"), Some(">"));
         assert_eq!(shortcuts.get("previous"), Some("<"));
         assert_eq!(shortcuts.get("snapshot"), Some("Shift+S"));
+        assert_eq!(shortcuts.get("record"), Some("Shift+R"));
         assert_eq!(shortcuts.get("no_such_action"), None);
     }
 

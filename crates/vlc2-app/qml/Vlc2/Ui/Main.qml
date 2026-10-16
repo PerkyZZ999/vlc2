@@ -438,7 +438,7 @@ ApplicationWindow {
                         ["seek_forward", qsTr("Seek forward")], ["seek_backward", qsTr("Seek backward")],
                         ["frame_forward", qsTr("Next frame")], ["frame_backward", qsTr("Previous frame")],
                         ["cycle_subtitles", qsTr("Cycle subtitle track")], ["cycle_audio", qsTr("Cycle audio track")],
-                        ["snapshot", qsTr("Take a snapshot")]]],
+                        ["snapshot", qsTr("Take a snapshot")], ["record", qsTr("Record")]]],
                     [qsTr("Audio"), [["volume_up", qsTr("Volume up")], ["volume_down", qsTr("Volume down")], ["mute", qsTr("Mute")]]],
                     [qsTr("Application"), [["open_file", qsTr("Open files")], ["open_folder", qsTr("Open a folder")],
                         ["open_network", qsTr("Open a network stream")], ["open_settings", qsTr("Settings")],

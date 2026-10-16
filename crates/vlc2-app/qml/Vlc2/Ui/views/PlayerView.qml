@@ -38,15 +38,45 @@ PlayerScreen {
     }
     property string pendingSnapshot
 
-    function grabSnapshot(file) {
-        video.grabToImage(result => {
-            if (!result.saveToFile(file))
-                console.warn("cannot write", file)
-        })
+    // The recording file, or "" (D-026): a local file is cut from the file between the positions
+    // where recording started and stopped; a stream is written by mpv as it plays (`stream-record`).
+    property string recording
+    property string recordedPath
+    property real recordedFrom
+    property real recordedUntil
+    property bool recordingCut
+
+    function toggleRecording() {
+        if (recording !== "") {
+            if (recordingCut)
+                PlayerBridge.saveClip(recordedPath, recordedFrom, recordedUntil, recording)
+            else
+                PlayerBridge.setOption("stream-record", "")
+            recording = ""
+            return
+        }
+        if (PlayerBridge.idle)
+            return
+        const folder = setting("recording/recording/save-recordings-to", "") || SettingsBridge.defaultMediaFolder()
+        recordedPath = PlayerBridge.path
+        recordedFrom = recordedUntil = PlayerBridge.position
+        recordingCut = recordedPath.startsWith("/") && PlayerBridge.canClip()
+        recording = "%1/vlc2-record-%2.mkv".arg(folder).arg(Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmmss"))
+        if (!recordingCut)
+            PlayerBridge.setOption("stream-record", recording)
     }
 
     Connections {
         target: PlayerBridge
+        function onTimeChanged() {
+            if (view.recording !== "" && PlayerBridge.path === view.recordedPath)
+                view.recordedUntil = PlayerBridge.position
+        }
+        // A recording ends with its file.
+        function onMediaChanged() {
+            if (view.recording !== "" && PlayerBridge.path !== view.recordedPath)
+                view.toggleRecording()
+        }
         function onSnapshotChanged() {
             if (PlayerBridge.snapshot === "" && view.pendingSnapshot !== "")
                 view.grabSnapshot(view.pendingSnapshot)
@@ -545,7 +575,7 @@ PlayerScreen {
             { label: qsTr("Stop"), icon: "stop-twotone", shortcut: view.spelled("stop"), run: () => PlayerBridge.stop() },
             { label: qsTr("Previous Item"), icon: "previous-twotone", shortcut: view.spelled("previous"), run: () => PlayerBridge.previous() },
             { label: qsTr("Next Item"), icon: "next-twotone", shortcut: view.spelled("next"), run: () => PlayerBridge.next() },
-            { label: qsTr("Record"), icon: "record-twotone", shortcut: "R" },
+            { label: qsTr("Record"), icon: view.recording ? "record-active" : "record-twotone", shortcut: view.spelled("record"), run: () => view.toggleRecording() },
             { label: view.hideUi ? qsTr("Show UI") : qsTr("Hide UI"), icon: "ui", shortcut: view.spelled("hide_ui"), spaceBefore: 1, run: () => view.hideUi = !view.hideUi },
             { label: qsTr("Playback"), icon: "playback-selected-twotone", more: true, spaceBefore: 1 },
             { label: qsTr("Video"), icon: "video-twotone", more: true, run: () => view.panel = "video" },
@@ -588,6 +618,7 @@ PlayerScreen {
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_audio"); onActivated: PlayerBridge.cycleTrack("audio") }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_queue"); onActivated: view.panel = view.panel === "queue" ? "" : "queue" }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("snapshot"); onActivated: view.snapshot() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("record"); onActivated: view.toggleRecording() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: PlayerBridge.seekBy(view.skip("controls/skip-amounts/short-skip", 10)) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: PlayerBridge.seekBy(-view.skip("controls/skip-amounts/short-skip", 10)) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + view.volumeStep)) }
