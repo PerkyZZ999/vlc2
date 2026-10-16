@@ -16,7 +16,8 @@ LibraryScreen {
     readonly property string mediaKind: section === "videos" ? "video" : section === "music" ? "audio" : ""
     // The open playlist `{ id, title }` of the "playlists" section; null lists them all.
     property var playlist: null
-    readonly property bool inPlaylists: section === "playlists"
+    // Network lists the playlists of streams (D-027), Playlists the others.
+    readonly property bool inPlaylists: section === "playlists" || section === "network"
     readonly property var shelves: LibraryBridge.revision >= 0 ? JSON.parse(LibraryBridge.home()) : ({})
     // Current folder; "" lists the library folders themselves.
     property string folder
@@ -56,7 +57,8 @@ LibraryScreen {
         if (toolbar.searchText !== "")
             found = JSON.parse(LibraryBridge.search(toolbar.searchText, sortOrder))
         else if (inPlaylists)
-            found = JSON.parse(playlist ? LibraryBridge.playlist(playlist.id) : LibraryBridge.playlists())
+            found = playlist ? JSON.parse(LibraryBridge.playlist(playlist.id))
+                : JSON.parse(LibraryBridge.playlists()).filter(list => list.streams === (section === "network"))
         else if (section === "recent")
             found = JSON.parse(LibraryBridge.recent())
         else if (folder === "")
@@ -67,11 +69,12 @@ LibraryScreen {
         return found
     }
 
-    readonly property string sectionTitle: section === "videos" ? qsTr("Videos") : section === "music" ? qsTr("Music") : qsTr("Library")
+    readonly property string sectionTitle: ({ videos: qsTr("Videos"), music: qsTr("Music"), network: qsTr("Network"), playlists: qsTr("Playlists") })[section] ?? qsTr("Library")
 
     signal playerRequested()
     signal playRequested(var paths)
     signal menuRequested()
+    signal networkStreamRequested()
     // Asks for the "Add Subtitles" dialog: for the files of a folder, or for one file.
     signal subtitlesRequested(string target, string path)
     // Asks for the "new playlist" dialog, starting with these files.
@@ -103,7 +106,12 @@ LibraryScreen {
 
     // "Add" makes a playlist in the playlists section and adds a library folder elsewhere.
     function add() {
-        inPlaylists ? newPlaylistRequested([]) : folderDialog.open()
+        if (section === "network")
+            networkStreamRequested()
+        else if (inPlaylists)
+            newPlaylistRequested([])
+        else
+            folderDialog.open()
     }
 
     function playlistPaths(id) {
@@ -140,12 +148,13 @@ LibraryScreen {
     function activate(entry, siblings) {
         if (entry.kind === "playlist") {
             toolbar.searchText = ""
+            section = entry.streams ? "network" : "playlists"
             playlist = entry
             return
         }
         if (entry.kind === "folder") {
             toolbar.searchText = ""
-            if (!holds(entry.path, mediaKind) || ["home", "recent", "playlists"].includes(section))
+            if (!holds(entry.path, mediaKind) || ["home", "recent", "playlists", "network"].includes(section))
                 section = holds(entry.path, "video") ? "videos" : "music"
             playlist = null
             show(entry.path)
@@ -183,7 +192,7 @@ LibraryScreen {
     }
     sidebar.onAddRequested: add()
 
-    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [qsTr("Playlists")].concat(playlist ? [playlist.title] : []) : section === "recent" ? [qsTr("Recent")] : folder === "" ? [sectionTitle] : [sectionTitle, name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
+    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [sectionTitle].concat(playlist ? [playlist.title] : []) : section === "recent" ? [qsTr("Recent")] : folder === "" ? [sectionTitle] : [sectionTitle, name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
     toolbar.canGoBack: inPlaylists ? !!playlist : section !== "recent" && backStack.length > 0
     toolbar.canGoForward: !inPlaylists && section !== "recent" && forwardStack.length > 0
     toolbar.onBackRequested: {

@@ -5,7 +5,8 @@ import "../icons/IconData.js" as IconData
 // The library beside the player (Figma `sidebar` 848:1996, as placed in
 // "Player" 187:328 and "Player - Light" 2425:13624): the sections as icons,
 // then a compact browser of the current one. Rows are
-// `{ kind: "add" | "folder" | "playlist" | "artist" | "video" | "audio", title, watched?, progress?, thumbnail? }`;
+// `{ kind: "add" | "folder" | "playlist" | "artist" | "video" | "audio", title, watched?, progress?, thumbnail?, streams? }`
+// (a playlist of streams shows the streaming icon);
 // Home (variant "home" 1106:5633) adds `{ kind: "heading", title }` rows over
 // its groups, whose rows carry `shelf` and are all drawn dim.
 Item {
@@ -277,7 +278,7 @@ Item {
                 width: row.media ? 32 : 24
                 height: row.media ? 32 : 24
                 visible: !row.heading && (!row.media || !row.modelData.thumbnail)
-                name: row.modelData.kind === "add" ? "add" : row.media ? "thumbnail" : row.modelData.kind
+                name: row.modelData.kind === "add" ? "add" : row.media ? "thumbnail" : row.modelData.streams ? "streaming" : row.modelData.kind
             }
             Item {
                 width: 32

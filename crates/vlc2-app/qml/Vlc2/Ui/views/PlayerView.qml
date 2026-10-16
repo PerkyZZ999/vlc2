@@ -211,8 +211,10 @@ PlayerScreen {
     // The library beside the player: where it is, then what it lists.
     property string browseSection: "videos"
     property string browseFolder
-    // `{ id, title }` of the playlist open in the Playlists section.
+    // `{ id, title }` of the playlist open in the Playlists or Network section.
     property var browsePlaylist: null
+    // Network lists the playlists of streams (D-027), Playlists the others.
+    readonly property bool browseLists: browseSection === "playlists" || browseSection === "network"
     property var browseBack: []
     property var browseForward: []
     // Name of a `SortOrder` of the index.
@@ -224,9 +226,12 @@ PlayerScreen {
         if (!browserOpen)
             return []
         const name = path => path.substring(path.lastIndexOf("/") + 1)
-        if (browseSection === "playlists")
+        if (browseLists) {
+            const streams = browseSection === "network"
             return browsePlaylist ? JSON.parse(LibraryBridge.playlist(browsePlaylist.id))
-                : [{ kind: "add", title: qsTr("Create playlist") }].concat(JSON.parse(LibraryBridge.playlists()))
+                : [{ kind: "add", title: streams ? qsTr("Add Network Stream") : qsTr("Create playlist") }]
+                    .concat(JSON.parse(LibraryBridge.playlists()).filter(list => list.streams === streams))
+        }
         if (browser.searching && browser.searchText !== "")
             return JSON.parse(LibraryBridge.search(browser.searchText, browseSort)).filter(entry => browseKind === "" || entry.kind === browseKind)
         if (browseSection === "recent")
@@ -248,9 +253,10 @@ PlayerScreen {
         { shelf: "folders", title: qsTr("Frequently Visited Folders") },
         { shelf: "playlists", title: qsTr("Frequently Visited Playlists") },
         { shelf: "artists", title: qsTr("Frequently Listened Artists") },
+        { shelf: "streams", title: qsTr("Latest Streams") },
     ]
     // Where a heading's chevron leads.
-    readonly property var homeSections: ({ watching: "recent", listening: "music", folders: "videos", playlists: "playlists", artists: "music" })
+    readonly property var homeSections: ({ watching: "recent", listening: "music", folders: "videos", playlists: "playlists", artists: "music", streams: "network" })
     readonly property var browseHome: LibraryBridge.revision >= 0 && browserOpen && browseSection === "home" && browseFolder === ""
         ? JSON.parse(LibraryBridge.home()) : null
 
@@ -276,24 +282,24 @@ PlayerScreen {
     }
 
     browser.section: browseSection
-    browser.atRoot: browseSection === "playlists" ? !browsePlaylist : browseFolder === ""
+    browser.atRoot: browseLists ? !browsePlaylist : browseFolder === ""
     browser.crumbs: {
         const title = ({ home: qsTr("Home"), videos: qsTr("Videos"), music: qsTr("Music"), network: qsTr("Network"), playlists: qsTr("Playlists"), recent: qsTr("Recent") })[browseSection]
-        if (browseSection === "playlists")
+        if (browseLists)
             return browsePlaylist ? [title, browsePlaylist.title] : [title]
         if (browseFolder === "")
             return [title]
         const root = browseRoot
         return [title, root.substring(root.lastIndexOf("/") + 1)].concat(browseFolder.substring(root.length).split("/").filter(part => part !== ""))
     }
-    browser.canGoBack: browseSection === "playlists" ? !!browsePlaylist : browseBack.length > 0
+    browser.canGoBack: browseLists ? !!browsePlaylist : browseBack.length > 0
     browser.canGoForward: browseForward.length > 0
     browser.rows: browseEntries.map(entry => Object.assign({}, entry, { watched: entry.progress >= 1, thumbnail: entry.thumbnail || "" }))
     browser.onSectionRequested: section => showSection(section)
     browser.itemCount: browseHome && !(browser.searching && browser.searchText !== "") ? browseHome.count
         : browseEntries.filter(entry => entry.kind !== "add").length
     browser.onBackRequested: {
-        if (browseSection === "playlists") {
+        if (browseLists) {
             browsePlaylist = null
             return
         }
@@ -315,7 +321,7 @@ PlayerScreen {
     browser.onOpenRequested: view.libraryRequested()
     browser.onMoreRequested: position => browseFolderMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
     browser.onViewRequested: position => browseViewMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
-    browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : addFolder.open()
+    browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : browseSection === "network" ? view.networkStreamRequested() : addFolder.open()
     browser.onRowActivated: index => {
         const entry = browseEntries[index]
         if (entry.kind === "heading")
@@ -323,8 +329,9 @@ PlayerScreen {
         else if (entry.kind === "folder")
             browseTo(entry.path)
         else if (entry.kind === "playlist") {
-            if (browseSection !== "playlists")
-                showSection("playlists")
+            const section = entry.streams ? "network" : "playlists"
+            if (browseSection !== section)
+                showSection(section)
             browsePlaylist = entry
         } else if (entry.kind === "artist")
             play(JSON.parse(LibraryBridge.artist(entry.title)).map(e => e.path))

@@ -75,19 +75,21 @@ impl LibraryBridge {
     }
 
     /// JSON object for the Home views: `{ watching, listening, folders, playlists,
-    /// artists, count }`, the first five arrays as `folder` / `playlists` return
-    /// (artists are `{ kind: "artist", title }`), `count` the media in the library;
+    /// artists, streams, count }`, the arrays as `folder` / `playlists` return
+    /// (artists are `{ kind: "artist", title }`; streams are the latest playlists of
+    /// network streams), `count` the media in the library;
     /// songs also carry `subtitle` (the artist).
     #[qslot]
     fn home(&mut self) -> String {
         const SHELF: usize = 12;
-        let (watching, listening, folders, playlists, artists, count) = match self.library() {
+        let (watching, listening, folders, playlists, artists, streams, count) = match self.library() {
             Some(lib) => (
                 lib.continue_watching(SHELF).unwrap_or_default(),
                 lib.listen_again(SHELF).unwrap_or_default(),
                 lib.frequent_folders(SHELF).unwrap_or_default(),
                 lib.frequent_playlists(SHELF).unwrap_or_default(),
                 lib.frequent_artists(SHELF).unwrap_or_default(),
+                lib.latest_streams(SHELF).unwrap_or_default(),
                 lib.media_count().unwrap_or_default(),
             ),
             None => Default::default(),
@@ -98,6 +100,7 @@ impl LibraryBridge {
             "folders": folders.iter().map(|path| json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 })).collect::<Vec<_>>(),
             "playlists": playlists.iter().map(playlist_json).collect::<Vec<_>>(),
             "artists": artists.iter().map(|name| json!({ "kind": "artist", "title": name, "progress": 0 })).collect::<Vec<_>>(),
+            "streams": streams.iter().map(playlist_json).collect::<Vec<_>>(),
             "count": count,
         })
         .to_string()
@@ -442,7 +445,7 @@ fn fnv1a(bytes: &[u8]) -> u64 {
 }
 
 fn playlist_json(list: &Playlist) -> serde_json::Value {
-    json!({ "kind": "playlist", "id": list.id, "title": list.name, "length": list.length, "progress": 0 })
+    json!({ "kind": "playlist", "id": list.id, "title": list.name, "length": list.length, "streams": list.streams, "progress": 0 })
 }
 
 fn file_name(path: &str) -> &str {

@@ -10,6 +10,8 @@ Player       figma/player.png       000000    1.0   0.005
 PlayerBrowser figma/player-browser.png 000000 1.0   0.005
 # sidebar 848:1996, variant home 1106:5633: the library beside the player on Home (95 % fill over black).
 PlayerBrowserHome figma/player-browser-home.png 000000 1.0 0.005
+# sidebar 848:1996, variant network 858:5294: the playlists of streams (D-027).
+PlayerBrowserNetwork figma/player-browser-network.png 000000 1.0 0.005
 # Player - Light 2425:13624: frameless light player (D-022) with the library open beside it. Its mock
 # shows previous / next and the settings button dimmed; ours are enabled (counted in the ratio).
 Player@light figma/player-light.png 000000   1.0   0.005

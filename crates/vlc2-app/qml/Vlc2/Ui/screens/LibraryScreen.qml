@@ -110,6 +110,7 @@ Rectangle {
 
             title: modelData.title
             kind: modelData.kind ?? "video"
+            streams: modelData.streams ?? false
             thumbnail: modelData.thumbnail ?? ""
             progress: modelData.progress
             onActivated: root.itemActivated(index)
@@ -126,6 +127,7 @@ Rectangle {
 
             title: modelData.title
             kind: modelData.kind ?? "video"
+            streams: modelData.streams ?? false
             thumbnail: modelData.thumbnail ?? ""
             progress: modelData.progress
             playing: modelData.playing ?? false

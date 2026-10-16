@@ -210,6 +210,7 @@ ApplicationWindow {
                 onPlayerRequested: window.view = "player"
                 onPlayRequested: paths => window.play(paths)
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
+                onNetworkStreamRequested: networkDialog.show()
                 onSubtitlesRequested: (target, path) => window.editSubtitles(target, path)
                 onRenamePlaylistRequested: playlist => nameDialog.ask(qsTr("Rename Playlist"), qsTr("Playlist Name"), playlist.title,
                     name => LibraryBridge.renamePlaylist(playlist.id, name))

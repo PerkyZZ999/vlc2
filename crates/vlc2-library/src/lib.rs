@@ -230,6 +230,8 @@ pub struct Playlist {
     pub name: String,
     /// Number of entries.
     pub length: usize,
+    /// Every entry is a network stream (a URL, not a local path); listed under Network.
+    pub streams: bool,
 }
 
 /// An extended M3U playlist of `items` (UTF-8, for `.m3u8`): each entry's length and title, then its path or URL.
@@ -513,17 +515,24 @@ impl Library {
         self.playlists_where("ORDER BY lower(name), id", [])
     }
 
+    /// Playlists of network streams, newest first.
+    pub fn latest_streams(&self, limit: usize) -> Result<Vec<Playlist>> {
+        self.playlists_where("WHERE length > 0 AND local = 0 ORDER BY id DESC LIMIT ?1", [limit as i64])
+    }
+
     fn playlists_where(&self, clause: &str, params: impl rusqlite::Params) -> Result<Vec<Playlist>> {
         let mut query = self.db.prepare(&format!(
-            "SELECT id, name, length FROM (
+            "SELECT id, name, length, local FROM (
                 SELECT id, name,
                     (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id) AS length,
+                    (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id AND path LIKE '/%') AS local,
                     (SELECT coalesce(sum(media.play_count), 0) FROM playlist_items JOIN media ON media.path = playlist_items.path
                      WHERE playlist = playlists.id) AS plays
                 FROM playlists) {clause}"
         ))?;
         let rows = query.query_map(params, |row| {
-            Ok(Playlist { id: row.get(0)?, name: row.get(1)?, length: row.get::<_, i64>(2)? as usize })
+            let (length, local) = (row.get::<_, i64>(2)? as usize, row.get::<_, i64>(3)?);
+            Ok(Playlist { id: row.get(0)?, name: row.get(1)?, length, streams: length > 0 && local == 0 })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
@@ -839,6 +848,20 @@ mod tests {
         assert_eq!(lib.media_count().unwrap(), 0, "played files outside the library folders are not counted");
     }
 
+    #[test]
+    fn playlists_of_urls_are_streams() {
+        let mut lib = Library::open_in_memory().unwrap();
+        let radio = lib.create_playlist("Radio", &["https://a.example/live".into(), "rtsp://b.example/cam".into()]).unwrap();
+        lib.create_playlist("Mixed", &["https://a.example/live".into(), "/m/a.flac".into()]).unwrap();
+        lib.create_playlist("Empty", &[]).unwrap();
+        let tv = lib.create_playlist("TV", &["udp://@239.0.0.1:1234".into()]).unwrap();
+        let streams = |lists: Vec<Playlist>| lists.into_iter().filter(|p| p.streams).map(|p| p.name).collect::<Vec<_>>();
+        assert_eq!(streams(lib.playlists().unwrap()), ["Radio", "TV"]);
+        let latest = lib.latest_streams(10).unwrap();
+        assert_eq!(latest.iter().map(|p| p.id).collect::<Vec<_>>(), [tv, radio]);
+        assert_eq!(lib.latest_streams(1).unwrap().len(), 1);
+    }
+
     fn item(path: &str) -> MediaItem {
         MediaItem::unindexed(path.to_owned())
     }
@@ -902,7 +925,7 @@ mod tests {
         let listed = lib.playlists().unwrap();
         assert_eq!(
             listed,
-            [Playlist { id: abc, name: "Abc".into(), length: 1 }, Playlist { id: zed, name: "zed".into(), length: 3 }]
+            [Playlist { id: abc, name: "Abc".into(), length: 1, streams: false }, Playlist { id: zed, name: "zed".into(), length: 3, streams: false }]
         );
         let items = lib.playlist_items(zed).unwrap();
         let entries: Vec<_> = items.iter().map(|item| (item.path.as_str(), item.kind, item.position)).collect();
@@ -924,7 +947,7 @@ mod tests {
         let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();
         assert_eq!(paths, ["/v/b.mkv", "/v/a.mkv", "/v/c.mkv"]);
         lib.rename_playlist(zed, "Best of").unwrap();
-        assert_eq!(lib.playlists().unwrap()[1], Playlist { id: zed, name: "Best of".into(), length: 3 });
+        assert_eq!(lib.playlists().unwrap()[1], Playlist { id: zed, name: "Best of".into(), length: 3, streams: false });
 
         lib.delete_playlist(zed).unwrap();
         assert_eq!(lib.playlists().unwrap().len(), 1);

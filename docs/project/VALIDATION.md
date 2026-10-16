@@ -562,3 +562,10 @@
   - Export Playlist on the playlist card opened a save dialog in the (isolated) Music folder. Typing "Road Trip" wrote "Road Trip.m3u8" with both entries.
   - Inside the playlist, Go to Source on tracks.mkv opened Videos › My Media › Sub Folder. A first try stayed in Playlists; `activate` now leaves the Playlists section too.
 - 59 visual cases, workspace tests (the known core flake failed once right after the kwin session and passed when rerun) and clippy pass.
+
+## Network section (2026-10-16)
+- New library test `playlists_of_urls_are_streams`: a playlist of URLs (https, rtsp, udp) is a stream playlist; a mixed or an empty one is not; `latest_streams` lists stream playlists newest first and honours its limit. Seeded bug (an empty playlist counted as streams) made it fail.
+- New visual case `PlayerBrowserNetwork` against the `sidebar` variant "network" 858:5294: 0.254 % (limit 0.5 %). With the playlist icon in place of the streaming icon it reads 0.390 % (max ΔE00 31.5), still under the limit, so the case guards the layout and not the icon.
+- Private kwin-mcp session, library with "Road Trip" (local files) and the URL playlists "Podcasts" and "Radio": Network showed Podcasts and Radio with the streaming icon ("2 items"), "+" opened Open Network Stream, Playlists showed only Road Trip, and Network › Radio listed live.aac and other.mp3.
+- 60 visual cases, workspace tests and clippy pass.
+- Not covered: the Latest Streams shelf beside the player was not looked at in the GUI.

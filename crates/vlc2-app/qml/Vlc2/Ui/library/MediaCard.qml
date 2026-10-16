@@ -13,6 +13,8 @@ Item {
     property string subtitle
     // "folder", "playlist", "video" or "audio"
     property string kind: "video"
+    // A playlist of network streams.
+    property bool streams: false
     property url thumbnail
     // Watched share, 0..1; 0 = not started.
     property real progress: 0
@@ -113,7 +115,7 @@ Item {
         width: 48
         height: 48
         visible: root.thumbnail.toString() === ""
-        name: root.kind === "playlist" ? "playlist" : root.folder ? "folder" : root.kind === "audio" ? "songs" : "video"
+        name: root.streams ? "streaming" : root.kind === "playlist" ? "playlist" : root.folder ? "folder" : root.kind === "audio" ? "songs" : "video"
         color: root.folder ? figmaColor : Theme.fgA3
     }
 
