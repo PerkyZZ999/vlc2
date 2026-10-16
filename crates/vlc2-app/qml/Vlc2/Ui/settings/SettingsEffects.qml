@@ -57,6 +57,17 @@ QtObject {
         "audio/visualization/pass-compressed-audio-to-the-receiver": on => ({ "audio-spdif": on ? "ac3,eac3,dts,dts-hd,truehd" : "" }),
         "audio/loudness/replay-gain-preamp": text => ({ "replaygain-preamp": Math.max(-15, Math.min(15, parseFloat(text) || 0)) }),
         "network/security/verify-certificates-against-the-system-trust-store": on => ({ "tls-verify": on ? "yes" : "no" }),
+        "audio/visualization/resampling-quality": choice => ({ "audio-resample-filter-size": ({ Fast: 8, High: 32 })[choice] ?? 16 }),
+        // Debanding, the post-processing mpv's renderer has.
+        "performance/decoding/video-post-processing": choice => ({
+            "deband": choice === "Off" ? "no" : "yes",
+            "deband-iterations": ({ Medium: 2, High: 4 })[choice] ?? 1,
+        }),
+        "performance/developer/clock-synchronisation": choice => ({
+            "video-sync": ({ "Resample to the display": "display-resample", "Repeat or drop frames": "display-vdrop" })[choice] ?? "audio",
+        }),
+        // mpv rebuilds a broken index rather than asking; "Ask" keeps its default.
+        "playback/files-discs/repair-damaged-avi-files": choice => ({ "index": choice === "Always" ? "recreate" : "default" }),
         "general/diagnostics/save-a-log": () => root.logFile(),
         "general/diagnostics/log-file": () => root.logFile(),
         "general/diagnostics/additional-command-line-options": text => root.commandLine(text),
