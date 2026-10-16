@@ -46,8 +46,21 @@ Repeater {
 
             Item {
                 Caption {
+                    id: label
+
+                    readonly property var value: list.panel.captionOf(slot.modelData.text)
+
                     from: Object.assign({}, slot.modelData, { x: 0, y: 0 })
-                    text: list.panel.captionOf(slot.modelData.text) ?? from.text
+                    text: value ?? from.text
+                    // A value in place of Figma's text keeps that text's right edge.
+                    x: value === undefined ? 0 : figma.advanceWidth - implicitWidth
+
+                    TextMetrics {
+                        id: figma
+
+                        font: label.font
+                        text: label.from.text
+                    }
                 }
             }
         }
@@ -60,13 +73,17 @@ Repeater {
             id: field
 
             RoundRect {
+                id: box
+
+                readonly property string shown: list.panel.textOf(slot.modelData.key, list.panel.values[slot.modelData.key.split("#")[0]]) ?? slot.modelData.text.text
+
                 radius: 6
                 color: Theme.bgB2
 
                 Caption {
                     origin: slot.modelData
                     from: slot.modelData.text
-                    text: list.panel.textOf(slot.modelData.key, list.panel.values[slot.modelData.key.split("#")[0]]) ?? from.text
+                    text: box.shown
                 }
                 RoundRect {
                     visible: !!slot.modelData.swatch
@@ -75,7 +92,8 @@ Repeater {
                     width: 22
                     height: 22
                     radius: 2
-                    color: slot.modelData.swatch?.color ?? "transparent"
+                    // A colour field's swatch shows the colour its text names.
+                    color: /^#[0-9A-F]{6}$/i.test(box.shown) ? box.shown : slot.modelData.swatch?.color ?? "transparent"
                 }
                 TapHandler { onTapped: list.panel.pressed(slot.modelData.key) }
                 KeyTarget { onActivated: list.panel.pressed(slot.modelData.key) }

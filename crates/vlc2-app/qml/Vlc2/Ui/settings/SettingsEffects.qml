@@ -30,7 +30,12 @@ QtObject {
         "subtitles/appearance/font-size": choice => ({ "sub-scale": ({ Small: 0.75, Large: 1.25, Larger: 1.5 })[choice] ?? 1 }),
         "subtitles/appearance/outline-thickness": choice => ({ "sub-outline-size": ({ None: 0, Thin: 1.5, Thick: 5 })[choice] ?? 3 }),
         "subtitles/appearance/shadow-distance": choice => ({ "sub-shadow-offset": ({ None: 0, Small: 1, Medium: 2, Large: 4 })[choice] ?? 1 }),
-        "subtitles/appearance/background": choice => ({ "sub-back-color": ({ Translucent: "0/0/0/0.5", Opaque: "0/0/0/1" })[choice] ?? "0/0/0/0" }),
+        "subtitles/appearance/background": () => root.subtitleBox(),
+        "subtitles/appearance/background-color": () => root.subtitleBox(),
+        "subtitles/appearance/background-opacity": () => root.subtitleBox(),
+        "subtitles/appearance/shadow-color": () => root.subtitleBox(),
+        "subtitles/appearance/text-color": () => root.subtitleText(),
+        "subtitles/appearance/outline-color": hex => ({ "sub-outline-color": root.mpvColor(hex, 1) }),
         "subtitles/appearance/vertical-position": choice => ({ "sub-align-y": choice.toLowerCase() }),
         "subtitles/tracks-languages/preferred-language": choice => ({ "slang": root.languageCodes(choice) }),
         "subtitles/tracks-languages/text-encoding": choice => ({ "sub-codepage": choice === "Automatic" ? "auto" : choice }),
@@ -61,7 +66,7 @@ QtObject {
         "performance/smooth-playback/drop-frames-when-the-system-can-t-keep-up": on => ({ "framedrop": on ? "vo" : "no" }),
         "performance/decoding/decoding-threads": text => ({ "vd-lavc-threads": parseInt(text) || 0 }),
         "subtitles/appearance/font": text => ({ "sub-font": text === "System, sans-serif" ? "sans-serif" : text }),
-        "subtitles/appearance/text-opacity": position => ({ "sub-color": "1/1/1/" + position.toFixed(2) }),
+        "subtitles/appearance/text-opacity": () => root.subtitleText(),
         "library/opening-files/when-opening-a-folder": choice => ({ "directory-mode": choice === "Only this folder" ? "ignore" : "recursive" }),
         "network/proxy/http-proxy": text => ({ "http-proxy": text === "System proxy" ? "" : text }),
         "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
@@ -118,6 +123,26 @@ QtObject {
         const level = parseInt(SettingsRows.row("audio/volume/startup-volume").control.options[1].field.text)
         const maximum = stored("audio/volume/maximum-volume")
         return Math.min(level, maximum === undefined ? 130 : Math.round(100 + maximum * 200))
+    }
+
+    // mpv's "r/g/b/a" for a "#RRGGBB" colour and an opacity 0..1.
+    function mpvColor(hex, alpha) {
+        const c = Qt.color(hex)
+        return [c.r, c.g, c.b, alpha].map(part => part.toFixed(3)).join("/")
+    }
+
+    function subtitleText() {
+        return { "sub-color": mpvColor(stored("subtitles/appearance/text-color", "#FFFFFF"), stored("subtitles/appearance/text-opacity", 1)) }
+    }
+
+    // mpv draws either a shadow or a box behind the text, in one colour: a background other
+    // than "None" is the box (in its colour and opacity), otherwise the shadow keeps its colour.
+    function subtitleBox() {
+        const choice = stored("subtitles/appearance/background", "None")
+        if (choice === "None")
+            return { "sub-border-style": "outline-and-shadow", "sub-back-color": mpvColor(stored("subtitles/appearance/shadow-color", "#000000"), 0.69) }
+        const opacity = stored("subtitles/appearance/background-opacity", choice === "Opaque" ? 1 : 0.5)
+        return { "sub-border-style": "background-box", "sub-back-color": mpvColor(stored("subtitles/appearance/background-color", "#000000"), opacity) }
     }
 
     // mpv's track language list for a language row: ISO 639-1 and -2 codes; "System language" is the UI locale's.

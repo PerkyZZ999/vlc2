@@ -447,6 +447,10 @@ PlayerScreen {
             options: [qsTr("Stereo"), qsTr("Mono"), qsTr("Left"), qsTr("Right"), qsTr("Reverse")],
             start: qsTr("Stereo"),
         }),
+        // The settings window's subtitle font and colours; a tap on a colour opens the colour dialog.
+        "subtitle/appearance/subtitle-font": Object.assign(settingRow("subtitles/appearance/font"), { text: v => v }),
+        "subtitle/appearance/text-color": Object.assign(settingRow("subtitles/appearance/text-color"), { text: v => v, color: true }),
+        "subtitle/appearance/outline-color": Object.assign(settingRow("subtitles/appearance/outline-color"), { text: v => v, color: true }),
         "video/defaults/hdr": {
             options: [qsTr("Auto"), qsTr("On"), qsTr("Off")],
             to: v => ({ "target-colorspace-hint": v === qsTr("On") ? "yes" : v === qsTr("Off") ? "no" : "auto" }),
@@ -461,7 +465,18 @@ PlayerScreen {
         // Figma's thumbs mark the neutral size and thickness.
         "subtitle/appearance/font-size": { to: v => ({ "sub-scale": v / 0.6023 }) },
         "subtitle/appearance/outline-thickness": { to: v => ({ "sub-outline-size": 3 * v / 0.6676 }) },
-        "subtitle/appearance/background-opacity": { to: v => ({ "sub-back-color": "0/0/0/" + v.toFixed(2) }) },
+        // The settings' "Background" and "Background opacity": at 0 there is no box.
+        "subtitle/appearance/background-opacity": {
+            stored: () => {
+                const choice = setting("subtitles/appearance/background", "None")
+                return choice === "None" ? 0 : setting("subtitles/appearance/background-opacity", choice === "Opaque" ? 1 : 0.5)
+            },
+            store: opacity => {
+                const choice = setting("subtitles/appearance/background", "None")
+                SettingsBridge.setValue("subtitles/appearance/background-opacity", JSON.stringify(opacity))
+                SettingsBridge.setValue("subtitles/appearance/background", JSON.stringify(opacity === 0 ? "None" : choice === "None" ? "Translucent" : choice))
+            },
+        },
         "subtitle/appearance/embedded-sub-format": { start: true, to: on => ({ "sub-ass-override": on ? "scale" : "force" }) },
         "video/defaults/rotate": { start: 0, next: v => (v + 90) % 360, to: v => ({ "video-rotate": v }), text: v => qsTr("%1 deg").arg(v) },
         "video/defaults/zoom": {
@@ -510,8 +525,14 @@ PlayerScreen {
             return track ? track.title : ""
         return undefined
     }
-    settingsPanel.captionOf: text => text.endsWith(" semitones")
-        ? qsTr("%1 semitones").arg((parseFloat(setting("audio/effects/pitch-shift", "0")) || 0).toFixed(1)) : undefined
+    // Figma's captions that stand for a value: the pitch and the subtitle background's opacity.
+    settingsPanel.captionOf: text => {
+        if (text.endsWith(" semitones"))
+            return qsTr("%1 semitones").arg((parseFloat(setting("audio/effects/pitch-shift", "0")) || 0).toFixed(1))
+        if (text === "0 %")
+            return qsTr("%1 %").arg(Math.round(panelRows["subtitle/appearance/background-opacity"].stored() * 100))
+        return undefined
+    }
     settingsPanel.onChanged: (key, value) => {
         if (panelRows[key]?.store) {
             panelRows[key].store(value)
@@ -530,6 +551,11 @@ PlayerScreen {
     settingsPanel.onPressed: key => {
         if (key.endsWith("/open-advanced-settings"))
             view.settingsRequested()
+        else if (panelRows[key]?.color) {
+            panelColorDialog.key = key
+            panelColorDialog.selectedColor = settingsPanel.textOf(key, settingsPanel.values[key]) ?? "#FFFFFF"
+            panelColorDialog.open()
+        }
         else if (panelRows[key]?.next)
             settingsPanel.set(key, panelRows[key].next(settingsPanel.values[key]))
     }
@@ -659,6 +685,15 @@ PlayerScreen {
         title: qsTr("Add to the queue")
         fileMode: FileDialog.OpenFiles
         onAccepted: selectedFiles.forEach(file => PlayerBridge.enqueue(file))
+    }
+
+    ColorDialog {
+        id: panelColorDialog
+
+        property string key
+
+        title: qsTr("Subtitle color")
+        onAccepted: view.panelRows[key].store(selectedColor.toString().toUpperCase())
     }
 
     FileDialog {

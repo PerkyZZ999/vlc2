@@ -578,3 +578,9 @@
 - Found on the way: scrolling the audio panel past its end dropped mpv's volume from 100 to 25, because the wheel fell through to the video. After `OverVideo`, the same scroll left it at 100.
 - Not a bug: some kwin-mcp screenshots swap red and blue (the orange accent then shows as #1879D3, and the test picture's colours flip between frames).
 - 60 visual cases, workspace tests and clippy pass.
+
+## Subtitle colours (2026-10-16)
+- Private kwin-mcp session, settings.toml with text #FF0000 at 50 %, outline #00FF00, background Translucent in #0000FF. Over IPC: `sub-color` #7FFF0000, `sub-outline-color` #FF00FF00, `sub-back-color` #7F0000FF, `sub-border-style` background-box; the subtitle on screen showed them.
+- The subtitle panel's colour fields showed the stored values with matching swatches. A tap on Text Color opened the colour dialog on #FF0000; #ffff00 + OK stored "#FFFF00" and set `sub-color` #7FFFFF00 (opacity kept). The background opacity caption read "50 %", right-aligned with the other captions. Dragging that slider to 0 stored background "None" and switched mpv back to outline-and-shadow with the shadow colour.
+- In the settings window, the colour wells showed the stored colours, and the outline colour well opened the dialog on #00FF00, titled "Outline color".
+- 60 visual cases (the settings frames with colour wells unchanged), workspace tests (the known core flake once, then passing) and clippy pass.

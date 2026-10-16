@@ -432,7 +432,11 @@ Item {
         id: colorWell
 
         Well {
-            Accessible.role: Accessible.StaticText
+            id: well
+
+            readonly property color shown: root.current(root.control.text)
+
+            Accessible.role: Accessible.Button
             Accessible.name: root.row.label + ": " + root.current(root.control.text)
 
             UiText {
@@ -448,9 +452,19 @@ Item {
                 width: 22
                 height: 22
                 radius: 2
-                color: root.control.color
+                color: well.shown
                 borderWidth: 1.5
-                borderColor: Qt.alpha(root.control.color, 0.21)
+                borderColor: Qt.alpha(well.shown, 0.21)
+            }
+            TapHandler { onTapped: colorDialog.open() }
+            KeyTarget { onActivated: colorDialog.open() }
+
+            ColorDialog {
+                id: colorDialog
+
+                title: root.row.label
+                selectedColor: well.shown
+                onAccepted: root.changed(selectedColor.toString().toUpperCase())
             }
         }
     }
