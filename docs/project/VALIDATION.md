@@ -584,3 +584,6 @@
 - The subtitle panel's colour fields showed the stored values with matching swatches. A tap on Text Color opened the colour dialog on #FF0000; #ffff00 + OK stored "#FFFF00" and set `sub-color` #7FFFFF00 (opacity kept). The background opacity caption read "50 %", right-aligned with the other captions. Dragging that slider to 0 stored background "None" and switched mpv back to outline-and-shadow with the shadow colour.
 - In the settings window, the colour wells showed the stored colours, and the outline colour well opened the dialog on #00FF00, titled "Outline color".
 - 60 visual cases (the settings frames with colour wells unchanged), workspace tests (the known core flake once, then passing) and clippy pass.
+
+## The flaky queue test (2026-10-16)
+- `queue_lists_jumps_moves_and_removes` failed now and then right after kwin sessions. Under full CPU load it failed 1 in 10. Logging every event showed that the jump to entry 3 never happened: it arrived while mpv was still starting the first file, and mpv drops a jump made then (`playlist-play-index` instead of setting `playlist-pos` failed the same way, 4 in 20). People cannot jump that fast after opening a file, so the player is unchanged, and the test now waits for the first file to load before jumping: 0 failures in 25 runs under full load.

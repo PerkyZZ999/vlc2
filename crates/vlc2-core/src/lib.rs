@@ -909,6 +909,8 @@ mod tests {
         player.enqueue(&tone(550));
         player.enqueue(&tone(660));
         assert!(queue_is(&rx, &[(440, true), (550, false), (660, false)]));
+        // mpv drops a jump that arrives while it is still starting a file (seen under load).
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         player.play_queued(2);
         assert!(queue_is(&rx, &[(440, false), (550, false), (660, true)]));
         player.move_queued(0, 1);
