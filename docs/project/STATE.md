@@ -29,7 +29,8 @@
 - None open: per D-020 open design questions are decided and recorded in DECISIONS.md.
 
 ## Next action
-- S9 hardening, in this order: the remaining settings rows that can act (see W-061 / W-063 open lists; many settings now reach mpv or the player, D-025), the rest of W-045 / W-027 / W-071 / W-072 / W-082, then the performance pass at the end at the maintainer's request (2026-10-14): the corrected harness shows 46 dropped frames in 5 minutes for 4K60 H.264, so N-001 is not met yet; compare with plain mpv (`VLC2_PERF_PLAYER=mpv`), look at the render loop's timing (`mpv_render_context_report_swap`), a run on a 120 Hz screen, GPU load. Then the one-week daily-use trial with the maintainer. Post-MVP items (L-001 to L-007) wait for the MVP to be accepted.
+- S9 hardening, in this order: the rest of W-063 (editable colour wells, info tooltips, remaining dropdown lists), W-027 (subtitle panel rows, crop, presets), W-045 (Favorite, Properties, audio tracks), W-071 / W-072 / W-082 leftovers; then the performance pass at the end at the maintainer's request (2026-10-14): N-001 is not met yet (46 dropped frames in 5 minutes for 4K60 H.264); compare with plain mpv (`VLC2_PERF_PLAYER=mpv`), look at the render loop's timing (`mpv_render_context_report_swap`), a run on a 120 Hz screen, GPU load. Then the one-week daily-use trial with the maintainer. Post-MVP items (L-001 to L-007) wait for the MVP to be accepted.
+- Done on 2026-10-15/16: focused controls scroll into view; about thirty more settings rows act; recording (D-026); library menus, Export Playlist, file-URL decoding; Network = stream playlists (D-027); the audio panel's filters and stereo mode; wheel over panels stays off the video.
 
 ## Slices
 See ROADMAP.md (S0–S9).
