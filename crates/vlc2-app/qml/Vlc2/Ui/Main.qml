@@ -214,6 +214,10 @@ ApplicationWindow {
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
                 onNetworkStreamRequested: networkDialog.show()
                 onTracksRequested: (kind, target, path) => window.editTracks(kind, target, path)
+                onPropertiesRequested: path => {
+                    LibraryBridge.requestProperties(path)
+                    propertiesDialog.show()
+                }
                 onRenamePlaylistRequested: playlist => nameDialog.ask(qsTr("Rename Playlist"), qsTr("Playlist Name"), playlist.title,
                     name => LibraryBridge.renamePlaylist(playlist.id, name))
                 onNewPlaylistRequested: files => {
@@ -484,6 +488,34 @@ ApplicationWindow {
                 onShortcutsRequested: shortcutsDialog.show()
                 onCloseRequested: settingsDialog.close()
                 Keys.onEscapePressed: settingsDialog.close()
+            }
+        }
+    }
+
+    // "Properties & Metadata" of a file (D-029).
+    Window {
+        id: propertiesDialog
+
+        width: 640
+        height: 560
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        title: qsTr("Properties & Metadata")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: propertiesDialog.visible
+            focus: true
+            sourceComponent: MediaProperties {
+                focus: true
+                title: propertiesDialog.title
+                info: LibraryBridge.properties ? JSON.parse(LibraryBridge.properties) : ({})
+                onMoveRequested: propertiesDialog.startSystemMove()
+                onCloseRequested: propertiesDialog.close()
+                Keys.onEscapePressed: propertiesDialog.close()
             }
         }
     }

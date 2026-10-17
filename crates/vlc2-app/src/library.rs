@@ -24,12 +24,65 @@ pub struct LibraryBridge {
     thumbnails: Option<Sender<(String, PathBuf)>>,
     /// Files already handed to the worker in this run (some have no picture).
     requested: HashSet<String>,
+    /// JSON of the last `requestProperties`; "" while it is being read.
+    properties: String,
+    /// Handed over by the properties worker, then moved into `properties`.
+    probed: std::sync::Arc<std::sync::Mutex<String>>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
 impl LibraryBridge {
     qproperty!("revision", Member = revision, Notify = changed);
     qproperty!("scanning", Member = scanning, Notify = changed);
+    qproperty!("properties", Member = properties, Notify = properties_changed);
+
+    #[qsignal]
+    fn properties_changed(&mut self);
+
+    /// Reads what `path` holds on a worker thread; `properties` then has a JSON object
+    /// `{ path, title, artist, container, duration, size, modified, lastPlayed,
+    /// streams: [{ kind, codec, language, title, width, height, fps, channels, sampleRate }] }`
+    /// (`streams` empty and `container` "" when it cannot be opened).
+    #[qslot]
+    fn request_properties(&mut self, path: String) {
+        let known = self.library().and_then(|lib| lib.media_item(&path).ok().flatten());
+        self.properties.clear();
+        self.properties_changed();
+        let (probed, invoker) = (std::sync::Arc::clone(&self.probed), self.get_qml_method_invoker());
+        std::thread::spawn(move || {
+            let found = vlc2_core::probe(&path).ok().flatten().unwrap_or_default();
+            let file = std::fs::metadata(&path).ok();
+            let streams = found.streams.iter().map(|s| {
+                let kind = match s.kind {
+                    vlc2_core::TrackKind::Video => "video",
+                    vlc2_core::TrackKind::Audio => "audio",
+                    vlc2_core::TrackKind::Subtitle => "subtitle",
+                };
+                json!({ "kind": kind, "codec": s.codec, "language": s.language, "title": s.title, "width": s.width,
+                    "height": s.height, "fps": s.fps, "channels": s.channels, "sampleRate": s.sample_rate })
+            });
+            let known = known.as_ref();
+            let properties = json!({
+                "path": path,
+                "title": known.and_then(|m| m.title.clone()).unwrap_or_else(|| found.title.clone()),
+                "artist": known.and_then(|m| m.artist.clone()),
+                "container": found.container,
+                "duration": found.duration,
+                "size": file.as_ref().map(std::fs::Metadata::len),
+                "modified": file.and_then(|f| f.modified().ok()).and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_secs()),
+                "lastPlayed": known.and_then(|m| m.last_played),
+                "streams": streams.collect::<Vec<_>>(),
+            });
+            *probed.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = properties.to_string();
+            invoker.invoke_method("propertiesReady");
+        });
+    }
+
+    #[qslot]
+    fn properties_ready(&mut self) {
+        self.properties = std::mem::take(&mut *self.probed.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
+        self.properties_changed();
+    }
 
     #[qsignal]
     fn changed(&mut self);

@@ -615,3 +615,8 @@
 - Private kwin-mcp session: resting on the icon after "Save a log" showed "Write what the player does to a log file, to help find problems." in a box under it, wrapped. "Load subtitles from these folders" = "subs, Subtitles; /tmp/extra" gave `sub-file-paths` subs:Subtitles:/tmp/extra.
 - Found on the way: `UiText` has `wrap`, not `wrapMode`; the wrong name stopped the whole window from loading (seen only with QT_FORCE_STDERR_LOGGING=1).
 - 60 visual cases (tooltips hidden) and workspace tests pass.
+
+## Properties & Metadata (2026-10-17)
+- New tests: core `video_and_sound_are_described` (an MKV made with ffmpeg: container mkv, 4 s, H.264 320x240 at 25 fps, AAC stereo 48 kHz tagged French; a missing file gives nothing; seeded bug with width and height swapped failed it), library `media_item` in `resume_position_round_trip`.
+- Private kwin-mcp session: the file menu's "Properties & Metadata" on tracks.mkv showed "Reading the file…" briefly, then File (tracks.mkv, its folder, 2.3 MB, modified), Media (0:20, MKV, never played), Video (H264 · 640 × 360 · 25 fps), Audio 1 and 2 (AAC · mono · 44.1 kHz) and Subtitles 1 and 2 (SUBRIP), scrolling inside the dialog.
+- 60 visual cases, workspace tests and clippy pass.

@@ -9,6 +9,7 @@
 //! mpv call from the UI thread would stall playback.
 
 mod clip;
+mod probe;
 mod thumbnail;
 mod waveform;
 
@@ -20,6 +21,7 @@ use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
 pub use clip::{can_clip, clip};
+pub use probe::{Probe, Stream, probe};
 pub use thumbnail::{frame, thumbnail};
 pub use waveform::waveform;
 

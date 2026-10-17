@@ -655,6 +655,11 @@ impl Library {
         Ok(())
     }
 
+    /// What the index knows about `path`, if anything.
+    pub fn media_item(&self, path: &str) -> Result<Option<MediaItem>> {
+        Ok(self.media("WHERE path = ?1", [path])?.pop())
+    }
+
     /// Length of `path` in seconds, if it is known.
     pub fn duration(&self, path: &str) -> Result<Option<f64>> {
         let found: Option<Option<f64>> =
@@ -709,6 +714,8 @@ mod tests {
         assert_eq!(lib.duration("/v/missing.mkv").unwrap(), None);
         lib.set_duration("/v/a.mkv", 90.5).unwrap();
         assert_eq!(lib.duration("/v/a.mkv").unwrap(), Some(90.5));
+        assert_eq!(lib.media_item("/v/a.mkv").unwrap().map(|m| (m.position, m.duration)), Some((30.0, Some(90.5))));
+        assert!(lib.media_item("/v/missing.mkv").unwrap().is_none());
     }
 
     #[test]

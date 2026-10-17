@@ -77,6 +77,7 @@ LibraryScreen {
     signal networkStreamRequested()
     // Asks for the "Add Subtitles" dialog: for the files of a folder, or for one file.
     signal tracksRequested(string kind, string target, string path)
+    signal propertiesRequested(string path)
     // Asks for the "new playlist" dialog, starting with these files.
     signal newPlaylistRequested(var files)
     // Asks for a new name for a playlist `{ id, title }`.
@@ -275,7 +276,7 @@ LibraryScreen {
             { label: qsTr("Go to Source"), icon: "arrow-right-twotone", run: entry.path?.startsWith("/") ? () => view.activate({ kind: "folder", path: entry.path.substring(0, entry.path.lastIndexOf("/")) }, []) : undefined },
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.tracksRequested("subtitle", "file", entry.path) },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone", run: () => view.tracksRequested("audio", "file", entry.path) },
-            { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
+            { label: qsTr("Properties & Metadata"), icon: "info-twotone", run: entry.path?.startsWith("/") ? () => view.propertiesRequested(entry.path) : undefined },
         ].concat(view.playlist ? [{ label: qsTr("Remove from Playlist"), icon: "remove", run: () => LibraryBridge.removeFromPlaylist(view.playlist.id, fileMenu.index) }] : [])
 
         options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))

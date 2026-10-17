@@ -169,3 +169,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020)
 - **Decision:** Figma puts an info icon after 149 settings labels but draws no tooltip. Resting the pointer on an icon for 0.4 s shows a box under it (`controls/InfoTip`): the menus' tokens (bgB2 with a bgA4 border, radius 6), 13 px fgA2 text wrapped at 280 px. The texts (`settings/SettingsHelp.js`) say in one sentence what the row does in this app; rows with nothing behind them yet end with "Not available yet."
 - **Reopen criteria:** the maintainer or Figma gives a tooltip design or other wording.
+
+## D-029 — "Properties & Metadata" is a read-only dialog of its own
+- **Status:** assumption (agent decision under D-020)
+- **Decision:** Figma's file menu has "Properties & Metadata" but no frame for it. It opens a 640 x 560 dialog in the shell of the Figma dialogs (`DialogFrame`): File (name, folder, size, modified), Media (title, artist, length, format, last played) and a section per stream (codec, picture size and frame rate, channels and sample rate, language, name), as label / value rows in the settings' greys. The streams come from a private mpv that opens the file paused (`vlc2_core::probe`, on a worker thread); nothing in it can be edited.
+- **Reopen criteria:** a Figma frame for it, or the maintainer wants tags editable.
