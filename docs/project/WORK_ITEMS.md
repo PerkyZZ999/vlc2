@@ -46,7 +46,7 @@ S9 — MVP hardening. Open from earlier slices: W-027, W-045, W-061, W-063, W-07
 - [x] W-006 — Accent presets: the nine colours and the 24 % (blue 30 %) seek-bar tint come from the onboarding frames; the dim tone is still derived (orange's 0.81). Light-theme tokens moved to W-072
 - [ ] W-010 — Perf harness (N-001). Done: `tests/perf/run.sh` (decoder, dropped / delayed / decoder-dropped frames after a settle, CPU, time to first frame) over 1080p120 and 2160p60 in four codecs plus real footage, with VLC played the same way for comparison; 4K60 clean where VLC loses frames. The harness now sums mpv's counters across clip loops (they restart each loop, so earlier 5-minute figures were void): 5-minute 4K60 H.264 dropped 46 frames, AV1 0. Open (at the end of S9, the maintainer 2026-10-14): full 5-minute runs per codec against plain mpv (`VLC2_PERF_PLAYER=mpv`), the render loop's timing (`mpv_render_context_report_swap`, video-sync), a run on a 120 Hz screen, GPU load
 - [x] W-014 — Text weight: the system Inter 4 was being used instead of the bundled font; fixed by bundling Inter 3.19 as "Vlc2 Inter" (D-014). Remaining text difference: +2…6 % ink
-- [ ] W-015 — Re-run `tools/figma-export.py` after the rate limit lifts (~2026-10-17) for SVGs and 2x PNGs
+- [ ] W-015 — Re-run `tools/figma-export.py` after the rate limit lifts for SVGs and 2x PNGs. 2026-10-17: one batch got through (100 of 322 component SVGs, committed); Figma's images endpoint asked for another 372 632 s, so the next try is after 2026-10-22
 
 ## Done (recent)
 - [x] S3 — music mode: cover art (from the file) as a rounded square over its blurred copy with a glow, caption "title - artist", music control bar with ±15 s and a waveform computed from the audio
