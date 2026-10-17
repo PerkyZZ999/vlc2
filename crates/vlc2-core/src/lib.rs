@@ -209,8 +209,12 @@ enum Command {
     SelectTrack(TrackKind, Option<i64>),
     AddSubtitle(String),
     SetAudioDevice(String),
+    CropTo(Option<f64>),
     Quit,
 }
+
+/// The aspect ratio the picture is cropped to, kept for the files that follow.
+type Crop = Arc<std::sync::Mutex<Option<f64>>>;
 
 pub struct Player {
     mpv: Arc<Mpv>,
@@ -246,17 +250,18 @@ impl Player {
         }
         let mpv = Arc::new(mpv);
         let (commands, queue) = mpsc::channel();
+        let crop = Crop::default();
         let spawn = |name: &str, run: Box<dyn FnOnce() + Send>| {
             std::thread::Builder::new().name(name.into()).spawn(run).expect("spawn mpv thread")
         };
         let threads = vec![
             spawn("mpv-events", {
-                let mpv = Arc::clone(&mpv);
-                Box::new(move || event_loop(&mpv, &on_event))
+                let (mpv, crop) = (Arc::clone(&mpv), Arc::clone(&crop));
+                Box::new(move || event_loop(&mpv, &on_event, &crop))
             }),
             spawn("mpv-commands", {
                 let mpv = Arc::clone(&mpv);
-                Box::new(move || command_loop(&mpv, &queue))
+                Box::new(move || command_loop(&mpv, &queue, &crop))
             }),
         ];
         Ok(Self { mpv, commands, threads })
@@ -371,6 +376,12 @@ impl Player {
         self.send(Command::SetAudioDevice(name.to_owned()));
     }
 
+    /// Crops the centre of the picture to `aspect` (width / height as shown), for this
+    /// file and the next ones; `None` shows the whole picture again.
+    pub fn crop_to(&self, aspect: Option<f64>) {
+        self.send(Command::CropTo(aspect));
+    }
+
     fn send(&self, command: Command) {
         // The receiver lives until `drop` joins the command thread.
         let _ = self.commands.send(command);
@@ -387,7 +398,7 @@ impl Drop for Player {
     }
 }
 
-fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
+fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop) {
     for command in queue {
         let quit = matches!(command, Command::Quit);
         let result = match command {
@@ -424,6 +435,13 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
                 None => mpv.command("sub-add", &[&path, "select"]),
             },
             Command::SetAudioDevice(name) => mpv.set_property("audio-device", name),
+            Command::CropTo(aspect) => {
+                *crop.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = aspect;
+                match aspect {
+                    Some(aspect) => apply_crop(mpv, aspect),
+                    None => mpv.set_property("video-crop", ""),
+                }
+            }
             Command::Quit => mpv.command("quit", &[]),
         };
         if let Err(err) = result {
@@ -435,7 +453,34 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>) {
     }
 }
 
-fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
+/// Sets `video-crop` to the centre of the current picture with the shown `aspect`.
+fn apply_crop(mpv: &Mpv, aspect: f64) -> libmpv2::Result<()> {
+    let (Ok(width), Ok(height)) = (mpv.get_property::<i64>("video-params/w"), mpv.get_property::<i64>("video-params/h")) else {
+        return Ok(());
+    };
+    let par = mpv.get_property::<f64>("video-params/par").unwrap_or(1.0);
+    let crop = crop_size(width as f64, height as f64, par, aspect).map_or_else(String::new, |(w, h)| format!("{w}x{h}"));
+    if mpv.get_property::<String>("video-crop").unwrap_or_default() != crop {
+        mpv.set_property("video-crop", crop)?;
+    }
+    Ok(())
+}
+
+/// Pixels of a `width` x `height` picture (pixel aspect `par`) to keep so that it shows with
+/// `aspect`, centred; `None` when it already does.
+pub fn crop_size(width: f64, height: f64, par: f64, aspect: f64) -> Option<(u32, u32)> {
+    let shown = width * par / height;
+    if width <= 0.0 || height <= 0.0 || aspect <= 0.0 || (shown - aspect).abs() < 0.005 {
+        return None;
+    }
+    Some(if shown > aspect {
+        ((aspect * height / par).round() as u32, height as u32)
+    } else {
+        (width as u32, (width * par / aspect).round() as u32)
+    })
+}
+
+fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop) {
     loop {
         let Some(event) = mpv.wait_event(-1.0) else {
             continue;
@@ -461,6 +506,12 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent)) {
                 Some(PlayerEvent::AudioDevices(read_audio_devices(mpv)))
             }
             Ok(Event::PropertyChange { name: "dwidth" | "dheight", .. }) => {
+                // A new picture (another file) is cropped like the last one.
+                if let Some(aspect) = *crop.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+                    && let Err(err) = apply_crop(mpv, aspect)
+                {
+                    tracing::warn!("cannot crop: {err}");
+                }
                 let size = |name| mpv.get_property::<i64>(name).ok().and_then(|v| u32::try_from(v).ok()).unwrap_or(0);
                 Some(PlayerEvent::VideoSize { width: size("dwidth"), height: size("dheight") })
             }
@@ -821,6 +872,24 @@ mod tests {
     }
 
     #[test]
+    fn crop_follows_the_next_file_and_comes_off() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:testsrc=size=640x360:rate=10:duration=30");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 640, height: 360 }));
+        player.crop_to(Some(4.0 / 3.0));
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 480, height: 360 }));
+        // Another file is cropped to the same aspect from its own size.
+        player.open("av://lavfi:testsrc=size=320x180:rate=10:duration=30");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 240, height: 180 }));
+        player.crop_to(None);
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 320, height: 180 }));
+    }
+
+    #[test]
     fn pause_and_volume_round_trip() {
         let (tx, rx) = unbounded();
         let player = Player::new(&headless(), move |ev| {
@@ -1026,6 +1095,17 @@ mod tests {
             "loudnorm,lavfi=[equalizer=f=600:t=o:w=1:g=2.0]"
         );
         assert_eq!(audio_filters(&normalize, None), "loudnorm");
+    }
+
+    #[test]
+    fn crop_keeps_the_centre_at_the_shown_aspect() {
+        assert_eq!(crop_size(1920.0, 1080.0, 1.0, 2.35), Some((1920, 817)));
+        assert_eq!(crop_size(1920.0, 1080.0, 1.0, 4.0 / 3.0), Some((1440, 1080)));
+        assert_eq!(crop_size(1920.0, 1080.0, 1.0, 16.0 / 9.0), None, "already 16:9");
+        // Anamorphic DVD: 720x576 stored, 16:9 shown.
+        let par = 16.0 / 9.0 * 576.0 / 720.0;
+        assert_eq!(crop_size(720.0, 576.0, par, 4.0 / 3.0), Some((540, 576)));
+        assert_eq!(crop_size(0.0, 0.0, 1.0, 1.0), None);
     }
 
     #[test]

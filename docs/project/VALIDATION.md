@@ -595,3 +595,8 @@
 
 ## Crop, not built (2026-10-16)
 - mpv 0.41 reads `video-crop=16:9` as an offset (+16+9), not as an aspect ratio, and refuses "2.35:1". Crop to an aspect ratio has to be computed from each file's picture size (`video-crop=WxH+X+Y`), so the settings and panel crop rows stay without a list for now.
+
+## Crop (2026-10-17)
+- New core tests: `crop_keeps_the_centre_at_the_shown_aspect` (1080p to 2.35:1 and 4:3, already 16:9, an anamorphic 720x576 DVD frame to 4:3), and `crop_follows_the_next_file_and_comes_off` (mpv: 640x360 cropped to 4:3 shows 480x360; a 320x180 file opened next shows 240x180; no crop shows 320x180 again). Seeded bug (no recrop when the picture changes) made the second test fail.
+- Private kwin-mcp session, settings.toml with crop 2.35:1: the 640x360 file came up as 640x272 (`video-crop` 640x272), letterboxed. Video panel Crop 4:3 gave 480x360; "Default" went back to 640x272.
+- 60 visual cases, workspace tests and clippy pass.

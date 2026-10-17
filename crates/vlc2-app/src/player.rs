@@ -373,6 +373,14 @@ impl PlayerBridge {
         }
     }
 
+    /// Crops the picture's centre to `aspect` (width / height), also for the next files; 0 shows it whole.
+    #[qslot]
+    fn crop_to(&mut self, aspect: f64) {
+        if let Some(p) = &self.player {
+            p.crop_to((aspect > 0.0).then_some(aspect));
+        }
+    }
+
     #[qslot]
     fn set_audio_device(&mut self, name: String) {
         if let Some(p) = &self.player {

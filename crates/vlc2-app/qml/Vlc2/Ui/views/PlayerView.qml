@@ -451,6 +451,8 @@ PlayerScreen {
         "subtitle/appearance/subtitle-font": Object.assign(settingRow("subtitles/appearance/font"), { text: v => v }),
         "subtitle/appearance/text-color": Object.assign(settingRow("subtitles/appearance/text-color"), { text: v => v, color: true }),
         "subtitle/appearance/outline-color": Object.assign(settingRow("subtitles/appearance/outline-color"), { text: v => v, color: true }),
+        // For this session; the settings' "Crop" is the default.
+        "video/defaults/crop": { options: [qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.35:1", "2.39:1"] },
         "video/defaults/hdr": {
             options: [qsTr("Auto"), qsTr("On"), qsTr("Off")],
             to: v => ({ "target-colorspace-hint": v === qsTr("On") ? "yes" : v === qsTr("Off") ? "no" : "auto" }),
@@ -539,6 +541,13 @@ PlayerScreen {
             return
         }
         panelChoices = Object.assign({}, panelChoices, { [key]: value })
+        if (key === "video/defaults/crop") {
+            // "Default" goes back to the settings' crop.
+            const ratio = value === qsTr("Default") ? setting("video/framing/crop", "None") : value
+            const [w, h] = ratio.split(":").map(Number)
+            PlayerBridge.cropTo(w > 0 && h > 0 ? w / h : 0)
+            return
+        }
         if (key === "video/defaults/flip") {
             PlayerBridge.setFlip(["", "hflip", "vflip"][value])
             return

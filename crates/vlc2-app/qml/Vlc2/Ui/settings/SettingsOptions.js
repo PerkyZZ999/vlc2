@@ -45,6 +45,7 @@ const options = {
     "library/opening-files/when-opening-a-folder": ["Include subfolders", "Only this folder"],
     "playback/tracks/preferred-video-quality": ["Best available", "2160p", "1440p", "1080p", "720p", "480p"],
     "audio/visualization/resampling-quality": ["Fast", "Balanced", "High"],
+    "video/framing/crop": ["None", "16:9", "16:10", "4:3", "5:4", "1:1", "2.35:1", "2.39:1"],
     "performance/decoding/video-post-processing": ["Off", "Low", "Medium", "High"],
     "performance/developer/clock-synchronisation": ["Default", "Resample to the display", "Repeat or drop frames"],
     "playback/files-discs/repair-damaged-avi-files": ["Ask", "Always", "Never"],

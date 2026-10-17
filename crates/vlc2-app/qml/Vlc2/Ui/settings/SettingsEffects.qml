@@ -181,6 +181,18 @@ QtObject {
         return text === "" ? fallback : JSON.parse(text)
     }
 
+    // Width / height of a ratio like "16:9" or "2.35:1"; 0 for anything else ("None").
+    function aspect(ratio) {
+        const [w, h] = String(ratio).split(":").map(Number)
+        return w > 0 && h > 0 ? w / h : 0
+    }
+
+    function applyCrop() {
+        const choice = stored("video/framing/crop")
+        if (choice !== undefined)
+            PlayerBridge.cropTo(aspect(choice))
+    }
+
     // "Repeat" needs two mpv options.
     function applyRepeat() {
         const choice = stored("playback/order/repeat")
@@ -236,6 +248,7 @@ QtObject {
     function apply() {
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
         applyRepeat()
+        applyCrop()
         applyAudioFilters()
         applyAudioDevice()
         const send = table => {
