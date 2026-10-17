@@ -609,3 +609,9 @@
 - Library: attachments are a kind (subtitle or audio); migration v8 adds `audio_tracks`; the migration test attaches both kinds from every older version; `attached_files_are_replaced_as_a_set_per_kind` keeps the kinds apart and checks which files each accepts (`.ac3`, `.dts`, `.eac3` now count as audio). Core: `an_audio_file_joins_the_tracks_once` (the same file added twice is listed once; seeded bug without that check failed it).
 - Private kwin-mcp session, library folder with movie.mp4 and movie.French.mka: the file menu's "Add Audio Tracks" opened the dialog titled "Add Audio Tracks" listing movie.French.mka with the audio icon; ticked and saved, it was stored in `audio_tracks`. Playing movie.mp4 then listed three tracks, the third the French file (external), with the movie's own audio still selected.
 - 60 visual cases (AddSubtitles cases unchanged), workspace tests and clippy pass.
+
+## Settings tooltips (2026-10-17)
+- Every row with an info icon has a text and every text belongs to such a row (149, checked by script against SettingsData.js).
+- Private kwin-mcp session: resting on the icon after "Save a log" showed "Write what the player does to a log file, to help find problems." in a box under it, wrapped. "Load subtitles from these folders" = "subs, Subtitles; /tmp/extra" gave `sub-file-paths` subs:Subtitles:/tmp/extra.
+- Found on the way: `UiText` has `wrap`, not `wrapMode`; the wrong name stopped the whole window from loading (seen only with QT_FORCE_STDERR_LOGGING=1).
+- 60 visual cases (tooltips hidden) and workspace tests pass.

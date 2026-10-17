@@ -3,6 +3,7 @@ import QtQuick.Dialogs
 import Vlc2.Ui
 import vlc2_app
 import "SettingsOptions.js" as SettingsOptions
+import "SettingsHelp.js" as SettingsHelp
 
 // A row of a settings page: label, optional info icon, and the control that
 // tools/figma-settings.py found in Figma. Geometry in `row` is relative to the
@@ -39,6 +40,8 @@ Item {
         visible: root.row.infoX !== undefined
         name: "info"
         color: Theme.fgA4
+
+        InfoTip { text: SettingsHelp.of(root.row.key) }
     }
 
     Loader {

@@ -26,6 +26,10 @@ QtObject {
         "subtitles/loading-subtitles/file-name-matching": () => root.subtitleLoading(),
         // Relative sizes follow the window, pixel sizes do not.
         "subtitles/appearance/size-values": index => ({ "sub-scale-by-window": index === 1 ? "no" : "yes" }),
+        // mpv looks for subtitle files in these folders too; relative ones start at the video's folder.
+        "subtitles/on-screen-messages/load-subtitles-from-these-folders": text => ({
+            "sub-file-paths": text.split(/[,;]/).map(folder => folder.trim()).filter(folder => folder !== "").join(":"),
+        }),
         "subtitles/appearance/bold": on => ({ "sub-bold": on ? "yes" : "no" }),
         "subtitles/timing/subtitle-delay": position => ({ "sub-delay": root.centred(position, 5) }),
         "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles": on => ({ "sub-ass-override": on ? "strip" : "scale" }),

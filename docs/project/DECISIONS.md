@@ -164,3 +164,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020)
 - **Decision:** Figma's `sidebar` variant "network" (858:5294) lists "Add Network Stream", then "Podcasts" and "Radio" with the streaming icon. The Playlists variant shows other playlists, Home has a "Latest Streams" shelf ("TV Channels"), and Open Network Stream's "Playlist Name" field suggests "Favorite TV Channels". So the Network section lists the playlists whose entries are all network URLs (`Playlist::streams`), such as the ones Open Network Stream saves, with "Add Network Stream" / "+" opening that dialog. Playlists lists the other playlists. Home's compact view beside the player gains "Latest Streams" (newest stream playlists first; streams are not in the play history). There is no network share browsing (SMB, UPnP).
 - **Reopen criteria:** the maintainer wants network shares or service discovery under Network.
+
+## D-028 — Info icons explain their row in a tooltip
+- **Status:** assumption (agent decision under D-020)
+- **Decision:** Figma puts an info icon after 149 settings labels but draws no tooltip. Resting the pointer on an icon for 0.4 s shows a box under it (`controls/InfoTip`): the menus' tokens (bgB2 with a bgA4 border, radius 6), 13 px fgA2 text wrapped at 280 px. The texts (`settings/SettingsHelp.js`) say in one sentence what the row does in this app; rows with nothing behind them yet end with "Not available yet."
+- **Reopen criteria:** the maintainer or Figma gives a tooltip design or other wording.
