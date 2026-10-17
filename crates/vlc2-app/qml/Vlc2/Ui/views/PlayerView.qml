@@ -463,6 +463,12 @@ PlayerScreen {
             to: v => ({ "ytdl-format": v === qsTr("Best Available") ? "" : "bestvideo[height<=?%1]+bestaudio/best[height<=?%1]".arg(parseInt(v)) }),
         },
         "subtitle/synchronization/subtitle-track-delay": { start: 0.5, to: v => ({ "sub-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
+        // Half to twice the speed, neutral in the middle (Figma's thumb sits at the start).
+        "subtitle/synchronization/subtitle-speed": {
+            start: 0.5, to: v => ({ "sub-speed": Math.pow(2, v * 2 - 1).toFixed(3) }), text: v => qsTr("%1 fps").arg(Math.pow(2, v * 2 - 1).toFixed(3)),
+        },
+        // Relative sizes follow the window, pixel sizes do not.
+        "subtitle/appearance/size-values": { to: v => ({ "sub-scale-by-window": v === 1 ? "no" : "yes" }) },
         "audio/synchronization/audio-track-delay": { start: 0.5, to: v => ({ "audio-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
         // Figma's thumbs mark the neutral size and thickness.
         "subtitle/appearance/font-size": { to: v => ({ "sub-scale": v / 0.6023 }) },

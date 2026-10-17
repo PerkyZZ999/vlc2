@@ -24,6 +24,8 @@ QtObject {
         "subtitles/tracks-languages/enable-subtitles": on => ({ "sub-visibility": on ? "yes" : "no" }),
         "subtitles/loading-subtitles/load-subtitle-files-automatically": () => root.subtitleLoading(),
         "subtitles/loading-subtitles/file-name-matching": () => root.subtitleLoading(),
+        // Relative sizes follow the window, pixel sizes do not.
+        "subtitles/appearance/size-values": index => ({ "sub-scale-by-window": index === 1 ? "no" : "yes" }),
         "subtitles/appearance/bold": on => ({ "sub-bold": on ? "yes" : "no" }),
         "subtitles/timing/subtitle-delay": position => ({ "sub-delay": root.centred(position, 5) }),
         "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles": on => ({ "sub-ass-override": on ? "strip" : "scale" }),

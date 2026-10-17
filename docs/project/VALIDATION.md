@@ -600,3 +600,7 @@
 - New core tests: `crop_keeps_the_centre_at_the_shown_aspect` (1080p to 2.35:1 and 4:3, already 16:9, an anamorphic 720x576 DVD frame to 4:3), and `crop_follows_the_next_file_and_comes_off` (mpv: 640x360 cropped to 4:3 shows 480x360; a 320x180 file opened next shows 240x180; no crop shows 320x180 again). Seeded bug (no recrop when the picture changes) made the second test fail.
 - Private kwin-mcp session, settings.toml with crop 2.35:1: the 640x360 file came up as 640x272 (`video-crop` 640x272), letterboxed. Video panel Crop 4:3 gave 480x360; "Default" went back to 640x272.
 - 60 visual cases, workspace tests and clippy pass.
+
+## Subtitle speed and size values (2026-10-17)
+- Private kwin-mcp session: the subtitle panel's speed slider started in the middle at "1.000 fps"; three quarters set `sub-speed` 1.42 and the field read "1.420 fps". Size Values → Pixels set `sub-scale-by-window` to no and the subtitle grew in the small window. With the settings row "Size values" on Pixels in settings.toml, mpv started with `sub-scale-by-window` no.
+- 60 visual cases and workspace tests pass.
