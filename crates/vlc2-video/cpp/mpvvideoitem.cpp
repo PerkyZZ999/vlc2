@@ -34,6 +34,7 @@ public:
 
     ~MpvRenderer() override
     {
+        QObject::disconnect(m_swapped);
         if (m_ctx)
             mpv_render_context_free(m_ctx);
     }
@@ -91,12 +92,16 @@ private:
             return false;
         auto *item = const_cast<MpvVideoItem *>(m_item);
         mpv_render_context_set_update_callback(m_ctx, onUpdate, item);
+        // Tells mpv when a frame reached the screen, so it can time the next ones to the display.
+        m_swapped = QObject::connect(m_item->window(), &QQuickWindow::frameSwapped, m_item->window(),
+                                     [ctx = m_ctx] { mpv_render_context_report_swap(ctx); }, Qt::DirectConnection);
         QMetaObject::invokeMethod(item, &MpvVideoItem::ready, Qt::QueuedConnection);
         return true;
     }
 
     const MpvVideoItem *m_item;
     mpv_render_context *m_ctx = nullptr;
+    QMetaObject::Connection m_swapped;
 };
 
 } // namespace

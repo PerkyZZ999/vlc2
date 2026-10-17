@@ -493,6 +493,7 @@ pub fn crop_size(width: f64, height: f64, par: f64, aspect: f64) -> Option<(u32,
 }
 
 fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop) {
+    let mut position = Position::default();
     loop {
         let Some(event) = mpv.wait_event(-1.0) else {
             continue;
@@ -534,7 +535,9 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop) {
             Ok(Event::PropertyChange { name: "playlist" | "playlist-pos", .. }) => {
                 Some(PlayerEvent::Queue(read_queue(mpv)))
             }
-            Ok(Event::PropertyChange { name, change, .. }) => property_event(name, change),
+            Ok(Event::PropertyChange { name, change, .. }) => {
+                property_event(name, change).filter(|event| position.passes(event, std::time::Instant::now()))
+            }
             Ok(_) => None,
             Err(err) => {
                 tracing::warn!("mpv event error: {err}");
@@ -564,6 +567,35 @@ fn playback_error_message(code: libmpv2::MpvError) -> &'static str {
     .into_iter()
     .find_map(|(c, msg)| (c == code).then_some(msg))
     .unwrap_or("The file could not be opened")
+}
+
+/// Thins out the playing position: mpv reports it every frame, the UI needs about
+/// 20 updates a second. Jumps (seeks) and changes while paused (frame steps) pass.
+#[derive(Default)]
+struct Position {
+    paused: bool,
+    last: Option<(std::time::Instant, f64)>,
+}
+
+impl Position {
+    const INTERVAL: std::time::Duration = std::time::Duration::from_millis(50);
+
+    fn passes(&mut self, event: &PlayerEvent, now: std::time::Instant) -> bool {
+        match *event {
+            PlayerEvent::Paused(paused) => self.paused = paused,
+            PlayerEvent::TimePos(seconds) => {
+                let due = self.last.is_none_or(|(at, shown)| {
+                    self.paused || now.duration_since(at) >= Self::INTERVAL || (seconds - shown).abs() > 0.5
+                });
+                if !due {
+                    return false;
+                }
+                self.last = Some((now, seconds));
+            }
+            _ => {}
+        }
+        true
+    }
 }
 
 fn property_event(name: &str, change: PropertyData<'_>) -> Option<PlayerEvent> {
@@ -1131,6 +1163,24 @@ mod tests {
             "loudnorm,lavfi=[equalizer=f=600:t=o:w=1:g=2.0]"
         );
         assert_eq!(audio_filters(&normalize, None), "loudnorm");
+    }
+
+    #[test]
+    fn the_position_is_thinned_while_playing_only() {
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        let mut position = Position::default();
+        let mut passes = |seconds: f64, ms: u64| position.passes(&PlayerEvent::TimePos(seconds), at(ms));
+        assert!(passes(1.0, 0));
+        assert!(!passes(1.016, 16), "a frame later");
+        assert!(!passes(1.033, 33));
+        assert!(passes(1.05, 50), "50 ms later");
+        assert!(passes(30.0, 60), "a seek");
+        let mut position = Position::default();
+        assert!(position.passes(&PlayerEvent::Paused(true), at(0)));
+        assert!(position.passes(&PlayerEvent::TimePos(2.0), at(1)));
+        assert!(position.passes(&PlayerEvent::TimePos(2.04), at(10)), "a frame step while paused");
+        assert!(position.passes(&PlayerEvent::Volume(50.0), at(11)), "other events always pass");
     }
 
     #[test]

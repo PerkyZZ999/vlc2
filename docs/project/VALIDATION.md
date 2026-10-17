@@ -620,3 +620,10 @@
 - New tests: core `video_and_sound_are_described` (an MKV made with ffmpeg: container mkv, 4 s, H.264 320x240 at 25 fps, AAC stereo 48 kHz tagged French; a missing file gives nothing; seeded bug with width and height swapped failed it), library `media_item` in `resume_position_round_trip`.
 - Private kwin-mcp session: the file menu's "Properties & Metadata" on tracks.mkv showed "Reading the file…" briefly, then File (tracks.mkv, its folder, 2.3 MB, modified), Media (0:20, MKV, never played), Video (H264 · 640 × 360 · 25 fps), Audio 1 and 2 (AAC · mono · 44.1 kHz) and Subtitles 1 and 2 (SUBRIP), scrolling inside the dialog.
 - 60 visual cases, workspace tests and clippy pass.
+
+## Performance pass, first changes (2026-10-17)
+- Baseline, 120 s of 2160p60 H.264 in the private session (VA-API): VLC2 dropped 2 frames, 14 % CPU, first frame 0.96 s; plain mpv (`VLC2_PERF_PLAYER=mpv`) dropped 0, 7 % CPU, 0.61 s.
+- The video item now calls `mpv_render_context_report_swap` on every `frameSwapped`, so mpv times frames to what the screen shows: 120 s, 0 dropped, 0 delayed, 15 % CPU.
+- mpv reports the position every frame; the core now passes about 20 a second while playing (`Position`; seeks and changes while paused always pass; test `the_position_is_thinned_while_playing_only`, a seeded bug that ignores pause fails it): 13 % CPU.
+- Per thread over 20 s of 4K60 (from /proc): Qt GUI thread 4.1 %, Qt render thread 3.5 %, mpv's threads under 0.5 % each.
+- 60 visual cases, workspace tests and clippy pass. Next: 5-minute runs of the four 4K60 codecs side by side with VLC.
