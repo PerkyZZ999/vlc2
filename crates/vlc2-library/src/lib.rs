@@ -62,6 +62,13 @@ const MIGRATIONS: &[&str] = &[
         title TEXT NOT NULL
      );
      CREATE INDEX bookmarks_media ON bookmarks (media);",
+    // v8: audio files attached to a media file by hand ("Add Audio Tracks").
+    "CREATE TABLE audio_tracks (
+        media TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        path TEXT NOT NULL,
+        PRIMARY KEY (media, position)
+     );",
 ];
 
 const VIDEO_EXTENSIONS: &[&str] = &[
@@ -70,7 +77,7 @@ const VIDEO_EXTENSIONS: &[&str] = &[
 ];
 const SUBTITLE_EXTENSIONS: &[&str] = &["ass", "idx", "srt", "ssa", "sub", "sup", "vtt"];
 const AUDIO_EXTENSIONS: &[&str] =
-    &["aac", "aiff", "alac", "ape", "flac", "m4a", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma", "wv"];
+    &["aac", "ac3", "aiff", "alac", "ape", "dts", "eac3", "flac", "m4a", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma", "wv"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaKind {
@@ -252,29 +259,53 @@ pub fn m3u(items: &[MediaItem]) -> String {
     text
 }
 
+/// Files attached to a media file by hand and loaded with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Attachment {
+    Subtitle,
+    Audio,
+}
+
+impl Attachment {
+    fn table(self) -> &'static str {
+        match self {
+            Self::Subtitle => "subtitles",
+            Self::Audio => "audio_tracks",
+        }
+    }
+
+    /// Whether `path` is a file of this kind, by its extension.
+    pub fn accepts(self, path: &Path) -> bool {
+        match self {
+            Self::Subtitle => is_subtitle(path),
+            Self::Audio => MediaKind::of(path) == Some(MediaKind::Audio),
+        }
+    }
+}
+
 /// Whether `path` has a subtitle file extension.
 pub fn is_subtitle(path: &Path) -> bool {
     let extension = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
     extension.is_some_and(|e| SUBTITLE_EXTENSIONS.contains(&e.as_str()))
 }
 
-/// The subtitle files among `subtitles` that belong to `video` by name: the
-/// same name, or the video's name followed by a tag (`_English`, `.en`, ` (2)`).
+/// The files among `files` (subtitles, audio tracks) that belong to `video` by name:
+/// the same name, or the video's name followed by a tag (`_English`, `.en`, ` (2)`).
 /// The exact name comes first, the rest in the given order. Paths may be bare
 /// file names; case is ignored.
-pub fn matching_subtitles<'a>(video: &str, subtitles: &'a [String]) -> Vec<&'a str> {
+pub fn matching_files<'a>(video: &str, files: &'a [String]) -> Vec<&'a str> {
     let stem = |path: &str| Path::new(path).file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
     let wanted = stem(video);
-    let mut found: Vec<(bool, &str)> = subtitles
+    let mut found: Vec<(bool, &str)> = files
         .iter()
-        .filter_map(|subtitle| {
-            let rest = stem(subtitle).strip_prefix(&wanted)?.to_owned();
+        .filter_map(|file| {
+            let rest = stem(file).strip_prefix(&wanted)?.to_owned();
             let tagged = rest.chars().next().is_some_and(|c| !c.is_alphanumeric());
-            (rest.is_empty() || tagged).then_some((!rest.is_empty(), subtitle.as_str()))
+            (rest.is_empty() || tagged).then_some((!rest.is_empty(), file.as_str()))
         })
         .collect();
     found.sort_by_key(|(tagged, _)| *tagged);
-    found.into_iter().map(|(_, subtitle)| subtitle).collect()
+    found.into_iter().map(|(_, file)| file).collect()
 }
 
 /// One row of a folder listing.
@@ -549,13 +580,14 @@ impl Library {
             .collect()
     }
 
-    /// Replaces the subtitle files attached to `media` (in order).
-    pub fn set_subtitles(&mut self, media: &str, subtitles: &[String]) -> Result<()> {
+    /// Replaces the files of `kind` attached to `media` (in order).
+    pub fn attach(&mut self, kind: Attachment, media: &str, files: &[String]) -> Result<()> {
+        let table = kind.table();
         let tx = self.db.transaction()?;
-        tx.execute("DELETE FROM subtitles WHERE media = ?1", [media])?;
-        for (position, path) in subtitles.iter().enumerate() {
+        tx.execute(&format!("DELETE FROM {table} WHERE media = ?1"), [media])?;
+        for (position, path) in files.iter().enumerate() {
             tx.execute(
-                "INSERT INTO subtitles (media, position, path) VALUES (?1, ?2, ?3)",
+                &format!("INSERT INTO {table} (media, position, path) VALUES (?1, ?2, ?3)"),
                 params![media, position as i64, path],
             )?;
         }
@@ -563,9 +595,9 @@ impl Library {
         Ok(())
     }
 
-    /// The subtitle files attached to `media`, in order.
-    pub fn subtitles(&self, media: &str) -> Result<Vec<String>> {
-        self.strings("SELECT path FROM subtitles WHERE media = ?1 ORDER BY position", [media])
+    /// The files of `kind` attached to `media`, in order.
+    pub fn attached(&self, kind: Attachment, media: &str) -> Result<Vec<String>> {
+        self.strings(&format!("SELECT path FROM {} WHERE media = ?1 ORDER BY position", kind.table()), [media])
     }
 
     /// Marks `position` (seconds) of `media` under a title and returns the bookmark's id.
@@ -1013,13 +1045,14 @@ mod tests {
             drop(db);
             let mut lib = Library::open(&path).unwrap_or_else(|err| panic!("version {version}: {err}"));
             lib.create_playlist("p", &[]).unwrap();
-            lib.set_subtitles("/v/a.mkv", &["/s/a.srt".into()]).unwrap();
+            lib.attach(Attachment::Subtitle, "/v/a.mkv", &["/s/a.srt".into()]).unwrap();
+            lib.attach(Attachment::Audio, "/v/a.mkv", &["/s/a.mka".into()]).unwrap();
         }
         assert!(MIGRATIONS[4].contains("CREATE TABLE playlists"), "the fifth migration is the playlists one");
     }
 
     #[test]
-    fn subtitles_match_videos_by_name() {
+    fn files_match_videos_by_name() {
         let subs: Vec<String> = [
             "The_Wand_S01E01_Spanish.srt",
             "the_wand_s01e01.SRT",
@@ -1031,24 +1064,31 @@ mod tests {
         .map(String::from)
         .to_vec();
         assert_eq!(
-            matching_subtitles("/v/The_Wand_S01E01.mp4", &subs),
+            matching_files("/v/The_Wand_S01E01.mp4", &subs),
             ["the_wand_s01e01.SRT", "The_Wand_S01E01_Spanish.srt", "The_Wand_S01E01.en.ass"]
         );
-        assert_eq!(matching_subtitles("The_Wand_S01E02.mkv", &subs), ["The_Wand_S01E02.srt"]);
-        assert!(matching_subtitles("The_Wand_S01E03.mkv", &subs).is_empty());
+        assert_eq!(matching_files("The_Wand_S01E02.mkv", &subs), ["The_Wand_S01E02.srt"]);
+        assert!(matching_files("The_Wand_S01E03.mkv", &subs).is_empty());
         assert!(is_subtitle(Path::new("/s/a.VTT")) && !is_subtitle(Path::new("/s/a.mp4")));
     }
 
     #[test]
-    fn attached_subtitles_are_replaced_as_a_set() {
+    fn attached_files_are_replaced_as_a_set_per_kind() {
         let mut lib = Library::open_in_memory().unwrap();
-        assert!(lib.subtitles("/v/a.mkv").unwrap().is_empty());
-        lib.set_subtitles("/v/a.mkv", &["/s/b.srt".into(), "/s/a.srt".into()]).unwrap();
-        lib.set_subtitles("/v/other.mkv", &["/s/c.srt".into()]).unwrap();
-        assert_eq!(lib.subtitles("/v/a.mkv").unwrap(), ["/s/b.srt", "/s/a.srt"]);
-        lib.set_subtitles("/v/a.mkv", &["/s/a.srt".into()]).unwrap();
-        assert_eq!(lib.subtitles("/v/a.mkv").unwrap(), ["/s/a.srt"]);
-        assert_eq!(lib.subtitles("/v/other.mkv").unwrap(), ["/s/c.srt"]);
+        let (sub, audio) = (Attachment::Subtitle, Attachment::Audio);
+        assert!(lib.attached(sub, "/v/a.mkv").unwrap().is_empty());
+        lib.attach(sub, "/v/a.mkv", &["/s/b.srt".into(), "/s/a.srt".into()]).unwrap();
+        lib.attach(sub, "/v/other.mkv", &["/s/c.srt".into()]).unwrap();
+        assert_eq!(lib.attached(sub, "/v/a.mkv").unwrap(), ["/s/b.srt", "/s/a.srt"]);
+        lib.attach(sub, "/v/a.mkv", &["/s/a.srt".into()]).unwrap();
+        assert_eq!(lib.attached(sub, "/v/a.mkv").unwrap(), ["/s/a.srt"]);
+        assert_eq!(lib.attached(sub, "/v/other.mkv").unwrap(), ["/s/c.srt"]);
+        // Audio tracks are kept apart from subtitles.
+        lib.attach(audio, "/v/a.mkv", &["/s/a.French.mka".into()]).unwrap();
+        assert_eq!(lib.attached(audio, "/v/a.mkv").unwrap(), ["/s/a.French.mka"]);
+        assert_eq!(lib.attached(sub, "/v/a.mkv").unwrap(), ["/s/a.srt"]);
+        assert!(audio.accepts(Path::new("/s/a.AC3")) && !audio.accepts(Path::new("/s/a.srt")));
+        assert!(sub.accepts(Path::new("/s/a.srt")) && !sub.accepts(Path::new("/s/a.mka")));
     }
 
     #[test]

@@ -93,7 +93,7 @@ PlayerScreen {
     // Asks for the "new playlist" dialog.
     signal newPlaylistRequested()
     signal openMediaRequested()
-    signal subtitlesRequested(string target, string path)
+    signal tracksRequested(string kind, string target, string path)
 
     // Bars hidden in a window, as in fullscreen ("Hide UI").
     property bool hideUi: false
@@ -365,7 +365,7 @@ PlayerScreen {
 
         folder: browseFolder
         onAddFolderRequested: addFolder.open()
-        onSubtitlesRequested: folder => view.subtitlesRequested("folder", folder)
+        onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
     }
 
     // Figma `View Options` 858:3290; the browser beside the player has no grid in Figma.
@@ -405,6 +405,7 @@ PlayerScreen {
     tracksPanel.onTrackSelected: (kind, id) => PlayerBridge.selectTrack(kind, id)
     tracksPanel.onAudioDeviceSelected: name => PlayerBridge.setAudioDevice(name)
     tracksPanel.onAddSubtitleRequested: subtitleDialog.open()
+    tracksPanel.onEditSubtitlesRequested: if (PlayerBridge.path.startsWith("/")) view.tracksRequested("subtitle", "file", PlayerBridge.path)
 
     // The queue; lengths come from the library once a file has been played.
     property bool queueShuffled: false

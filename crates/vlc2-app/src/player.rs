@@ -365,6 +365,14 @@ impl PlayerBridge {
         }
     }
 
+    /// Adds an audio file (path or `file://` URL) to the playing media's tracks.
+    #[qslot]
+    fn add_audio(&mut self, url: String) {
+        if let Some(p) = &self.player {
+            p.add_audio(&crate::paths::local_path(&url));
+        }
+    }
+
     /// Loads a subtitle file (path or `file://` URL) and selects it.
     #[qslot]
     fn add_subtitle(&mut self, url: String) {

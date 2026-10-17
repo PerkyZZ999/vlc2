@@ -3,18 +3,21 @@ import QtQuick.Shapes
 import Vlc2.Ui
 
 // Figma dialog "Add Subtitles to Playlist/Folder" (1911:7545, 1919:8707,
-// 1919:9278). "To This Folder" pairs each video with the subtitle file that
-// matches its name; "To This File" lists the matching files to tick.
+// 1919:9278), also for audio tracks in the same form. "To This Folder" pairs
+// each video with the file that matches its name; "To This File" lists the
+// matching files to tick.
 Item {
     id: root
 
+    // "subtitle" or "audio"
+    property string kind: "subtitle"
     // "folder" or "file"
     property string target: "folder"
     // "computer" or "opensubtitles"
     property string origin: "computer"
-    // Where the subtitle files are looked for, as shown ("Videos / Shows / S01").
+    // Where the files are looked for, as shown ("Videos / Shows / S01").
     property string location
-    // [{ title, subtitleTitle }], for the folder
+    // [{ title, fileTitle }], for the folder
     property var pairs: []
     // [{ title, attached }], for the file
     property var candidates: []
@@ -84,7 +87,7 @@ Item {
         UiText {
             x: 19
             y: 16.5
-            text: qsTr("Add Subtitles")
+            text: root.kind === "audio" ? qsTr("Add Audio Tracks") : qsTr("Add Subtitles")
             color: Theme.fgA2
             font.pixelSize: 14
         }
@@ -172,7 +175,7 @@ Item {
                 }
                 // Dashed link to the matching file: 8 px on, 8 px off.
                 Shape {
-                    visible: pair.modelData.subtitleTitle !== ""
+                    visible: pair.modelData.fileTitle !== ""
                     preferredRendererType: Shape.CurveRenderer
 
                     // Figma's 1 px line lies on a pixel boundary: two rows at half strength.
@@ -197,12 +200,12 @@ Item {
                         PathLine { x: 519; y: 20 }
                     }
                 }
-                Icon { x: 547; y: 6; visible: pair.modelData.subtitleTitle !== ""; name: "subtitle"; color: Theme.fgA3 }
+                Icon { x: 547; y: 6; visible: pair.modelData.fileTitle !== ""; name: root.kind; color: Theme.fgA3 }
                 UiText {
                     x: 585
                     y: 9.5
                     width: Math.min(implicitWidth, root.width - x - 28)
-                    text: pair.modelData.subtitleTitle
+                    text: pair.modelData.fileTitle
                     color: Theme.fgA1
                     elide: Text.ElideRight
                     font.pixelSize: 14
@@ -226,7 +229,7 @@ Item {
                 radius: 6
                 color: modelData.attached ? Theme.bgB2 : candidateHover.hovered ? Theme.bgA4 : "transparent"
 
-                Icon { x: 8; y: 6; name: "subtitle"; color: Theme.fgA3 }
+                Icon { x: 8; y: 6; name: root.kind; color: Theme.fgA3 }
                 UiText {
                     x: 46
                     y: 9.5

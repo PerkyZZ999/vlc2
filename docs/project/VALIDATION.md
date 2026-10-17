@@ -604,3 +604,8 @@
 ## Subtitle speed and size values (2026-10-17)
 - Private kwin-mcp session: the subtitle panel's speed slider started in the middle at "1.000 fps"; three quarters set `sub-speed` 1.42 and the field read "1.420 fps". Size Values → Pixels set `sub-scale-by-window` to no and the subtitle grew in the small window. With the settings row "Size values" on Pixels in settings.toml, mpv started with `sub-scale-by-window` no.
 - 60 visual cases and workspace tests pass.
+
+## Audio tracks (2026-10-17)
+- Library: attachments are a kind (subtitle or audio); migration v8 adds `audio_tracks`; the migration test attaches both kinds from every older version; `attached_files_are_replaced_as_a_set_per_kind` keeps the kinds apart and checks which files each accepts (`.ac3`, `.dts`, `.eac3` now count as audio). Core: `an_audio_file_joins_the_tracks_once` (the same file added twice is listed once; seeded bug without that check failed it).
+- Private kwin-mcp session, library folder with movie.mp4 and movie.French.mka: the file menu's "Add Audio Tracks" opened the dialog titled "Add Audio Tracks" listing movie.French.mka with the audio icon; ticked and saved, it was stored in `audio_tracks`. Playing movie.mp4 then listed three tracks, the third the French file (external), with the movie's own audio still selected.
+- 60 visual cases (AddSubtitles cases unchanged), workspace tests and clippy pass.

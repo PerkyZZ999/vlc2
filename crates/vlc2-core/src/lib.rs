@@ -208,6 +208,7 @@ enum Command {
     SetMuted(bool),
     SelectTrack(TrackKind, Option<i64>),
     AddSubtitle(String),
+    AddAudio(String),
     SetAudioDevice(String),
     CropTo(Option<f64>),
     Quit,
@@ -372,6 +373,11 @@ impl Player {
         self.send(Command::AddSubtitle(path.to_owned()));
     }
 
+    /// Adds an audio file to the tracks of what is playing, without switching to it.
+    pub fn add_audio(&self, path: &str) {
+        self.send(Command::AddAudio(path.to_owned()));
+    }
+
     pub fn set_audio_device(&self, name: &str) {
         self.send(Command::SetAudioDevice(name.to_owned()));
     }
@@ -430,7 +436,11 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop) {
             Command::SelectTrack(kind, id) => {
                 mpv.set_property(kind.selector(), id.map_or_else(|| "no".to_owned(), |id| id.to_string()))
             }
-            Command::AddSubtitle(path) => match loaded_subtitle(mpv, &path) {
+            Command::AddAudio(path) => match loaded_track(mpv, &path) {
+                Some(_) => Ok(()),
+                None => mpv.command("audio-add", &[&path, "auto"]),
+            },
+            Command::AddSubtitle(path) => match loaded_track(mpv, &path) {
                 Some(id) => mpv.set_property("sid", id),
                 None => mpv.command("sub-add", &[&path, "select"]),
             },
@@ -599,9 +609,9 @@ fn read_tracks(mpv: &Mpv) -> Vec<Track> {
         .collect()
 }
 
-/// Track id of the subtitle file `path` if it is loaded already (mpv finds
-/// files named like the video by itself); adding it again would list it twice.
-fn loaded_subtitle(mpv: &Mpv, path: &str) -> Option<i64> {
+/// Track id of the file `path` if it is loaded already (mpv finds subtitle files
+/// named like the video by itself); adding it again would list it twice.
+fn loaded_track(mpv: &Mpv, path: &str) -> Option<i64> {
     let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
     (0..count).find_map(|i| {
         let file = mpv.get_property::<String>(&format!("track-list/{i}/external-filename")).ok()?;
@@ -887,6 +897,30 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 240, height: 180 }));
         player.crop_to(None);
         assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 320, height: 180 }));
+    }
+
+    #[test]
+    fn an_audio_file_joins_the_tracks_once() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:testsrc=size=320x240:rate=10:duration=30");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        let dub = "av://lavfi:sine=frequency=330:duration=30";
+        let external_audio = |tracks: &[Track]| tracks.iter().filter(|t| t.kind == TrackKind::Audio && t.external).count();
+        player.add_audio(dub);
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Tracks(tracks) if external_audio(tracks) == 1)));
+        // The second add is skipped; the volume change after it marks the end of the check.
+        player.add_audio(dub);
+        player.set_volume(55.0);
+        let twice = std::cell::Cell::new(false);
+        assert!(wait_for(&rx, |e| {
+            twice.set(twice.get() || matches!(e, PlayerEvent::Tracks(tracks) if external_audio(tracks) > 1));
+            *e == PlayerEvent::Volume(55.0)
+        }));
+        assert!(!twice.get(), "added twice");
     }
 
     #[test]

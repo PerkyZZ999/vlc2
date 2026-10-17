@@ -11,7 +11,7 @@ AddSubtitles {
     origin: variant === "online" ? "opensubtitles" : "computer"
     location: "Videos / Shows / The Wand / S01"
     query: "The Wand S01E01"
-    pairs: episodes.map(name => ({ title: name + ".mp4", subtitleTitle: name + ".srt" }))
+    pairs: episodes.map(name => ({ title: name + ".mp4", fileTitle: name + ".srt" }))
     candidates: variant === "online"
         ? [{ title: "The_Wand_S01E01_English.srt", attached: true }, { title: "The_Wand_S01E01_EN.srt", attached: false }]
         : ["English", "Spanish", "Japanese", "German", "Dutch", "French"].map((language, i) => ({ title: "The_Wand_S01E01_" + language + ".srt", attached: i < 2 }))

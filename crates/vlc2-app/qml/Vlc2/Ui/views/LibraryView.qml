@@ -76,7 +76,7 @@ LibraryScreen {
     signal menuRequested()
     signal networkStreamRequested()
     // Asks for the "Add Subtitles" dialog: for the files of a folder, or for one file.
-    signal subtitlesRequested(string target, string path)
+    signal tracksRequested(string kind, string target, string path)
     // Asks for the "new playlist" dialog, starting with these files.
     signal newPlaylistRequested(var files)
     // Asks for a new name for a playlist `{ id, title }`.
@@ -273,8 +273,8 @@ LibraryScreen {
             { label: qsTr("Add to Playlist"), icon: "playlist-twotone", run: () => playlistPicker.openAt(Qt.point(fileMenu.x, fileMenu.y)) },
             { label: qsTr("Show in File Explorer"), icon: "folder-twotone", run: () => Qt.openUrlExternally("file://" + entry.path.substring(0, entry.path.lastIndexOf("/"))) },
             { label: qsTr("Go to Source"), icon: "arrow-right-twotone", run: entry.path?.startsWith("/") ? () => view.activate({ kind: "folder", path: entry.path.substring(0, entry.path.lastIndexOf("/")) }, []) : undefined },
-            { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.subtitlesRequested("file", entry.path) },
-            { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
+            { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.tracksRequested("subtitle", "file", entry.path) },
+            { label: qsTr("Add Audio Tracks"), icon: "audio-twotone", run: () => view.tracksRequested("audio", "file", entry.path) },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
         ].concat(view.playlist ? [{ label: qsTr("Remove from Playlist"), icon: "remove", run: () => LibraryBridge.removeFromPlaylist(view.playlist.id, fileMenu.index) }] : [])
 
@@ -321,7 +321,7 @@ LibraryScreen {
 
         folder: view.folder
         onAddFolderRequested: folderDialog.open()
-        onSubtitlesRequested: folder => view.subtitlesRequested("folder", folder)
+        onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
     }
 
     // The same menu for a folder card.
@@ -329,7 +329,7 @@ LibraryScreen {
         id: folderCardMenu
 
         onAddFolderRequested: folderDialog.open()
-        onSubtitlesRequested: folder => view.subtitlesRequested("folder", folder)
+        onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
     }
 
     FileDialog {
@@ -386,11 +386,13 @@ LibraryScreen {
 
         property string counted
 
-        // Subtitle files attached with "Add Subtitles"; the player skips those mpv found by itself.
+        // Files attached with "Add Subtitles" / "Add Audio Tracks"; the player skips those already loaded.
         function onFileLoaded() {
             const path = PlayerBridge.path
-            if (path.startsWith("/"))
-                LibraryBridge.subtitles(path).forEach(file => PlayerBridge.addSubtitle(file))
+            if (path.startsWith("/")) {
+                LibraryBridge.tracks(path, "subtitle").forEach(file => PlayerBridge.addSubtitle(file))
+                LibraryBridge.tracks(path, "audio").forEach(file => PlayerBridge.addAudio(file))
+            }
         }
 
         function onMediaChanged() {
