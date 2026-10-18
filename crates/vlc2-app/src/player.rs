@@ -390,6 +390,13 @@ impl PlayerBridge {
         }
     }
 
+    /// `{"mpv": "mpv 0.41.0", "ffmpeg": "…"}` for the About dialog; empty values without a player.
+    #[qslot]
+    fn versions(&self) -> String {
+        let (mpv, ffmpeg) = self.player.as_ref().map(Player::versions).unwrap_or_default();
+        serde_json::json!({ "mpv": mpv, "ffmpeg": ffmpeg }).to_string()
+    }
+
     /// A short message over the picture (shortcut feedback, the file name at start).
     #[qslot]
     fn show_text(&mut self, text: String, milliseconds: i32) {

@@ -73,6 +73,18 @@ impl AppContext {
         if args::get().screenshot.is_some() { 0.0 } else { crate::motion::animation_scale() }
     }
 
+    /// The app's version.
+    #[qslot]
+    fn version(&self) -> String {
+        env!("CARGO_PKG_VERSION").to_owned()
+    }
+
+    /// The version of the Qt libraries in use.
+    #[qslot]
+    fn qt_version(&self) -> String {
+        vlc2_video::qt_version()
+    }
+
     #[qslot]
     fn light_theme(&self) -> bool {
         args::get().light

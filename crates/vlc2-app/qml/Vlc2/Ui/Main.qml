@@ -75,7 +75,7 @@ ApplicationWindow {
             { label: qsTr("Keyboard Shortcuts"), icon: "hotkeys-twotone", run: () => shortcutsDialog.show() },
             { label: qsTr("Customize Player"), icon: "paint-twotone" },
             { label: qsTr("Settings"), icon: "settings-twotone", shortcut: window.spelled("open_settings"), run: () => settingsDialog.show() },
-            { label: qsTr("About VLC"), icon: "info-twotone", shortcut: "Shift + F1" },
+            { label: qsTr("About VLC"), icon: "info-twotone", shortcut: "Shift + F1", run: () => window.showAbout() },
         ]
 
         menuWidth: 375
@@ -137,6 +137,7 @@ ApplicationWindow {
     Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_file"); onActivated: openFiles.open() }
     Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_folder"); onActivated: openFolder.open() }
     Shortcut { enabled: !window.scene; sequence: Hotkeys.of("toggle_library"); onActivated: window.view = window.view === "library" ? "player" : "library" }
+    Shortcut { enabled: !window.scene; sequence: "Shift+F1"; onActivated: window.showAbout() }
 
     // Shows the player and plays `urls` there.
     function play(urls) {
@@ -189,6 +190,7 @@ ApplicationWindow {
                     }
                 }
                 onLibraryRequested: window.view = "library"
+                onFolderInfoRequested: folder => libraryView.showFolderInfo(folder)
                 onTracksRequested: (kind, target, path) => window.editTracks(kind, target, path)
                 onSettingsRequested: settingsDialog.show()
                 onOpenMediaRequested: openFiles.open()
@@ -214,6 +216,7 @@ ApplicationWindow {
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
                 onNetworkStreamRequested: networkDialog.show()
                 onTracksRequested: (kind, target, path) => window.editTracks(kind, target, path)
+                onInfoRequested: (heading, sections) => infoDialog.showSheet(heading, sections)
                 onPropertiesRequested: path => {
                     LibraryBridge.requestProperties(path)
                     propertiesDialog.show()
@@ -518,6 +521,59 @@ ApplicationWindow {
                 Keys.onEscapePressed: propertiesDialog.close()
             }
         }
+    }
+
+    // Read-only sheets: About, and the info of a folder or a playlist.
+    Window {
+        id: infoDialog
+
+        property var sections: []
+
+        function showSheet(heading, sections) {
+            title = heading
+            infoDialog.sections = sections
+            show()
+        }
+
+        width: 640
+        height: 560
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: window
+        color: "transparent"
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: infoDialog.visible
+            focus: true
+            sourceComponent: InfoDialog {
+                focus: true
+                title: infoDialog.title
+                sections: infoDialog.sections
+                onMoveRequested: infoDialog.startSystemMove()
+                onCloseRequested: infoDialog.close()
+                Keys.onEscapePressed: infoDialog.close()
+            }
+        }
+    }
+
+    function showAbout() {
+        const versions = JSON.parse(PlayerBridge.versions())
+        infoDialog.showSheet(qsTr("About VLC"), [
+            { title: qsTr("VLC Media Player"), rows: [
+                [qsTr("Version"), AppContext.version()],
+                [qsTr("Design"), qsTr("VLC Redesign (Community), Figma")],
+            ] },
+            { title: qsTr("Built with"), rows: [
+                [qsTr("Playback"), versions.mpv],
+                [qsTr("Decoding"), versions.ffmpeg ? "FFmpeg " + versions.ffmpeg : ""],
+                [qsTr("Interface"), "Qt " + AppContext.qtVersion()],
+            ] },
+            { title: qsTr("Files"), rows: [
+                [qsTr("Settings"), SettingsBridge.configFolder().replace("file://", "")],
+            ] },
+        ])
     }
 
     // Asks for a name, then calls `done` with it.

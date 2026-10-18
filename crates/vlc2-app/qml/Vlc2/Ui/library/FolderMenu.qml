@@ -13,6 +13,7 @@ OptionMenu {
     signal addFolderRequested()
     // Add Subtitles / Audio Tracks for the folder; `kind` is "subtitle" or "audio".
     signal tracksRequested(string kind, string folder)
+    signal infoRequested(string folder)
 
     readonly property var actions: [
         { label: qsTr("Add File"), icon: "add" },
@@ -20,7 +21,7 @@ OptionMenu {
         { label: qsTr("Edit Subtitle Tracks"), icon: "subtitles-twotone", run: folder !== "" ? () => root.tracksRequested("subtitle", root.folder) : undefined },
         { label: qsTr("Edit Audio Tracks"), icon: "audio-twotone", run: folder !== "" ? () => root.tracksRequested("audio", root.folder) : undefined },
         { label: qsTr("Resync"), icon: "refresh-twotone", run: () => LibraryBridge.roots().forEach(path => LibraryBridge.addFolder(path)) },
-        { label: qsTr("Info"), icon: "info-twotone" },
+        { label: qsTr("Info"), icon: "info-twotone", run: folder !== "" ? () => root.infoRequested(root.folder) : undefined },
     ]
 
     options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))

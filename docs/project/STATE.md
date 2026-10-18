@@ -14,14 +14,14 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: polish passes (D-030) and the 5-minute perf runs, 2026-10-18
+- Latest validation entry: quick wins, third batch (D-031): queue sorting in both players, About, folder Info and playlist Properties, 2026-10-18
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
-- Dimmed and inert options: audited in AUDIT_DIMMED.md (88 entries); 12 proposed drops wait for the maintainer; quick wins next.
-- Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
+- Dimmed and inert options: historical audit in AUDIT_DIMMED.md (88 entries); three quick-win batches are implemented. The remaining small items come first; 12 proposed drops still wait for the maintainer. Audit counts describe the original snapshot, not the remaining total.
+- Figma SVG + 2x PNG renders remain rate-limited: the latest successful batch was 100 component SVGs on 2026-10-17; retry after 2026-10-22 (W-015).
 - S1 to S4 demos to the maintainer pending.
-- Core tests: one test times out (10 s) in the first `cargo test` run started right after a kwin-mcp GUI session is stopped (seen five times on 2026-10-14, different tests: seek, queue, chapters); 10 runs in a row pass otherwise, also under full CPU load. Suspected: mpv start-up waits on the audio system while the stopped session's services go away. Not a product fault as far as seen; to confirm in S9 (W-010).
+- Core-test history: the flaky queue test was fixed on 2026-10-16 by waiting for mpv to load the first file before jumping (VALIDATION.md). A separate end-of-file timeout occurred once under excessive synthetic CPU load. The current 72-test workspace run passes; do not treat the old audio-teardown hypothesis as a confirmed cause.
 
 ## Blockers
 - None
@@ -30,8 +30,10 @@
 - None open: per D-020 open design questions are decided and recorded in DECISIONS.md.
 
 ## Next action
-- S9 hardening, in this order: the rest of W-063 (editable colour wells, info tooltips, remaining dropdown lists), W-027 (subtitle panel rows, crop, presets), W-045 (Favorite, Properties, audio tracks), W-071 / W-072 / W-082 leftovers; then the performance pass at the end at the maintainer's request (2026-10-14): N-001 is not met yet (46 dropped frames in 5 minutes for 4K60 H.264); compare with plain mpv (`VLC2_PERF_PLAYER=mpv`), look at the render loop's timing (`mpv_render_context_report_swap`), a run on a 120 Hz screen, GPU load. Then the one-week daily-use trial with the maintainer. Post-MVP items (L-001 to L-007) wait for the MVP to be accepted.
-- Done on 2026-10-15/16: focused controls scroll into view; about thirty more settings rows act; recording (D-026); library menus, Export Playlist, file-URL decoding; Network = stream playlists (D-027); the audio panel's filters and stereo mode; wheel over panels stays off the video.
+- Continue S9's remaining small items in AUDIT_DIMMED.md. Next bounded task: W-091, keyboard operation of the seek bars and volume, then the remaining settings/menu quick wins. Editable colour wells, info tooltips, crop, external audio tracks, queue sorting, About, folder Info and playlist Properties are already implemented.
+- Keep the final performance pass at the end, as the maintainer requested (2026-10-14). N-001 remains unaccepted: repeat the 5-minute H.264 and AV1 runs on a quiet GPU (their last runs overlapped GUI tests), compare plain mpv and VLC, measure GPU load and visible overlays, and validate 1080p120 on the maintainer's real 120 Hz screen. Latest recorded 4K60 CPU: VLC2 11–18 % of one core versus VLC 3–5 %; zero drops alone would not satisfy N-001.
+- Then: The maintainer's light-theme review (W-072), pending slice demos and the one-week daily-use trial. L-001 to L-007 remain post-MVP; do not promote the larger items just because the audit lists them.
+- The 2026-10-18 continuation preserved and completed the inherited uncommitted quick-win batch. Acceptance evidence and tooling limitations are in VALIDATION.md; D-031 records the derived sheets and sort menu.
 
 ## Slices
 See ROADMAP.md (S0–S9).

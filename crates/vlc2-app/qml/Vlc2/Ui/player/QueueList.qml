@@ -25,6 +25,8 @@ Item {
     signal addRequested()
     signal repeatRequested()
     signal shuffleRequested()
+    // `position` is in window coordinates, under the sort button.
+    signal sortRequested(point position)
 
     function clock(seconds) {
         const s = Math.round(seconds)
@@ -77,8 +79,15 @@ Item {
         iconColor: Theme.fgA3
     }
 
-    // Sorting the queue is not built yet.
-    HeaderButton { fromRight: root.titled ? 140 : 200; iconName: "sort"; enabled: false; Accessible.name: qsTr("Sort") }
+    HeaderButton {
+        id: sortButton
+
+        fromRight: root.titled ? 140 : 200
+        iconName: "sort"
+        enabled: root.entries.length > 1
+        Accessible.name: qsTr("Sort")
+        onClicked: root.sortRequested(sortButton.mapToItem(null, 0, sortButton.height + 4))
+    }
     HeaderButton {
         fromRight: 161
         visible: !root.titled

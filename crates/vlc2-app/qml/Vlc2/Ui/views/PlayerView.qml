@@ -110,6 +110,7 @@ PlayerScreen {
     }
 
     signal libraryRequested()
+    signal folderInfoRequested(string folder)
     signal networkStreamRequested()
     signal menuRequested()
     signal settingsRequested()
@@ -428,6 +429,7 @@ PlayerScreen {
         folder: browseFolder
         onAddFolderRequested: addFolder.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
+        onInfoRequested: folder => view.folderInfoRequested(folder)
     }
 
     // Figma `View Options` 858:3290; the browser beside the player has no grid in Figma.
@@ -678,6 +680,7 @@ PlayerScreen {
     queuePanel.queue.onRemoveRequested: index => PlayerBridge.removeQueued(index)
     queuePanel.queue.onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)
     queuePanel.queue.onAddRequested: queueDialog.open()
+    queuePanel.queue.onSortRequested: position => queueSortMenu.openAt(position)
     queuePanel.queue.onShuffleRequested: {
         queueShuffled = !queueShuffled
         PlayerBridge.shuffleQueue(queueShuffled)
@@ -791,6 +794,14 @@ PlayerScreen {
     }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("hide_ui"); onActivated: view.hideUi = !view.hideUi }
     Shortcut { sequence: Hotkeys.of("quit"); onActivated: Qt.quit() }
+
+    // Not in Figma: the queue's sort orders (its header's sort button).
+    QueueSortMenu {
+        id: queueSortMenu
+
+        entries: view.queuePanel.queue.entries
+        onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)
+    }
 
     // Figma `right-click menu` 6065:13616; rows without an action wait for their feature.
     OptionMenu {

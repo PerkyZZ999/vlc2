@@ -11,6 +11,7 @@
 unsafe extern "C" {
     fn vlc2_video_register_types();
     fn vlc2_video_use_opengl();
+    fn vlc2_video_qt_version() -> *const std::ffi::c_char;
 }
 
 /// Registers `MpvVideoItem` in the `Vlc2.Video` QML module and forces the
@@ -29,4 +30,10 @@ pub fn register() {
 pub fn register_types_only() {
     // SAFETY: see `register`.
     unsafe { vlc2_video_register_types() }
+}
+
+/// The version of the Qt libraries the app runs with, e.g. "6.12.0".
+pub fn qt_version() -> String {
+    // SAFETY: qVersion returns a static, NUL-terminated string.
+    unsafe { std::ffi::CStr::from_ptr(vlc2_video_qt_version()) }.to_string_lossy().into_owned()
 }

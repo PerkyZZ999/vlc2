@@ -241,6 +241,17 @@ pub struct Playlist {
     pub streams: bool,
 }
 
+/// What a library folder holds, sub-folders included.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct FolderSummary {
+    pub videos: usize,
+    pub songs: usize,
+    /// Folders below it that hold media, at any depth.
+    pub folders: usize,
+    /// Sum of the known lengths, in seconds; files never played or probed count 0.
+    pub duration: f64,
+}
+
 /// An extended M3U playlist of `items` (UTF-8, for `.m3u8`): each entry's length and title, then its path or URL.
 pub fn m3u(items: &[MediaItem]) -> String {
     let mut text = String::from("#EXTM3U\n");
@@ -408,6 +419,51 @@ impl Library {
         order.sort(&mut media);
         entries.extend(media.into_iter().map(Entry::Media));
         Ok(entries)
+    }
+
+    /// The media in `folder` and below it.
+    pub fn folder_summary(&self, folder: &str) -> Result<FolderSummary> {
+        if folder.is_empty() {
+            return Ok(FolderSummary::default());
+        }
+        let trimmed = folder.trim_end_matches('/');
+        let folder = if trimmed.is_empty() { "/" } else { trimmed };
+        let prefix = format!("{trimmed}/");
+        let under = "indexed = 1 AND (folder = ?1 OR substr(folder, 1, length(?2)) = ?2)";
+        let mut summary = FolderSummary::default();
+        let mut by_kind = self.db.prepare(&format!(
+            "SELECT kind, COUNT(*), coalesce(SUM(duration), 0) FROM media WHERE {under} GROUP BY kind"
+        ))?;
+        let rows = by_kind.query_map([folder, prefix.as_str()], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, f64>(2)?))
+        })?;
+        for row in rows {
+            let (kind, count, duration) = row?;
+            if kind == MediaKind::Audio.as_str() {
+                summary.songs += count as usize;
+            } else {
+                summary.videos += count as usize;
+            }
+            summary.duration += duration;
+        }
+        // Every folder that holds media, and the folders between it and `folder`.
+        let holding = self.strings(
+            &format!("SELECT DISTINCT folder FROM media WHERE {under} AND folder != ?1"),
+            [folder, prefix.as_str()],
+        )?;
+        let mut below = BTreeSet::new();
+        for path in &holding {
+            let mut current = String::new();
+            for part in path[prefix.len()..].split('/') {
+                if !current.is_empty() {
+                    current.push('/');
+                }
+                current.push_str(part);
+                below.insert(current.clone());
+            }
+        }
+        summary.folders = below.len();
+        Ok(summary)
     }
 
     /// Indexed media whose file name contains `text`, ignoring case, in `order`.
@@ -778,6 +834,46 @@ mod tests {
         let audio = lib.folder(root, SortOrder::default(), Some(MediaKind::Audio)).unwrap();
         assert_eq!(names(&audio, root), ["Music/"]);
         assert!(lib.folder(&format!("{root}/Music"), SortOrder::default(), Some(MediaKind::Video)).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_folder_summary_counts_everything_below_it() {
+        let dir = sample_tree();
+        let root = dir.path().to_str().unwrap();
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.scan(dir.path(), false).unwrap();
+        lib.set_duration(&format!("{root}/Shows/S01/e1.mkv"), 1200.0).unwrap();
+        lib.set_duration(&format!("{root}/Music/a.flac"), 200.5).unwrap();
+        assert_eq!(
+            lib.folder_summary(root).unwrap(),
+            FolderSummary { videos: 3, songs: 1, folders: 3, duration: 1400.5 },
+            "Shows, Shows/S01 and Music"
+        );
+        assert_eq!(
+            lib.folder_summary(&format!("{root}/Shows/")).unwrap(),
+            FolderSummary { videos: 2, songs: 0, folders: 1, duration: 1200.0 }
+        );
+        assert_eq!(
+            lib.folder_summary(&format!("{root}/Sho")).unwrap(),
+            FolderSummary::default(),
+            "a name prefix is not a folder"
+        );
+    }
+
+    #[test]
+    fn a_root_folder_summary_excludes_the_root_itself() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.db
+            .execute(
+                "INSERT INTO media (path, folder, kind, duration, indexed) VALUES
+             ('/movie.mkv', '/', 'video', 30, 1),
+             ('/Music/song.flac', '/Music', 'audio', 60, 1),
+             ('/outside.mkv', '/', 'video', 100, 0)",
+                [],
+            )
+            .unwrap();
+        assert_eq!(lib.folder_summary("/").unwrap(), FolderSummary { videos: 1, songs: 1, folders: 1, duration: 90.0 });
+        assert_eq!(lib.folder_summary("").unwrap(), FolderSummary::default());
     }
 
     #[test]

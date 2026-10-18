@@ -138,3 +138,8 @@ extern "C" void vlc2_video_register_types()
 {
     qmlRegisterType<MpvVideoItem>("Vlc2.Video", 1, 0, "MpvVideoItem");
 }
+
+extern "C" const char *vlc2_video_qt_version()
+{
+    return qVersion();
+}

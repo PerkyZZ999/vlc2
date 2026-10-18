@@ -235,6 +235,23 @@ impl LibraryBridge {
         serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
     }
 
+    /// `{"videos", "songs", "folders", "duration"}` of a library folder and everything below it,
+    /// or `{"error": true}` if the index cannot be read.
+    #[qslot]
+    fn folder_summary(&mut self, folder: String) -> String {
+        let Some(lib) = self.library() else {
+            return json!({ "error": true }).to_string();
+        };
+        let summary = match lib.folder_summary(&folder) {
+            Ok(summary) => summary,
+            Err(error) => {
+                tracing::warn!("cannot read folder summary for {folder}: {error}");
+                return json!({ "error": true }).to_string();
+            }
+        };
+        json!({ "videos": summary.videos, "songs": summary.songs, "folders": summary.folders, "duration": summary.duration }).to_string()
+    }
+
     /// JSON array (as `folder`) of the entries of a playlist.
     #[qslot]
     fn playlist(&mut self, id: i32) -> String {

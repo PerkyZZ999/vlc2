@@ -11,6 +11,7 @@ Item {
     id: root
 
     property alias text: label.text
+    property alias textFormat: label.textFormat
     property alias color: label.color
     property alias font: label.font
     property alias elide: label.elide

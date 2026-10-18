@@ -16,6 +16,8 @@ Item {
     implicitWidth: 400
     implicitHeight: 946
 
+    OverVideo {}
+
     RoundRect {
         anchors.fill: parent
         radius: 10
@@ -117,6 +119,4 @@ Item {
         height: root.height - y
         visible: root.tab === "chapters"
     }
-
-    OverVideo {}
 }

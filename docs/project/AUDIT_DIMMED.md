@@ -185,11 +185,14 @@ Note: the Figma label says "track changew" (a typo in the design).
 
 ## Done since the audit
 
+The tables above are the original audit snapshot. These completed entries are no longer part of the remaining queue.
+
 - Show feedback for shortcuts, Show filename when a video starts, message size (on-screen messages through mpv, in the app's font).
 - Stop the screensaver, Monitor pixel aspect ratio, Time-shift buffer folder and size (both rows).
 - Custom aspect ratios, Custom crop ratios (they join the lists in Settings and in the player panel).
 - Player menu "Playback" (opens the playback panel); the panels' track and language fields (a tap moves to the next track); Subtitle Offset (a tap raises the subtitles by 20 px, up to 100).
 - Target level (loudness normalisation, LUFS), Media role ("Video" or "Automatic": mpv can only mark songs as music), Process priority (0 to 19, every thread), Bring VLC to the front, Show a preview after capture.
+- About VLC (`Shift+F1` too), folder Info in both browsers, playlist Properties, queue sorting in both the player and mini-player (D-031). Folder counts use the index; durations are explicitly known lengths.
 - Found on the way: snapshots of streams and "Same as window" snapshots failed since the recording commit (db78eed removed `grabSnapshot`); restored. The desktop's volume mixer named the app "mpv"; it now says "VLC".
 
 ## Not dimmed, but still open

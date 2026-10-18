@@ -399,6 +399,12 @@ impl Player {
         self.send(Command::ShowText(text.to_owned(), u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)));
     }
 
+    /// mpv's and FFmpeg's versions, as mpv reports them.
+    pub fn versions(&self) -> (String, String) {
+        let version = |name| self.mpv.get_property::<String>(name).unwrap_or_default();
+        (version("mpv-version"), version("ffmpeg-version"))
+    }
+
     fn send(&self, command: Command) {
         // The receiver lives until `drop` joins the command thread.
         let _ = self.commands.send(command);
@@ -903,6 +909,14 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Duration(d) if (*d - 3.0).abs() < 0.1)));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)));
+    }
+
+    #[test]
+    fn versions_name_mpv_and_ffmpeg() {
+        let player = Player::new(&headless(), |_| {}).unwrap();
+        let (mpv, ffmpeg) = player.versions();
+        assert!(mpv.starts_with("mpv "), "{mpv}");
+        assert!(!ffmpeg.is_empty());
     }
 
     #[test]

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Dialogs
 import Vlc2.Ui
 import vlc2_app
+import "../player/Clock.js" as Clock
 
 // The library screen bound to the media index: the Home shelves, folder
 // navigation with history, search, and playing a file together with the ones after it.
@@ -78,6 +79,8 @@ LibraryScreen {
     // Asks for the "Add Subtitles" dialog: for the files of a folder, or for one file.
     signal tracksRequested(string kind, string target, string path)
     signal propertiesRequested(string path)
+    // A read-only sheet (InfoDialog): its title and [{ title, rows: [[label, value], …] }].
+    signal infoRequested(string heading, var sections)
     // Asks for the "new playlist" dialog, starting with these files.
     signal newPlaylistRequested(var files)
     // Asks for a new name for a playlist `{ id, title }`.
@@ -307,7 +310,7 @@ LibraryScreen {
             { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => view.playlistPaths(entry.id).forEach(path => PlayerBridge.enqueue(path)) },
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone" },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
-            { label: qsTr("Properties & Metadata"), icon: "info-twotone" },
+            { label: qsTr("Properties & Metadata"), icon: "info-twotone", run: () => view.showPlaylistInfo(entry) },
             // Rename and Delete are not in Figma (D-018).
             { label: qsTr("Rename"), icon: "edit", run: () => view.renamePlaylistRequested(entry) },
             { label: qsTr("Delete"), icon: "close", run: () => LibraryBridge.deletePlaylist(entry.id) },
@@ -317,12 +320,43 @@ LibraryScreen {
         onChosen: index => actions[index].run()
     }
 
+    function showPlaylistInfo(playlist) {
+        const items = JSON.parse(LibraryBridge.playlist(playlist.id))
+        const total = items.reduce((sum, item) => sum + (LibraryBridge.duration(item.path) || 0), 0)
+        infoRequested(qsTr("Properties & Metadata"), [
+            { title: playlist.title, rows: [
+                [qsTr("Entries"), String(items.length)],
+                [qsTr("Length"), total > 0 ? qsTr("%1 (known lengths)").arg(Clock.format(total)) : ""],
+                [qsTr("Kind"), playlist.streams ? qsTr("Network streams") : qsTr("Files")],
+            ] },
+            { title: qsTr("Entries"), rows: items.map((item, i) => [String(i + 1), item.title]) },
+        ])
+    }
+
+    function showFolderInfo(folder) {
+        const summary = JSON.parse(LibraryBridge.folderSummary(folder))
+        if (summary.error) {
+            infoRequested(qsTr("Info"), [{ title: qsTr("Cannot read folder information"), rows: [[qsTr("Location"), folder]] }])
+            return
+        }
+        infoRequested(qsTr("Info"), [
+            { title: folder.substring(folder.lastIndexOf("/") + 1), rows: [
+                [qsTr("Location"), folder],
+                [qsTr("Videos"), String(summary.videos)],
+                [qsTr("Songs"), String(summary.songs)],
+                [qsTr("Folders"), String(summary.folders)],
+                [qsTr("Length"), summary.duration > 0 ? qsTr("%1 (known lengths)").arg(Clock.format(summary.duration)) : ""],
+            ] },
+        ])
+    }
+
     FolderMenu {
         id: folderMenu
 
         folder: view.folder
         onAddFolderRequested: folderDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
+        onInfoRequested: folder => view.showFolderInfo(folder)
     }
 
     // The same menu for a folder card.
@@ -331,6 +365,7 @@ LibraryScreen {
 
         onAddFolderRequested: folderDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
+        onInfoRequested: folder => view.showFolderInfo(folder)
     }
 
     FileDialog {
@@ -380,6 +415,14 @@ LibraryScreen {
     miniPlayer.queue.onRemoveRequested: index => PlayerBridge.removeQueued(index)
     miniPlayer.queue.onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)
     miniPlayer.queue.onAddRequested: queueDialog.open()
+    miniPlayer.queue.onSortRequested: position => queueSortMenu.openAt(position)
+
+    QueueSortMenu {
+        id: queueSortMenu
+
+        entries: view.miniPlayer.queue.entries
+        onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)
+    }
 
     // Playback history: count each local file once per load, remember where it is, resume there.
     Connections {
