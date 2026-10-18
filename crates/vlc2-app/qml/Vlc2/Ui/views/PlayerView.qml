@@ -455,6 +455,8 @@ PlayerScreen {
     controls.playing: !PlayerBridge.paused && !PlayerBridge.idle
     controls.volume: PlayerBridge.volume
     controls.muted: PlayerBridge.muted
+    controls.seekStep: view.skip("controls/skip-amounts/short-skip", 10)
+    controls.volumeStep: view.volumeStep
     controls.peaks: JSON.parse(PlayerBridge.waveform || "[]")
     controls.onSkipRequested: seconds => PlayerBridge.seekBy(seconds)
     controls.onPlayPauseRequested: PlayerBridge.togglePause()

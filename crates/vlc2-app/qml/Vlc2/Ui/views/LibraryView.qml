@@ -399,6 +399,11 @@ LibraryScreen {
     miniPlayer.folder: PlayerBridge.path.startsWith("/") ? name(PlayerBridge.path.substring(0, PlayerBridge.path.lastIndexOf("/"))) : ""
     miniPlayer.artist: PlayerBridge.artist
     miniPlayer.progress: PlayerBridge.duration > 0 ? PlayerBridge.position / PlayerBridge.duration : 0
+    miniPlayer.seekStep: {
+        const text = SettingsBridge.revision >= 0 ? SettingsBridge.value("controls/skip-amounts/short-skip") : ""
+        const seconds = parseFloat(text === "" ? "10" : JSON.parse(text)) || 10
+        return PlayerBridge.duration > 0 ? seconds / PlayerBridge.duration : 0.05
+    }
     miniPlayer.playing: !PlayerBridge.paused
     miniPlayer.onCloseRequested: PlayerBridge.stop()
     miniPlayer.onExpandRequested: view.playerRequested()

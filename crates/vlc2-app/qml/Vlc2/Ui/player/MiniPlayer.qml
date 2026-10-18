@@ -17,6 +17,8 @@ Item {
     property string folder
     property string artist
     property real progress: 0
+    // Fraction of the bar per arrow key. The library sets this from the short skip.
+    property real seekStep: 0.05
     property bool playing: false
     property bool queueOpen: false
     property alias queue: queue
@@ -187,6 +189,7 @@ Item {
         height: 16
         value: root.progress
         handleVisible: root.hovered
+        step: root.seekStep
         onSeekRequested: fraction => root.seekRequested(fraction)
     }
 

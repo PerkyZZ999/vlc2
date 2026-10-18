@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import Vlc2.Ui
+import "SliderKeys.js" as SliderKeys
 
 // Figma component "volume" (244:184): a wedge that fills up to 200 %.
 // The outlines and the fill width of each variant (`stops`) are Figma's.
@@ -8,6 +9,10 @@ Item {
     id: root
 
     property real volume: 100
+    // Level the arrows change. Stays the real volume while `volume` draws 0 for mute.
+    property real level: volume
+    // Percent per arrow key, the same step as the volume shortcuts.
+    property real step: 5
     // [percent, fill width in px]
     readonly property var stops: [[0, 1], [10, 7], [20, 14], [30, 20], [40, 26], [50, 33], [60, 41], [70, 48], [80, 53], [90, 58], [100, 63], [150, 75], [200, 88]]
     readonly property real fillWidth: interpolate(Math.max(0, Math.min(200, volume)), 0, 1)
@@ -97,6 +102,11 @@ Item {
         anchors.fill: parent
         onPressed: mouse => request(mouse.x)
         onPositionChanged: mouse => request(mouse.x)
+    }
+
+    KeyTarget {
+        stepping: true
+        onStepped: direction => root.volumeRequested(SliderKeys.moved(root.level, direction, root.step, 0, 200))
     }
 
     Accessible.role: Accessible.Slider

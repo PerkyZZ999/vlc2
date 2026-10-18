@@ -1,5 +1,6 @@
 import QtQuick
 import Vlc2.Ui
+import "SliderKeys.js" as SliderKeys
 
 // Seek bar of the music control bar (Figma "Controls" 491:1780, variant
 // "music"): one bar per 5 px showing the loudness there, the played ones in
@@ -8,6 +9,8 @@ Item {
     id: root
 
     property real value: 0
+    // Fraction of the bar per arrow key. The control bar sets this from the short skip.
+    property real step: 0.05
     // Loudness per bar, 0..1; resampled to the number of bars that fit.
     property var peaks: []
     readonly property real shown: drag.pressed ? drag.fraction : Math.max(0, Math.min(1, value))
@@ -51,6 +54,12 @@ Item {
         anchors.fill: parent
         onPressed: root.seekRequested(fraction)
         onPositionChanged: root.seekRequested(fraction)
+    }
+
+    KeyTarget {
+        stepping: true
+        horizontal: true
+        onStepped: direction => root.seekRequested(SliderKeys.moved(root.value, direction, root.step, 0, 1))
     }
 
     Accessible.role: Accessible.Slider

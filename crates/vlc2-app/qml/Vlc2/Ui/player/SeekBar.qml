@@ -1,6 +1,7 @@
 import QtQuick
 import Vlc2.Ui
 import "Clock.js" as Clock
+import "SliderKeys.js" as SliderKeys
 
 // Seek bar of the Figma "Controls" bar (491:1780, "Frame 21"): the played part
 // ends in an 8 px handle. Dragging reports `seekRequested(0..1)`. With a
@@ -11,6 +12,8 @@ Item {
     property real value: 0
     property bool handleVisible: true
     property real duration: 0
+    // Fraction of the bar per arrow key. The control bar sets this from the short skip.
+    property real step: 0.05
     readonly property real shown: drag.active ? drag.fraction : Math.max(0, Math.min(1, value))
 
     signal seekRequested(real fraction)
@@ -93,6 +96,12 @@ Item {
         hoverEnabled: true
         onPressed: root.seekRequested(fraction)
         onPositionChanged: root.seekRequested(fraction)
+    }
+
+    KeyTarget {
+        stepping: true
+        horizontal: true
+        onStepped: direction => root.seekRequested(SliderKeys.moved(root.value, direction, root.step, 0, 1))
     }
 
     Accessible.role: Accessible.Slider

@@ -11,6 +11,10 @@ Rectangle {
     property bool playing: false
     property real volume: 100
     property bool muted: false
+    // Seconds per arrow key on the seek bar (the short skip), and percent on the volume meter.
+    property real seekStep: 10
+    property real volumeStep: 5
+    readonly property real seekFraction: duration > 0 ? seekStep / duration : 0.05
     // The duration label shows the time left instead (Figma "Duration", state=click).
     property bool showRemaining: false
     property alias seekBar: seekBar
@@ -109,6 +113,7 @@ Rectangle {
         visible: !root.music
         value: root.duration > 0 ? root.position / root.duration : 0
         duration: root.duration
+        step: root.seekFraction
         onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
     }
 
@@ -119,6 +124,7 @@ Rectangle {
         visible: root.music
         value: seekBar.value
         peaks: root.peaks
+        step: root.seekFraction
         onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
     }
 
@@ -144,6 +150,8 @@ Rectangle {
         x: root.width - (root.music ? 208 : 292)
         y: 13
         volume: root.muted ? 0 : root.volume
+        level: root.volume
+        step: root.volumeStep
         onVolumeRequested: percent => root.volumeRequested(percent)
     }
 

@@ -667,3 +667,10 @@
 - Formatting: `cargo fmt --all -- --check` reports existing drift in several files (including untouched motion.rs, paths.rs, clip.rs and probe.rs). New folder-summary code was formatted; unrelated formatting was left out of this batch.
 - Tooling: the expected codebase-memory MCP tools were unavailable; the available graph's first build timed out after 300 s, so architecture and impact were checked directly in source. KWin-MCP startup also timed out before launching the app; its stalled private startup was stopped, and the repository's working headless harness supplied the GUI evidence above.
 - Still open: physical mouse interaction with the new menu rows, screen-reader behavior, long/remote playlists and the light-theme review. This batch does not accept S9 or N-001; quiet performance reruns, GPU load, visible overlays, the real 120 Hz screen, pending demos and the maintainer's one-week trial remain.
+
+## Keyboard seek bars and volume (2026-10-18, W-091)
+- Focused seek bars (the player's, the music waveform and the mini-player's) move by the short skip on Left and Right. Up and Down stay the volume shortcuts. The volume meter moves by the volume step on all four arrows, from the real level while the wedge draws empty for mute.
+- QML tests: `tests/qml/run.sh`, 16 passed, including `SliderKeys::test_steps_and_stays_inside` (a step past either end stays on the end; a zero step stays put).
+- Visual: `tests/visual/run.sh Player` — the 11 player and mini-player scenes pass. Rest pixels are unchanged; the focus ring only shows after Tab.
+- Private kwin-mcp session, isolated home, `jellyfish_1080_h264.mp4`, mpv IPC: Right with nothing focused sought from 1.00 s to 9.98 s and left the volume at 100. Tabbing on to the meter was not completed: the private compositor has no virtual-keyboard protocol for `wtype`, and walking the tab order one key at a time was left. The meter uses the same `KeyTarget` path as the other sliders.
+- Not covered: a screen reader; the focused meter and seek bar were not driven key by key.
