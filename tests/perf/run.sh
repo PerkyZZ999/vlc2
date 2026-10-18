@@ -98,10 +98,17 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     kill "$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
     if [[ "${VLC2_PERF_VLC:-1}" != 0 ]] && command -v vlc > /dev/null; then
+        # VLC 3 has no working Wayland window here; it draws through Xwayland (tools/headless.sh).
         { sleep "$((seconds + 2))"; echo stats; sleep 1; echo quit; } |
-            vlc -I cli --loop --no-video-title-show "$path" > "$out/$name.vlc" 2> /dev/null || true
-        printf '%-34s VLC: %s frames displayed, %s lost\n' "" \
-            "$(sed -n 's/.*frames displayed *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$(sed -n 's/.*frames lost *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")"
+            vlc -I cli --loop --no-video-title-show "$path" > "$out/$name.vlc" 2> /dev/null &
+        vlc_pid=$!
+        sleep 2
+        before="$(ticks "$vlc_pid" 2>/dev/null || echo 0)"
+        sleep "$seconds"
+        vlc_cpu="$(awk -v a="$before" -v b="$(ticks "$vlc_pid" 2>/dev/null || echo 0)" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }')"
+        wait "$vlc_pid" 2>/dev/null || true
+        printf '%-34s VLC: %s frames displayed, %s lost, %s%% CPU\n' "" \
+            "$(sed -n 's/.*frames displayed *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$(sed -n 's/.*frames lost *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$vlc_cpu"
     fi
 done
 exit $failed
