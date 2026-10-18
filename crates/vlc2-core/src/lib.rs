@@ -214,6 +214,8 @@ enum Command {
     SetAudioDevice(String),
     CropTo(Option<f64>),
     ShowText(String, u64),
+    /// Append mpv's log lines as JSON at this path; empty turns that off.
+    SetJsonLog(String),
     Quit,
 }
 
@@ -257,17 +259,18 @@ impl Player {
         let mpv = Arc::new(mpv);
         let (commands, queue) = mpsc::channel();
         let crop = Crop::default();
+        let json_log = JsonLog::default();
         let spawn = |name: &str, run: Box<dyn FnOnce() + Send>| {
             std::thread::Builder::new().name(name.into()).spawn(run).expect("spawn mpv thread")
         };
         let threads = vec![
             spawn("mpv-events", {
-                let (mpv, crop) = (Arc::clone(&mpv), Arc::clone(&crop));
-                Box::new(move || event_loop(&mpv, &on_event, &crop))
+                let (mpv, crop, json_log) = (Arc::clone(&mpv), Arc::clone(&crop), Arc::clone(&json_log));
+                Box::new(move || event_loop(&mpv, &on_event, &crop, &json_log))
             }),
             spawn("mpv-commands", {
-                let mpv = Arc::clone(&mpv);
-                Box::new(move || command_loop(&mpv, &queue, &crop))
+                let (mpv, json_log) = (Arc::clone(&mpv), Arc::clone(&json_log));
+                Box::new(move || command_loop(&mpv, &queue, &crop, &json_log))
             }),
         ];
         Ok(Self { mpv, commands, threads })
@@ -332,6 +335,11 @@ impl Player {
     /// mpv parses the text itself; a name or value it rejects is logged and ignored.
     pub fn set_option(&self, name: &str, value: &str) {
         self.send(Command::SetOption(name.to_owned(), value.to_owned()));
+    }
+
+    /// Writes mpv's log as JSON lines at `path`. An empty path leaves the plain `log-file` option in charge.
+    pub fn set_json_log(&self, path: &str) {
+        self.send(Command::SetJsonLog(path.to_owned()));
     }
 
     /// Seeks to an absolute position in seconds.
@@ -421,7 +429,7 @@ impl Drop for Player {
     }
 }
 
-fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop) {
+fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &JsonLog) {
     for command in queue {
         let quit = matches!(command, Command::Quit);
         let result = match command {
@@ -470,6 +478,7 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop) {
                 }
             }
             Command::ShowText(text, milliseconds) => mpv.command("show-text", &[&text, &milliseconds.to_string()]),
+            Command::SetJsonLog(path) => set_json_log(mpv, &path, json_log),
             Command::Quit => mpv.command("quit", &[]),
         };
         if let Err(err) = result {
@@ -508,7 +517,7 @@ pub fn crop_size(width: f64, height: f64, par: f64, aspect: f64) -> Option<(u32,
     })
 }
 
-fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop) {
+fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: &JsonLog) {
     let mut position = Position::default();
     loop {
         let Some(event) = mpv.wait_event(-1.0) else {
@@ -553,6 +562,12 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop) {
             }
             Ok(Event::PropertyChange { name, change, .. }) => {
                 property_event(name, change).filter(|event| position.passes(event, std::time::Instant::now()))
+            }
+            Ok(Event::LogMessage { prefix, level, text, .. }) => {
+                if let Some(file) = json_log.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_mut() {
+                    let _ = std::io::Write::write_all(file, json_log_line(prefix, level, text).as_bytes());
+                }
+                None
             }
             Ok(_) => None,
             Err(err) => {
@@ -861,6 +876,49 @@ pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> S
     filters.join(",")
 }
 
+/// The open JSON log, written from the event thread.
+type JsonLog = Arc<std::sync::Mutex<Option<std::fs::File>>>;
+
+/// One mpv log message as a single JSON line (`prefix`, `level`, `text`).
+pub fn json_log_line(prefix: &str, level: &str, text: &str) -> String {
+    let line = serde_json::json!({
+        "prefix": prefix,
+        "level": level,
+        "text": text.trim_end_matches(['\r', '\n']),
+    });
+    format!("{line}\n")
+}
+
+/// `path` empty stops the JSON log. Otherwise later messages are appended there, at the `msg-level` already set.
+fn set_json_log(mpv: &Mpv, path: &str, sink: &JsonLog) -> libmpv2::Result<()> {
+    let mut slot = sink.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if path.is_empty() {
+        *slot = None;
+        request_log_messages(mpv, c"no");
+        return Ok(());
+    }
+    match std::fs::OpenOptions::new().create(true).append(true).open(path) {
+        Ok(file) => {
+            *slot = Some(file);
+            request_log_messages(mpv, c"terminal-default");
+            Ok(())
+        }
+        Err(err) => {
+            *slot = None;
+            request_log_messages(mpv, c"no");
+            tracing::warn!("json log {path}: {err}");
+            Ok(())
+        }
+    }
+}
+
+fn request_log_messages(mpv: &Mpv, level: &std::ffi::CStr) {
+    // SAFETY: `level` is a nul-terminated string, and this may run beside `wait_event` on the other thread.
+    unsafe {
+        libmpv2_sys::mpv_request_log_messages(mpv.ctx.as_ptr(), level.as_ptr());
+    }
+}
+
 /// libmpv refuses to initialize unless `LC_NUMERIC` is "C". Qt sets the
 /// process locale from the environment, so reset it before creating mpv.
 pub fn ensure_c_numeric_locale() {
@@ -923,6 +981,37 @@ mod tests {
     fn the_mixer_shows_the_app_as_vlc() {
         let player = Player::new(&headless(), |_| {}).unwrap();
         assert_eq!(player.mpv.get_property::<String>("audio-client-name").unwrap(), "VLC");
+    }
+
+    #[test]
+    fn a_json_log_line_is_one_object() {
+        let line = json_log_line("cplayer", "info", "say \"hi\"\n");
+        let value: serde_json::Value = serde_json::from_str(line.trim_end()).unwrap();
+        assert_eq!(value["prefix"], "cplayer");
+        assert_eq!(value["level"], "info");
+        assert_eq!(value["text"], "say \"hi\"");
+        assert_eq!(line.chars().filter(|c| *c == '\n').count(), 1);
+    }
+
+    #[test]
+    fn a_json_log_records_playback() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("vlc2.log");
+        let mut config = headless();
+        config.log_level = "all=info".into();
+        let player = Player::new(&config, |_| {}).unwrap();
+        player.set_json_log(path.to_str().unwrap());
+        player.open("av://lavfi:sine=frequency=440:duration=1");
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let mut text = String::new();
+        while Instant::now() < deadline {
+            text = std::fs::read_to_string(&path).unwrap_or_default();
+            if text.lines().any(|line| serde_json::from_str::<serde_json::Value>(line).is_ok()) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        panic!("no json log line in {text:?}");
     }
 
     #[test]

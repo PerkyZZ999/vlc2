@@ -24,6 +24,7 @@ directories = "6.0.0"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 libc = "0.2"
 libmpv2 = "6.0.0"
+libmpv2-sys = "4.0.1"
 palette = "0.7.7"
 qt-build-utils = "0.10.0"
 qtbridge = "0.3.0"

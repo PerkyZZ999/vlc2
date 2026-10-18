@@ -20,6 +20,7 @@ const options = {
         "Large hall", "Live", "Party", "Pop", "Reggae", "Rock", "Ska", "Soft", "Soft rock", "Techno"],
     "audio/visualization/visualizer": ["Disabled", "Spectometer", "Scope", "Spectrum", "Waveform"],
     "general/diagnostics/log-details": ["Errors only", "Warnings", "Everything"],
+    "general/diagnostics/log-format": ["Plain text", "JSON"],
     "subtitles/appearance/font-size": ["Automatic", "Small", "Large", "Larger"],
     "subtitles/appearance/outline-thickness": ["None", "Thin", "Normal", "Thick"],
     "subtitles/appearance/shadow-distance": ["None", "Small", "Medium", "Large"],

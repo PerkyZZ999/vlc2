@@ -76,6 +76,7 @@ QtObject {
         "playback/files-discs/repair-damaged-avi-files": choice => ({ "index": choice === "Always" ? "recreate" : "default" }),
         "general/diagnostics/save-a-log": () => root.logFile(),
         "general/diagnostics/log-file": () => root.logFile(),
+        "general/diagnostics/log-format": () => root.logFile(),
         "general/diagnostics/additional-command-line-options": text => root.commandLine(text),
         "playback/order/shuffle": on => ({ "shuffle": on ? "yes" : "no" }),
         // Keep each file open at its end, not only the last one: playback stops after every item.
@@ -131,11 +132,22 @@ QtObject {
     }
 
     // With no file chosen the log goes next to settings.toml.
+    // JSON is written by the core, one object per line; plain text stays mpv's own log file.
     function logFile() {
-        if (!stored("general/diagnostics/save-a-log", true))
+        if (!stored("general/diagnostics/save-a-log", true)) {
+            PlayerBridge.setJsonLog("")
             return { "log-file": "" }
+        }
         const chosen = stored("general/diagnostics/log-file", "")
-        return { "log-file": chosen || SettingsBridge.configFolder().replace("file://", "") + "/vlc2.log" }
+        const path = chosen || SettingsBridge.configFolder().replace("file://", "") + "/vlc2.log"
+        const json = stored("general/diagnostics/log-format", "Plain text") === "JSON"
+        PlayerBridge.setJsonLog(json ? path : "")
+        return { "log-file": json ? "" : path }
+    }
+
+    // Off, as the switch is drawn: errors only. On adds mpv's warnings.
+    function applyDiagnostics() {
+        PlayerBridge.setOption("msg-level", stored("general/diagnostics/show-minor-warnings", false) ? "all=warn" : "all=error")
     }
 
     // mpv command-line options: "--name=value", "--name" (yes) and "--no-name" (no).
@@ -269,6 +281,7 @@ QtObject {
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
+        applyDiagnostics()
         applyRepeat()
         applyCrop()
         applyAudioFilters()

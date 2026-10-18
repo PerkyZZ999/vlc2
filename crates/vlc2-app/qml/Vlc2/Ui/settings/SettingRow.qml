@@ -42,7 +42,14 @@ Item {
         color: Theme.fgA4
 
         HoverTip {
-            text: SettingsHelp.of(root.row.key)
+            text: {
+                const key = root.row.key
+                if (key === "general/diagnostics/show-minor-warnings")
+                    return qsTr("Also report small problems that do not stop playback.")
+                if (key === "general/diagnostics/log-format")
+                    return qsTr("Plain text is mpv's log. JSON writes one object per line, with the prefix, level and text.")
+                return SettingsHelp.of(key)
+            }
             centered: false
             delay: 400
         }

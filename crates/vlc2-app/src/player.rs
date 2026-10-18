@@ -195,6 +195,14 @@ impl PlayerBridge {
         }
     }
 
+    /// Appends the log as JSON lines at `path`. Empty leaves mpv's own log file in charge.
+    #[qslot]
+    fn set_json_log(&mut self, path: String) {
+        if let Some(p) = &self.player {
+            p.set_json_log(&path);
+        }
+    }
+
     /// Applies the audio effects and the equalizer. `effects` is a JSON object of
     /// `vlc2_core::AudioEffects`' fields in camelCase (missing ones are off or default; `stereoMode`
     /// is "mono", "left", "right" or "reverse", anything else plain stereo); `equalizer`

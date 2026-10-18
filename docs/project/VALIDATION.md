@@ -674,3 +674,9 @@
 - Visual: `tests/visual/run.sh Player` — the 11 player and mini-player scenes pass. Rest pixels are unchanged; the focus ring only shows after Tab.
 - Private kwin-mcp session, isolated home, `jellyfish_1080_h264.mp4`, mpv IPC: Right with nothing focused sought from 1.00 s to 9.98 s and left the volume at 100. Tabbing on to the meter was not completed: the private compositor has no virtual-keyboard protocol for `wtype`, and walking the tab order one key at a time was left. The meter uses the same `KeyTarget` path as the other sliders.
 - Not covered: a screen reader; the focused meter and seek bar were not driven key by key.
+
+## Diagnostics: minor warnings and log format (2026-10-18)
+- "Show minor warnings" off, which is how the switch is drawn, sets mpv `msg-level` to `all=error`. On sets `all=warn`. Untouched, the player still starts at `all=warn` until settings are applied.
+- "Log format" opens with Plain text and JSON. Plain text stays mpv's `log-file`. JSON appends one object per line (`prefix`, `level`, `text`) and clears mpv's log file so the two do not both write. Saving a log still has to be on.
+- `cargo test -p vlc2-core --lib a_json_log`: the line is one JSON object, and a private player at `all=info` wrote a line while a tone played. Clippy is clean for `vlc2-core` and `vlc2-app`.
+- Not covered: the settings window itself was not opened; the info tips in `SettingsHelp.js` still say these rows are not available, and the row shows the new sentence instead.
