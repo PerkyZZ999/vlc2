@@ -696,3 +696,8 @@
 - The switch is on until it is turned off, matching how it is drawn. Off: Home is left out of the library sidebar and the browser beside the player (Add stays), the app does not open on Home, and Add Folder, Resync and `add_folder` do not scan. Playlists and Network can still be added. On again, the folders already in the index are scanned. What was indexed before stays.
 - QML tests: `LibrarySections::test_home_stays_while_the_library_is_on` and `test_home_hides_when_the_library_is_off` (hiding Add as well would fail the second). `tests/qml/run.sh`: 24 passed. Clippy is clean for `vlc2-app`.
 - Not covered: the switch was not flipped in a running window. The info text in `SettingsHelp.js` still says the row is not available; the row shows the new sentence.
+
+## Add File (2026-10-18)
+- The folder menu's Add File, in the library and beside the player, opens a file dialog. Each chosen media file is indexed under the root `vlc2:files`, shown as Files in Videos or Music when it holds that kind. A file already in a scanned folder is left there. A file that is not media is ignored. Rescanning a folder does not remove files that live outside it, and the loose root itself is not scanned as a directory. With the library off, Add File dims with Add Folder.
+- `a_loose_file_keeps_out_of_scanned_folders`: a file inside the scanned tree stays in that folder; `song.mp3` outside it is the only entry under Files; `notes.txt` is refused; a later scan of the tree still leaves the song. `LibrarySections::test_the_loose_root_is_called_files`. Clippy is clean for `vlc2-library` and `vlc2-app`. QML tests: 25 passed.
+- Not covered: the file dialog was not opened.

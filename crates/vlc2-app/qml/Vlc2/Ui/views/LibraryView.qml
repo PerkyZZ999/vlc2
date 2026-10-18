@@ -4,6 +4,7 @@ import QtQuick.Dialogs
 import Vlc2.Ui
 import vlc2_app
 import "../player/Clock.js" as Clock
+import "../library/LibrarySections.js" as LibrarySections
 
 // The library screen bound to the media index: the Home shelves, folder
 // navigation with history, search, and playing a file together with the ones after it.
@@ -105,7 +106,7 @@ LibraryScreen {
     }
 
     function name(path) {
-        return path.substring(path.lastIndexOf("/") + 1)
+        return LibrarySections.title(path)
     }
 
     // "Add" makes a playlist in the playlists section and adds a library folder elsewhere.
@@ -364,6 +365,7 @@ LibraryScreen {
         folder: view.folder
         scanning: view.libraryOn
         onAddFolderRequested: folderDialog.open()
+        onAddFileRequested: addFileDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
         onInfoRequested: folder => view.showFolderInfo(folder)
     }
@@ -375,8 +377,18 @@ LibraryScreen {
         scanning: view.libraryOn
 
         onAddFolderRequested: folderDialog.open()
+        onAddFileRequested: addFileDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
         onInfoRequested: folder => view.showFolderInfo(folder)
+    }
+
+    FileDialog {
+        id: addFileDialog
+
+        title: qsTr("Add a file to the library")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Media files") + " (*.mkv *.mp4 *.webm *.avi *.mov *.m4v *.mp3 *.flac *.m4a *.ogg *.opus *.wav)", qsTr("All files (*)")]
+        onAccepted: selectedFiles.forEach(file => LibraryBridge.addFile(file))
     }
 
     FileDialog {

@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: Use the media library, 2026-10-18
+- Latest validation entry: Add File in the folder menu, 2026-10-18
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -30,7 +30,7 @@
 - None open: per D-020 open design questions are decided and recorded in DECISIONS.md.
 
 ## Next action
-- Continue S9's remaining small items in AUDIT_DIMMED.md. Next bounded task: the folder menu's "Add File". Use the media library, Start in compact mode, From Link, To This Playlist, show minor warnings, log format, keyboard seek and volume, editable colour wells, info tooltips, crop, external audio tracks, queue sorting, About, folder Info and playlist Properties are already implemented.
+- Continue S9's remaining small items in AUDIT_DIMMED.md. Next bounded task: the browser's Grid View (Figma draws none for it). Add File, Use the media library, Start in compact mode, From Link, To This Playlist, show minor warnings, log format, keyboard seek and volume, editable colour wells, info tooltips, crop, external audio tracks, queue sorting, About, folder Info and playlist Properties are already implemented.
 - Keep the final performance pass at the end, as the maintainer requested (2026-10-14). N-001 remains unaccepted: repeat the 5-minute H.264 and AV1 runs on a quiet GPU (their last runs overlapped GUI tests), compare plain mpv and VLC, measure GPU load and visible overlays, and validate 1080p120 on the maintainer's real 120 Hz screen. Latest recorded 4K60 CPU: VLC2 11–18 % of one core versus VLC 3–5 %; zero drops alone would not satisfy N-001.
 - Then: The maintainer's light-theme review (W-072), pending slice demos and the one-week daily-use trial. L-001 to L-007 remain post-MVP; do not promote the larger items just because the audit lists them.
 - The 2026-10-18 continuation preserved and completed the inherited uncommitted quick-win batch. Acceptance evidence and tooling limitations are in VALIDATION.md; D-031 records the derived sheets and sort menu. Later the same day: seek bars and the volume meter move from the keyboard.

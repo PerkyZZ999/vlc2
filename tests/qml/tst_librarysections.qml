@@ -22,4 +22,9 @@ TestCase {
     function test_home_hides_when_the_library_is_off() {
         compare(sections(false), ["videos", ""])
     }
+
+    function test_the_loose_root_is_called_files() {
+        compare(LibrarySections.title("vlc2:files"), "Files")
+        compare(LibrarySections.title("/films/Shows"), "Shows")
+    }
 }

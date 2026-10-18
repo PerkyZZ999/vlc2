@@ -6,6 +6,7 @@ import vlc2_app
 import "../settings/Equalizer.js" as Equalizer
 import "../settings/SettingsOptions.js" as SettingsOptions
 import "../player/Clock.js" as Clock
+import "../library/LibrarySections.js" as LibrarySections
 
 // The player screen bound to the playback engine, with its shortcuts.
 PlayerScreen {
@@ -291,7 +292,7 @@ PlayerScreen {
         LibraryBridge.revision
         if (!browserOpen)
             return []
-        const name = path => path.substring(path.lastIndexOf("/") + 1)
+        const name = path => LibrarySections.title(path)
         if (browseLists) {
             const streams = browseSection === "network"
             return browsePlaylist ? JSON.parse(LibraryBridge.playlist(browsePlaylist.id))
@@ -356,7 +357,7 @@ PlayerScreen {
         if (browseFolder === "")
             return [title]
         const root = browseRoot
-        return [title, root.substring(root.lastIndexOf("/") + 1)].concat(browseFolder.substring(root.length).split("/").filter(part => part !== ""))
+        return [title, LibrarySections.title(root)].concat(browseFolder.substring(root.length).split("/").filter(part => part !== ""))
     }
     browser.canGoBack: browseLists ? !!browsePlaylist : browseBack.length > 0
     browser.canGoForward: browseForward.length > 0
@@ -433,6 +434,7 @@ PlayerScreen {
 
         folder: browseFolder
         onAddFolderRequested: addFolder.open()
+        onAddFileRequested: addFileDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
         onInfoRequested: folder => view.folderInfoRequested(folder)
     }
@@ -834,6 +836,15 @@ PlayerScreen {
         menuWidth: 292
         options: actions.map(action => Object.assign({ enabled: !!action.run }, action))
         onChosen: index => actions[index].run()
+    }
+
+    FileDialog {
+        id: addFileDialog
+
+        title: qsTr("Add a file to the library")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Media files") + " (*.mkv *.mp4 *.webm *.avi *.mov *.m4v *.mp3 *.flac *.m4a *.ogg *.opus *.wav)", qsTr("All files (*)")]
+        onAccepted: selectedFiles.forEach(file => LibraryBridge.addFile(file))
     }
 
     FileDialog {

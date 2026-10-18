@@ -71,6 +71,9 @@ const MIGRATIONS: &[&str] = &[
      );",
 ];
 
+/// Library root that holds files added one at a time, outside the scanned folders.
+pub const LOOSE_ROOT: &str = "vlc2:files";
+
 const VIDEO_EXTENSIONS: &[&str] = &[
     "3gp", "asf", "avi", "flv", "m2ts", "m4v", "mkv", "mov", "mp4", "mpeg", "mpg", "mts", "ogv", "ts", "vob", "webm",
     "wmv",
@@ -390,6 +393,31 @@ impl Library {
         let removed = tx.execute("DELETE FROM media WHERE indexed = 2", [])?;
         tx.commit()?;
         Ok(ScanReport { added, removed })
+    }
+
+    /// Indexes one media file under [`LOOSE_ROOT`]. A file already inside a scanned
+    /// folder stays there. Anything that is not a media file is left out.
+    /// Returns whether the file is now in the library.
+    pub fn add_loose_file(&mut self, path: &Path) -> Result<bool> {
+        let Some(kind) = MediaKind::of(path).filter(|_| path.is_file()) else {
+            return Ok(false);
+        };
+        let text = path.to_string_lossy().to_string();
+        let tx = self.db.transaction()?;
+        let placed: Option<String> =
+            tx.query_row("SELECT folder FROM media WHERE path = ?1 AND indexed = 1", [&text], |row| row.get(0)).optional()?;
+        if placed.as_deref().is_some_and(|folder| folder != LOOSE_ROOT) {
+            return Ok(true);
+        }
+        let modified = path.metadata().ok().and_then(|data| data.modified().ok()).and_then(unix_seconds);
+        tx.execute(
+            "INSERT INTO media (path, kind, folder, indexed, modified) VALUES (?1, ?2, ?3, 1, ?4)
+             ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1, modified = ?4",
+            params![text, kind.as_str(), LOOSE_ROOT, modified],
+        )?;
+        tx.execute("INSERT OR IGNORE INTO roots (path) VALUES (?1)", [LOOSE_ROOT])?;
+        tx.commit()?;
+        Ok(true)
     }
 
     /// The library folders, in the order they sort.
@@ -846,6 +874,30 @@ mod tests {
         let audio = lib.folder(root, SortOrder::default(), Some(MediaKind::Audio)).unwrap();
         assert_eq!(names(&audio, root), ["Music/"]);
         assert!(lib.folder(&format!("{root}/Music"), SortOrder::default(), Some(MediaKind::Video)).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_loose_file_keeps_out_of_scanned_folders() {
+        let dir = sample_tree();
+        let root = dir.path().to_str().unwrap();
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.scan(dir.path(), false).unwrap();
+        let inside = dir.path().join("top.webm");
+        assert!(lib.add_loose_file(&inside).unwrap());
+        let listed = lib.folder(root, SortOrder::default(), None).unwrap();
+        assert!(listed.iter().any(|entry| matches!(entry, Entry::Media(item) if item.path == inside.to_string_lossy())));
+
+        let outside = tempfile::tempdir().unwrap();
+        let loose = outside.path().join("song.mp3");
+        std::fs::write(&loose, b"").unwrap();
+        assert!(lib.add_loose_file(&loose).unwrap());
+        assert!(!lib.add_loose_file(&dir.path().join("notes.txt")).unwrap());
+        assert!(lib.roots().unwrap().contains(&LOOSE_ROOT.to_owned()));
+        let files = lib.folder(LOOSE_ROOT, SortOrder::default(), None).unwrap();
+        assert!(matches!(&files[..], [Entry::Media(item)] if item.path == loose.to_string_lossy() && item.kind == MediaKind::Audio));
+
+        lib.scan(dir.path(), false).unwrap();
+        assert_eq!(lib.folder(LOOSE_ROOT, SortOrder::default(), None).unwrap().len(), 1);
     }
 
     #[test]

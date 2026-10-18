@@ -180,6 +180,17 @@ impl LibraryBridge {
         self.update(&path, |lib| lib.set_tags(&path, &title, &artist));
     }
 
+    /// Indexes one media file outside the scanned folders (`vlc2:files`). A file already
+    /// in a library folder stays there. Not a media file, or the library off, does nothing.
+    #[qslot]
+    fn add_file(&mut self, url: String) {
+        if self.library_off {
+            return;
+        }
+        let path = PathBuf::from(crate::paths::local_path(&url));
+        self.change(|lib| lib.add_loose_file(&path).map(drop));
+    }
+
     /// Makes a folder (path or `file://` URL) part of the library and indexes it in the background.
     #[qslot]
     fn add_folder(&mut self, url: String) {
@@ -190,6 +201,9 @@ impl LibraryBridge {
             return;
         };
         let folder = PathBuf::from(crate::paths::local_path(&url));
+        if folder == Path::new(vlc2_library::LOOSE_ROOT) {
+            return;
+        }
         let hidden = self.include_hidden;
         let invoker = self.get_qml_method_invoker();
         self.scanning = true;

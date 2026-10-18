@@ -13,12 +13,13 @@ OptionMenu {
     property bool scanning: true
 
     signal addFolderRequested()
+    signal addFileRequested()
     // Add Subtitles / Audio Tracks for the folder; `kind` is "subtitle" or "audio".
     signal tracksRequested(string kind, string folder)
     signal infoRequested(string folder)
 
     readonly property var actions: [
-        { label: qsTr("Add File"), icon: "add" },
+        { label: qsTr("Add File"), icon: "add", run: root.scanning ? () => root.addFileRequested() : undefined },
         { label: qsTr("Add Folder"), icon: "new-folder-twotone", run: root.scanning ? () => root.addFolderRequested() : undefined },
         { label: qsTr("Edit Subtitle Tracks"), icon: "subtitles-twotone", run: folder !== "" ? () => root.tracksRequested("subtitle", root.folder) : undefined },
         { label: qsTr("Edit Audio Tracks"), icon: "audio-twotone", run: folder !== "" ? () => root.tracksRequested("audio", root.folder) : undefined },
