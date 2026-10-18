@@ -308,8 +308,8 @@ LibraryScreen {
             { label: qsTr("Shuffle"), icon: "shuffle-right-twotone", run: () => view.playRequested(view.shuffled(view.playlistPaths(entry.id))) },
             { label: qsTr("Export Playlist"), icon: "save-twotone", run: () => exportDialog.open() },
             { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => view.playlistPaths(entry.id).forEach(path => PlayerBridge.enqueue(path)) },
-            { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone" },
-            { label: qsTr("Add Audio Tracks"), icon: "audio-twotone" },
+            { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.tracksRequested("subtitle", "playlist", String(entry.id)) },
+            { label: qsTr("Add Audio Tracks"), icon: "audio-twotone", run: () => view.tracksRequested("audio", "playlist", String(entry.id)) },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone", run: () => view.showPlaylistInfo(entry) },
             // Rename and Delete are not in Figma (D-018).
             { label: qsTr("Rename"), icon: "edit", run: () => view.renamePlaylistRequested(entry) },

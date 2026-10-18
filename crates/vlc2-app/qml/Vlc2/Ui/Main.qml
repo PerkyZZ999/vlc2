@@ -145,14 +145,38 @@ ApplicationWindow {
         playRequested(urls)
     }
 
-    // Opens Add Subtitles or Add Audio Tracks (`kind` "subtitle" / "audio") for a file
-    // or a folder (`target` "file" / "folder").
+    // Opens Add Subtitles or Add Audio Tracks (`kind` "subtitle" / "audio") for a file,
+    // a folder, or a playlist (`target` "file" / "folder" / "playlist"; a playlist's `path` is its id).
     function editTracks(kind, target, path) {
         subtitlesDialog.kind = kind
         subtitlesDialog.target = target
         subtitlesDialog.path = path
-        subtitlesDialog.source = target === "folder" ? path : path.substring(0, path.lastIndexOf("/"))
+        subtitlesDialog.filePath = ""
+        subtitlesDialog.folderPath = ""
+        subtitlesDialog.playlistId = ""
+        if (target === "playlist") {
+            subtitlesDialog.playlistId = path
+            const items = JSON.parse(LibraryBridge.playlist(Number(path)) || "[]")
+            const local = items.find(item => item.path.startsWith("/"))
+            subtitlesDialog.source = local ? local.path.substring(0, local.path.lastIndexOf("/")) : ""
+            subtitlesDialog.folderPath = subtitlesDialog.source
+        } else if (target === "folder") {
+            subtitlesDialog.source = path
+            subtitlesDialog.folderPath = path
+        } else {
+            subtitlesDialog.filePath = path
+            subtitlesDialog.source = path.substring(0, path.lastIndexOf("/"))
+            subtitlesDialog.folderPath = subtitlesDialog.source
+            subtitlesDialog.playlistId = LibraryBridge.playlistFor(path)
+        }
         subtitlesDialog.show()
+    }
+
+    // "From Link ...": download the address and attach it, and say why if that failed.
+    function attachLink(url) {
+        const result = JSON.parse(LibraryBridge.attachLink(url, subtitlesDialog.target, subtitlesDialog.path, subtitlesDialog.kind))
+        if (result.error || !result.attached)
+            nameDialog.ask(qsTr("From Link"), subtitlesDialog.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), url, attachLink, result.error || qsTr("No video matches that file name."), qsTr("Add"))
     }
 
     // "player" or "library"
@@ -331,9 +355,13 @@ ApplicationWindow {
 
         // "subtitle" or "audio"
         property string kind: "subtitle"
-        // "folder": `path` is a library folder; "file": a media file.
+        // "folder": `path` is a library folder; "file": a media file; "playlist": `path` is the playlist id.
         property string target: "folder"
         property string path
+        // Kept while the target pill switches, so the other choices stay available.
+        property string filePath
+        property string folderPath
+        property string playlistId
         // Folder the files are taken from.
         property string source
 
@@ -361,7 +389,7 @@ ApplicationWindow {
                 kind: subtitlesDialog.kind
                 target: subtitlesDialog.target
                 location: subtitlesDialog.source.split("/").filter(part => part !== "").slice(-4).join(" / ")
-                pairs: target === "folder" ? JSON.parse(LibraryBridge.trackPairs(subtitlesDialog.path, subtitlesDialog.source, kind)) : []
+                pairs: target === "file" ? [] : JSON.parse(LibraryBridge.trackPairs(subtitlesDialog.path, subtitlesDialog.source, kind, target))
                 candidates: target === "file" ? found.map(file => Object.assign({}, file, { attached: ticks[file.path] ?? file.attached })) : []
                 onToggled: index => ticks = Object.assign({}, ticks, { [candidates[index].path]: !candidates[index].attached })
                 onBrowseRequested: subtitlesFolder.open()
@@ -371,10 +399,10 @@ ApplicationWindow {
                 onMoveRequested: subtitlesDialog.startSystemMove()
                 onCloseRequested: subtitlesDialog.close()
                 onSaved: {
-                    if (target === "folder")
-                        pairs.filter(pair => pair.file !== "").forEach(pair => LibraryBridge.setTracks(pair.path, JSON.stringify([pair.file]), kind))
-                    else
+                    if (target === "file")
                         LibraryBridge.setTracks(subtitlesDialog.path, JSON.stringify(candidates.filter(file => file.attached).map(file => file.path)), kind)
+                    else
+                        pairs.filter(pair => pair.file !== "").forEach(pair => LibraryBridge.setTracks(pair.path, JSON.stringify([pair.file]), kind))
                     subtitlesDialog.close()
                 }
                 Keys.onEscapePressed: subtitlesDialog.close()
@@ -385,21 +413,26 @@ ApplicationWindow {
                     menuWidth: 209
                     inset: 2
                     radius: 6
-                    // From a file, "To This Folder" moves to its folder; playlists have no attached files yet.
                     options: [
-                        { label: qsTr("To This File"), checked: subtitlesForm.target === "file", enabled: subtitlesForm.target === "file" },
-                        { label: qsTr("To This Folder"), checked: subtitlesForm.target === "folder" },
-                        { label: qsTr("To This Playlist"), enabled: false },
+                        { label: qsTr("To This File"), checked: subtitlesForm.target === "file", enabled: subtitlesDialog.filePath !== "" },
+                        { label: qsTr("To This Folder"), checked: subtitlesForm.target === "folder", enabled: subtitlesDialog.folderPath !== "" },
+                        { label: qsTr("To This Playlist"), checked: subtitlesForm.target === "playlist", enabled: subtitlesDialog.playlistId !== "" },
                     ]
                     onChosen: index => {
-                        if (index === 1 && subtitlesDialog.target === "file") {
-                            subtitlesDialog.path = subtitlesDialog.source
+                        if (index === 0 && subtitlesDialog.filePath !== "") {
+                            subtitlesDialog.path = subtitlesDialog.filePath
+                            subtitlesDialog.target = "file"
+                        } else if (index === 1 && subtitlesDialog.folderPath !== "") {
+                            subtitlesDialog.path = subtitlesDialog.folderPath
                             subtitlesDialog.target = "folder"
+                        } else if (index === 2 && subtitlesDialog.playlistId !== "") {
+                            subtitlesDialog.path = subtitlesDialog.playlistId
+                            subtitlesDialog.target = "playlist"
                         }
                     }
                 }
 
-                // Figma `origin` 1963:5465; OpenSubtitles and links are drawn only.
+                // Figma `origin` 1963:5465. OpenSubtitles needs an account; a link downloads into the cache.
                 OptionMenu {
                     id: originMenu
 
@@ -409,8 +442,13 @@ ApplicationWindow {
                     options: [
                         { label: qsTr("From Computer"), checked: true },
                         { label: qsTr("From OpenSubtitles"), enabled: false },
-                        { label: qsTr("From Link ..."), enabled: false },
+                        { label: qsTr("From Link ...") },
                     ].filter(option => subtitlesForm.kind === "subtitle" || option.label !== qsTr("From OpenSubtitles"))
+                    onChosen: index => {
+                        const link = subtitlesForm.kind === "subtitle" ? index === 2 : index === 1
+                        if (link)
+                            nameDialog.ask(qsTr("From Link"), subtitlesForm.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), "https://", window.attachLink, "", qsTr("Add"))
+                    }
                 }
 
                 FolderDialog {
@@ -585,11 +623,17 @@ ApplicationWindow {
         property string name
         property var done: name => {}
 
-        function ask(title, heading, name, done) {
+        property string note
+        property string confirmLabel: qsTr("Save")
+
+        function ask(title, heading, name, done, note, confirm) {
             nameDialog.title = title
             nameDialog.heading = heading
             nameDialog.name = name
             nameDialog.done = done
+            nameDialog.note = note ?? ""
+            nameDialog.confirmLabel = confirm ?? qsTr("Save")
+            nameDialog.height = nameDialog.note === "" ? 262 : 318
             show()
         }
 
@@ -611,6 +655,8 @@ ApplicationWindow {
                 title: nameDialog.title
                 heading: nameDialog.heading
                 name: nameDialog.name
+                note: nameDialog.note
+                confirmLabel: nameDialog.confirmLabel
                 onMoveRequested: nameDialog.startSystemMove()
                 onCloseRequested: nameDialog.close()
                 onAccepted: name => {

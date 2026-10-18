@@ -11,7 +11,7 @@ Item {
 
     // "subtitle" or "audio"
     property string kind: "subtitle"
-    // "folder" or "file"
+    // "folder", "file" or "playlist"
     property string target: "folder"
     // "computer" or "opensubtitles"
     property string origin: "computer"
@@ -106,7 +106,7 @@ Item {
 
             x: 9
             choice: true
-            text: root.target === "folder" ? qsTr("To This Folder") : qsTr("To This File")
+            text: root.target === "playlist" ? qsTr("To This Playlist") : root.target === "folder" ? qsTr("To This Folder") : qsTr("To This File")
             onClicked: root.targetRequested(targetPill)
         }
         Pill {
@@ -149,7 +149,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
 
         Repeater {
-            model: root.target === "folder" ? root.pairs : []
+            model: root.target === "file" ? [] : root.pairs
 
             Item {
                 id: pair

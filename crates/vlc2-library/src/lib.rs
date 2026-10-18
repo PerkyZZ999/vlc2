@@ -624,6 +624,18 @@ impl Library {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// The highest playlist id that contains `path`, if any.
+    pub fn newest_playlist(&self, path: &str) -> Result<Option<i64>> {
+        Ok(self
+            .db
+            .query_row(
+                "SELECT playlist FROM playlist_items WHERE path = ?1 ORDER BY playlist DESC LIMIT 1",
+                [path],
+                |row| row.get(0),
+            )
+            .optional()?)
+    }
+
     /// The entries of a playlist in order, with what the index knows about each.
     pub fn playlist_items(&self, id: i64) -> Result<Vec<MediaItem>> {
         let paths = self.strings("SELECT path FROM playlist_items WHERE playlist = ?1 ORDER BY position", [id])?;
@@ -1077,6 +1089,8 @@ mod tests {
         lib.remove_from_playlist(zed, 5).unwrap();
         let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();
         assert_eq!(paths, ["/v/b.mkv", "/v/a.mkv"]);
+        assert_eq!(lib.newest_playlist("/v/a.mkv").unwrap(), Some(abc.max(zed)));
+        assert_eq!(lib.newest_playlist("/nowhere").unwrap(), None);
         // A later entry goes after the others even with a gap in the positions.
         lib.add_to_playlist(zed, "/v/c.mkv").unwrap();
         let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();

@@ -680,3 +680,9 @@
 - "Log format" opens with Plain text and JSON. Plain text stays mpv's `log-file`. JSON appends one object per line (`prefix`, `level`, `text`) and clears mpv's log file so the two do not both write. Saving a log still has to be on.
 - `cargo test -p vlc2-core --lib a_json_log`: the line is one JSON object, and a private player at `all=info` wrote a line while a tone played. Clippy is clean for `vlc2-core` and `vlc2-app`.
 - Not covered: the settings window itself was not opened; the info tips in `SettingsHelp.js` still say these rows are not available, and the row shows the new sentence instead.
+
+## Add Subtitles: From Link and To This Playlist (2026-10-18)
+- "To This Playlist" is available when the file is in a playlist, or when the dialog was opened from a playlist's menu. It lists that playlist's local videos and pairs each with the matching subtitle or audio file in the chosen folder, the same way "To This Folder" does. "To This File" and "To This Folder" stay available after switching.
+- "From Link ..." asks for an http or https address and downloads it with curl (30 s, 20 MB) into the cache, then attaches it. A single file always receives it. A folder or playlist receives it only where the name matches, and keeps subtitles that were already attached. Anything else (a `file://` link, a video URL, a failed download, no name match) is said in the same dialog and the address stays so it can be tried again.
+- `playlists_keep_their_entries_in_order` now also checks the newest playlist that contains a file. `a_subtitle_link_must_be_http_and_a_subtitle_name` rejects `file://`, a video URL and a link with no file name. `a_subtitle_link_is_saved_in_the_cache` serves `Episode.srt` on a local port and checks the saved bytes. Clippy is clean for `vlc2-app` and `vlc2-library`.
+- Not covered: the dialog was not opened in a session; OpenSubtitles stays dimmed.

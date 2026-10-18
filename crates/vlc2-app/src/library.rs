@@ -299,23 +299,86 @@ impl LibraryBridge {
         self.change(|lib| lib.delete_playlist(id.into()));
     }
 
-    /// For "Add Subtitles / Audio Tracks → To This Folder": the videos of `folder`, each
-    /// with the file of `kind` ("subtitle" or "audio") in `source` that matches it by name.
+    /// For "Add Subtitles / Audio Tracks → To This Folder" (`target` "folder") or
+    /// "To This Playlist" (`target` "playlist", `path` is the playlist id): each video,
+    /// with the file of `kind` in `source` that matches it by name.
     /// JSON array of `{ path, title, file, fileTitle }`; no match leaves the last two empty.
     #[qslot]
-    fn track_pairs(&mut self, folder: String, source: String, kind: String) -> String {
+    fn track_pairs(&mut self, path: String, source: String, kind: String, target: String) -> String {
         let available = attachable_files(&source, attachment(&kind));
-        let entries =
-            self.library().and_then(|lib| lib.folder(&folder, SortOrder::default(), None).ok()).unwrap_or_default();
-        let videos = entries.iter().filter_map(|entry| match entry {
-            Entry::Media(item) if item.kind == MediaKind::Video => Some(item.path.as_str()),
-            _ => None,
-        });
-        serde_json::Value::from_iter(videos.map(|video| {
+        let videos = self.videos_of(&target, &path);
+        serde_json::Value::from_iter(videos.iter().map(|video| {
             let file = matching_files(video, &available).first().copied().unwrap_or_default();
             json!({ "path": video, "title": file_name(video), "file": file, "fileTitle": file_name(file) })
         }))
         .to_string()
+    }
+
+    /// The newest playlist that contains `path`, or empty.
+    #[qslot]
+    fn playlist_for(&mut self, path: String) -> String {
+        self.library()
+            .and_then(|lib| lib.newest_playlist(&path).ok())
+            .flatten()
+            .map(|id| id.to_string())
+            .unwrap_or_default()
+    }
+
+    /// Downloads an http(s) subtitle or audio `url` into the cache and attaches it.
+    /// A file target always gets it. A folder or playlist gets it where the name matches.
+    /// JSON `{ attached, title }` or `{ error }`.
+    #[qslot]
+    fn attach_link(&mut self, url: String, target: String, path: String, kind: String) -> String {
+        let kind_att = attachment(&kind);
+        let file = match cache_link(&url, kind_att) {
+            Ok(file) => file,
+            Err(error) => return json!({ "error": error }).to_string(),
+        };
+        let videos = self.videos_of(&target, &path);
+        let mut attached = 0;
+        for video in &videos {
+            if target != "file" && matching_files(video, std::slice::from_ref(&file)).is_empty() {
+                continue;
+            }
+            let mut files = self.library().and_then(|lib| lib.attached(kind_att, video).ok()).unwrap_or_default();
+            if !files.iter().any(|have| have == &file) {
+                files.push(file.clone());
+                self.change(|lib| lib.attach(kind_att, video, &files));
+            }
+            attached += 1;
+        }
+        if attached == 0 {
+            return json!({ "error": "No video matches that file name." }).to_string();
+        }
+        json!({ "attached": attached, "title": file_name(&file) }).to_string()
+    }
+
+    /// Local videos of a folder, one file, or a playlist (`path` is its id).
+    fn videos_of(&mut self, target: &str, path: &str) -> Vec<String> {
+        if target == "file" {
+            return vec![path.to_owned()];
+        }
+        if target == "playlist" {
+            let Ok(id) = path.parse::<i64>() else {
+                return Vec::new();
+            };
+            return self
+                .library()
+                .and_then(|lib| lib.playlist_items(id).ok())
+                .unwrap_or_default()
+                .into_iter()
+                .map(|item| item.path)
+                .filter(|path| path.starts_with('/') && MediaKind::of(Path::new(path)) == Some(MediaKind::Video))
+                .collect();
+        }
+        let entries = self.library().and_then(|lib| lib.folder(path, SortOrder::default(), None).ok()).unwrap_or_default();
+        entries
+            .iter()
+            .filter_map(|entry| match entry {
+                Entry::Media(item) if item.kind == MediaKind::Video => Some(item.path.clone()),
+                _ => None,
+            })
+            .collect()
     }
 
     /// For "Add Subtitles / Audio Tracks → To This File": the files of `kind` in `source`
@@ -503,6 +566,67 @@ fn attachment(kind: &str) -> Attachment {
     if kind == "audio" { Attachment::Audio } else { Attachment::Subtitle }
 }
 
+/// The file name an http(s) link would be saved as, or why it is not a file of `kind`.
+fn link_file_name(url: &str, kind: Attachment) -> Result<String, String> {
+    let Some((scheme, _)) = url.split_once("://") else {
+        return Err("Enter an http or https link.".into());
+    };
+    if (scheme != "http" && scheme != "https") || url.chars().any(char::is_control) {
+        return Err("Enter an http or https link.".into());
+    }
+    let bare = url.split('?').next().unwrap_or(url);
+    let name = bare.rsplit('/').next().filter(|name| !name.is_empty()).unwrap_or("");
+    if !kind.accepts(Path::new(name)) {
+        return Err(if kind == Attachment::Subtitle {
+            "That link is not a subtitle file.".into()
+        } else {
+            "That link is not an audio file.".into()
+        });
+    }
+    Ok(name.to_owned())
+}
+
+/// Downloads `url` into the cache and returns the saved path.
+fn cache_link(url: &str, kind: Attachment) -> Result<String, String> {
+    let dirs = directories::ProjectDirs::from("org", "vlc2", "vlc2").ok_or("No cache folder.")?;
+    let dir = dirs.cache_dir().join(if kind == Attachment::Subtitle { "subtitles" } else { "audio" });
+    cache_link_into(url, kind, &dir)
+}
+
+fn cache_link_into(url: &str, kind: Attachment, dir: &Path) -> Result<String, String> {
+    let name = link_file_name(url, kind)?;
+    let ext = Path::new(&name).extension().and_then(|ext| ext.to_str()).unwrap_or("srt");
+    std::fs::create_dir_all(dir).map_err(|err| err.to_string())?;
+    let dest = dir.join(format!("{:016x}.{ext}", fnv1a(url.as_bytes())));
+    let output = std::process::Command::new("curl")
+        .args([
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--max-time",
+            "30",
+            "--max-filesize",
+            "20000000",
+            "--output",
+        ])
+        .arg(&dest)
+        .arg(url)
+        .output()
+        .map_err(|_| "Could not run curl.".to_string())?;
+    if !output.status.success() {
+        let _ = std::fs::remove_file(&dest);
+        let err = String::from_utf8_lossy(&output.stderr);
+        let err = err.trim();
+        return Err(if err.is_empty() { "Could not download that link.".into() } else { err.to_owned() });
+    }
+    if dest.metadata().map(|meta| meta.len() == 0).unwrap_or(true) {
+        let _ = std::fs::remove_file(&dest);
+        return Err("The download was empty.".into());
+    }
+    Ok(dest.display().to_string())
+}
+
 fn attachable_files(folder: &str, kind: Attachment) -> Vec<String> {
     let mut files: Vec<String> = std::fs::read_dir(folder)
         .into_iter()
@@ -541,6 +665,33 @@ mod tests {
         assert_eq!(fnv1a(b""), 0xcbf2_9ce4_8422_2325);
         assert_eq!(fnv1a(b"a"), 0xaf63_dc4c_8601_ec8c);
         assert_eq!(fnv1a(b"foobar"), 0x8594_4171_f739_67e8);
+    }
+
+    #[test]
+    fn a_subtitle_link_must_be_http_and_a_subtitle_name() {
+        assert!(link_file_name("file:///etc/passwd", Attachment::Subtitle).is_err());
+        assert!(link_file_name("https://example.com/movie.mp4", Attachment::Subtitle).is_err());
+        assert!(link_file_name("https://example.com/no-name", Attachment::Subtitle).is_err());
+        assert_eq!(link_file_name("https://cdn.example/Show.en.srt?dl=1", Attachment::Subtitle).unwrap(), "Show.en.srt");
+        assert!(link_file_name("https://cdn.example/track.m4a", Attachment::Audio).is_ok());
+    }
+
+    #[test]
+    fn a_subtitle_link_is_saved_in_the_cache() {
+        let body = b"1\n00:00:00,000 --> 00:00:01,000\nHi\n";
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut sock, _) = listener.accept().unwrap();
+            let _ = std::io::Read::read(&mut sock, &mut [0; 2048]);
+            let head = format!("HTTP/1.0 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
+            let _ = std::io::Write::write_all(&mut sock, head.as_bytes());
+            let _ = std::io::Write::write_all(&mut sock, body);
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let saved = cache_link_into(&format!("http://127.0.0.1:{port}/Episode.srt"), Attachment::Subtitle, dir.path()).unwrap();
+        assert_eq!(std::fs::read(saved).unwrap(), body);
+        server.join().unwrap();
     }
 
     #[test]

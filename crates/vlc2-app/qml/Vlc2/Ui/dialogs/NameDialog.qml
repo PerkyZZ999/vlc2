@@ -8,6 +8,8 @@ DialogFrame {
 
     property string name
     property string heading
+    property string note: ""
+    property string confirmLabel: qsTr("Save")
 
     signal accepted(string name)
 
@@ -17,7 +19,7 @@ DialogFrame {
     }
 
     implicitWidth: 581
-    implicitHeight: 262
+    implicitHeight: note === "" ? 262 : 318
 
     UiText {
         x: 20
@@ -37,6 +39,17 @@ DialogFrame {
         onAccepted: saveButton.clicked()
     }
 
+    UiText {
+        x: 20
+        y: 114
+        width: root.width - 40
+        visible: root.note !== ""
+        wrap: true
+        text: root.note
+        color: Theme.fgA3
+        font.pixelSize: 14
+    }
+
     TextButton {
         x: 20
         y: root.height - 50 - 52
@@ -51,7 +64,7 @@ DialogFrame {
         y: root.height - 50 - 52
         primary: true
         enabled: nameField.text.trim() !== ""
-        text: qsTr("Save")
+        text: root.confirmLabel
         onClicked: root.accepted(nameField.text.trim())
     }
 }
