@@ -4,6 +4,8 @@ import Vlc2.Ui
 import Vlc2.Video
 import vlc2_app
 import "../settings/Equalizer.js" as Equalizer
+import "../settings/SettingsOptions.js" as SettingsOptions
+import "../player/Clock.js" as Clock
 
 // The player screen bound to the playback engine, with its shortcuts.
 PlayerScreen {
@@ -159,6 +161,38 @@ PlayerScreen {
             PlayerBridge.setVolume(Math.max(0, Math.min(200, PlayerBridge.volume + steps * view.volumeStep)))
         else if (action === "Seek")
             PlayerBridge.seekBy(steps * skip("controls/skip-amounts/very-short-skip", 5))
+    }
+
+    // On-screen messages (Subtitles settings > On-screen messages): the file's name as a
+    // video starts, and what a shortcut changed.
+    property string trackFeedback
+
+    function feedback(text) {
+        if (setting("subtitles/on-screen-messages/show-feedback-for-shortcuts", true))
+            PlayerBridge.showText(text, 1000)
+    }
+
+    function cycleTrack(kind) {
+        trackFeedback = kind
+        PlayerBridge.cycleTrack(kind)
+    }
+
+    Connections {
+        target: PlayerBridge
+        function onFileLoaded() {
+            if (!PlayerBridge.music && view.setting("subtitles/on-screen-messages/show-filename-when-a-video-starts", true))
+                PlayerBridge.showText(PlayerBridge.title || PlayerBridge.path.split("/").pop(), 1000)
+        }
+        // A cycled track is known once mpv reports the new selection.
+        function onTracksChanged() {
+            if (view.trackFeedback === "")
+                return
+            const kind = view.trackFeedback
+            const track = JSON.parse(PlayerBridge.tracks || "[]").find(t => t.kind === kind && t.selected)
+            const name = track ? track.title || qsTr("Track %1").arg(track.id) : qsTr("Off")
+            view.feedback((kind === "audio" ? qsTr("Audio: %1") : qsTr("Subtitles: %1")).arg(name))
+            view.trackFeedback = ""
+        }
     }
 
     // "When playback finishes" (Playback settings): Quit closes the app once the last file of the queue ends.
@@ -453,7 +487,7 @@ PlayerScreen {
         "subtitle/appearance/text-color": Object.assign(settingRow("subtitles/appearance/text-color"), { text: v => v, color: true }),
         "subtitle/appearance/outline-color": Object.assign(settingRow("subtitles/appearance/outline-color"), { text: v => v, color: true }),
         // For this session; the settings' "Crop" is the default.
-        "video/defaults/crop": { options: [qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.35:1", "2.39:1"] },
+        "video/defaults/crop": { options: SettingsOptions.withRatios([qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.35:1", "2.39:1"], setting("video/snapshots/custom-crop-ratios", "")) },
         "video/defaults/hdr": {
             options: [qsTr("Auto"), qsTr("On"), qsTr("Off")],
             to: v => ({ "target-colorspace-hint": v === qsTr("On") ? "yes" : v === qsTr("Off") ? "no" : "auto" }),
@@ -493,7 +527,7 @@ PlayerScreen {
             to: v => ({ "video-zoom": [-2, -1, 0, 1][[qsTr("1:4 Quarter"), qsTr("1:2 Half"), qsTr("1:1 Original"), qsTr("2:1 Double")].indexOf(v)] }),
         },
         "video/defaults/aspect-ratio": {
-            options: [qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.21:1", "2.35:1", "2.39:1"],
+            options: SettingsOptions.withRatios([qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.21:1", "2.35:1", "2.39:1"], setting("video/snapshots/custom-aspect-ratios", "")),
             to: v => ({ "video-aspect-override": v === qsTr("Default") ? "-1" : v }),
         },
     })
@@ -621,6 +655,12 @@ PlayerScreen {
         anchors.fill: parent
         mpvHandle: PlayerBridge.handle()
         onReady: {
+            // mpv's on-screen messages in the app's own font, which is bundled, not installed.
+            const font = AppContext.fontUrl("Inter-Regular.ttf")
+            if (font !== "") {
+                PlayerBridge.setOption("osd-fonts-dir", font.replace("file://", "").replace(/\/[^/]*$/, ""))
+                PlayerBridge.setOption("osd-font", Theme.fontFamily)
+            }
             view.videoReady = true
             view.play(view.pending)
         }
@@ -726,14 +766,32 @@ PlayerScreen {
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("previous"); onActivated: PlayerBridge.previous() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("frame_forward"); onActivated: PlayerBridge.frameStep(true) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("frame_backward"); onActivated: PlayerBridge.frameStep(false) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_subtitles"); onActivated: PlayerBridge.cycleTrack("subtitle") }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_audio"); onActivated: PlayerBridge.cycleTrack("audio") }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_subtitles"); onActivated: view.cycleTrack("subtitle") }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_audio"); onActivated: view.cycleTrack("audio") }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_queue"); onActivated: view.panel = view.panel === "queue" ? "" : "queue" }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("snapshot"); onActivated: view.snapshot() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("record"); onActivated: view.toggleRecording() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: PlayerBridge.seekBy(view.skip("controls/skip-amounts/short-skip", 10)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: PlayerBridge.seekBy(-view.skip("controls/skip-amounts/short-skip", 10)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_up"); onActivated: PlayerBridge.setVolume(Math.min(200, PlayerBridge.volume + view.volumeStep)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_down"); onActivated: PlayerBridge.setVolume(Math.max(0, PlayerBridge.volume - view.volumeStep)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("mute"); onActivated: PlayerBridge.setMuted(!PlayerBridge.muted) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/short-skip", 10)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/short-skip", 10)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_up"); onActivated: view.volumeWithFeedback(PlayerBridge.volume + view.volumeStep) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_down"); onActivated: view.volumeWithFeedback(PlayerBridge.volume - view.volumeStep) }
+    Shortcut {
+        enabled: view.visible
+        sequence: Hotkeys.of("mute")
+        onActivated: {
+            view.feedback(PlayerBridge.muted ? qsTr("Sound on") : qsTr("Muted"))
+            PlayerBridge.setMuted(!PlayerBridge.muted)
+        }
+    }
+
+    function seekWithFeedback(seconds) {
+        PlayerBridge.seekBy(seconds)
+        feedback("%1 / %2".arg(Clock.format(Math.max(0, Math.min(PlayerBridge.duration, PlayerBridge.position + seconds)))).arg(Clock.format(PlayerBridge.duration)))
+    }
+
+    function volumeWithFeedback(percent) {
+        const level = Math.max(0, Math.min(200, percent))
+        PlayerBridge.setVolume(level)
+        feedback(qsTr("Volume %1 %").arg(Math.round(level)))
+    }
 }

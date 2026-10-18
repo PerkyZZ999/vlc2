@@ -128,7 +128,8 @@ Item {
             Accessible.name: root.row.label
             Accessible.description: root.current(root.control.value)
 
-            readonly property var choices: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices, Qt.application.screens.map(screen => screen.name))
+            readonly property var choices: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices, Qt.application.screens.map(screen => screen.name),
+                key => SettingsBridge.revision >= 0 && SettingsBridge.value(key) !== "" ? JSON.parse(SettingsBridge.value(key)) : "")
 
             DropdownMenu {
                 id: choicesMenu

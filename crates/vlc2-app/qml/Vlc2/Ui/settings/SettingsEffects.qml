@@ -87,11 +87,23 @@ QtObject {
         "library/opening-files/when-opening-a-folder": choice => ({ "directory-mode": choice === "Only this folder" ? "ignore" : "recursive" }),
         "network/proxy/http-proxy": text => ({ "http-proxy": text === "System proxy" ? "" : text }),
         "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
+        "video/output/stop-the-screensaver-during-playback": on => ({ "stop-screensaver": on ? "yes" : "no" }),
+        "video/snapshots/monitor-pixel-aspect-ratio": text => ({ "monitorpixelaspect": root.aspect(text) || 1 }),
+        // Time-shift: how far back a stream can be rewound, kept on disk in the chosen folder.
+        "playback/files-discs/time-shift-buffer-folder": folder => ({ "cache-on-disk": folder ? "yes" : "no", "cache-dir": folder }),
+        "playback/files-discs/time-shift-buffer-size": choice => ({ "demuxer-max-back-bytes": root.timeShift(choice) }),
+        "video/snapshots/time-shift-buffer-size": choice => ({ "demuxer-max-back-bytes": root.timeShift(choice) }),
+        // On-screen messages are drawn by mpv; "Match window" is its own size, which follows the window.
+        "subtitles/on-screen-messages/visualization-size": choice => ({ "osd-font-size": ({ Small: 40, Large: 75 })[choice] ?? 55 }),
         // Streams opened through yt-dlp: the best picture no taller than the choice.
         "playback/tracks/preferred-video-quality": choice => ({
             "ytdl-format": choice === "Best available" ? "" : "bestvideo[height<=?%1]+bestaudio/best[height<=?%1]".arg(parseInt(choice)),
         }),
     })
+
+    function timeShift(choice) {
+        return ({ Small: "50MiB", Large: "1GiB" })[choice] ?? "200MiB"
+    }
 
     // Two rows decide which subtitle files load with a video.
     function subtitleLoading() {

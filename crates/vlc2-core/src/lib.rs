@@ -213,6 +213,7 @@ enum Command {
     AddAudio(String),
     SetAudioDevice(String),
     CropTo(Option<f64>),
+    ShowText(String, u64),
     Quit,
 }
 
@@ -390,6 +391,12 @@ impl Player {
         self.send(Command::CropTo(aspect));
     }
 
+    /// Shows `text` over the picture for `duration` (mpv's on-screen display). The text is
+    /// shown as it is: `${…}` is not expanded.
+    pub fn show_text(&self, text: &str, duration: std::time::Duration) {
+        self.send(Command::ShowText(text.to_owned(), u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)));
+    }
+
     fn send(&self, command: Command) {
         // The receiver lives until `drop` joins the command thread.
         let _ = self.commands.send(command);
@@ -454,6 +461,7 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop) {
                     None => mpv.set_property("video-crop", ""),
                 }
             }
+            Command::ShowText(text, milliseconds) => mpv.command("show-text", &[&text, &milliseconds.to_string()]),
             Command::Quit => mpv.command("quit", &[]),
         };
         if let Err(err) = result {

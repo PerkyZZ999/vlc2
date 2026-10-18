@@ -49,10 +49,32 @@ const options = {
     "performance/decoding/video-post-processing": ["Off", "Low", "Medium", "High"],
     "performance/developer/clock-synchronisation": ["Default", "Resample to the display", "Repeat or drop frames"],
     "playback/files-discs/repair-damaged-avi-files": ["Ask", "Always", "Never"],
+    "playback/files-discs/time-shift-buffer-size": ["Small", "Medium", "Large"],
+    "video/snapshots/time-shift-buffer-size": ["Small", "Medium", "Large"],
+    "subtitles/on-screen-messages/visualization-size": ["Small", "Match window", "Large"],
 }
 
-// The list of a dropdown row; `audioDevices` is PlayerBridge.audioDevices (JSON), `screens` the screens' names.
-function choices(key, audioDevices, screens) {
+// The rows whose text adds ratios to a list (Video > Snapshots "Custom aspect ratios" / "Custom crop ratios").
+const customRatios = {
+    "video/framing/aspect-ratio": "video/snapshots/custom-aspect-ratios",
+    "video/framing/crop": "video/snapshots/custom-crop-ratios",
+}
+
+// "21:9, 32:9" -> ["21:9", "32:9"]; anything that is not a ratio is left out.
+function ratios(text) {
+    return String(text ?? "").split(/[\s,;]+/).filter(ratio => /^\d+(\.\d+)?:\d+(\.\d+)?$/.test(ratio))
+}
+
+// `list` followed by the ratios of `text` it does not have yet.
+function withRatios(list, text) {
+    return list.concat(ratios(text).filter((ratio, i, all) => !list.includes(ratio) && all.indexOf(ratio) === i))
+}
+
+// The list of a dropdown row; `audioDevices` is PlayerBridge.audioDevices (JSON), `screens` the screens' names,
+// `stored(key)` a row's stored value.
+function choices(key, audioDevices, screens, stored) {
+    if (customRatios[key])
+        return withRatios(options[key], stored(customRatios[key]))
     if (key === "interface/window/open-fullscreen-on")
         return ["Current screen"].concat(screens)
     if (key === "audio/output/output-device") {

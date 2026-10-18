@@ -646,3 +646,9 @@
 - 60 visual cases pass: every animation runs in 0 ms for screenshots, so rest states are unchanged.
 - Not covered: the light theme, the onboarding and dialog windows (their buttons use IconButton / TextButton, so they inherit the states).
 - Third pass: hovering the seek bar showed "00:00:04" in a bubble above the pointer; rows of the library beside the player got their backing on hover; after a click on "Toggle sidebar" its tooltip stayed away (before the fix it appeared once the button was released). Shelf headings lift and nudge their chevron; breadcrumbs lift. 60 visual cases pass; log clean.
+
+## Quick wins, first batch (2026-10-18, AUDIT_DIMMED.md)
+- Private kwin-mcp session with `tracks.mkv`: "tracks.mkv" showed at the top left as the video started; `v` showed "Subtitles: Japanese" and Up showed "Volume 105 %", in Inter once mpv was given the bundled fonts (`osd-fonts-dir`). Log clean.
+- New QML unit tests (`tests/qml/run.sh`, Qt 6's qmltestrunner, offscreen): ratio parsing and joining, the dropdown lists with custom ratios, the clock format, the double-click guard; 7 pass. Seeded bugs (no de-duplication in `withRatios`, a guard that always allows) fail two of them.
+- `cargo test --workspace` and clippy clean; 60 visual cases pass.
+- Not covered: the time-shift buffer with a live stream; monitor pixel aspect on a non-square-pixel screen.

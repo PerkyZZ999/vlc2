@@ -389,6 +389,14 @@ impl PlayerBridge {
         }
     }
 
+    /// A short message over the picture (shortcut feedback, the file name at start).
+    #[qslot]
+    fn show_text(&mut self, text: String, milliseconds: i32) {
+        if let Some(p) = &self.player {
+            p.show_text(&text, std::time::Duration::from_millis(u64::try_from(milliseconds).unwrap_or(0)));
+        }
+    }
+
     #[qslot]
     fn set_audio_device(&mut self, name: String) {
         if let Some(p) = &self.player {

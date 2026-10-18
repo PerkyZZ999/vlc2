@@ -76,7 +76,7 @@ Video, Audio and Subtitle settings panels beside the video (Figma "Controls" var
 ### General (11)
 | Row | What it takes | Size |
 |---|---|---|
-| Log details | mpv `msg-level` | S |
+| Log details | mpv's log file always records at `-v -v` or more, so fewer details means filtering the file ourselves | M |
 | Show minor warnings | `msg-level` warn | S |
 | Log format | plain or JSON lines in `log-file` | S |
 | Show confirmation and error dialogs | confirm before Delete / Remove, errors in a dialog instead of the overlay | M |
@@ -120,7 +120,7 @@ Note: the Figma label says "track changew" (a typo in the design).
 | Row | What it takes | Size |
 |---|---|---|
 | Stop the screensaver during playback | mpv `stop-screensaver` | S |
-| Deinterlacing method | `vf=bwdif` / `yadif` choice | S |
+| Deinterlacing method | mpv picks the filter itself (`bwdif`, or VA-API's with hardware decoding); a choice means managing `vf` next to the flip filter | M |
 | Show a preview after capture | the snapshot shown for 2 s in a corner | S |
 | Custom aspect ratios, Custom crop ratios | append to the aspect and crop lists | S |
 | Monitor pixel aspect ratio | mpv `monitorpixelaspect` | S |
@@ -141,7 +141,7 @@ Note: the Figma label says "track changew" (a typo in the design).
 |---|---|---|
 | Show feedback for shortcuts | short on-screen message ("Volume 80 %", "Speed 1.5x") | S |
 | Show filename when a video starts | the same message on file load | S |
-| Monospace font | mpv `osd-font` | S |
+| Monospace font | mpv has one message font (now the app's Inter); no second, fixed-width one | Drop |
 | Visualization size (message size) | `osd-font-size` | S |
 | Shadow angle | mpv has one offset, no angle | Drop |
 | Text direction | no mpv option; libass follows the script | Drop |
@@ -157,14 +157,14 @@ Note: the Figma label says "track changew" (a typo in the design).
 ### Network (2)
 | Row | What it takes | Size |
 |---|---|---|
-| HTTP proxy password | credentials in mpv's `http-proxy` URL (kept in the keyring, not settings.toml) | S |
+| HTTP proxy password | credentials in mpv's `http-proxy` URL, kept in the system keyring rather than settings.toml | M |
 | Cipher preference | mpv exposes no cipher choice | Drop |
 
 ### Performance (5)
 | Row | What it takes | Size |
 |---|---|---|
 | Process priority | `setpriority` at start | S |
-| Decoder | mpv `vd` / `hwdec` choice | S |
+| Decoder | mpv decodes through FFmpeg only; hardware decoding already has its row | Drop |
 | Encoder | with Convert / Stream | L |
 | Clock jitter, Clock reference averaging | VLC 3 clock options with no mpv equivalent | Drop |
 
@@ -182,6 +182,12 @@ Note: the Figma label says "track changew" (a typo in the design).
 | Audio Visualizer | component 2372:8639 | live spectrum from mpv's audio (lavfi `showfreqs` into a texture, or PCM via `af=lavfi` and our own drawing) | L |
 | "waveform" control bar for video | Controls variant | the music waveform seek bar offered for video too (W-030) | M |
 | Browse dialog | W-071 | folder picker in the app's style for onboarding / settings | M |
+
+## Done since the audit
+
+- Show feedback for shortcuts, Show filename when a video starts, message size (on-screen messages through mpv, in the app's font).
+- Stop the screensaver, Monitor pixel aspect ratio, Time-shift buffer folder and size (both rows).
+- Custom aspect ratios, Custom crop ratios (they join the lists in Settings and in the player panel).
 
 ## Not dimmed, but still open
 
