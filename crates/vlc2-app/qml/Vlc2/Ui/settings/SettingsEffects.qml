@@ -87,6 +87,8 @@ QtObject {
         "library/opening-files/when-opening-a-folder": choice => ({ "directory-mode": choice === "Only this folder" ? "ignore" : "recursive" }),
         "network/proxy/http-proxy": text => ({ "http-proxy": text === "System proxy" ? "" : text }),
         "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
+        // mpv can only tell the desktop "music" (songs) or "movie" (everything else).
+        "audio/visualization/media-role": choice => ({ "audio-set-media-role": choice === "Automatic" ? "yes" : "no" }),
         "video/output/stop-the-screensaver-during-playback": on => ({ "stop-screensaver": on ? "yes" : "no" }),
         "video/snapshots/monitor-pixel-aspect-ratio": text => ({ "monitorpixelaspect": root.aspect(text) || 1 }),
         // Time-shift: how far back a stream can be rewound, kept on disk in the chosen folder.
@@ -241,6 +243,8 @@ QtObject {
             // Set from the player's audio panel.
             stereoMode: stored("audio/stereo-mode", "Stereo").toLowerCase(),
             normalize: stored("audio/loudness/normalize-loudness", false),
+            // LUFS typed in a field; the core keeps its default outside -70 to -5.
+            loudnessTarget: parseFloat(stored("audio/loudness/target-level", "")),
             nightMode: stored("audio/loudness/night-mode", false),
             compressor: stored("audio/effects/compressor", false),
             stereoWidening: stored("audio/effects/stereo-widening", false),

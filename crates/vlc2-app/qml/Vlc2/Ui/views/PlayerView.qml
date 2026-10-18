@@ -41,6 +41,26 @@ PlayerScreen {
     }
     property string pendingSnapshot
 
+    // The picture as shown, at the window's size: for streams, or "Same as window".
+    function grabSnapshot(file) {
+        video.grabToImage(result => {
+            if (result.saveToFile(file))
+                view.snapshotSaved(file)
+            else
+                console.warn("cannot write", file)
+        })
+    }
+
+    // "Show a preview after capture" (Video settings > Snapshots): the picture for two seconds.
+    function snapshotSaved(file) {
+        feedback(qsTr("Snapshot saved"))
+        if (!setting("video/snapshots/show-a-preview-after-capture", true))
+            return
+        snapshotPreview.source = "file://" + file
+        snapshotPreview.shown = true
+        snapshotPreviewTimer.restart()
+    }
+
     // The recording file, or "" (D-026): a local file is cut from the file between the positions
     // where recording started and stopped; a stream is written by mpv as it plays (`stream-record`).
     property string recording
@@ -81,7 +101,9 @@ PlayerScreen {
                 view.toggleRecording()
         }
         function onSnapshotChanged() {
-            if (PlayerBridge.snapshot === "" && view.pendingSnapshot !== "")
+            if (PlayerBridge.snapshot !== "")
+                view.snapshotSaved(PlayerBridge.snapshot)
+            else if (view.pendingSnapshot !== "")
                 view.grabSnapshot(view.pendingSnapshot)
             view.pendingSnapshot = ""
         }
@@ -182,6 +204,12 @@ PlayerScreen {
         function onFileLoaded() {
             if (!PlayerBridge.music && view.setting("subtitles/on-screen-messages/show-filename-when-a-video-starts", true))
                 PlayerBridge.showText(PlayerBridge.title || PlayerBridge.path.split("/").pop(), 1000)
+            // "Bring VLC to the front when playback starts" (Interface settings); the desktop may only flash the task.
+            const raise = view.setting("interface/playlist/bring-vlc-to-the-front-when-playback-starts", "Video")
+            if (raise === "Always" || raise === "Video" && !PlayerBridge.music) {
+                view.window.raise()
+                view.window.requestActivate()
+            }
         }
         // A cycled track is known once mpv reports the new selection.
         function onTracksChanged() {
@@ -520,6 +548,13 @@ PlayerScreen {
                 SettingsBridge.setValue("subtitles/appearance/background", JSON.stringify(opacity === 0 ? "None" : choice === "None" ? "Translucent" : choice))
             },
         },
+        // Pixels above mpv's own 22 px margin under the subtitles; a tap raises them by 20, up to 100.
+        "subtitle/appearance/subtitle-offset": {
+            start: 0,
+            next: v => (v + 20) % 120,
+            to: v => ({ "sub-margin-y": 22 + v }),
+            text: v => qsTr("%1px").arg(v),
+        },
         "subtitle/appearance/embedded-sub-format": { start: true, to: on => ({ "sub-ass-override": on ? "scale" : "force" }) },
         "video/defaults/rotate": { start: 0, next: v => (v + 90) % 360, to: v => ({ "video-rotate": v }), text: v => qsTr("%1 deg").arg(v) },
         "video/defaults/zoom": {
@@ -599,8 +634,12 @@ PlayerScreen {
             PlayerBridge.setOption(name, String(options[name]))
     }
     settingsPanel.onPressed: key => {
+        const [kind, section, field] = key.split("/")
         if (key.endsWith("/open-advanced-settings"))
             view.settingsRequested()
+        // The track and language fields name the playing track; a tap moves to the next one.
+        else if (section === "defaults" && (field === kind + "-track" || field === kind + "-language"))
+            view.cycleTrack(kind)
         else if (panelRows[key]?.color) {
             panelColorDialog.key = key
             panelColorDialog.selectedColor = settingsPanel.textOf(key, settingsPanel.values[key]) ?? "#FFFFFF"
@@ -686,6 +725,50 @@ PlayerScreen {
         }
     }
 
+    RoundRect {
+        id: snapshotPreview
+
+        property alias source: previewImage.source
+        property bool shown: false
+
+        // Beside the video rather than in it, so a grabbed snapshot never shows it.
+        parent: video.parent
+        anchors.top: video.top
+        anchors.right: video.right
+        anchors.margins: 16
+        width: 248
+        height: previewImage.height + 8
+        radius: 8
+        color: Theme.bgB2
+        borderWidth: 1
+        borderColor: Theme.dividerDim
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+        scale: shown ? 1 : 0.96
+
+        Behavior on opacity { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
+        Behavior on scale { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
+
+        Image {
+            id: previewImage
+
+            x: 4
+            y: 4
+            width: 240
+            height: implicitWidth > 0 ? width * implicitHeight / implicitWidth : 135
+            fillMode: Image.PreserveAspectFit
+            sourceSize.width: 480
+            cache: false
+            asynchronous: true
+        }
+        Timer {
+            id: snapshotPreviewTimer
+
+            interval: 2000
+            onTriggered: snapshotPreview.shown = false
+        }
+    }
+
     DropArea {
         anchors.fill: parent
         keys: ["text/uri-list"]
@@ -720,7 +803,7 @@ PlayerScreen {
             { label: qsTr("Next Item"), icon: "next-twotone", shortcut: view.spelled("next"), run: () => PlayerBridge.next() },
             { label: qsTr("Record"), icon: view.recording ? "record-active" : "record-twotone", shortcut: view.spelled("record"), run: () => view.toggleRecording() },
             { label: view.hideUi ? qsTr("Show UI") : qsTr("Hide UI"), icon: "ui", shortcut: view.spelled("hide_ui"), spaceBefore: 1, run: () => view.hideUi = !view.hideUi },
-            { label: qsTr("Playback"), icon: "playback-selected-twotone", more: true, spaceBefore: 1 },
+            { label: qsTr("Playback"), icon: "playback-selected-twotone", more: true, spaceBefore: 1, run: () => view.panel = "playback" },
             { label: qsTr("Video"), icon: "video-twotone", more: true, run: () => view.panel = "video" },
             { label: qsTr("Audio"), icon: "audio-twotone", more: true, run: () => view.panel = "audio" },
             { label: qsTr("Subtitle"), icon: "subtitles-twotone", more: true, run: () => view.panel = "subtitle" },

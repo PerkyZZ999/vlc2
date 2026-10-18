@@ -130,6 +130,9 @@ impl SettingsBridge {
                 return;
             }
         };
+        if key == crate::priority::KEY {
+            crate::priority::apply(Some(&value));
+        }
         self.settings().values.insert(key, value);
         self.notify();
     }

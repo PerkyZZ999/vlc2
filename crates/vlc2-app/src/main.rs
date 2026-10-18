@@ -8,6 +8,7 @@ mod library;
 mod motion;
 mod paths;
 mod player;
+mod priority;
 mod settings;
 
 use std::sync::OnceLock;
@@ -48,6 +49,8 @@ fn main() {
         vlc2_video::register();
     }
 
+    // Before Qt and mpv start their threads, so they all take it.
+    priority::apply(settings().values.get(priority::KEY));
     let mut app = QApp::new();
     app.application_name("vlc2")
         .register::<PlayerBridge>()

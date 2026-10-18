@@ -1394,6 +1394,7 @@ dependencies = [
  "clap",
  "crossbeam-channel",
  "directories",
+ "libc",
  "qtbridge",
  "serde_json",
  "tempfile",

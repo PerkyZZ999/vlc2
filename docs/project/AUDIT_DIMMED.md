@@ -131,7 +131,7 @@ Note: the Figma label says "track changew" (a typo in the design).
 | Row | What it takes | Size |
 |---|---|---|
 | Target level | the `I=` of the loudnorm filter already in the chain | S |
-| Media role | `PULSE_PROP=media.role=…` before mpv starts | S |
+| Media role | mpv's `audio-set-media-role` (music for songs, movie otherwise) | S, done |
 | Spatial audio, Spatial audio mode | `sofalizer` (needs a SOFA file) or ffmpeg `headphone` | M |
 | Visualizer, Visualization size | `lavfi-complex` (showwaves / showcqt) for audio-only files, or the Figma Audio Visualizer | M |
 | Detect Dolby Surround | no mpv equivalent | Drop |
@@ -188,6 +188,9 @@ Note: the Figma label says "track changew" (a typo in the design).
 - Show feedback for shortcuts, Show filename when a video starts, message size (on-screen messages through mpv, in the app's font).
 - Stop the screensaver, Monitor pixel aspect ratio, Time-shift buffer folder and size (both rows).
 - Custom aspect ratios, Custom crop ratios (they join the lists in Settings and in the player panel).
+- Player menu "Playback" (opens the playback panel); the panels' track and language fields (a tap moves to the next track); Subtitle Offset (a tap raises the subtitles by 20 px, up to 100).
+- Target level (loudness normalisation, LUFS), Media role ("Video" or "Automatic": mpv can only mark songs as music), Process priority (0 to 19, every thread), Bring VLC to the front, Show a preview after capture.
+- Found on the way: snapshots of streams and "Same as window" snapshots failed since the recording commit (db78eed removed `grabSnapshot`); restored. The desktop's volume mixer named the app "mpv"; it now says "VLC".
 
 ## Not dimmed, but still open
 

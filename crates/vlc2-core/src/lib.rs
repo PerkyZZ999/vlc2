@@ -239,6 +239,8 @@ impl Player {
             init.set_property("terminal", "yes")?;
             init.set_property("idle", "yes")?;
             init.set_property("keep-open", "yes")?;
+            // The name the desktop's volume mixer shows for the app's sound.
+            init.set_property("audio-client-name", "VLC")?;
             // Seeks are exact unless `set_option("hr-seek", "no")` asks for keyframes.
             init.set_property("hr-seek", "yes")?;
             if let Some(ao) = &config.audio_output {
@@ -787,6 +789,8 @@ impl StereoMode {
 pub struct AudioEffects {
     pub stereo_mode: StereoMode,
     pub normalize: bool,
+    /// The loudness normalisation aims at, in LUFS (-70 to -5); `None` keeps the filter's -24.
+    pub loudness_target: Option<f64>,
     pub night_mode: bool,
     pub compressor: bool,
     pub stereo_widening: bool,
@@ -803,7 +807,10 @@ pub struct AudioEffects {
 pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> String {
     let mut filters = Vec::new();
     if effects.normalize {
-        filters.push("loudnorm".to_owned());
+        filters.push(match effects.loudness_target.filter(|lufs| (-70.0..=-5.0).contains(lufs)) {
+            Some(lufs) => format!("loudnorm=I={lufs}"),
+            None => "loudnorm".to_owned(),
+        });
     }
     let mut chain: Vec<String> = effects.stereo_mode.pan().into_iter().map(str::to_owned).collect();
     if let Some(equalizer) = equalizer {
@@ -896,6 +903,12 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Duration(d) if (*d - 3.0).abs() < 0.1)));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)));
+    }
+
+    #[test]
+    fn the_mixer_shows_the_app_as_vlc() {
+        let player = Player::new(&headless(), |_| {}).unwrap();
+        assert_eq!(player.mpv.get_property::<String>("audio-client-name").unwrap(), "VLC");
     }
 
     #[test]
@@ -1160,6 +1173,10 @@ mod tests {
         assert_eq!(audio_filters(&none, None), "");
         assert_eq!(audio_filters(&none, Some(&flat)), "");
         assert_eq!(audio_filters(&normalize, Some(&flat)), "loudnorm");
+        let target = |lufs| AudioEffects { loudness_target: Some(lufs), ..normalize.clone() };
+        assert_eq!(audio_filters(&target(-16.0), None), "loudnorm=I=-16");
+        assert_eq!(audio_filters(&target(1.0), None), "loudnorm", "a target outside -70..-5 keeps the default");
+        assert_eq!(audio_filters(&AudioEffects { loudness_target: Some(-16.0), ..none.clone() }, None), "", "no target without normalisation");
 
         let shaped = Equalizer { preamp: -3.0, bands: vec![(60.0, 4.5), (170.0, 0.0), (16000.0, -12.0)] };
         assert_eq!(
@@ -1212,6 +1229,7 @@ mod tests {
         let all = AudioEffects {
             stereo_mode: StereoMode::Stereo,
             normalize: true,
+            loudness_target: None,
             night_mode: true,
             compressor: true,
             stereo_widening: true,
@@ -1249,6 +1267,7 @@ mod tests {
         let all = AudioEffects {
             stereo_mode: StereoMode::Mono,
             normalize: true,
+            loudness_target: None,
             night_mode: true,
             compressor: true,
             stereo_widening: true,

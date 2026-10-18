@@ -652,3 +652,9 @@
 - New QML unit tests (`tests/qml/run.sh`, Qt 6's qmltestrunner, offscreen): ratio parsing and joining, the dropdown lists with custom ratios, the clock format, the double-click guard; 7 pass. Seeded bugs (no de-duplication in `withRatios`, a guard that always allows) fail two of them.
 - `cargo test --workspace` and clippy clean; 60 visual cases pass.
 - Not covered: the time-shift buffer with a live stream; monitor pixel aspect on a non-square-pixel screen.
+
+## Quick wins, second batch (2026-10-18)
+- Private kwin-mcp session, snapshots into a scratch folder: Shift+S wrote `vlc2-00001.png` at the video's size, showed "Snapshot saved" and the picture in the top-right corner, gone by 3.2 s. With "Same as window" it wrote `vlc2-00002.png` at 1260x625 (the video area) through the restored `grabSnapshot`; before, that path threw (the function had been deleted in db78eed). Log clean.
+- Unit tests: `the_field_text_is_the_niceness_within_0_to_19`, `anything_else_is_normal_priority` (letting the level go below 0 fails the first); the loudness target joins `audio_filters_chain_normalisation_and_the_changed_bands` (`loudnorm=I=-16`; out-of-range targets and a target without normalisation add nothing); `the_mixer_shows_the_app_as_vlc`.
+- `cargo test --workspace`, clippy, 7 QML tests and 60 visual cases pass.
+- Not covered: whether KWin raises the window or only flashes the task; the media role as seen by PipeWire.

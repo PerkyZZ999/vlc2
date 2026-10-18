@@ -52,6 +52,8 @@ const options = {
     "playback/files-discs/time-shift-buffer-size": ["Small", "Medium", "Large"],
     "video/snapshots/time-shift-buffer-size": ["Small", "Medium", "Large"],
     "subtitles/on-screen-messages/visualization-size": ["Small", "Match window", "Large"],
+    "audio/visualization/media-role": ["Video", "Automatic"],
+    "interface/playlist/bring-vlc-to-the-front-when-playback-starts": ["Never", "Video", "Always"],
 }
 
 // The rows whose text adds ratios to a list (Video > Snapshots "Custom aspect ratios" / "Custom crop ratios").

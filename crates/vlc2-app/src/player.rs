@@ -196,7 +196,7 @@ impl PlayerBridge {
     }
 
     /// Applies the audio effects and the equalizer. `effects` is a JSON object of
-    /// `vlc2_core::AudioEffects`' fields in camelCase (missing ones are off; `stereoMode`
+    /// `vlc2_core::AudioEffects`' fields in camelCase (missing ones are off or default; `stereoMode`
     /// is "mono", "left", "right" or "reverse", anything else plain stereo); `equalizer`
     /// is JSON `[preamp, [[frequency, gain], …]]` in Hz and dB, or empty when it is off.
     #[qslot]
@@ -213,6 +213,7 @@ impl PlayerBridge {
         let effects = vlc2_core::AudioEffects {
             stereo_mode,
             normalize: on("normalize"),
+            loudness_target: effects.get("loudnessTarget").and_then(serde_json::Value::as_f64),
             night_mode: on("nightMode"),
             compressor: on("compressor"),
             stereo_widening: on("stereoWidening"),
