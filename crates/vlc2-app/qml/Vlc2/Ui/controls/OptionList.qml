@@ -60,11 +60,12 @@ Item {
             height: 48
             opacity: available ? 1 : 0.5
 
-            RoundRect {
-                anchors.fill: parent
+            HoverFill {
                 radius: 6
-                color: Theme.optionBack
-                visible: row.modelData.checked || (hover.hovered && row.available)
+                hover: Theme.optionBack
+                rest: row.modelData.checked ? Theme.optionBack : Qt.alpha(Theme.optionBack, 0)
+                hovered: hover.hovered && row.available
+                pressed: tap.pressed
             }
             Icon {
                 x: 14
@@ -77,9 +78,11 @@ Item {
                 y: 15.5
                 width: Math.min(implicitWidth, row.width - x - 48)
                 text: row.modelData.label
-                color: Theme.fgA2
+                color: hover.hovered && row.available ? Theme.lift(Theme.fgA2) : Theme.fgA2
                 elide: Text.ElideRight
                 font.pixelSize: 14
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
             Icon {
                 x: row.width - 38
@@ -99,6 +102,8 @@ Item {
             }
             HoverHandler { id: hover }
             TapHandler {
+                id: tap
+
                 enabled: row.available
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: root.chosen(row.index)

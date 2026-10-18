@@ -43,17 +43,29 @@ Item {
         width: 360
         height: 32
 
+        HoverFill {
+            radius: 4
+            hovered: rowHover.hovered
+            pressed: rowTap.pressed
+        }
         Icon { x: 4; y: 4; name: "check-active"; visible: row.selected }
         UiText {
             x: 42
             y: 7.5
             width: 318
             text: row.label
-            color: Theme.fgA1
+            color: rowHover.hovered ? Theme.lift(Theme.fgA1) : Theme.fgA1
             elide: Text.ElideRight
             font.pixelSize: 14
+
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
         }
-        TapHandler { onTapped: row.clicked() }
+        HoverHandler { id: rowHover }
+        TapHandler {
+            id: rowTap
+
+            onTapped: row.clicked()
+        }
         KeyTarget { radius: 4; walking: true; onActivated: row.clicked() }
         Accessible.role: Accessible.RadioButton
         Accessible.name: row.label
@@ -105,7 +117,9 @@ Item {
                 width: 20
                 height: 20
                 name: tabItem.current ? tabItem.modelData.icon + "-twotone" : tabItem.modelData.icon
-                color: tabItem.current ? figmaColor : Theme.fgA4
+                color: tabItem.current ? figmaColor : tabHover.hovered ? Theme.lift(Theme.fgA4) : Theme.fgA4
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
             UiText {
                 id: tabLabel
@@ -113,22 +127,32 @@ Item {
                 x: tabItem.contentX + 28
                 y: 16.5
                 text: tabItem.modelData.label
-                color: tabItem.current ? Theme.fgA2 : Theme.fgA3
+                color: tabItem.current ? Theme.fgA2 : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
                 font.pixelSize: 12
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
-            Rectangle {
-                x: 8
-                y: 48
-                width: tabItem.width - 16
-                height: 2
-                color: Theme.accentMain
-                visible: tabItem.current
-            }
+            HoverHandler { id: tabHover }
             TapHandler { onTapped: root.tabRequested(tabItem.modelData.kind) }
             KeyTarget { radius: 4; onActivated: root.tabRequested(tabItem.modelData.kind) }
             Accessible.role: Accessible.PageTab
             Accessible.name: tabItem.modelData.label
         }
+    }
+
+    // The underline slides to the chosen tab.
+    Rectangle {
+        readonly property int index: ["video", "audio", "subtitle"].indexOf(root.tab)
+        readonly property real tabWidth: (root.width - 14) / 3
+
+        x: 6 + index * (tabWidth + 1) + 8
+        y: 48
+        width: tabWidth - 16
+        height: 2
+        color: Theme.accentMain
+        visible: index >= 0
+
+        Behavior on x { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
     }
 
     Heading { y: 72.5; text: qsTr("Embedded Tracks") }

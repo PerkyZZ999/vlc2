@@ -55,23 +55,20 @@ Item {
                     width: 20
                     height: 20
                     name: tab.modelData.current ? tab.modelData.icon + "-twotone" : tab.modelData.icon
-                    color: tab.modelData.current ? figmaColor : Theme.fgA3
+                    color: tab.modelData.current ? figmaColor : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
+
+                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
                 }
                 UiText {
                     y: 2.5
                     text: tab.modelData.label
-                    color: tab.modelData.current ? Theme.fgA2 : Theme.fgA3
+                    color: tab.modelData.current ? Theme.fgA2 : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
                     font.pixelSize: 12
+
+                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
                 }
             }
-            Rectangle {
-                x: 8
-                y: 48
-                width: parent.width - 16
-                height: 2
-                color: Theme.accentMain
-                visible: tab.modelData.current
-            }
+            HoverHandler { id: tabHover }
             TapHandler { onTapped: root.tab = tab.modelData.name }
             KeyTarget { radius: 4; onActivated: root.tab = tab.modelData.name }
             Accessible.role: Accessible.PageTab
@@ -87,6 +84,20 @@ Item {
         height: root.height - y
         titled: false
         visible: root.tab === "queue"
+    }
+
+    // The underline slides to the chosen tab.
+    Rectangle {
+        readonly property int index: ["queue", "bookmarks", "chapters"].indexOf(root.tab)
+
+        x: 6 + index * 129.667 + 8
+        y: 48
+        width: 128.667 - 16
+        height: 2
+        color: Theme.accentMain
+        visible: index >= 0
+
+        Behavior on x { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
     }
 
     BookmarkList {

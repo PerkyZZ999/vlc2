@@ -63,9 +63,16 @@ Item {
         radius: 6
         color: Theme.bgB2
     }
+    // A pressable surface inside a well (D-030 states).
     component Chip: RoundRect {
+        property color rest: Theme.bgA4
+        property bool hovered
+        property bool pressed
+
         radius: 4
-        color: Theme.bgA4
+        color: pressed ? Theme.pressBack : hovered ? Theme.hoverBack : rest
+
+        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
     }
     component Push: RoundRect {
         id: push
@@ -75,7 +82,11 @@ Item {
         signal clicked()
 
         radius: 6
-        color: pushHover.hovered ? Theme.bgA1 : Theme.bgA4
+        color: pushTap.pressed ? Theme.pressBack : pushHover.hovered ? Theme.hoverBack : Theme.bgA4
+        scale: pushTap.pressed ? 0.97 : 1
+
+        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+        Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
 
         UiText {
             id: caption
@@ -87,7 +98,11 @@ Item {
             font.weight: Font.DemiBold
         }
         HoverHandler { id: pushHover }
-        TapHandler { onTapped: push.clicked() }
+        TapHandler {
+            id: pushTap
+
+            onTapped: push.clicked()
+        }
         KeyTarget { onActivated: push.clicked() }
         Accessible.role: Accessible.Button
         Accessible.name: caption.text
@@ -124,7 +139,10 @@ Item {
                 current: root.current(root.control.value)
                 onChosen: option => root.changed(option)
             }
+            HoverHandler { id: closedHover; enabled: closed.choices.length > 0 }
             TapHandler {
+                id: closedTap
+
                 enabled: closed.choices.length > 0
                 onTapped: choicesMenu.open()
             }
@@ -134,6 +152,8 @@ Item {
                 y: 2
                 width: parent.width - 4
                 height: parent.height - 4
+                hovered: closedHover.hovered
+                pressed: closedTap.pressed
 
                 UiText {
                     x: 14
@@ -171,16 +191,25 @@ Item {
                     y: 2
                     width: bar.cell
                     height: bar.height - 4
-                    color: current ? Theme.bgAccentBright : Theme.bgA4
+                    rest: current ? Theme.bgAccentBright : Theme.bgA4
+                    hovered: segmentHover.hovered && !current
+                    pressed: segmentTap.pressed && !current
 
                     UiText {
                         x: (parent.width - width) / 2
                         y: 7.5
                         text: segment.modelData
-                        color: segment.current ? Theme.accentMain : Theme.fgA3
+                        color: segment.current ? Theme.accentMain : segment.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
                         font.pixelSize: 14
+
+                        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
                     }
-                    TapHandler { onTapped: root.changed(segment.index) }
+                    HoverHandler { id: segmentHover }
+                    TapHandler {
+                        id: segmentTap
+
+                        onTapped: root.changed(segment.index)
+                    }
                     KeyTarget { radius: 4; onActivated: root.changed(segment.index) }
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: segment.modelData
@@ -208,14 +237,18 @@ Item {
                     y: modelData.y
                     width: parent.width - 4
                     height: modelData.h
-                    color: current ? Theme.bgAccentBright : Theme.bgA4
+                    rest: current ? Theme.bgAccentBright : Theme.bgA4
+                    hovered: choiceHover.hovered && !current
+                    pressed: choiceTap.pressed && !current
 
                     UiText {
                         x: 12
                         y: 9.5
                         text: choice.modelData.text
-                        color: choice.current ? Theme.accentMain : Theme.fgA3
+                        color: choice.current ? Theme.accentMain : choice.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
                         font.pixelSize: 14
+
+                        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
                     }
                     RoundRect {
                         x: (choice.modelData.field?.x ?? 0) - 2
@@ -235,7 +268,12 @@ Item {
                             font.pixelSize: 14
                         }
                     }
-                    TapHandler { onTapped: root.changed(choice.index) }
+                    HoverHandler { id: choiceHover }
+                    TapHandler {
+                        id: choiceTap
+
+                        onTapped: root.changed(choice.index)
+                    }
                     KeyTarget { radius: 4; onActivated: root.changed(choice.index) }
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: choice.modelData.text
@@ -268,7 +306,9 @@ Item {
                     width: swatches.cell
                     height: swatches.height - 4
                     radius: 4
-                    color: current ? Theme.bgAccentBright : "transparent"
+                    color: current ? Theme.bgAccentBright : swatchHover.hovered ? Theme.hoverBack : Qt.alpha(Theme.hoverBack, 0)
+
+                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
                     RoundRect {
                         x: 6
@@ -277,9 +317,18 @@ Item {
                         height: parent.height - 12
                         radius: 1
                         color: swatch.modelData
-                        opacity: swatch.current ? 1 : 0.7
+                        opacity: swatch.current || swatchHover.hovered ? 1 : 0.7
+                        scale: swatchTap.pressed ? Theme.pressScale : 1
+
+                        Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
+                        Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
                     }
-                    TapHandler { onTapped: root.changed(swatch.index) }
+                    HoverHandler { id: swatchHover }
+                    TapHandler {
+                        id: swatchTap
+
+                        onTapped: root.changed(swatch.index)
+                    }
                     KeyTarget { radius: 4; onActivated: root.changed(swatch.index) }
                     Accessible.role: Accessible.RadioButton
                     Accessible.name: qsTr("Accent %1").arg(swatch.index + 1)

@@ -3,7 +3,7 @@ import QtQuick.Controls.Basic
 import Vlc2.Ui
 
 // Figma component "Toggle" (536:1014): variants ON 536:1013, OFF 536:1336.
-// Rest state is pixel-matched; hover/pressed/focus/motion follow D-012.
+// Rest state is pixel-matched; hover/pressed/focus/motion follow D-012 and D-030.
 AbstractButton {
     id: control
 
@@ -12,13 +12,15 @@ AbstractButton {
     implicitWidth: 68
     implicitHeight: 32
     padding: 0
+    hoverEnabled: true
     focusPolicy: Qt.StrongFocus
     // With focus it keeps Space (play / pause elsewhere) for itself.
     Keys.onShortcutOverride: event => event.accepted = event.key === Qt.Key_Space
 
     background: RoundRect {
         radius: 6
-        color: control.hovered && control.enabled ? Theme.bgB1Transparent : Theme.bgB2
+        color: control.hovered && control.enabled ? Theme.bgA5 : Theme.bgB2
+
         Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
         // Keyboard focus ring, drawn outside the control.

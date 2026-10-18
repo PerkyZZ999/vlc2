@@ -37,6 +37,9 @@ Popup {
     height: Math.min(list.implicitHeight, parent.height - 2 * margin)
     padding: 0
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    transformOrigin: Popup.Top
+    enter: PopupEnter {}
+    exit: PopupExit {}
 
     // Figma "bg blur + shadow": the window's content under the menu, blurred.
     background: Backdrop {

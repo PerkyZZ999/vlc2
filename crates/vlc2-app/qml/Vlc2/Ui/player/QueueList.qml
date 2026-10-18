@@ -134,8 +134,9 @@ Item {
                 width: parent.width + 16
                 height: parent.height
                 radius: 4
-                color: Theme.bgA1
-                visible: root.selected === row.index || grip.active
+                color: root.selected === row.index || grip.active ? Theme.bgA1 : rowHover.hovered ? Theme.optionBack : Qt.alpha(Theme.optionBack, 0)
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
             Icon {
                 x: 4
@@ -180,6 +181,7 @@ Item {
                 color: Theme.fgA3
                 font.pixelSize: 14
             }
+            HoverHandler { id: rowHover }
             TapHandler {
                 onTapped: root.selected = row.index
                 onDoubleTapped: root.playRequested(row.index)

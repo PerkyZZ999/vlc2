@@ -20,6 +20,9 @@ Popup {
     // Keeps a list opened near the window's edge inside the window.
     margins: 8
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+    transformOrigin: Popup.Top
+    enter: PopupEnter {}
+    exit: PopupExit {}
     // The arrow keys walk the options (ringed, D-012) and Return chooses one.
     focus: true
     onOpened: choices.currentIndex = -1
@@ -71,7 +74,9 @@ Popup {
             width: ListView.view.width - 4
             height: root.rowHeight
             radius: 4
-            color: current || rowHover.hovered ? Theme.optionBack : "transparent"
+            color: rowTap.pressed ? Theme.pressBack : current || rowHover.hovered ? Theme.optionBack : Qt.alpha(Theme.optionBack, 0)
+
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
             UiText {
                 x: 14
@@ -90,6 +95,8 @@ Popup {
             }
             HoverHandler { id: rowHover }
             TapHandler {
+                id: rowTap
+
                 gesturePolicy: TapHandler.ReleaseWithinBounds
                 onTapped: root.choose(row.modelData)
             }

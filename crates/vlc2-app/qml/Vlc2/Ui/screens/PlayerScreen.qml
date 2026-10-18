@@ -241,12 +241,13 @@ Item {
         width: over.width
         height: over.height
         visible: over.visible && !root.music
+        opacity: over.opacity
         source: videoArea
         origin: Qt.point(x - videoArea.x, y - videoArea.y)
     }
 
-    Blurred { over: topBar; visible: root.immersive && !root.music; opacity: topBar.opacity }
-    Blurred { over: controls; visible: root.immersive && !root.music; opacity: controls.opacity }
+    Blurred { over: topBar; visible: root.immersive && !root.music }
+    Blurred { over: controls; visible: root.immersive && !root.music }
     Blurred { over: tracksPanel; radius: 10; shadow: true }
     Blurred { over: queuePanel; radius: 10; shadow: true }
     Blurred { over: playbackPanel; radius: 10; shadow: true }
@@ -292,10 +293,17 @@ Item {
     TracksPanel {
         id: tracksPanel
 
+        readonly property bool shown: ["video", "audio", "subtitle"].includes(root.panel)
+
         x: root.width - width - 20
         y: controls.y - height - 20
-        visible: ["video", "audio", "subtitle"].includes(root.panel)
-        tab: visible ? root.panel : "subtitle"
+        opacity: shown ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+
+        // Keeps its tab while it fades out.
+        Binding on tab { when: tracksPanel.shown; value: root.panel; restoreMode: Binding.RestoreNone }
         onTabRequested: kind => root.panel = kind
     }
 
@@ -305,7 +313,10 @@ Item {
         x: root.width - width - 20
         y: topBar.height + 20
         height: controls.y - 20 - y
-        visible: root.panel === "queue"
+        opacity: root.panel === "queue" ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
     }
 
     PlayerBrowser {
@@ -325,18 +336,27 @@ Item {
         x: root.width - width - 20
         y: topBar.height + 20
         height: controls.y - 20 - y
-        visible: root.panel === "playback"
+        opacity: root.panel === "playback" ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
         onTabRequested: kind => root.panel = kind + "-settings"
     }
 
     SettingsPanel {
         id: settingsPanel
 
+        readonly property bool shown: root.panel.endsWith("-settings")
+
         x: root.width - width - 20
         y: topBar.height + 20
         height: controls.y - 20 - y
-        visible: root.panel.endsWith("-settings")
-        kind: visible ? root.panel.replace("-settings", "") : "video"
+        opacity: shown ? 1 : 0
+        visible: opacity > 0
+
+        Behavior on opacity { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+
+        Binding on kind { when: settingsPanel.shown; value: root.panel.replace("-settings", ""); restoreMode: Binding.RestoreNone }
         onTabRequested: kind => root.panel = kind === "playback" ? kind : kind + "-settings"
     }
 }

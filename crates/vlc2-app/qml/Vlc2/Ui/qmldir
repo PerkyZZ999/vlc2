@@ -6,6 +6,9 @@ RoundRect 1.0 primitives/RoundRect.qml
 Backdrop 1.0 primitives/Backdrop.qml
 KeyTarget 1.0 primitives/KeyTarget.qml
 OverVideo 1.0 primitives/OverVideo.qml
+HoverFill 1.0 primitives/HoverFill.qml
+PopupEnter 1.0 primitives/PopupEnter.qml
+PopupExit 1.0 primitives/PopupExit.qml
 UiText 1.0 primitives/UiText.qml
 Icon 1.0 primitives/Icon.qml
 Toggle 1.0 controls/Toggle.qml

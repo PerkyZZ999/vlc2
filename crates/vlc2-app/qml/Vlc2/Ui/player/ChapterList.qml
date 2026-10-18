@@ -37,7 +37,9 @@ ListView {
         width: root.width - 40
         height: 32
         radius: 4
-        color: rowHover.hovered ? Theme.optionBack : "transparent"
+        color: rowHover.hovered ? Theme.optionBack : Qt.alpha(Theme.optionBack, 0)
+
+        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
         UiText {
             x: 4

@@ -640,3 +640,8 @@
 - CPU (share of one core): VLC2 11-18 % on 4K60, 7 % on 1080p30; VLC 3-5 % and 2-3 %. Qt's scene-graph timing (`qt.scenegraph.time.renderloop`) gives polish, sync and render under 1 ms per frame; the rest of each frame is the swap waiting for vsync, so the extra CPU is not in the QML scene. VLC's AV1 runs used 150-200 % CPU (software decoding).
 - 1080p120 cannot be judged here: KWin's virtual output runs at 60 Hz (no refresh option in kwin 6.8), so both players show only every second frame (VLC2 counted ~17 900 of ~36 000 frames dropped; VLC "lost" similar shares). This, GPU load and the 120 Hz check need the maintainer's real screen.
 - VLC's "frames displayed" counter restarts on each loop, so its totals are not comparable; only its CPU is.
+
+## Polish, second pass: menus, panels, rows, settings controls (2026-10-18, D-030)
+- Private kwin-mcp session: the subtitle panel was half visible 50 ms after the click and whole by 600 ms; a hovered track row got its backing; clicking Audio slid the underline (mid-way at 60 ms, settled by 500 ms). In the settings scene, the hovered "Pixels" segment went from #191919 to #222222, and the "Font size" dropdown likewise; with the pointer away both were back at #191919. No QML warnings in the log.
+- 60 visual cases pass: every animation runs in 0 ms for screenshots, so rest states are unchanged.
+- Not covered: the light theme, the onboarding and dialog windows (their buttons use IconButton / TextButton, so they inherit the states).

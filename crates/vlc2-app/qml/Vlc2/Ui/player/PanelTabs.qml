@@ -9,6 +9,12 @@ Item {
 
     // "playback", "video", "audio" or "subtitle".
     property string current
+    readonly property var tabs: [
+        { kind: "playback", x: 6, w: 108, icon: "playback", selected: "playback-selected-twotone", label: qsTr("Playback") },
+        { kind: "video", x: 114, w: 85, icon: "video", selected: "video-twotone", label: qsTr("Video") },
+        { kind: "audio", x: 200, w: 85, icon: "audio", selected: "audio-twotone", label: qsTr("Audio") },
+        { kind: "subtitle", x: 286, w: 108, icon: "subtitles", selected: "subtitles-twotone", label: qsTr("Subtitles") },
+    ]
 
     signal requested(string kind)
 
@@ -23,12 +29,7 @@ Item {
     }
 
     Repeater {
-        model: [
-            { kind: "playback", x: 6, w: 108, icon: "playback", selected: "playback-selected-twotone", label: qsTr("Playback") },
-            { kind: "video", x: 114, w: 85, icon: "video", selected: "video-twotone", label: qsTr("Video") },
-            { kind: "audio", x: 200, w: 85, icon: "audio", selected: "audio-twotone", label: qsTr("Audio") },
-            { kind: "subtitle", x: 286, w: 108, icon: "subtitles", selected: "subtitles-twotone", label: qsTr("Subtitles") },
-        ]
+        model: root.tabs
 
         Item {
             id: tab
@@ -47,7 +48,9 @@ Item {
                 width: 20
                 height: 20
                 name: tab.current ? tab.modelData.selected : tab.modelData.icon
-                color: tab.current ? figmaColor : Theme.fgA4
+                color: tab.current ? figmaColor : tabHover.hovered ? Theme.lift(Theme.fgA4) : Theme.fgA4
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
             UiText {
                 id: tabLabel
@@ -55,17 +58,12 @@ Item {
                 x: tab.contentX + 28
                 y: 16.5
                 text: tab.modelData.label
-                color: tab.current ? Theme.fgA2 : Theme.fgA3
+                color: tab.current ? Theme.fgA2 : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
                 font.pixelSize: 12
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
-            Rectangle {
-                x: 8
-                y: 48
-                width: tab.width - 16
-                height: 2
-                color: Theme.accentMain
-                visible: tab.current
-            }
+            HoverHandler { id: tabHover }
             TapHandler {
                 enabled: !tab.current
                 onTapped: root.requested(tab.modelData.kind)
@@ -74,5 +72,19 @@ Item {
             Accessible.role: Accessible.PageTab
             Accessible.name: tab.modelData.label
         }
+    }
+    // The underline slides to the chosen tab.
+    Rectangle {
+        readonly property var tab: root.tabs.find(t => t.kind === root.current)
+
+        x: (tab?.x ?? 0) + 8
+        y: 48
+        width: (tab?.w ?? 16) - 16
+        height: 2
+        color: Theme.accentMain
+        visible: tab !== undefined
+
+        Behavior on x { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
     }
 }

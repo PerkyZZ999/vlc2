@@ -6,6 +6,7 @@ Figma defines the rest state of each component. Everything below is derived, use
 - **Hover:** background steps to `hoverBack` (bgA1) and icons and labels lift 40 % toward fg1 (`Theme.lift`); accent surfaces lighten by 12 % (D-030; D-012's bgA4 step was too faint to see).
 - **Pressed:** `pressBack`, or `accentDim` on accent surfaces; icons shrink to 92 %, cards to 98 %; knobs darken by 20 %.
 - **Tooltip:** icon-only controls show their accessible name after 0.5 s (`HoverTip`), below them or above where the window ends.
+- **Appearing:** menus and dropdowns fade in while growing from 96 % (`PopupEnter`) and fade out faster (`PopupExit`); player panels fade in and out; tab underlines slide to the chosen tab (200 ms).
 - **Keyboard focus:** 1 px `accentMain` ring, shown only for keyboard focus (`visualFocus`), drawn 2 px outside filled controls and on the edge of transparent ones.
 - **Disabled:** not designed yet.
 - **Motion:** `motionFast` 120 ms for colour, `motionNormal` 200 ms with ease-out cubic for position; both scale with KDE's animation speed (0 = off).
@@ -13,7 +14,7 @@ Figma defines the rest state of each component. Everything below is derived, use
 ## Components
 | Component | Figma | Derived states |
 |---|---|---|
-| Toggle | 536:1014 | hover (`bgB1Transparent` track), pressed (knob 20 % darker), focus ring, knob/label slide 200 ms |
+| Toggle | 536:1014 | hover (`bgA5` track), pressed (knob 20 % darker), focus ring, knob/label slide 200 ms |
 | IconButton (Icon Wrapper) | 177:98 | hover `hoverBack` + lifted icon, pressed `pressBack` + 92 % icon, focus ring, tooltip |
 | PlayButton (play) | 848:1712 | hover 12 % lighter, pressed `accentDim` at 96 %, focus ring, tooltip; shows `pause` while playing |
 | Current Time | 1904:7238 | hover and click are Figma's; while editing, Enter seeks to the typed time (`h:mm:ss`, `mm:ss` or seconds), Esc or focus loss cancels |
