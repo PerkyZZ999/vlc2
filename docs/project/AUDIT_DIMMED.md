@@ -196,6 +196,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Show minor warnings (off: errors only, on: mpv warnings) and Log format (plain text, or one JSON object per line).
 - Add Subtitles "From Link" (http or https, saved in the cache, then attached) and "To This Playlist" (the folder pairing, for the playlist's local videos). The playlist menu opens the dialog on that playlist.
 - Start in compact mode: the window opens at 960×660, the smallest size the controls still fit. A resize after that is kept until the next launch.
+- Use the media library, off: Home is hidden in both sidebars, and Add Folder, Resync and new scans do nothing. On again, the stored folders are scanned. The index already built is kept.
 - Found on the way: snapshots of streams and "Same as window" snapshots failed since the recording commit (db78eed removed `grabSnapshot`); restored. The desktop's volume mixer named the app "mpv"; it now says "VLC".
 
 ## Not dimmed, but still open

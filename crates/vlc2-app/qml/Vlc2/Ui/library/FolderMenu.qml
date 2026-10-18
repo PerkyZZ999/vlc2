@@ -9,6 +9,8 @@ OptionMenu {
 
     // The folder on show; empty at the top of a section.
     property string folder
+    // "Use the media library" off: adding and rescanning do nothing.
+    property bool scanning: true
 
     signal addFolderRequested()
     // Add Subtitles / Audio Tracks for the folder; `kind` is "subtitle" or "audio".
@@ -17,10 +19,10 @@ OptionMenu {
 
     readonly property var actions: [
         { label: qsTr("Add File"), icon: "add" },
-        { label: qsTr("Add Folder"), icon: "new-folder-twotone", run: () => root.addFolderRequested() },
+        { label: qsTr("Add Folder"), icon: "new-folder-twotone", run: root.scanning ? () => root.addFolderRequested() : undefined },
         { label: qsTr("Edit Subtitle Tracks"), icon: "subtitles-twotone", run: folder !== "" ? () => root.tracksRequested("subtitle", root.folder) : undefined },
         { label: qsTr("Edit Audio Tracks"), icon: "audio-twotone", run: folder !== "" ? () => root.tracksRequested("audio", root.folder) : undefined },
-        { label: qsTr("Resync"), icon: "refresh-twotone", run: () => LibraryBridge.roots().forEach(path => LibraryBridge.addFolder(path)) },
+        { label: qsTr("Resync"), icon: "refresh-twotone", run: root.scanning ? () => LibraryBridge.roots().forEach(path => LibraryBridge.addFolder(path)) : undefined },
         { label: qsTr("Info"), icon: "info-twotone", run: folder !== "" ? () => root.infoRequested(root.folder) : undefined },
     ]
 

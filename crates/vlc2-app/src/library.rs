@@ -20,6 +20,8 @@ pub struct LibraryBridge {
     scanning: bool,
     /// "Show hidden files" (Library settings): scans include dot files and folders.
     include_hidden: bool,
+    /// "Use the media library" off: new scans are skipped. On by default.
+    library_off: bool,
     /// Queue of the thumbnail worker, started on first use.
     thumbnails: Option<Sender<(String, PathBuf)>>,
     /// Files already handed to the worker in this run (some have no picture).
@@ -91,6 +93,19 @@ impl LibraryBridge {
     #[qslot]
     fn set_include_hidden(&mut self, hidden: bool) {
         self.include_hidden = hidden;
+    }
+
+    /// "Use the media library". Turning it back on scans the folders already stored.
+    #[qslot]
+    fn set_library_enabled(&mut self, on: bool) {
+        let resume = on && self.library_off;
+        self.library_off = !on;
+        self.changed();
+        if resume {
+            for root in self.roots() {
+                self.add_folder(root);
+            }
+        }
     }
 
     /// The library folders.
@@ -168,6 +183,9 @@ impl LibraryBridge {
     /// Makes a folder (path or `file://` URL) part of the library and indexes it in the background.
     #[qslot]
     fn add_folder(&mut self, url: String) {
+        if self.library_off {
+            return;
+        }
         let Some(database) = database_path() else {
             return;
         };

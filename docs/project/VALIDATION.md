@@ -691,3 +691,8 @@
 - The switch off leaves the remembered window size, or 1280×720 when nothing was remembered. On, the window is set once to 960×660 (its minimum, where the control bar still fits) after it opens, so dragging it larger stays until the next launch. "Resize window to fit video" can still grow it when a video starts.
 - QML tests: `WindowSize::test_compact_opens_at_the_minimum` and `test_otherwise_the_remembered_size_stays` (a compact flag that returned the remembered size would fail the first). `tests/qml/run.sh`: 20 passed.
 - Not covered: the window was not opened with the switch on. The info text in `SettingsHelp.js` still says the row is not available; the row shows the new sentence.
+
+## Use the media library (2026-10-18)
+- The switch is on until it is turned off, matching how it is drawn. Off: Home is left out of the library sidebar and the browser beside the player (Add stays), the app does not open on Home, and Add Folder, Resync and `add_folder` do not scan. Playlists and Network can still be added. On again, the folders already in the index are scanned. What was indexed before stays.
+- QML tests: `LibrarySections::test_home_stays_while_the_library_is_on` and `test_home_hides_when_the_library_is_off` (hiding Add as well would fail the second). `tests/qml/run.sh`: 24 passed. Clippy is clean for `vlc2-app`.
+- Not covered: the switch was not flipped in a running window. The info text in `SettingsHelp.js` still says the row is not available; the row shows the new sentence.

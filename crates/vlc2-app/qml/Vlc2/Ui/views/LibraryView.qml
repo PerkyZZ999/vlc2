@@ -114,7 +114,7 @@ LibraryScreen {
             networkStreamRequested()
         else if (inPlaylists)
             newPlaylistRequested([])
-        else
+        else if (libraryOn)
             folderDialog.open()
     }
 
@@ -178,7 +178,14 @@ LibraryScreen {
     topBar.onCloseRequested: window.close()
     topBar.onMenuRequested: view.menuRequested()
 
-    showHome: section === "home" && toolbar.searchText === ""
+    // "Use the media library" (on until the switch is turned off).
+    readonly property bool libraryOn: {
+        SettingsBridge.revision
+        return stored("library/metadata-artwork/use-the-media-library", true)
+    }
+    onLibraryOnChanged: if (!libraryOn && section === "home") section = "videos"
+
+    showHome: libraryOn && section === "home" && toolbar.searchText === ""
     home.watching: shelves.watching
     home.listening: shelves.listening
     home.folders: shelves.folders
@@ -186,6 +193,7 @@ LibraryScreen {
     home.onActivated: entry => activate(entry, entry.kind === "audio" ? shelves.listening : [entry])
 
     sidebar.current: section
+    sidebar.home: libraryOn
     sidebar.atRoot: showHome || section === "recent" || (inPlaylists ? !playlist : folder === "")
     sidebar.onSelected: name => {
         toolbar.searchText = ""
@@ -213,7 +221,7 @@ LibraryScreen {
             show(index === 0 ? "" : root + folder.substring(root.length).split("/").slice(0, index).join("/"))
     }
     toolbar.onAddRequested: add()
-    toolbar.canAdd: !showHome && section !== "recent"
+    toolbar.canAdd: !showHome && section !== "recent" && (libraryOn || inPlaylists || section === "network")
     toolbar.sorted: sortOrder !== "title"
     toolbar.onSortRequested: sortMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 413, 44))
     toolbar.onViewRequested: viewMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 369, 44))
@@ -233,7 +241,7 @@ LibraryScreen {
     items: showHome ? shelves.watching.concat(shelves.listening, shelves.folders) : entries
     Component.onCompleted: {
         AppContext.foldersToAdd().forEach(path => LibraryBridge.addFolder(path))
-        if (shelves.watching.length + shelves.listening.length + shelves.folders.length > 0)
+        if (libraryOn && shelves.watching.length + shelves.listening.length + shelves.folders.length > 0)
             section = "home"
     }
     onItemActivated: index => activate(entries[index], entries)
@@ -354,6 +362,7 @@ LibraryScreen {
         id: folderMenu
 
         folder: view.folder
+        scanning: view.libraryOn
         onAddFolderRequested: folderDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
         onInfoRequested: folder => view.showFolderInfo(folder)
@@ -362,6 +371,8 @@ LibraryScreen {
     // The same menu for a folder card.
     FolderMenu {
         id: folderCardMenu
+
+        scanning: view.libraryOn
 
         onAddFolderRequested: folderDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)

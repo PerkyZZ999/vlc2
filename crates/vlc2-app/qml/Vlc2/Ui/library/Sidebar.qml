@@ -1,6 +1,7 @@
 import QtQuick
 import Vlc2.Ui
 import "../icons/IconData.js" as IconData
+import "LibrarySections.js" as LibrarySections
 
 // Expanded library sidebar (Figma `sidebar` 848:1996, as placed in screen
 // 970:2703): a rounded panel with the library sections.
@@ -9,6 +10,8 @@ Rectangle {
 
     // "home", "videos", "music", "network", "playlists" or "recent"
     property string current: "home"
+    // Home is hidden when "Use the media library" is off.
+    property bool home: true
     // At the top of the current section (Figma: accent icon, bright label) or in
     // a folder below it (filled grey icon).
     property bool atRoot: true
@@ -30,7 +33,7 @@ Rectangle {
     }
 
     Repeater {
-        model: [
+        model: LibrarySections.visible([
             { section: "home", icon: "home", label: qsTr("Home") },
             { section: "videos", icon: "videos", label: qsTr("Videos") },
             { section: "music", icon: "songs", label: qsTr("Music") },
@@ -38,7 +41,7 @@ Rectangle {
             { section: "playlists", icon: "playlist", label: qsTr("Playlists") },
             { section: "recent", icon: "recent", label: qsTr("Recent") },
             { section: "", icon: "add", label: qsTr("Add item") },
-        ]
+        ], root.home)
 
         Item {
             id: item

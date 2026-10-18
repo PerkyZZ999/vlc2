@@ -2,6 +2,7 @@ import QtQuick
 import Vlc2.Ui
 import "../icons/IconData.js" as IconData
 import "../library/OpenGuard.js" as OpenGuard
+import "../library/LibrarySections.js" as LibrarySections
 
 // The library beside the player (Figma `sidebar` 848:1996, as placed in
 // "Player" 187:328 and "Player - Light" 2425:13624): the sections as icons,
@@ -15,6 +16,8 @@ Item {
 
     // "home", "videos", "music", "network", "playlists" or "recent".
     property string section: "videos"
+    // Home is hidden when "Use the media library" is off.
+    property bool home: true
     // In a folder below the section's top (the icon is then filled grey, not accent).
     property bool atRoot: true
     // The path shown in the header: one entry is a plain title, more are crumbs.
@@ -53,7 +56,7 @@ Item {
         color: Theme.browserNavBack
 
         Repeater {
-            model: [
+            model: LibrarySections.visible([
                 { section: "home", icon: "home", label: qsTr("Home") },
                 { section: "videos", icon: "videos", label: qsTr("Videos") },
                 { section: "music", icon: "songs", label: qsTr("Music") },
@@ -61,7 +64,7 @@ Item {
                 { section: "playlists", icon: "playlist", label: qsTr("Playlists") },
                 { section: "recent", icon: "recent", label: qsTr("Recent") },
                 { section: "", icon: "add", label: qsTr("Add item") },
-            ]
+            ], root.home)
 
             Item {
                 id: entry

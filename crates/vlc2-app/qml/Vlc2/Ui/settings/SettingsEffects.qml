@@ -276,11 +276,15 @@ QtObject {
     })
     property bool started: false
 
-    Component.onCompleted: LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
+    Component.onCompleted: {
+        LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
+        LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
+    }
 
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
+        LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
         applyDiagnostics()
         applyRepeat()
         applyCrop()

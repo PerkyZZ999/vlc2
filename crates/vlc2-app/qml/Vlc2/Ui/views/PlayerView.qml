@@ -274,6 +274,8 @@ PlayerScreen {
 
     // The library beside the player: where it is, then what it lists.
     property string browseSection: "videos"
+    readonly property bool libraryOn: setting("library/metadata-artwork/use-the-media-library", true)
+    onLibraryOnChanged: if (!libraryOn && browseSection === "home") showSection("videos")
     property string browseFolder
     // `{ id, title }` of the playlist open in the Playlists or Network section.
     property var browsePlaylist: null
@@ -385,7 +387,8 @@ PlayerScreen {
     browser.onOpenRequested: view.libraryRequested()
     browser.onMoreRequested: position => browseFolderMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
     browser.onViewRequested: position => browseViewMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
-    browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : browseSection === "network" ? view.networkStreamRequested() : addFolder.open()
+    browser.home: libraryOn
+    browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : browseSection === "network" ? view.networkStreamRequested() : libraryOn ? addFolder.open() : undefined
     browser.onRowActivated: index => {
         const entry = browseEntries[index]
         if (entry.kind === "heading")
@@ -425,6 +428,8 @@ PlayerScreen {
 
     FolderMenu {
         id: browseFolderMenu
+
+        scanning: view.libraryOn
 
         folder: browseFolder
         onAddFolderRequested: addFolder.open()
