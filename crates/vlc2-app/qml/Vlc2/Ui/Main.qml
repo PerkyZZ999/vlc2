@@ -4,6 +4,7 @@ import QtQuick.Dialogs
 import Vlc2.Ui
 import vlc2_app
 import "primitives/Reveal.js" as Reveal
+import "views/WindowSize.js" as WindowSize
 
 ApplicationWindow {
     id: window
@@ -25,6 +26,14 @@ ApplicationWindow {
     }
     minimumWidth: scene ? 0 : 960
     minimumHeight: scene ? 0 : 660
+    // "Start in compact mode": once, so a later resize is kept until the next launch.
+    Component.onCompleted: {
+        const size = WindowSize.opened(!scene && effects.stored("interface/playback-controls/start-in-compact-mode", false), minimumWidth, minimumHeight)
+        if (!size)
+            return
+        width = size.width
+        height = size.height
+    }
     visible: true
     flags: scene ? Qt.Window : Qt.Window | Qt.FramelessWindowHint
     color: scene ? "transparent" : Theme.bgA3

@@ -686,3 +686,8 @@
 - "From Link ..." asks for an http or https address and downloads it with curl (30 s, 20 MB) into the cache, then attaches it. A single file always receives it. A folder or playlist receives it only where the name matches, and keeps subtitles that were already attached. Anything else (a `file://` link, a video URL, a failed download, no name match) is said in the same dialog and the address stays so it can be tried again.
 - `playlists_keep_their_entries_in_order` now also checks the newest playlist that contains a file. `a_subtitle_link_must_be_http_and_a_subtitle_name` rejects `file://`, a video URL and a link with no file name. `a_subtitle_link_is_saved_in_the_cache` serves `Episode.srt` on a local port and checks the saved bytes. Clippy is clean for `vlc2-app` and `vlc2-library`.
 - Not covered: the dialog was not opened in a session; OpenSubtitles stays dimmed.
+
+## Start in compact mode (2026-10-18)
+- The switch off leaves the remembered window size, or 1280×720 when nothing was remembered. On, the window is set once to 960×660 (its minimum, where the control bar still fits) after it opens, so dragging it larger stays until the next launch. "Resize window to fit video" can still grow it when a video starts.
+- QML tests: `WindowSize::test_compact_opens_at_the_minimum` and `test_otherwise_the_remembered_size_stays` (a compact flag that returned the remembered size would fail the first). `tests/qml/run.sh`: 20 passed.
+- Not covered: the window was not opened with the switch on. The info text in `SettingsHelp.js` still says the row is not available; the row shows the new sentence.
