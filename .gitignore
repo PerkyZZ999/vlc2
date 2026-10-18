@@ -5,3 +5,4 @@ tests/visual/out/
 tests/media/
 tests/corpus/out/
 tests/perf/out/
+/dist
