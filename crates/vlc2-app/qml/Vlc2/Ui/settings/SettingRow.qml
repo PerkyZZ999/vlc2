@@ -41,7 +41,11 @@ Item {
         name: "info"
         color: Theme.fgA4
 
-        InfoTip { text: SettingsHelp.of(root.row.key) }
+        HoverTip {
+            text: SettingsHelp.of(root.row.key)
+            centered: false
+            delay: 400
+        }
     }
 
     Loader {

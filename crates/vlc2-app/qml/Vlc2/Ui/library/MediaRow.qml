@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Vlc2.Ui
+import "OpenGuard.js" as OpenGuard
 
 // Row of the library's list view (Figma `media` 2404:9167 in screen 970:3792):
 // a small picture and the name; started files are dimmed with their progress
@@ -18,6 +19,7 @@ Item {
     property real progress: 0
     property bool playing: false
     readonly property bool hovered: hover.hovered
+    readonly property bool folder: kind === "folder" || kind === "playlist"
 
     signal activated()
     // `position` is in this item's coordinates.
@@ -119,7 +121,12 @@ Item {
     }
 
     HoverHandler { id: hover }
-    TapHandler { onDoubleTapped: root.activated() }
+    // Folders and playlists open on one click; files play on a double click.
+    TapHandler {
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        onTapped: if (root.folder && OpenGuard.allows(Qt.styleHints.mouseDoubleClickInterval)) root.activated()
+        onDoubleTapped: if (!root.folder) root.activated()
+    }
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: point => root.menuRequested(point.position)

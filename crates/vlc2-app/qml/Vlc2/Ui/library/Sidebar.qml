@@ -60,7 +60,9 @@ Rectangle {
                 width: parent.width + 16
                 height: parent.height
                 radius: 4
-                color: hover.hovered ? Theme.bgA1 : "transparent"
+                color: tap.pressed ? Theme.pressBack : hover.hovered ? Theme.hoverBack : Qt.alpha(Theme.hoverBack, 0)
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
             Icon {
                 x: (item.wrapper - 24) / 2
@@ -71,11 +73,17 @@ Rectangle {
                 x: item.wrapper + 8
                 y: 7.5
                 text: item.modelData.label
-                color: item.current && root.atRoot ? Theme.fg2 : Theme.fgA2
+                color: item.current && root.atRoot ? Theme.fg2 : hover.hovered ? Theme.lift(Theme.fgA2) : Theme.fgA2
                 font.pixelSize: 14
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
             HoverHandler { id: hover }
-            TapHandler { onTapped: item.modelData.section === "" ? root.addRequested() : root.selected(item.modelData.section) }
+            TapHandler {
+                id: tap
+
+                onTapped: item.modelData.section === "" ? root.addRequested() : root.selected(item.modelData.section)
+            }
             KeyTarget { walking: true; onActivated: item.modelData.section === "" ? root.addRequested() : root.selected(item.modelData.section) }
             Accessible.role: Accessible.Button
             Accessible.name: item.modelData.label

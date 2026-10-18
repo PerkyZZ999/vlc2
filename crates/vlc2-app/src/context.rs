@@ -67,6 +67,12 @@ impl AppContext {
         dir.as_ref().map(|dir| format!("file://{}", dir.join(name).display())).unwrap_or_default()
     }
 
+    /// Multiplier for UI animation durations; 0 for screenshots, which must not catch one midway.
+    #[qslot]
+    fn animation_scale(&self) -> f64 {
+        if args::get().screenshot.is_some() { 0.0 } else { crate::motion::animation_scale() }
+    }
+
     #[qslot]
     fn light_theme(&self) -> bool {
         args::get().light

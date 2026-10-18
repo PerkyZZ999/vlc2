@@ -3,18 +3,19 @@
 Figma defines the rest state of each component. Everything below is derived, uses only Theme tokens, and yields to Figma if state frames are added.
 
 ## Rules
-- **Hover:** background one BG step lighter than rest (transparent → `bgA4`; `bgB2` → `bgB1Transparent`).
-- **Pressed:** one further step (`bgA1`), or `accentDim` on accent surfaces; knobs darken by 20 %.
+- **Hover:** background steps to `hoverBack` (bgA1) and icons and labels lift 40 % toward fg1 (`Theme.lift`); accent surfaces lighten by 12 % (D-030; D-012's bgA4 step was too faint to see).
+- **Pressed:** `pressBack`, or `accentDim` on accent surfaces; icons shrink to 92 %, cards to 98 %; knobs darken by 20 %.
+- **Tooltip:** icon-only controls show their accessible name after 0.5 s (`HoverTip`), below them or above where the window ends.
 - **Keyboard focus:** 1 px `accentMain` ring, shown only for keyboard focus (`visualFocus`), drawn 2 px outside filled controls and on the edge of transparent ones.
 - **Disabled:** not designed yet.
-- **Motion:** `motionFast` 120 ms for colour, `motionNormal` 200 ms with ease-out cubic for position.
+- **Motion:** `motionFast` 120 ms for colour, `motionNormal` 200 ms with ease-out cubic for position; both scale with KDE's animation speed (0 = off).
 
 ## Components
 | Component | Figma | Derived states |
 |---|---|---|
 | Toggle | 536:1014 | hover (`bgB1Transparent` track), pressed (knob 20 % darker), focus ring, knob/label slide 200 ms |
-| IconButton (Icon Wrapper) | 177:98 | hover `bgA4`, pressed `bgA1`, focus ring |
-| PlayButton (play) | 848:1712 | pressed `accentDim`, focus ring; shows `pause` while playing |
+| IconButton (Icon Wrapper) | 177:98 | hover `hoverBack` + lifted icon, pressed `pressBack` + 92 % icon, focus ring, tooltip |
+| PlayButton (play) | 848:1712 | hover 12 % lighter, pressed `accentDim` at 96 %, focus ring, tooltip; shows `pause` while playing |
 | Current Time | 1904:7238 | hover and click are Figma's; while editing, Enter seeks to the typed time (`h:mm:ss`, `mm:ss` or seconds), Esc or focus loss cancels |
 | Duration | 1905:7312 | click toggles the remaining time (Figma state=click) |
 | TracksPanel | 491:1780 (video / audio / subtitles) | tabs and rows react to click only; "Show Preferences" hover `bgA4` + `fgA2`; lists scroll when longer than Figma's three rows; long names elide |
@@ -23,6 +24,7 @@ Figma defines the rest state of each component. Everything below is derived, use
 | WaveformSeekBar (Controls, variant "music") | 491:1780 | bars resampled from the decoded audio to the bar count that fits; empty (2 px dots) until the waveform is ready |
 | Music layout | 4767:23726 | cover, caption and gaps scale with the window in Figma's 1080p proportions |
 | Sidebar item | 848:1996 | hover `bgA1` behind the row; the selected section uses Figma's `-selected` icon |
+| MediaCard | 970:2703 | hover: `pictureHover` veil, lifted name, files show an accent play button; pressed 98 %; folders open on one click, files play on a double click or the play button |
 | MediaCard without a thumbnail | 970:2703 "Frame 43" | Figma only shows cards with pictures; folders, and files whose thumbnail is not ready, show a 48 px `folder` / `video` / `songs` icon in `fgA3` on the thumbnail backing colour |
 | Home shelves | 6261:15078 | a shelf without entries is hidden; with no play history at all the app opens on the folder browser instead of an empty Home; watch progress is drawn on videos only (Figma's song covers have none); a shelf longer than the window is cut off, not scrolled sideways |
 | OptionList / OptionMenu (`option`) | 2107:5935 | hover and checked are Figma's; rows whose feature does not exist yet are at 50 % opacity and do not react; a menu that does not fit is moved into the window and scrolls |

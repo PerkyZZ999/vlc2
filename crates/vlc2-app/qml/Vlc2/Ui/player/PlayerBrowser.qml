@@ -53,13 +53,13 @@ Item {
 
         Repeater {
             model: [
-                { section: "home", icon: "home" },
-                { section: "videos", icon: "videos" },
-                { section: "music", icon: "songs" },
-                { section: "network", icon: "streaming" },
-                { section: "playlists", icon: "playlist" },
-                { section: "recent", icon: "recent" },
-                { section: "", icon: "add" },
+                { section: "home", icon: "home", label: qsTr("Home") },
+                { section: "videos", icon: "videos", label: qsTr("Videos") },
+                { section: "music", icon: "songs", label: qsTr("Music") },
+                { section: "network", icon: "streaming", label: qsTr("Network") },
+                { section: "playlists", icon: "playlist", label: qsTr("Playlists") },
+                { section: "recent", icon: "recent", label: qsTr("Recent") },
+                { section: "", icon: "add", label: qsTr("Add item") },
             ]
 
             Item {
@@ -78,19 +78,28 @@ Item {
                 RoundRect {
                     anchors.fill: parent
                     radius: 4
-                    color: Theme.optionBack
-                    visible: navHover.hovered
+                    color: navTap.pressed ? Theme.pressBack : navHover.hovered ? Theme.optionBack : Qt.alpha(Theme.optionBack, 0)
+
+                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
                 }
                 Icon {
                     x: 4
                     y: 4
                     name: IconData.icons[entry.modelData.icon + entry.state] ? entry.modelData.icon + entry.state : entry.modelData.icon
+                    scale: navTap.pressed ? Theme.pressScale : 1
+
+                    Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
                 }
                 HoverHandler { id: navHover }
-                TapHandler { onTapped: entry.modelData.section ? root.sectionRequested(entry.modelData.section) : root.addRequested() }
+                TapHandler {
+                    id: navTap
+
+                    onTapped: entry.modelData.section ? root.sectionRequested(entry.modelData.section) : root.addRequested()
+                }
+                HoverTip { text: entry.modelData.label; suppressed: navTap.pressed }
                 KeyTarget { radius: 4; walking: true; onActivated: entry.modelData.section ? root.sectionRequested(entry.modelData.section) : root.addRequested() }
                 Accessible.role: Accessible.Button
-                Accessible.name: entry.modelData.section || qsTr("Add")
+                Accessible.name: entry.modelData.label
             }
         }
     }
@@ -107,6 +116,7 @@ Item {
 
         property string iconName
         property color color: Theme.fgA3
+        property string name
 
         signal clicked()
 
@@ -114,16 +124,30 @@ Item {
         height: 24
         opacity: enabled ? 1 : 0.3
 
-        Icon { anchors.fill: parent; name: tool.iconName; color: tool.color }
-        TapHandler { onTapped: tool.clicked() }
+        Icon {
+            anchors.fill: parent
+            name: tool.iconName
+            color: toolHover.hovered && tool.enabled ? Theme.lift(tool.color) : tool.color
+            scale: toolTap.pressed ? Theme.pressScale : 1
+
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+            Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+        }
+        HoverHandler { id: toolHover }
+        TapHandler {
+            id: toolTap
+
+            onTapped: tool.clicked()
+        }
+        HoverTip { text: tool.name; suppressed: toolTap.pressed }
         KeyTarget { radius: 4; onActivated: tool.clicked() }
         Accessible.role: Accessible.Button
-        Accessible.name: tool.iconName
+        Accessible.name: tool.name
     }
 
     // Figma keeps "back" bright even at the top of a section.
-    Tool { x: 70; y: 20; iconName: "arrow-left"; color: Theme.fgA2; onClicked: if (root.canGoBack) root.backRequested() }
-    Tool { x: 106; y: 20; iconName: "arrow-right"; color: Theme.fgA2; enabled: root.canGoForward; onClicked: root.forwardRequested() }
+    Tool { x: 70; y: 20; iconName: "arrow-left"; name: qsTr("Back"); color: Theme.fgA2; onClicked: if (root.canGoBack) root.backRequested() }
+    Tool { x: 106; y: 20; iconName: "arrow-right"; name: qsTr("Forward"); color: Theme.fgA2; enabled: root.canGoForward; onClicked: root.forwardRequested() }
 
     UiText {
         x: 140
@@ -171,8 +195,8 @@ Item {
         }
     }
 
-    Tool { id: more; x: 347; y: 20; iconName: "more"; onClicked: root.moreRequested(more.mapToItem(null, 0, 28)) }
-    Tool { x: 383; y: 20; iconName: "open"; onClicked: root.openRequested() }
+    Tool { id: more; x: 347; y: 20; iconName: "more"; name: qsTr("More"); onClicked: root.moreRequested(more.mapToItem(null, 0, 28)) }
+    Tool { x: 383; y: 20; iconName: "open"; name: qsTr("Open the library"); onClicked: root.openRequested() }
 
     UiText {
         x: 70
@@ -182,9 +206,9 @@ Item {
         color: Theme.fgA3
         font.pixelSize: 14
     }
-    Tool { id: sort; x: 311; y: 64; iconName: root.sorted ? "sort-active" : "sort"; onClicked: root.sortRequested(sort.mapToItem(null, 0, 28)) }
-    Tool { id: view; x: 347; y: 64; iconName: "list"; onClicked: root.viewRequested(view.mapToItem(null, 0, 28)) }
-    Tool { x: 383; y: 64; iconName: "search"; color: root.searching ? Theme.accentMain : Theme.fgA3; onClicked: root.searchRequested() }
+    Tool { id: sort; x: 311; y: 64; iconName: root.sorted ? "sort-active" : "sort"; name: qsTr("Sort"); onClicked: root.sortRequested(sort.mapToItem(null, 0, 28)) }
+    Tool { id: view; x: 347; y: 64; iconName: "list"; name: qsTr("View"); onClicked: root.viewRequested(view.mapToItem(null, 0, 28)) }
+    Tool { x: 383; y: 64; iconName: "search"; name: qsTr("Search"); color: root.searching ? Theme.accentMain : Theme.fgA3; onClicked: root.searchRequested() }
 
     // Not in Figma: the search box takes the place of the item count (derived, STATES.md).
     RoundRect {

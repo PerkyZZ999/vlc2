@@ -120,11 +120,18 @@ Item {
             anchors.fill: parent
             name: control.iconName
             color: Theme.fg1
+            scale: controlTap.pressed ? Theme.pressScale : controlHover.hovered ? 1.08 : 1
+
+            Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
         }
+        HoverHandler { id: controlHover }
         TapHandler {
+            id: controlTap
+
             gesturePolicy: TapHandler.ReleaseWithinBounds
             onTapped: control.clicked()
         }
+        HoverTip { text: control.name; suppressed: controlTap.pressed }
         Accessible.role: Accessible.Button
         Accessible.name: control.name
     }

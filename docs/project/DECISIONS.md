@@ -167,10 +167,15 @@ Owner of all decisions: The maintainer.
 
 ## D-028 — Info icons explain their row in a tooltip
 - **Status:** assumption (agent decision under D-020)
-- **Decision:** Figma puts an info icon after 149 settings labels but draws no tooltip. Resting the pointer on an icon for 0.4 s shows a box under it (`controls/InfoTip`): the menus' tokens (bgB2 with a bgA4 border, radius 6), 13 px fgA2 text wrapped at 280 px. The texts (`settings/SettingsHelp.js`) say in one sentence what the row does in this app; rows with nothing behind them yet end with "Not available yet."
+- **Decision:** Figma puts an info icon after 149 settings labels but draws no tooltip. Resting the pointer on an icon for 0.4 s shows a box under it (`controls/HoverTip`, D-030): the menus' tokens (bgB2 with a bgA4 border, radius 6), 13 px fgA2 text wrapped at 280 px. The texts (`settings/SettingsHelp.js`) say in one sentence what the row does in this app; rows with nothing behind them yet end with "Not available yet."
 - **Reopen criteria:** the maintainer or Figma gives a tooltip design or other wording.
 
 ## D-029 — "Properties & Metadata" is a read-only dialog of its own
 - **Status:** assumption (agent decision under D-020)
 - **Decision:** Figma's file menu has "Properties & Metadata" but no frame for it. It opens a 640 x 560 dialog in the shell of the Figma dialogs (`DialogFrame`): File (name, folder, size, modified), Media (title, artist, length, format, last played) and a section per stream (codec, picture size and frame rate, channels and sample rate, language, name), as label / value rows in the settings' greys. The streams come from a private mpv that opens the file paused (`vlc2_core::probe`, on a worker thread); nothing in it can be edited.
 - **Reopen criteria:** a Figma frame for it, or the maintainer wants tags editable.
+
+## D-030 — Visible hover and press, tooltips on icon buttons, one-click folders
+- **Status:** decided (the maintainer, 2026-10-18: "Buttons doesn't have any hover states", "a tooltip that tells the user what that button title is", "it should only need a single left mouse click")
+- **Decision:** D-012's hover (transparent → bgA4, 1.1:1 against the #0E0E0E window) could not be seen. Hovered controls now step to `hoverBack` (bgA1) and pressed ones to `pressBack`; hovered icons and labels lift 40 % toward fg1 (`Theme.lift`); pressed icons shrink to 92 %. Colours fade in 120 ms, ease-out. Every icon-only control shows its accessible name in a `HoverTip` after 0.5 s: below it, or above where the window ends. Library cards get a light veil on hover; file cards also show a play button that plays them with one click. Folders and playlists open on a single click; files still play on a double click. A folder does not open within a double-click interval of the previous one (`library/OpenGuard.js`), so a habitual double-click opens one folder, not two. Durations follow KDE's animation speed (`AnimationDurationFactor`; 0 turns them off), and are 0 in `--screenshot` runs. Qt's own dialogs (the colour picker) use the Basic style, because KDE's Breeze style fails on them.
+- **Reopen criteria:** Figma adds hover or pressed frames, or the maintainer wants files to play on one click too.

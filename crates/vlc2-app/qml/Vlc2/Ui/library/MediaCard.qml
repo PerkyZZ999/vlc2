@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Vlc2.Ui
+import "OpenGuard.js" as OpenGuard
 
 // Library card (Figma screens 970:2703 and 6261:15078): a rounded picture with
 // the name underneath. Videos are 16:9 with the watch progress along the bottom
@@ -29,6 +30,9 @@ Item {
 
     implicitWidth: 316
     implicitHeight: pictureHeight + 39 + (subtitle !== "" ? 29 : 0)
+    scale: tap.pressed ? 0.98 : 1
+
+    Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
 
     // The picture is composed in a 4x texture with a 1 px transparent margin:
     // cards sit on fractional pixels (16:9 heights), and the margin lets the
@@ -108,6 +112,15 @@ Item {
         maskSource: mask
     }
 
+    RoundRect {
+        width: root.width
+        height: root.pictureHeight
+        radius: 12
+        color: hover.hovered ? Theme.pictureHover : Qt.alpha(Theme.pictureHover, 0)
+
+        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+    }
+
     // Folders, and files whose picture is not ready yet, show an icon.
     Icon {
         x: (root.width - width) / 2
@@ -119,13 +132,49 @@ Item {
         color: root.folder ? figmaColor : Theme.fgA3
     }
 
+    // Files play on a double click, or on one click here.
+    RoundRect {
+        x: (root.width - width) / 2
+        y: (root.pictureHeight - height) / 2
+        width: 44
+        height: 44
+        radius: 22
+        visible: !root.folder && opacity > 0
+        opacity: hover.hovered ? 1 : 0
+        scale: playTap.pressed ? Theme.pressScale : hover.hovered ? 1 : 0.85
+        color: playHover.hovered ? Qt.lighter(Theme.accentButton, 1.12) : Theme.accentButton
+
+        Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
+        Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+
+        Icon {
+            x: 11
+            y: 10
+            name: "play"
+            color: Theme.fgB1
+        }
+        HoverHandler { id: playHover }
+        TapHandler {
+            id: playTap
+
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: root.activated()
+        }
+        HoverTip { text: qsTr("Play"); suppressed: playTap.pressed }
+    }
+
     UiText {
+        readonly property color rest: root.progress > 0 && root.kind === "video" && !root.resuming ? Theme.fgA3 : Theme.fgA1
+
         y: root.pictureHeight + 20
         width: Math.min(implicitWidth, root.width)
         text: root.title
-        color: root.progress > 0 && root.kind === "video" && !root.resuming ? Theme.fgA3 : Theme.fgA1
+        color: hover.hovered ? Theme.lift(rest) : rest
         elide: Text.ElideRight
         font.pixelSize: 16
+
+        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
     }
 
     UiText {
@@ -138,7 +187,15 @@ Item {
         font.pixelSize: 16
     }
 
-    TapHandler { onDoubleTapped: root.activated() }
+    HoverHandler { id: hover }
+    // Folders and playlists open on one click; files play on a double click.
+    TapHandler {
+        id: tap
+
+        gesturePolicy: TapHandler.ReleaseWithinBounds
+        onTapped: if (root.folder && OpenGuard.allows(Qt.styleHints.mouseDoubleClickInterval)) root.activated()
+        onDoubleTapped: if (!root.folder) root.activated()
+    }
     TapHandler {
         acceptedButtons: Qt.RightButton
         onTapped: point => root.menuRequested(point.position)

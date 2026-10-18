@@ -14,6 +14,7 @@ AbstractButton {
     implicitHeight: 32
     padding: 0
     opacity: enabled ? 1 : 0.5
+    hoverEnabled: true
     focusPolicy: Qt.TabFocus
     // Return and Enter click it too; with focus it keeps them and Space from the player's shortcuts.
     Keys.onShortcutOverride: event => event.accepted = [Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space].includes(event.key)
@@ -22,11 +23,16 @@ AbstractButton {
 
     background: RoundRect {
         radius: 6
-        color: !control.primary ? (control.pressed || control.hovered ? Theme.bgA1 : Theme.bgA3)
+        color: !control.primary ? (control.pressed ? Theme.pressBack : control.hovered ? Theme.hoverBack : Theme.bgA3)
             : !control.enabled ? Theme.luminosity(Theme.bgAccentBright)
-            : control.pressed ? Qt.darker(Theme.bgAccentBright, 1.2) : Theme.bgAccentBright
+            : control.pressed ? Qt.darker(Theme.bgAccentBright, 1.2)
+            : control.hovered ? Qt.lighter(Theme.bgAccentBright, 1.25) : Theme.bgAccentBright
+        scale: control.pressed ? 0.97 : 1
         borderWidth: control.visualFocus ? 1 : 0
         borderColor: Theme.accentMain
+
+        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+        Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
     }
 
     contentItem: Item {

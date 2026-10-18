@@ -5,6 +5,7 @@ mod args;
 mod context;
 mod fonts;
 mod library;
+mod motion;
 mod paths;
 mod player;
 mod settings;
@@ -31,6 +32,10 @@ pub fn settings() -> &'static Settings {
 }
 
 fn main() {
+    // Every control is drawn by the UI itself; without this, Qt's own dialogs (the colour picker)
+    // take the desktop's style, and KDE's Breeze style fails on them.
+    // SAFETY: no other thread exists yet.
+    unsafe { std::env::set_var("QT_QUICK_CONTROLS_STYLE", "Basic") };
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_env("VLC2_LOG").unwrap_or_else(|_| "info".into()))
         .init();

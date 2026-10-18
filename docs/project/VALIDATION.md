@@ -627,3 +627,16 @@
 - mpv reports the position every frame; the core now passes about 20 a second while playing (`Position`; seeks and changes while paused always pass; test `the_position_is_thinned_while_playing_only`, a seeded bug that ignores pause fails it): 13 % CPU.
 - Per thread over 20 s of 4K60 (from /proc): Qt GUI thread 4.1 %, Qt render thread 3.5 %, mpv's threads under 0.5 % each.
 - 60 visual cases, workspace tests and clippy pass. Next: 5-minute runs of the four 4K60 codecs side by side with VLC.
+
+## Hover, tooltips, one-click folders, Breeze errors (2026-10-18, D-030)
+- The maintainer's first run on his desktop printed ten `org/kde/breeze/impl/ButtonBackground.qml:19: TypeError`. Reproduced in a private session with his `kdeglobals` and `QT_QPA_PLATFORMTHEME=kde`: Qt's colour picker took the Breeze style (broken icons, "Can…" cut off). With `QT_QUICK_CONTROLS_STYLE=Basic` set at start, the same dialog draws plain with OK / Cancel whole.
+- Private kwin-mcp session with a nested test library: one click on a folder card opened it; a double-click on "Movies" opened Movies and not the "Nested" folder that then sat under the pointer; a file card showed the play button on hover and played on one click; the hovered sort button showed "Sort" below it; in the player, "Playback settings" appeared above its button at the window's bottom edge; the log had no QML warnings.
+- 60 visual cases pass (rest states unchanged); `cargo test --workspace` passes, with `the_kde_factor_scales_animations` and `missing_or_odd_factors_keep_the_normal_speed` (reading every group instead of `[KDE]` fails both); clippy clean.
+- Not covered: the light theme's hover colours were not looked at; screen readers.
+
+## Slice S9: 5-minute runs with VLC's CPU (2026-10-18)
+- VLC 3 now draws through Xwayland in the harness (KWin's virtual session has no window module VLC can use), and its CPU is measured over the same span.
+- 2160p60, 300 s each, hardware decoding: HEVC 0 dropped / 0 delayed, VP9 0 / 0, real HEVC footage 0 / 0, AV1 15 dropped, H.264 82 dropped. The AV1 and H.264 runs overlapped my GUI tests in another private session (a second video playing on the same GPU), so they are to be run again on a quiet machine before judging.
+- CPU (share of one core): VLC2 11-18 % on 4K60, 7 % on 1080p30; VLC 3-5 % and 2-3 %. Qt's scene-graph timing (`qt.scenegraph.time.renderloop`) gives polish, sync and render under 1 ms per frame; the rest of each frame is the swap waiting for vsync, so the extra CPU is not in the QML scene. VLC's AV1 runs used 150-200 % CPU (software decoding).
+- 1080p120 cannot be judged here: KWin's virtual output runs at 60 Hz (no refresh option in kwin 6.8), so both players show only every second frame (VLC2 counted ~17 900 of ~36 000 frames dropped; VLC "lost" similar shares). This, GPU load and the 120 Hz check need the maintainer's real screen.
+- VLC's "frames displayed" counter restarts on each loop, so its totals are not comparable; only its CPU is.

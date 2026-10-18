@@ -134,7 +134,21 @@ QtObject {
     // (Toggle: ~45 % fewer differing pixels than the default).
     readonly property int textRenderType: Text.CurveRendering
 
-    // Motion (D-012, docs/design/STATES.md).
-    readonly property int motionFast: 120
-    readonly property int motionNormal: 200
+    // Derived interaction states (D-012, D-030, docs/design/STATES.md): a hovered
+    // control steps up from its surface, a pressed one a step further.
+    readonly property color hoverBack: bgA1
+    readonly property color pressBack: dark ? "#2C2C2C" : "#BCBCBC"
+    // Veil over a hovered picture (library cards).
+    readonly property color pictureHover: dark ? "#14FFFFFF" : "#0F000000"
+    // Hovered icons move this far toward the strongest text colour.
+    function lift(color) {
+        return Qt.tint(color, Qt.alpha(fg1, 0.4))
+    }
+
+    // Motion (D-012, D-030): durations follow the desktop's animation speed (0 = off).
+    readonly property real motionScale: AppContext.animationScale()
+    readonly property int motionFast: 120 * motionScale
+    readonly property int motionNormal: 200 * motionScale
+    readonly property real pressScale: 0.92
+    readonly property int tipDelay: 500
 }
