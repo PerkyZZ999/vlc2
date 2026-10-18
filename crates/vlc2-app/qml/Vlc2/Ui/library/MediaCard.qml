@@ -22,7 +22,7 @@ Item {
     property real pictureHeight: width * 177.75 / 316
     // On the Home shelf "Continue Watching" every card is started; Figma keeps their names bright there.
     property bool resuming: false
-    readonly property bool folder: kind === "folder" || kind === "playlist"
+    readonly property bool folder: kind === "folder" || kind === "playlist" || kind === "artist"
 
     signal activated()
     // `position` is in this item's coordinates.
@@ -128,7 +128,7 @@ Item {
         width: 48
         height: 48
         visible: root.thumbnail.toString() === ""
-        name: root.streams ? "streaming" : root.kind === "playlist" ? "playlist" : root.folder ? "folder" : root.kind === "audio" ? "songs" : "video"
+        name: root.streams ? "streaming" : root.kind === "playlist" ? "playlist" : root.kind === "artist" ? "artist" : root.folder ? "folder" : root.kind === "audio" ? "songs" : "video"
         color: root.folder ? figmaColor : Theme.fgA3
     }
 

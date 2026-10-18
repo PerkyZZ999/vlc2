@@ -286,6 +286,8 @@ PlayerScreen {
     property var browseForward: []
     // Name of a `SortOrder` of the index.
     property string browseSort: "title"
+    property bool browseGrid: setting("library/browser/grid", false)
+    onBrowseGridChanged: SettingsBridge.setValue("library/browser/grid", JSON.stringify(browseGrid))
     readonly property string browseKind: browseSection === "videos" ? "video" : browseSection === "music" ? "audio" : ""
     readonly property string browseRoot: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => browseFolder === r || browseFolder.startsWith(r + "/")) ?? "") : ""
     readonly property var browseEntries: {
@@ -389,6 +391,7 @@ PlayerScreen {
     browser.onMoreRequested: position => browseFolderMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
     browser.onViewRequested: position => browseViewMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
     browser.home: libraryOn
+    browser.grid: browseGrid
     browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : browseSection === "network" ? view.networkStreamRequested() : libraryOn ? addFolder.open() : undefined
     browser.onRowActivated: index => {
         const entry = browseEntries[index]
@@ -444,9 +447,10 @@ PlayerScreen {
         id: browseViewMenu
 
         options: [
-            { label: qsTr("Grid View"), icon: "grid", enabled: false },
-            { label: qsTr("List View"), icon: "list", checked: true },
+            { label: qsTr("Grid View"), icon: "grid", checked: view.browseGrid },
+            { label: qsTr("List View"), icon: "list", checked: !view.browseGrid },
         ]
+        onChosen: index => view.browseGrid = index === 0
     }
 
     FolderDialog {

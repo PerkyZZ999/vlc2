@@ -77,5 +77,8 @@ Figma has no error state. In place of the picture, centred in the video frame: t
 ## Library beside the player: search (derived, D-012)
 The search icon turns accent and a 230 x 32 search box (BG-A5, 6 px corners, the library toolbar's field) replaces the item count; the list then shows the files whose name matches, of the section's kind. The icon again, or Escape, closes it.
 
+## Library beside the player: grid (derived, D-012)
+Figma draws only the list. Grid View uses the library's cards in two columns of 160 px, with 17 px between them, in the same 337 px list. Home headings stay full width above their cards. The choice is kept, and the view button's icon follows it. List View is the one Figma draws.
+
 ## Keyboard focus (D-012)
 `KeyTarget` adds Tab focus to controls built from shapes; while focused they show the D-012 ring: 1 px Accent/Main, 2 px outside the control, corners 2 px rounder than the control's. Clicking does not give focus, so the ring only appears from the keyboard. Return, Enter and Space do what a click does. The seek bars (the player's, the music waveform and the mini-player's) and the volume meter take Tab too. Left and Right move a seek bar by the short skip; Up and Down still change the volume. All four arrows move the volume meter by the volume step. While muted the wedge stays empty, and the arrows change the level underneath.

@@ -198,6 +198,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Start in compact mode: the window opens at 960×660, the smallest size the controls still fit. A resize after that is kept until the next launch.
 - Use the media library, off: Home is hidden in both sidebars, and Add Folder, Resync and new scans do nothing. On again, the stored folders are scanned. The index already built is kept.
 - Add File: chosen media files are listed under Files. A file already inside a scanned folder stays there. A rescan of that folder does not drop the loose files.
+- Browser Grid View: two columns of 160 px library cards in the 337 px list. Home headings stay full width. List View stays the default, and the choice is kept.
 - Found on the way: snapshots of streams and "Same as window" snapshots failed since the recording commit (db78eed removed `grabSnapshot`); restored. The desktop's volume mixer named the app "mpv"; it now says "VLC".
 
 ## Not dimmed, but still open

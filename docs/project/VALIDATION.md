@@ -701,3 +701,8 @@
 - The folder menu's Add File, in the library and beside the player, opens a file dialog. Each chosen media file is indexed under the root `vlc2:files`, shown as Files in Videos or Music when it holds that kind. A file already in a scanned folder is left there. A file that is not media is ignored. Rescanning a folder does not remove files that live outside it, and the loose root itself is not scanned as a directory. With the library off, Add File dims with Add Folder.
 - `a_loose_file_keeps_out_of_scanned_folders`: a file inside the scanned tree stays in that folder; `song.mp3` outside it is the only entry under Files; `notes.txt` is refused; a later scan of the tree still leaves the song. `LibrarySections::test_the_loose_root_is_called_files`. Clippy is clean for `vlc2-library` and `vlc2-app`. QML tests: 25 passed.
 - Not covered: the file dialog was not opened.
+
+## Browser Grid View (2026-10-18)
+- Figma draws only the list beside the player. Grid View places the library's cards in two columns of 160 px, 17 px apart, in that 337 px list. Home headings stay full width above their cards and still open the section. List View remains the default. The choice is kept (`library/browser/grid`), and the view button's icon follows it. Artists use the artist icon and open on one click, like folders.
+- `BrowserGrid` tests: rows without headings are one group and keep their indexes; a heading starts a group. `tests/qml/run.sh`: 29 passed. `tests/visual/run.sh PlayerBrowser`: the list scenes still pass (PlayerBrowser 0.151 %, Home 0.271 %, Network 0.254 %).
+- Not covered: the grid was not looked at in a session, and not in the light theme.

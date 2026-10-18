@@ -3,6 +3,7 @@ import Vlc2.Ui
 import "../icons/IconData.js" as IconData
 import "../library/OpenGuard.js" as OpenGuard
 import "../library/LibrarySections.js" as LibrarySections
+import "BrowserGrid.js" as BrowserGrid
 
 // The library beside the player (Figma `sidebar` 848:1996, as placed in
 // "Player" 187:328 and "Player - Light" 2425:13624): the sections as icons,
@@ -18,6 +19,8 @@ Item {
     property string section: "videos"
     // Home is hidden when "Use the media library" is off.
     property bool home: true
+    // Derived: Figma draws only the list. Two columns of small cards.
+    property bool grid: false
     // In a folder below the section's top (the icon is then filled grey, not accent).
     property bool atRoot: true
     // The path shown in the header: one entry is a plain title, more are crumbs.
@@ -215,7 +218,7 @@ Item {
         font.pixelSize: 14
     }
     Tool { id: sort; x: 311; y: 64; iconName: root.sorted ? "sort-active" : "sort"; name: qsTr("Sort"); onClicked: root.sortRequested(sort.mapToItem(null, 0, 28)) }
-    Tool { id: view; x: 347; y: 64; iconName: "list"; name: qsTr("View"); onClicked: root.viewRequested(view.mapToItem(null, 0, 28)) }
+    Tool { id: view; x: 347; y: 64; iconName: root.grid ? "grid" : "list"; name: qsTr("View"); onClicked: root.viewRequested(view.mapToItem(null, 0, 28)) }
     Tool { x: 383; y: 64; iconName: "search"; name: qsTr("Search"); color: root.searching ? Theme.accentMain : Theme.fgA3; onClicked: root.searchRequested() }
 
     // Not in Figma: the search box takes the place of the item count (derived, STATES.md).
@@ -271,6 +274,7 @@ Item {
         spacing: 10
         boundsBehavior: Flickable.StopAtBounds
         model: root.rows
+        visible: !root.grid
 
         delegate: Item {
             id: row
@@ -374,6 +378,136 @@ Item {
             }
             Accessible.role: row.heading ? Accessible.Heading : Accessible.ListItem
             Accessible.name: row.modelData.title
+        }
+    }
+
+    // Two columns of the library's cards, narrowed to the list (derived, STATES.md).
+    Flickable {
+        id: gridPane
+
+        readonly property real cardWidth: 160
+        readonly property real pictureHeight: cardWidth * 177.75 / 316
+
+        x: 70
+        y: 106
+        width: 337
+        height: root.height - y
+        visible: root.grid
+        clip: true
+        contentHeight: gridColumn.height + 19
+        boundsBehavior: Flickable.StopAtBounds
+
+        Column {
+            id: gridColumn
+
+            y: 19
+            width: 337
+            spacing: 16
+
+            Repeater {
+                model: BrowserGrid.groups(root.rows)
+
+                Column {
+                    id: group
+
+                    required property var modelData
+
+                    width: 337
+                    spacing: 8
+
+                    Item {
+                        width: 337
+                        height: group.modelData.title ? 32 : 0
+                        visible: group.modelData.title !== ""
+
+                        UiText {
+                            y: 6.5
+                            width: 303
+                            text: group.modelData.title
+                            color: headingHover.hovered ? Theme.lift(Theme.rowUnwatched) : Theme.rowUnwatched
+                            elide: Text.ElideRight
+                            font.pixelSize: 16
+                        }
+                        Icon {
+                            x: headingHover.hovered ? 317 : 313
+                            y: 4
+                            name: "chevron-right"
+                        }
+                        HoverHandler { id: headingHover }
+                        TapHandler { onTapped: root.rowActivated(group.modelData.index) }
+                        KeyTarget { radius: 4; onActivated: root.rowActivated(group.modelData.index) }
+                        Accessible.role: Accessible.Heading
+                        Accessible.name: group.modelData.title
+                    }
+
+                    Grid {
+                        columns: 2
+                        columnSpacing: 17
+                        rowSpacing: 12
+
+                        Repeater {
+                            model: group.modelData.items
+
+                            Item {
+                                id: cell
+
+                                required property var modelData
+                                readonly property bool add: modelData.kind === "add"
+                                readonly property string subtitle: modelData.subtitle ?? ""
+
+                                width: gridPane.cardWidth
+                                height: gridPane.pictureHeight + 39 + (subtitle !== "" ? 29 : 0)
+
+                                MediaCard {
+                                    width: cell.width
+                                    visible: !cell.add
+                                    title: cell.modelData.title
+                                    subtitle: cell.subtitle
+                                    kind: cell.modelData.kind === "add" ? "folder" : cell.modelData.kind
+                                    streams: cell.modelData.streams ?? false
+                                    thumbnail: cell.modelData.thumbnail ?? ""
+                                    progress: cell.modelData.progress ?? 0
+                                    onActivated: root.rowActivated(cell.modelData.index)
+                                    onMenuRequested: position => root.rowMenuRequested(cell.modelData.index, mapToItem(null, position.x, position.y))
+                                }
+
+                                Item {
+                                    anchors.fill: parent
+                                    visible: cell.add
+
+                                    RoundRect {
+                                        width: cell.width
+                                        height: gridPane.pictureHeight
+                                        radius: 12
+                                        color: Theme.folderBack
+                                    }
+                                    Icon {
+                                        x: (cell.width - width) / 2
+                                        y: (gridPane.pictureHeight - height) / 2
+                                        width: 48
+                                        height: 48
+                                        name: "add"
+                                        color: Theme.fgA3
+                                    }
+                                    UiText {
+                                        y: gridPane.pictureHeight + 20
+                                        width: cell.width
+                                        text: cell.modelData.title
+                                        color: addHover.hovered ? Theme.lift(Theme.fgA1) : Theme.fgA1
+                                        elide: Text.ElideRight
+                                        font.pixelSize: 16
+                                    }
+                                    HoverHandler { id: addHover }
+                                    TapHandler { onTapped: root.addRequested() }
+                                    KeyTarget { onActivated: root.addRequested() }
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: cell.modelData.title
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
