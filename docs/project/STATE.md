@@ -6,7 +6,7 @@
 - **Current phase:** 6 Implement, slice S9 (hardening)
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-10-15
+- **Last updated:** 2026-10-18
 
 ## Authority boundaries
 - Agent may decide: stack-local, reversible details consistent with the locks (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,10 +14,11 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: library rows (hidden files, opening folders), 2026-10-15
+- Latest validation entry: polish passes (D-030) and the 5-minute perf runs, 2026-10-18
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
+- Dimmed and inert options: audited in AUDIT_DIMMED.md (88 entries); 12 proposed drops wait for the maintainer; quick wins next.
 - Figma SVG + 2x PNG renders are rate-limited until about 2026-10-17; re-run `tools/figma-export.py` then (W-015).
 - S1 to S4 demos to the maintainer pending.
 - Core tests: one test times out (10 s) in the first `cargo test` run started right after a kwin-mcp GUI session is stopped (seen five times on 2026-10-14, different tests: seek, queue, chapters); 10 runs in a row pass otherwise, also under full CPU load. Suspected: mpv start-up waits on the audio system while the stopped session's services go away. Not a product fault as far as seen; to confirm in S9 (W-010).

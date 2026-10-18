@@ -1,0 +1,191 @@
+# Audit: dimmed and inert options (2026-10-18)
+
+Everything the app shows that does not work yet, at commit 9f712d2. Three kinds:
+
+- **Dimmed:** drawn at 50 % (menus) or 40 % (playback panel) and does not react.
+- **Inert:** drawn normally from Figma and stores its value, but nothing reads it. The settings help tip ends with "Not available yet."
+- **Missing:** a Figma screen or component with no code yet.
+
+Sizes: **S** is under half a day, **M** is one to two days, **L** is several days or needs an outside service. **Drop** means it cannot work on Linux/Wayland or with mpv, or it only made sense in VLC 3.
+
+## Summary
+
+| Area | Entries | S | M | L | Drop |
+|---|---|---|---|---|---|
+| Menus and dialogs (dimmed) | 20 | 9 | 7 | 3 | 1 |
+| Player panels | 9 | 6 | 3 | 0 | 0 |
+| Settings (inert) | 55 | 24 | 14 | 6 | 11 |
+| Figma screens and components not built | 4 | 0 | 2 | 2 | 0 |
+| **Total** | **88** | **39** | **26** | **11** | **12** |
+
+An entry can group several rows that go together (the 68 inert settings rows are 55 entries; the eight album / track / disc sort rows are one).
+
+Recommended order:
+1. **Quick wins** (the S entries; most are an mpv option or reuse a dialog the app already has): they map straight onto an mpv option or a dialog the app already has.
+2. **High value M:** seek-bar thumbnails, on-screen messages, single-window opening, tray icon, Favorites, album / track / disc sorting, Open Disc, Open Capture Device, Audio Visualizer, Customize Player.
+3. **L, each needing a decision from the maintainer:** Convert, Stream, casting, OpenSubtitles, online titles and covers, Last.fm. Most need an account or an API key.
+4. **Drop:** remove the row, or keep it dimmed with a tip saying why. This changes the Figma screens, so it is the maintainer's call.
+
+## 1. Menus and dialogs (dimmed)
+
+| Item | Where | What it takes | Size |
+|---|---|---|---|
+| Playback (submenu) | player right-click menu | open the playback panel, as Video / Audio / Subtitle do | S |
+| About VLC | app menu | a small dialog in `DialogFrame`: version, licence, credits (no Figma frame) | S |
+| Info | folder menu | folder dialog: path, file count, size, last scan (reuse the Properties dialog) | S |
+| Properties & Metadata | playlist menu | playlist dialog: entries, total length, created (reuse Properties) | S |
+| Sort (queue header) | queue panel | sort menu over the queue (title, length, path) | S |
+| Grid View | browser beside the player | Figma only draws the list there; a 2-column grid of small cards | S |
+| From Link ... | Add Subtitles | download a subtitle URL into the cache, then attach it | S |
+| To This Playlist | Add Subtitles | attach to every file of a playlist (the folder flow, by playlist) | S |
+| Add File | folder menu | file dialog; adds single files outside the library folders (needs a "loose files" root) | S |
+| Add Subtitle Tracks / Add Audio Tracks | playlist menu | the same 4-step flow with a playlist as the target | M |
+| Favorite | file and playlist menus | `favorite` column (migration v9), a heart on cards, a Favorites shelf on Home | M |
+| Album A-Z / Z-A, Track Number, Disc Number (8 rows) | sort menu | read album / track / disc tags at scan time (probe), index them, sort | M |
+| Open Disc (Ctrl + D) | app menu | `dvd://` / `bluray://` through mpv (needs libdvdnav / libbluray in mpv), drive picker | M |
+| Open Capture Device (Ctrl + C) | app menu | `av://v4l2:/dev/videoN`, device list from `/dev/video*` and PipeWire | M |
+| Show Statistics | playback panel | mpv's built-in stats overlay (`stats/display-stats-toggle`), or a QML box from mpv properties | M |
+| Show Subtitle Timeline on Seekbar | playback panel | subtitle cue times from the track, drawn as marks on the seek bar | M |
+| Convert (Ctrl + R) | app menu, file menu | transcode dialog over ffmpeg (formats, quality, progress); no Figma frame | L |
+| Stream | file menu | serve a file to the network (HTTP / RTSP via ffmpeg); no Figma frame | L |
+| From OpenSubtitles | Add Subtitles | OpenSubtitles REST API, needs an API key and account (W-082) | L |
+| Customize Player | app menu | Figma "Player - customize", 9 frames (see section 4) | (L) |
+| Audio Visualizer | playback panel | Figma component 2372:8639 (see section 4) | (L) |
+| Open Disc menu language | (with Open Disc) | mpv `dvd-...` options once discs play | Drop until Open Disc |
+
+## 2. Player panels
+
+Video, Audio and Subtitle settings panels beside the video (Figma "Controls" variants), and the playback panel.
+
+| Item | Panel | What it takes | Size |
+|---|---|---|---|
+| Audio Track (default) | audio | `aid` for new files | S |
+| Audio Language | audio | `alang` | S |
+| Subtitle Track (default) | subtitle | `sid` for new files | S |
+| Subtitle Language | subtitle | `slang` | S |
+| Subtitle Offset (px) | subtitle | `sub-margin-y` | S |
+| Stereo Mode "Test" | audio | play a short left / right tone through the current output | S |
+| Default Preset (3 panels) | video, audio, subtitle | save and recall the panel's values as named presets | M |
+| Render (Local / Filters / Essential) | video | Figma gives no meaning; mapping it to mpv's `profile=fast` / default / `gpu-hq` is a guess | M |
+| Subtitle Duration Factor | subtitle | mpv has no direct option; needs a Lua script or ASS retiming | M |
+| Audio Visualizer | playback | see section 4 | (L) |
+| Show Statistics, Subtitle Timeline | playback | see section 1 | (M) |
+
+## 3. Settings (inert)
+
+### General (11)
+| Row | What it takes | Size |
+|---|---|---|
+| Log details | mpv `msg-level` | S |
+| Show minor warnings | `msg-level` warn | S |
+| Log format | plain or JSON lines in `log-file` | S |
+| Show confirmation and error dialogs | confirm before Delete / Remove, errors in a dialog instead of the overlay | M |
+| Collect playback statistics | store drops / buffering per play in the library | M |
+| Write to the system log, debug messages, identity, facility (4 rows) | `tracing-journald` layer with the chosen identity | M |
+| Developer mode | no meaning defined; would show hidden rows | Drop |
+| Check for updates automatically | needs a release feed; distro packages update the app | Drop |
+
+### Interface (11)
+| Row | What it takes | Size |
+|---|---|---|
+| Start in compact mode | open the player in its compact layout | S |
+| Bring VLC to the front when playback starts | `requestActivate()` (Wayland may only flash the task) | S |
+| Show window decorations | switch between the Figma title bar and the system's | M |
+| Show a system tray icon | Qt `SystemTrayIcon` (Qt.labs.platform) | M |
+| Start minimized to the tray | with the tray icon | S (after the tray) |
+| Show a popup when the track changes | desktop notification over D-Bus (`org.freedesktop.Notifications`) | M |
+| Show the playlist as a tree | queue grouped by folder | M |
+| Play video inside main window | a second window for video | M |
+| Keep window above other windows | Wayland has no "keep above" for clients; X11 only | Drop |
+| Use a custom skin, Skin file | VLC 3's skins2 format; the app draws Figma's design | Drop |
+
+Note: the Figma label says "track changew" (a typo in the design).
+
+### Privacy (5)
+| Row | What it takes | Size |
+|---|---|---|
+| Fetch titles and cover art from the internet | MusicBrainz / Cover Art Archive (no key) for music; TMDB for video needs a key | L |
+| Submit played tracks to Last.fm, username (2 rows), submission URL | Last.fm scrobbling API, needs an API key and login | L |
+
+### Playback (6)
+| Row | What it takes | Size |
+|---|---|---|
+| Time-shift buffer folder, size | mpv `cache-dir`, `demuxer-max-back-bytes` | S |
+| Show thumbnail while scrubbing | frames from the core's thumbnail code, cached per file, shown in the seek-bar bubble | M |
+| Pause when another app uses audio | PipeWire / Pulse `media.role` with role corking | M |
+| Default optical drive | with Open Disc | M |
+| Preferred menu language | with Open Disc | Drop until Open Disc |
+
+### Video (8)
+| Row | What it takes | Size |
+|---|---|---|
+| Stop the screensaver during playback | mpv `stop-screensaver` | S |
+| Deinterlacing method | `vf=bwdif` / `yadif` choice | S |
+| Show a preview after capture | the snapshot shown for 2 s in a corner | S |
+| Custom aspect ratios, Custom crop ratios | append to the aspect and crop lists | S |
+| Monitor pixel aspect ratio | mpv `monitorpixelaspect` | S |
+| Time-shift buffer size | same as Playback | S |
+| Play video as desktop wallpaper | not possible on Wayland | Drop |
+
+### Audio (7)
+| Row | What it takes | Size |
+|---|---|---|
+| Target level | the `I=` of the loudnorm filter already in the chain | S |
+| Media role | `PULSE_PROP=media.role=…` before mpv starts | S |
+| Spatial audio, Spatial audio mode | `sofalizer` (needs a SOFA file) or ffmpeg `headphone` | M |
+| Visualizer, Visualization size | `lavfi-complex` (showwaves / showcqt) for audio-only files, or the Figma Audio Visualizer | M |
+| Detect Dolby Surround | no mpv equivalent | Drop |
+
+### Subtitles and on-screen messages (6)
+| Row | What it takes | Size |
+|---|---|---|
+| Show feedback for shortcuts | short on-screen message ("Volume 80 %", "Speed 1.5x") | S |
+| Show filename when a video starts | the same message on file load | S |
+| Monospace font | mpv `osd-font` | S |
+| Visualization size (message size) | `osd-font-size` | S |
+| Shadow angle | mpv has one offset, no angle | Drop |
+| Text direction | no mpv option; libass follows the script | Drop |
+
+### Library (4)
+| Row | What it takes | Size |
+|---|---|---|
+| Use the media library | turn folder scanning and Home off | S |
+| Only allow one VLC window | single instance: a second launch hands its files to the first over D-Bus | M |
+| Apply to files opened from the file manager | with single instance | S (after it) |
+| Fetch titles and artwork | same as Privacy | L |
+
+### Network (2)
+| Row | What it takes | Size |
+|---|---|---|
+| HTTP proxy password | credentials in mpv's `http-proxy` URL (kept in the keyring, not settings.toml) | S |
+| Cipher preference | mpv exposes no cipher choice | Drop |
+
+### Performance (5)
+| Row | What it takes | Size |
+|---|---|---|
+| Process priority | `setpriority` at start | S |
+| Decoder | mpv `vd` / `hwdec` choice | S |
+| Encoder | with Convert / Stream | L |
+| Clock jitter, Clock reference averaging | VLC 3 clock options with no mpv equivalent | Drop |
+
+### Recording (3)
+| Row | What it takes | Size |
+|---|---|---|
+| Cast quality | Chromecast / DLNA casting | L |
+| Encoding preset, Tuning | with Stream | L |
+
+## 4. Figma screens and components not built
+
+| Item | Figma | What it takes | Size |
+|---|---|---|---|
+| Customize Player | "Player - customize", 9 frames (2107:5604, 2160:6137 … 6587:19923) | edit mode for the control bar: drag buttons, choose which appear, stored per profile | L |
+| Audio Visualizer | component 2372:8639 | live spectrum from mpv's audio (lavfi `showfreqs` into a texture, or PCM via `af=lavfi` and our own drawing) | L |
+| "waveform" control bar for video | Controls variant | the music waveform seek bar offered for video too (W-030) | M |
+| Browse dialog | W-071 | folder picker in the app's style for onboarding / settings | M |
+
+## Not dimmed, but still open
+
+- 1080p120 and GPU load checks need the maintainer's 120 Hz screen (VALIDATION, 2026-10-18).
+- CPU: VLC2 11-18 % against VLC's 3-5 % on 4K60; not in the QML scene.
+- Light theme review by the maintainer (W-072).
+- Figma icon re-export after 2026-10-22 (W-015).
