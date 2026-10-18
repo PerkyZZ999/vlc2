@@ -1,6 +1,7 @@
 import QtQuick
 import Vlc2.Ui
 import "../icons/IconData.js" as IconData
+import "../library/OpenGuard.js" as OpenGuard
 
 // The library beside the player (Figma `sidebar` 848:1996, as placed in
 // "Player" 187:328 and "Player - Light" 2425:13624): the sections as icons,
@@ -178,10 +179,14 @@ Item {
                 spacing: 6
 
                 UiText {
+                    readonly property color rest: crumb.last || crumb.modelData === "..." ? Theme.crumbDim : Theme.fgA2
+
                     text: crumb.modelData
-                    color: crumb.last || crumb.modelData === "..." ? Theme.crumbDim : Theme.fgA2
+                    color: crumbHover.hovered && !crumb.last ? Theme.lift(rest) : rest
                     font.pixelSize: 16
 
+                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+                    HoverHandler { id: crumbHover; enabled: !crumb.last }
                     TapHandler { onTapped: root.crumbRequested(root.crumbs.length > 2 ? root.crumbs.length - 3 + crumb.index : crumb.index) }
                 }
                 UiText {
@@ -277,6 +282,13 @@ Item {
             width: 337
             height: heading ? gap + 37 : 32
 
+            HoverFill {
+                radius: 4
+                visible: !row.heading
+                hover: Theme.optionBack
+                hovered: rowHover.hovered
+                pressed: rowTap.pressed
+            }
             Item {
                 y: row.gap
                 width: 337
@@ -287,11 +299,19 @@ Item {
                     y: 6.5
                     width: 303
                     text: row.modelData.title
-                    color: Theme.rowUnwatched
+                    color: rowHover.hovered ? Theme.lift(Theme.rowUnwatched) : Theme.rowUnwatched
                     elide: Text.ElideRight
                     font.pixelSize: 16
+
+                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
                 }
-                Icon { x: 313; y: 4; name: "chevron-right" }
+                Icon {
+                    x: rowHover.hovered ? 317 : 313
+                    y: 4
+                    name: "chevron-right"
+
+                    Behavior on x { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+                }
             }
 
             // Figma's 32 px icon boxes hold the 24 px icons.
@@ -330,7 +350,20 @@ Item {
                 elide: Text.ElideRight
                 font.pixelSize: 14
             }
-            TapHandler { onTapped: row.modelData.kind === "add" ? root.addRequested() : root.rowActivated(row.index) }
+            HoverHandler { id: rowHover }
+            // Rows open on one click; the guard keeps a double-click from also opening what replaces them.
+            TapHandler {
+                id: rowTap
+
+                onTapped: {
+                    if (!OpenGuard.allows(Qt.styleHints.mouseDoubleClickInterval))
+                        return
+                    if (row.modelData.kind === "add")
+                        root.addRequested()
+                    else
+                        root.rowActivated(row.index)
+                }
+            }
             KeyTarget { radius: 4; walking: true; onActivated: row.modelData.kind === "add" ? root.addRequested() : root.rowActivated(row.index) }
             TapHandler {
                 acceptedButtons: Qt.RightButton

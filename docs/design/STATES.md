@@ -5,7 +5,7 @@ Figma defines the rest state of each component. Everything below is derived, use
 ## Rules
 - **Hover:** background steps to `hoverBack` (bgA1) and icons and labels lift 40 % toward fg1 (`Theme.lift`); accent surfaces lighten by 12 % (D-030; D-012's bgA4 step was too faint to see).
 - **Pressed:** `pressBack`, or `accentDim` on accent surfaces; icons shrink to 92 %, cards to 98 %; knobs darken by 20 %.
-- **Tooltip:** icon-only controls show their accessible name after 0.5 s (`HoverTip`), below them or above where the window ends.
+- **Tooltip:** icon-only controls show their accessible name after 0.5 s (`HoverTip`), below them or above where the window ends; a press hides it until the pointer leaves.
 - **Appearing:** menus and dropdowns fade in while growing from 96 % (`PopupEnter`) and fade out faster (`PopupExit`); player panels fade in and out; tab underlines slide to the chosen tab (200 ms).
 - **Keyboard focus:** 1 px `accentMain` ring, shown only for keyboard focus (`visualFocus`), drawn 2 px outside filled controls and on the edge of transparent ones.
 - **Disabled:** not designed yet.
@@ -39,7 +39,7 @@ Figma defines the rest state of each component. Everything below is derived, use
 | KeyboardShortcuts | 2437:14832 | a hotkey being recorded shows "Press a key" with an `accentDim` border; Save is Figma's disabled look until something changed; sections "Audio" and "Application" continue Figma's two |
 | AddSubtitles | 1911:7545, 1919:8707, 1919:9278 | file rows hover `bgA4`; a video without a matching file shows no link and no file; the path pill shows the last four folders |
 | BrowserToolbar | 970:2703 "Frame 55" | back/forward at 30 % opacity when there is no history (Figma shows forward that way); search field takes text in `fg2` |
-| SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging |
+| SeekBar (Controls "Frame 21") | 491:1780 | handle follows the pointer while dragging; hovering shows a marker and the time under the pointer in a bubble above (D-030) |
 | VolumeMeter (volume) | 244:184 | fill width interpolated between the 13 Figma variants |
 | Volume icon | 42:356 | muted or 0 % → `close-none`, < 25 % → `close-low`, < 50 % → `close-medium`, else `volume-high` (Figma shows `volume-high` at 50 %) |
 

@@ -13,8 +13,10 @@ Item {
     // Centred under the parent, or starting at its left edge.
     property bool centered: true
     property int delay: Theme.tipDelay
-    // While true (e.g. the parent is pressed) the tip stays away.
+    // While true (e.g. the parent is pressed) the tip stays away; once pressed,
+    // it stays away until the pointer leaves.
     property bool suppressed: false
+    property bool dismissed: false
 
     anchors.fill: parent
 
@@ -22,15 +24,26 @@ Item {
         id: hover
 
         enabled: root.text !== ""
-        onHoveredChanged: hovered ? timer.restart() : tip.active = false
+        onHoveredChanged: {
+            root.dismissed = false
+            if (hovered)
+                timer.restart()
+            else
+                tip.active = false
+        }
     }
     Timer {
         id: timer
 
         interval: root.delay
-        onTriggered: tip.active = hover.hovered && !root.suppressed
+        onTriggered: tip.active = hover.hovered && !root.suppressed && !root.dismissed
     }
-    onSuppressedChanged: if (suppressed) tip.active = false
+    onSuppressedChanged: {
+        if (suppressed) {
+            dismissed = true
+            tip.active = false
+        }
+    }
 
     Loader {
         id: tip

@@ -38,15 +38,24 @@ Flickable {
             y: 20
             lineHeight: 24
             text: shelf.heading
-            color: Theme.fgA1
+            color: headingHover.hovered ? Theme.lift(Theme.fgA1) : Theme.fgA1
             font.pixelSize: 20
 
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+            HoverHandler { id: headingHover }
             TapHandler { onTapped: root.shelfRequested(shelf.name) }
             KeyTarget { radius: 4; onActivated: root.shelfRequested(shelf.name) }
             Accessible.role: Accessible.Button
             Accessible.name: shelf.heading
         }
-        Icon { x: headingText.width + 5; y: 20; name: "chevron-right"; color: Theme.fgA1 }
+        Icon {
+            x: headingText.width + (headingHover.hovered ? 9 : 5)
+            y: 20
+            name: "chevron-right"
+            color: headingText.color
+
+            Behavior on x { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+        }
 
         Row {
             y: 64

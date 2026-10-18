@@ -108,6 +108,7 @@ Rectangle {
         width: root.width - root.seekX - root.seekRight
         visible: !root.music
         value: root.duration > 0 ? root.position / root.duration : 0
+        duration: root.duration
         onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
     }
 

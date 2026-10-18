@@ -76,12 +76,16 @@ Item {
                 spacing: 6
 
                 UiText {
+                    readonly property color rest: crumb.strong ? Theme.fgA1 : Theme.fgA2
+
                     text: crumb.modelData
                     lineHeight: 19
-                    color: crumb.strong ? Theme.fgA1 : Theme.fgA2
+                    color: crumbHover.hovered && !crumb.last ? Theme.lift(rest) : rest
                     font.pixelSize: 16
                     font.weight: crumb.strong ? Font.DemiBold : Font.Normal
 
+                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+                    HoverHandler { id: crumbHover; enabled: !crumb.last }
                     TapHandler { onTapped: root.crumbSelected(crumb.index) }
                 }
                 UiText {

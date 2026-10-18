@@ -1,5 +1,6 @@
 import QtQuick
 import Vlc2.Ui
+import "Clock.js" as Clock
 
 // Figma components "Current Time" (1904:7238) and "Duration" (1905:7312):
 // hh:mm:ss in a 76x28 pill. `textY` differs between the two in Figma (5.5 / 5).
@@ -16,12 +17,6 @@ Item {
     signal clicked()
     signal edited(real seconds)
 
-    function format(s) {
-        const total = Math.max(0, Math.floor(s))
-        const pad = n => String(n).padStart(2, "0")
-        return pad(Math.floor(total / 3600)) + ":" + pad(Math.floor(total / 60) % 60) + ":" + pad(total % 60)
-    }
-
     // "1:02:03", "2:03" or "123" -> seconds; NaN if it is not a time.
     function parse(text) {
         const parts = text.trim().split(":").map(Number)
@@ -31,7 +26,7 @@ Item {
     }
 
     function edit() {
-        input.text = format(seconds)
+        input.text = Clock.format(seconds)
         editing = true
         input.selectAll()
         input.forceActiveFocus()
@@ -53,7 +48,7 @@ Item {
         x: (root.width - width) / 2
         y: root.textY
         visible: !root.editing
-        text: root.prefix + root.format(root.seconds)
+        text: root.prefix + Clock.format(root.seconds)
         color: Theme.fgA2
         font.pixelSize: 15
     }
@@ -89,5 +84,5 @@ Item {
     HoverHandler { id: hover }
     TapHandler { enabled: !root.editing; onTapped: root.clicked() }
     Accessible.role: Accessible.Button
-    Accessible.name: root.prefix + root.format(root.seconds)
+    Accessible.name: root.prefix + Clock.format(root.seconds)
 }
