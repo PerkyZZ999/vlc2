@@ -10,6 +10,7 @@ App.Main {
 
     readonly property string media: @MEDIA@
     readonly property string loose: @LOOSE@
+    readonly property string music: @MUSIC@
     readonly property string output: @OUTPUT@
     readonly property bool restartCheck: @RESTART@
     readonly property string syslogIdentity: @SYSLOG@
@@ -91,7 +92,33 @@ App.Main {
                     app.stage++
                 } else if (app.stage === 1) {
                     app.capture("add-file")
+                    LibraryBridge.addFolder("file://" + app.music)
+                    app.stage = 50
+                } else if (app.stage === 50) {
+                    // Album, track and disc orders use the tags read after the scan.
+                    if (LibraryBridge.scanning) return
+                    const order = key => JSON.parse(LibraryBridge.folder(app.music, key, "audio")).map(entry => entry.title).join(",")
+                    check(order("album") === "Untagged.mp3,One.mp3,Two.mp3,Three.mp3", "album order: " + order("album"))
+                    check(order("track") === "Two.mp3,Three.mp3,One.mp3,Untagged.mp3", "track order: " + order("track"))
+                    check(order("disc-desc") === "Two.mp3,Three.mp3,One.mp3,Untagged.mp3", "disc order: " + order("disc-desc"))
+                    app.library.section = "music"
+                    app.library.folder = app.music
+                    app.library.sortOrder = "album"
+                    app.waitUntil = app.ticks + 4
                     app.stage++
+                } else if (app.stage === 51) {
+                    if (app.ticks < app.waitUntil) return
+                    app.capture("album-order")
+                    app.stage++
+                } else if (app.stage === 52) {
+                    app.library.folder = ""
+                    app.library.sortOrder = "title"
+                    app.library.section = "videos"
+                    app.waitUntil = app.ticks + 2
+                    app.stage = 53
+                } else if (app.stage === 53) {
+                    if (app.ticks < app.waitUntil) return
+                    app.stage = 2
                 } else if (app.stage === 2) {
                     app.library.section = "home"
                     SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "false")
@@ -105,7 +132,7 @@ App.Main {
                     SettingsBridge.setValue("general/developer-options/system-log-facility", JSON.stringify("Local 3"))
                     app.stage++
                 } else if (app.stage === 3) {
-                    check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home")
+                    check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home " + [app.library.libraryOn, app.library.section, app.library.showHome])
                     check(app.addFileRows().every(row => !row.run), "Add File dims with the library off")
                     LibraryBridge.addFile("file://" + app.loose + "/Other.mkv")
                     check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]), "Add File does nothing with the library off")

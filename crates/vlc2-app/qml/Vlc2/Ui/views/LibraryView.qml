@@ -43,15 +43,14 @@ LibraryScreen {
         { order: "title-desc", label: qsTr("Title Z-A") },
         { order: "artist", label: qsTr("Artist A-Z") },
         { order: "artist-desc", label: qsTr("Artist Z-A") },
-        // The index has no album, track or disc tags yet.
-        { label: qsTr("Album A-Z") },
-        { label: qsTr("Album Z-A") },
-        { label: qsTr("Track Number Ascending") },
-        { label: qsTr("Track Number Descending") },
+        { order: "album", label: qsTr("Album A-Z") },
+        { order: "album-desc", label: qsTr("Album Z-A") },
+        { order: "track", label: qsTr("Track Number Ascending") },
+        { order: "track-desc", label: qsTr("Track Number Descending") },
         { order: "title", label: qsTr("URI Ascending") },
         { order: "title-desc", label: qsTr("URI Descending") },
-        { label: qsTr("Disc Number Ascending") },
-        { label: qsTr("Disc Number Descending") },
+        { order: "disc", label: qsTr("Disc Number Ascending") },
+        { order: "disc-desc", label: qsTr("Disc Number Descending") },
     ]
     readonly property var entries: {
         LibraryBridge.revision

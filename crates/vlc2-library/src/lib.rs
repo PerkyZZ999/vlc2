@@ -69,6 +69,11 @@ const MIGRATIONS: &[&str] = &[
         path TEXT NOT NULL,
         PRIMARY KEY (media, position)
      );",
+    // v9: album, track and disc tags, read after a scan; `tags_read` marks files already read.
+    "ALTER TABLE media ADD COLUMN album TEXT;
+     ALTER TABLE media ADD COLUMN track INTEGER;
+     ALTER TABLE media ADD COLUMN disc INTEGER;
+     ALTER TABLE media ADD COLUMN tags_read INTEGER NOT NULL DEFAULT 0;",
 ];
 
 /// Library root that holds files added one at a time, outside the scanned folders.
@@ -123,6 +128,10 @@ pub struct MediaItem {
     /// Title and artist tags, known once the file has been played.
     pub title: Option<String>,
     pub artist: Option<String>,
+    /// Album, track and disc number tags, read after a scan.
+    pub album: Option<String>,
+    pub track: Option<i64>,
+    pub disc: Option<i64>,
     /// Unix time the file was last modified, as of the last scan.
     pub modified: Option<i64>,
     /// Marked as watched by hand; playing it again clears the mark.
@@ -130,7 +139,8 @@ pub struct MediaItem {
 }
 
 impl MediaItem {
-    const COLUMNS: &str = "path, kind, position, duration, last_played, title, artist, modified, watched";
+    const COLUMNS: &str =
+        "path, kind, position, duration, last_played, title, artist, modified, watched, album, track, disc";
 
     /// Watched share, 0 to 1; 0 while the length is unknown.
     pub fn progress(&self) -> f64 {
@@ -153,6 +163,9 @@ impl MediaItem {
             artist: row.get(6)?,
             modified: row.get(7)?,
             watched: row.get(8)?,
+            album: row.get(9)?,
+            track: row.get(10)?,
+            disc: row.get(11)?,
         })
     }
 
@@ -166,6 +179,9 @@ impl MediaItem {
             last_played: None,
             title: None,
             artist: None,
+            album: None,
+            track: None,
+            disc: None,
             modified: None,
             watched: false,
         }
@@ -188,11 +204,17 @@ pub enum SortOrder {
     TitleDescending,
     ArtistAscending,
     ArtistDescending,
+    AlbumAscending,
+    AlbumDescending,
+    TrackAscending,
+    TrackDescending,
+    DiscAscending,
+    DiscDescending,
 }
 
 impl SortOrder {
     /// The order called `name` ("unwatched", "watched", "newest", "oldest", "title", "title-desc", "artist",
-    /// "artist-desc"); anything else is by title.
+    /// "artist-desc", "album", "album-desc", "track", "track-desc", "disc", "disc-desc"); anything else is by title.
     pub fn from_name(name: &str) -> Self {
         match name {
             "unwatched" => Self::UnwatchedFirst,
@@ -202,6 +224,12 @@ impl SortOrder {
             "title-desc" => Self::TitleDescending,
             "artist" => Self::ArtistAscending,
             "artist-desc" => Self::ArtistDescending,
+            "album" => Self::AlbumAscending,
+            "album-desc" => Self::AlbumDescending,
+            "track" => Self::TrackAscending,
+            "track-desc" => Self::TrackDescending,
+            "disc" => Self::DiscAscending,
+            "disc-desc" => Self::DiscDescending,
             _ => Self::TitleAscending,
         }
     }
@@ -211,6 +239,10 @@ impl SortOrder {
         items.sort_by_cached_key(MediaItem::name);
         let watched = |item: &MediaItem| item.watched || item.position > 0.0;
         let artist = |item: &MediaItem| item.artist.as_deref().unwrap_or_default().to_lowercase();
+        let album = |item: &MediaItem| item.album.as_deref().unwrap_or_default().to_lowercase();
+        // Untagged files come last either way; an album's tracks keep their disc order.
+        let track = |item: &MediaItem| (item.track.is_none(), item.track);
+        let disc = |item: &MediaItem| (item.disc.is_none(), item.disc);
         match self {
             Self::UnwatchedFirst => items.sort_by_key(watched),
             Self::WatchedFirst => items.sort_by_key(|item| !watched(item)),
@@ -223,8 +255,29 @@ impl SortOrder {
                 items.reverse();
                 items.sort_by_cached_key(|item| std::cmp::Reverse(artist(item)));
             }
+            Self::AlbumAscending => items.sort_by_cached_key(|item| (album(item), disc(item), track(item))),
+            Self::AlbumDescending => {
+                items.sort_by_cached_key(|item| (std::cmp::Reverse(album(item)), disc(item), track(item)))
+            }
+            Self::TrackAscending => items.sort_by_key(|item| (track(item), disc(item))),
+            Self::TrackDescending => {
+                items.sort_by_key(|item| (item.track.is_none(), std::cmp::Reverse(item.track), disc(item)))
+            }
+            Self::DiscAscending => items.sort_by_key(|item| (disc(item), track(item))),
+            Self::DiscDescending => {
+                items.sort_by_key(|item| (item.disc.is_none(), std::cmp::Reverse(item.disc), track(item)))
+            }
         }
     }
+}
+
+/// Music tags of one file, as a probe found them.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MusicTags {
+    pub artist: Option<String>,
+    pub album: Option<String>,
+    pub track: Option<i64>,
+    pub disc: Option<i64>,
 }
 
 /// A marked position in a media file.
@@ -748,6 +801,21 @@ impl Library {
         Ok(())
     }
 
+    /// Stores the tags read from `path` after a scan and marks it read, so a rescan skips it.
+    pub fn set_music_tags(&self, path: &str, tags: &MusicTags) -> Result<()> {
+        self.db.execute(
+            "UPDATE media SET artist = COALESCE(?2, artist), album = ?3, track = ?4, disc = ?5, tags_read = 1
+             WHERE path = ?1",
+            params![path, tags.artist, tags.album, tags.track, tags.disc],
+        )?;
+        Ok(())
+    }
+
+    /// Indexed songs whose tags have not been read yet.
+    pub fn untagged_songs(&self) -> Result<Vec<String>> {
+        self.strings("SELECT path FROM media WHERE indexed = 1 AND kind = 'audio' AND tags_read = 0 ORDER BY path", [])
+    }
+
     /// Stores the length of `path` in seconds, once playback has reported it.
     pub fn set_duration(&self, path: &str, duration: f64) -> Result<()> {
         self.db.execute("UPDATE media SET duration = ?2 WHERE path = ?1", params![path, duration])?;
@@ -1102,6 +1170,52 @@ mod tests {
         assert_eq!(sorted("oldest", items()), ["C.mkv", "a.mkv", "d.mkv", "b.mkv"]);
         assert_eq!(sorted("artist", items()), ["a.mkv", "C.mkv", "d.mkv", "b.mkv"]);
         assert_eq!(sorted("artist-desc", items()), ["b.mkv", "d.mkv", "C.mkv", "a.mkv"]);
+    }
+
+    #[test]
+    fn album_track_and_disc_orders() {
+        let song = |path: &str, album: &str, disc, track| MediaItem {
+            album: Some(album.to_owned()).filter(|album| !album.is_empty()),
+            disc,
+            track,
+            ..item(path)
+        };
+        let items = || {
+            vec![
+                song("/m/a.mp3", "Zoo", Some(1), Some(2)),
+                song("/m/b.mp3", "abbey", Some(2), Some(1)),
+                song("/m/c.mp3", "Abbey", Some(1), Some(9)),
+                song("/m/d.mp3", "", None, None),
+                song("/m/e.mp3", "Zoo", Some(1), Some(1)),
+            ]
+        };
+        assert_eq!(sorted("album", items()), ["d.mp3", "c.mp3", "b.mp3", "e.mp3", "a.mp3"]);
+        assert_eq!(sorted("album-desc", items()), ["e.mp3", "a.mp3", "c.mp3", "b.mp3", "d.mp3"]);
+        assert_eq!(sorted("track", items()), ["e.mp3", "b.mp3", "a.mp3", "c.mp3", "d.mp3"]);
+        assert_eq!(sorted("track-desc", items()), ["c.mp3", "a.mp3", "e.mp3", "b.mp3", "d.mp3"]);
+        assert_eq!(sorted("disc", items()), ["e.mp3", "a.mp3", "c.mp3", "b.mp3", "d.mp3"]);
+        assert_eq!(sorted("disc-desc", items()), ["b.mp3", "e.mp3", "a.mp3", "c.mp3", "d.mp3"]);
+    }
+
+    #[test]
+    fn music_tags_are_read_once() {
+        let dir = sample_tree();
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.scan(dir.path(), false).unwrap();
+        let songs = lib.untagged_songs().unwrap();
+        assert!(!songs.is_empty() && songs.iter().all(|path| MediaKind::of(Path::new(path)) == Some(MediaKind::Audio)));
+        let tags = MusicTags { artist: None, album: Some("Record".into()), track: Some(3), disc: Some(1) };
+        lib.set_music_tags(&songs[0], &tags).unwrap();
+        lib.set_tags(&songs[0], "", "Band").unwrap();
+        lib.set_music_tags(&songs[0], &tags).unwrap();
+        let item = lib.media_item(&songs[0]).unwrap().unwrap();
+        assert_eq!(
+            (item.album.as_deref(), item.track, item.disc, item.artist.as_deref()),
+            (Some("Record"), Some(3), Some(1), Some("Band"))
+        );
+        assert!(!lib.untagged_songs().unwrap().contains(&songs[0]), "a rescan does not read it again");
+        lib.scan(dir.path(), false).unwrap();
+        assert!(!lib.untagged_songs().unwrap().contains(&songs[0]));
     }
 
     #[test]

@@ -769,3 +769,9 @@
 - Running app: `tests/app/Settings.qml` chooses Yadif before playing `Episode.mkv`; `run.py` asks the app's mpv for `vf` over JSON IPC (`VLC2_MPV_IPC`) and saw `lavfi-yadif`. Screenshot `tests/visual/out/settings-deinterlacing.png`.
 - Not covered: picture quality on real interlaced footage (the corpus has none).
 - Checks: fmt clean, 92 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS).
+
+## Album, track and disc sorting (2026-10-20, D-040)
+- The library's eight Album / Track Number / Disc Number rows are active. `vlc2_core::probe` reads artist, album, track and disc tags (any key case); scanning a folder then reads the songs not read yet and stores them (library schema v9).
+- Unit tests `track_numbers_drop_their_total`, `music_tags_are_read` (core), `album_track_and_disc_orders`, `music_tags_are_read_once` (library).
+- Running app: `run.py` makes four tagged/untagged MP3s; `tests/app/Settings.qml` adds the folder, checks the album, track and disc-desc orders from `LibraryBridge.folder` and shows Music sorted by album. Screenshot `tests/visual/out/settings-album-order.png`.
+- Checks: fmt clean, 96 Rust tests, QML checks pass, strict Clippy, `git diff --check`, app flows (6 PASS).

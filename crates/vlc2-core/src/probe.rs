@@ -29,6 +29,11 @@ pub struct Probe {
     pub duration: Option<f64>,
     pub title: String,
     pub streams: Vec<Stream>,
+    /// Music tags; empty when the file has none.
+    pub artist: Option<String>,
+    pub album: Option<String>,
+    pub track: Option<i64>,
+    pub disc: Option<i64>,
 }
 
 /// Opens `url` paused in a private mpv and reads its streams; `None` when it
@@ -76,7 +81,19 @@ pub fn probe(url: &str) -> Result<Option<Probe>> {
             })
         })
         .collect();
+    // Tag keys differ in case between formats ("ALBUM", "album", "Album").
+    let tags: Vec<(String, String)> = (0..mpv.get_property::<i64>("metadata/list/count").unwrap_or(0))
+        .filter_map(|i| {
+            Some((text(&format!("metadata/list/{i}/key"))?.to_lowercase(), text(&format!("metadata/list/{i}/value"))?))
+        })
+        .collect();
+    let tag = |key: &str| tags.iter().find(|(name, _)| name == key).map(|(_, value)| value.clone());
+    let number = |key: &str| tag(key).and_then(|value| leading_number(&value));
     Ok(Some(Probe {
+        artist: tag("artist"),
+        album: tag("album"),
+        track: number("track"),
+        disc: number("disc"),
         container: text("file-format").unwrap_or_default(),
         duration: mpv.get_property::<f64>("duration").ok().filter(|v| *v > 0.0),
         title: text("media-title").unwrap_or_default(),
@@ -84,9 +101,49 @@ pub fn probe(url: &str) -> Result<Option<Probe>> {
     }))
 }
 
+/// "3" or "3/12" (number of total): the 3.
+fn leading_number(value: &str) -> Option<i64> {
+    value.split('/').next()?.trim().parse().ok().filter(|number| *number > 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn track_numbers_drop_their_total() {
+        assert_eq!(leading_number("3/12"), Some(3));
+        assert_eq!(leading_number(" 7 "), Some(7));
+        assert_eq!(leading_number("A"), None);
+        assert_eq!(leading_number("0"), None);
+    }
+
+    #[test]
+    fn music_tags_are_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("song.flac");
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=1"])
+            .args([
+                "-metadata",
+                "artist=Band",
+                "-metadata",
+                "album=Record",
+                "-metadata",
+                "track=3/12",
+                "-metadata",
+                "disc=2",
+            ])
+            .arg(&file)
+            .status()
+            .unwrap();
+        assert!(made.success());
+        let found = probe(file.to_str().unwrap()).unwrap().unwrap();
+        assert_eq!(
+            (found.artist.as_deref(), found.album.as_deref(), found.track, found.disc),
+            (Some("Band"), Some("Record"), Some(3), Some(2))
+        );
+    }
 
     #[test]
     fn video_and_sound_are_described() {

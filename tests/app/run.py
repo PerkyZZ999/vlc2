@@ -99,6 +99,13 @@ def run(root):
     loose.mkdir()
     for name in ["Clip.mkv", "Other.mkv"]:
         (loose / name).symlink_to(clip)
+    # Songs for the album, track and disc orders: (album, disc, track); Untagged has none.
+    music = root / "music"
+    music.mkdir()
+    for name, tags in [("One", ("Abbey", 1, 9)), ("Two", ("Abbey", 2, 1)), ("Three", ("Abbey", 2, 4)), ("Untagged", None)]:
+        metadata = [] if tags is None else ["-metadata", f"album={tags[0]}", "-metadata", f"disc={tags[1]}", "-metadata", f"track={tags[2]}"]
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "sine=duration=1", *metadata,
+                        str(music / f"{name}.mp3")], check=True)
     for name in ["Episode.local.srt", "Second.local.srt"]:
         (media / name).write_bytes(SUBTITLE)
     # Records the desktop notifications the app asks for, one argument list per line.
@@ -119,6 +126,7 @@ def run(root):
             template = template.replace("@UI_IMPORT@", source.as_uri())
             template = template.replace("@MEDIA@", json.dumps(str(media)))
             template = template.replace("@LOOSE@", json.dumps(str(loose)))
+            template = template.replace("@MUSIC@", json.dumps(str(music)))
             template = template.replace("@URL@", json.dumps(f"http://127.0.0.1:{server.server_port}"))
             template = template.replace("@OUTPUT@", json.dumps(str(output)))
             identity = f"vlc2-flows-{os.getpid()}"

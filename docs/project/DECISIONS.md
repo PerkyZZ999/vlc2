@@ -231,3 +231,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020, 2026-10-20)
 - **Decision:** the Method list is Automatic, Bwdif, Yadif, Yadif (2x): the FFmpeg deinterlacers mpv can run. VLC 3's Discard, Blend, Mean, Linear, X, Phosphor and IVTC have no FFmpeg filter of the same meaning and are left out (Figma shows only "Automatic").
 - **Reopen criteria:** the maintainer wants more methods (for example `w3fdif` or `estdif`).
+
+## D-040 — Album, track and disc orders
+- **Status:** assumption (agent decision under D-020, 2026-10-20)
+- **Decision:** after a scan the worker probes each song not read yet (library v9 `tags_read`) for album, track and disc tags; the first number counts ("3/12" is 3). Album orders keep disc then track order inside an album and put untagged songs first, like the artist orders; track and disc orders put untagged songs last. A song is read once; a changed file is not read again until it is removed and added back.
+- **Reopen criteria:** the maintainer wants untagged songs placed differently, or tags refreshed when a file changes.

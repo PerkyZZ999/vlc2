@@ -41,7 +41,7 @@ Recommended order:
 | Add File | folder menu | file dialog; adds single files outside the library folders (needs a "loose files" root) | S |
 | Add Subtitle Tracks / Add Audio Tracks | playlist menu | the same 4-step flow with a playlist as the target | M |
 | Favorite | file and playlist menus | `favorite` column (migration v9), a heart on cards, a Favorites shelf on Home | M |
-| Album A-Z / Z-A, Track Number, Disc Number (8 rows) | sort menu | read album / track / disc tags at scan time (probe), index them, sort | M |
+| Album A-Z / Z-A, Track Number, Disc Number (8 rows) | sort menu | done 2026-10-20 (D-040) | M |
 | Open Disc (Ctrl + D) | app menu | `dvd://` / `bluray://` through mpv (needs libdvdnav / libbluray in mpv), drive picker | M |
 | Open Capture Device (Ctrl + C) | app menu | `av://v4l2:/dev/videoN`, device list from `/dev/video*` and PipeWire | M |
 | Show Statistics | playback panel | mpv's built-in stats overlay (`stats/display-stats-toggle`), or a QML box from mpv properties | M |

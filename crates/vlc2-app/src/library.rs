@@ -222,8 +222,11 @@ impl LibraryBridge {
         self.scanning = true;
         self.changed();
         std::thread::spawn(move || {
-            match Library::open(&database).and_then(|mut lib| lib.scan(&folder, hidden)) {
-                Ok(report) => tracing::info!("scanned {}: {report:?}", folder.display()),
+            match Library::open(&database).and_then(|mut lib| lib.scan(&folder, hidden).map(|report| (lib, report))) {
+                Ok((lib, report)) => {
+                    tracing::info!("scanned {}: {report:?}", folder.display());
+                    read_music_tags(&lib);
+                }
                 Err(err) => tracing::error!("cannot scan {}: {err}", folder.display()),
             }
             invoker.invoke_method("scanFinished");
@@ -647,6 +650,23 @@ fn attachment(kind: &str) -> Attachment {
 }
 
 /// The file name an http(s) link would be saved as, or why it is not a file of `kind`.
+/// Reads the album, track and disc tags of songs not read yet, for the album / track / disc orders.
+/// Runs on the scan worker, which then reports the scan finished.
+fn read_music_tags(lib: &Library) {
+    let songs = lib.untagged_songs().unwrap_or_default();
+    for song in &songs {
+        let found = vlc2_core::probe(song).ok().flatten().unwrap_or_default();
+        let tags =
+            vlc2_library::MusicTags { artist: found.artist, album: found.album, track: found.track, disc: found.disc };
+        if let Err(err) = lib.set_music_tags(song, &tags) {
+            tracing::warn!("cannot store the tags of {song}: {err}");
+        }
+    }
+    if !songs.is_empty() {
+        tracing::info!("read the tags of {} songs", songs.len());
+    }
+}
+
 fn link_file_name(url: &str, kind: Attachment) -> Result<String, String> {
     let Some((scheme, _)) = url.split_once("://") else {
         return Err("Enter an http or https link.".into());
