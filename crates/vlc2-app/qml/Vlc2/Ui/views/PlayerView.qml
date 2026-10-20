@@ -286,8 +286,7 @@ PlayerScreen {
     property var browseForward: []
     // Name of a `SortOrder` of the index.
     property string browseSort: "title"
-    property bool browseGrid: setting("library/browser/grid", false)
-    onBrowseGridChanged: SettingsBridge.setValue("library/browser/grid", JSON.stringify(browseGrid))
+    readonly property bool browseGrid: setting("library/browser/grid", false)
     readonly property string browseKind: browseSection === "videos" ? "video" : browseSection === "music" ? "audio" : ""
     readonly property string browseRoot: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => browseFolder === r || browseFolder.startsWith(r + "/")) ?? "") : ""
     readonly property var browseEntries: {
@@ -450,7 +449,7 @@ PlayerScreen {
             { label: qsTr("Grid View"), icon: "grid", checked: view.browseGrid },
             { label: qsTr("List View"), icon: "list", checked: !view.browseGrid },
         ]
-        onChosen: index => view.browseGrid = index === 0
+        onChosen: index => SettingsBridge.setValue("library/browser/grid", JSON.stringify(index === 0))
     }
 
     FolderDialog {

@@ -10,6 +10,7 @@ DialogFrame {
     property string heading
     property string note: ""
     property string confirmLabel: qsTr("Save")
+    property bool busy: false
 
     signal accepted(string name)
 
@@ -33,6 +34,7 @@ DialogFrame {
     InputField {
         id: nameField
 
+        enabled: !root.busy
         x: 20
         y: 62
         width: root.width - 40
@@ -46,6 +48,7 @@ DialogFrame {
         visible: root.note !== ""
         wrap: true
         text: root.note
+        textFormat: Text.PlainText
         color: Theme.fgA3
         font.pixelSize: 14
     }
@@ -63,8 +66,8 @@ DialogFrame {
         x: root.width - 120
         y: root.height - 50 - 52
         primary: true
-        enabled: nameField.text.trim() !== ""
-        text: root.confirmLabel
+        enabled: !root.busy && nameField.text.trim() !== ""
+        text: root.busy ? qsTr("Adding…") : root.confirmLabel
         onClicked: root.accepted(nameField.text.trim())
     }
 }

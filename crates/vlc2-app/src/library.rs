@@ -7,6 +7,14 @@ use qtbridge::{QmlObject, qobject};
 use serde_json::json;
 use vlc2_library::{Attachment, Entry, Library, MediaItem, MediaKind, Playlist, SortOrder, matching_files};
 
+struct LinkDownload {
+    request: u64,
+    target: String,
+    videos: Vec<String>,
+    kind: Attachment,
+    file: Result<String, String>,
+}
+
 /// The media library as the `LibraryBridge` QML singleton.
 ///
 /// Queries run on the Qt thread against the SQLite index; folder scans run on a
@@ -30,6 +38,8 @@ pub struct LibraryBridge {
     properties: String,
     /// Handed over by the properties worker, then moved into `properties`.
     probed: std::sync::Arc<std::sync::Mutex<String>>,
+    link_request: u64,
+    downloads: std::sync::Arc<std::sync::Mutex<Vec<LinkDownload>>>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -40,6 +50,9 @@ impl LibraryBridge {
 
     #[qsignal]
     fn properties_changed(&mut self);
+    /// Completion of an asynchronous attachment request; canceled requests emit nothing.
+    #[qsignal]
+    fn link_finished(&mut self, request: String, result: String);
 
     /// Reads what `path` holds on a worker thread; `properties` then has a JSON object
     /// `{ path, title, artist, container, duration, size, modified, lastPlayed,
@@ -340,8 +353,16 @@ impl LibraryBridge {
         let available = attachable_files(&source, attachment(&kind));
         let videos = self.videos_of(&target, &path);
         serde_json::Value::from_iter(videos.iter().map(|video| {
-            let file = matching_files(video, &available).first().copied().unwrap_or_default();
-            json!({ "path": video, "title": file_name(video), "file": file, "fileTitle": file_name(file) })
+            let file = matching_files(video, &available)
+                .first()
+                .map(|file| (*file).to_owned())
+                .or_else(|| {
+                    self.library()
+                        .and_then(|lib| lib.attached(attachment(&kind), video).ok())
+                        .and_then(|files| files.into_iter().next())
+                })
+                .unwrap_or_default();
+            json!({ "path": video, "title": file_name(video), "file": file, "fileTitle": file_name(&file) })
         }))
         .to_string()
     }
@@ -358,31 +379,57 @@ impl LibraryBridge {
 
     /// Downloads an http(s) subtitle or audio `url` into the cache and attaches it.
     /// A file target always gets it. A folder or playlist gets it where the name matches.
-    /// JSON `{ attached, title }` or `{ error }`.
+    /// Returns a request id immediately. `linkFinished` reports `{ attached, title, file }` or `{ error }`.
     #[qslot]
     fn attach_link(&mut self, url: String, target: String, path: String, kind: String) -> String {
-        let kind_att = attachment(&kind);
-        let file = match cache_link(&url, kind_att) {
-            Ok(file) => file,
-            Err(error) => return json!({ "error": error }).to_string(),
-        };
+        self.link_request += 1;
+        let request = self.link_request;
         let videos = self.videos_of(&target, &path);
-        let mut attached = 0;
-        for video in &videos {
-            if target != "file" && matching_files(video, std::slice::from_ref(&file)).is_empty() {
+        let kind = attachment(&kind);
+        let (downloads, invoker) = (std::sync::Arc::clone(&self.downloads), self.get_qml_method_invoker());
+        std::thread::spawn(move || {
+            let file = cache_link(&url, kind);
+            downloads.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(LinkDownload {
+                request,
+                target,
+                videos,
+                kind,
+                file,
+            });
+            invoker.invoke_method("linksReady");
+        });
+        request.to_string()
+    }
+
+    /// Discards the result before any attachment is written; the cache download may finish.
+    #[qslot]
+    fn cancel_link(&mut self, request: String) {
+        if request.parse::<u64>().ok() == Some(self.link_request) {
+            self.link_request += 1;
+        }
+    }
+
+    #[qslot]
+    fn links_ready(&mut self) {
+        let downloads = std::mem::take(&mut *self.downloads.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
+        for download in downloads {
+            if download.request != self.link_request {
                 continue;
             }
-            let mut files = self.library().and_then(|lib| lib.attached(kind_att, video).ok()).unwrap_or_default();
-            if !files.iter().any(|have| have == &file) {
-                files.push(file.clone());
-                self.change(|lib| lib.attach(kind_att, video, &files));
-            }
-            attached += 1;
+            let result = download.file.and_then(|file| {
+                self.library();
+                let lib = self.library.as_mut().ok_or("The media library is unavailable.")?;
+                let attached = attach_download(lib, &download.target, &download.videos, download.kind, &file)?;
+                self.revision += 1;
+                self.changed();
+                Ok(json!({ "attached": attached, "title": file_name(&file), "file": file }))
+            });
+            let result = result.unwrap_or_else(|error| {
+                tracing::warn!("cannot attach downloaded track: {error}");
+                json!({ "error": error })
+            });
+            self.link_finished(download.request.to_string(), result.to_string());
         }
-        if attached == 0 {
-            return json!({ "error": "No video matches that file name." }).to_string();
-        }
-        json!({ "attached": attached, "title": file_name(&file) }).to_string()
     }
 
     /// Local videos of a folder, one file, or a playlist (`path` is its id).
@@ -606,16 +653,40 @@ fn link_file_name(url: &str, kind: Attachment) -> Result<String, String> {
     if (scheme != "http" && scheme != "https") || url.chars().any(char::is_control) {
         return Err("Enter an http or https link.".into());
     }
-    let bare = url.split('?').next().unwrap_or(url);
+    let bare = url.split(['?', '#']).next().unwrap_or(url);
     let name = bare.rsplit('/').next().filter(|name| !name.is_empty()).unwrap_or("");
-    if !kind.accepts(Path::new(name)) {
+    let name = crate::paths::local_path(&format!("file://{name}"));
+    if name.contains(['/', '\\']) || name.chars().any(char::is_control) || !kind.accepts(Path::new(&name)) {
         return Err(if kind == Attachment::Subtitle {
             "That link is not a subtitle file.".into()
         } else {
             "That link is not an audio file.".into()
         });
     }
-    Ok(name.to_owned())
+    Ok(name)
+}
+
+fn attach_download(
+    lib: &mut Library,
+    target: &str,
+    videos: &[String],
+    kind: Attachment,
+    file: &str,
+) -> Result<usize, String> {
+    let file = file.to_owned();
+    let mut attached = 0;
+    for video in videos {
+        if target != "file" && matching_files(video, std::slice::from_ref(&file)).is_empty() {
+            continue;
+        }
+        let mut files = lib.attached(kind, video).map_err(|error| error.to_string())?;
+        if !files.contains(&file) {
+            files.push(file.clone());
+            lib.attach(kind, video, &files).map_err(|error| error.to_string())?;
+        }
+        attached += 1;
+    }
+    if attached == 0 { Err("No video matches that file name.".into()) } else { Ok(attached) }
 }
 
 /// Downloads `url` into the cache and returns the saved path.
@@ -627,34 +698,45 @@ fn cache_link(url: &str, kind: Attachment) -> Result<String, String> {
 
 fn cache_link_into(url: &str, kind: Attachment, dir: &Path) -> Result<String, String> {
     let name = link_file_name(url, kind)?;
-    let ext = Path::new(&name).extension().and_then(|ext| ext.to_str()).unwrap_or("srt");
-    std::fs::create_dir_all(dir).map_err(|err| err.to_string())?;
-    let dest = dir.join(format!("{:016x}.{ext}", fnv1a(url.as_bytes())));
+    let dir = dir.join(format!("{:016x}", fnv1a(url.as_bytes())));
+    std::fs::create_dir_all(&dir).map_err(|err| err.to_string())?;
+    let dest = dir.join(name);
+    static NEXT_PART: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let serial = NEXT_PART.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let part = dir.join(format!(".download-{}-{serial}.part", std::process::id()));
     let output = std::process::Command::new("curl")
         .args([
             "--fail",
             "--silent",
             "--show-error",
             "--location",
+            "--proto",
+            "=http,https",
+            "--proto-redir",
+            "=http,https",
             "--max-time",
             "30",
             "--max-filesize",
             "20000000",
             "--output",
         ])
-        .arg(&dest)
+        .arg(&part)
         .arg(url)
         .output()
         .map_err(|_| "Could not run curl.".to_string())?;
     if !output.status.success() {
-        let _ = std::fs::remove_file(&dest);
+        let _ = std::fs::remove_file(&part);
         let err = String::from_utf8_lossy(&output.stderr);
         let err = err.trim();
         return Err(if err.is_empty() { "Could not download that link.".into() } else { err.to_owned() });
     }
-    if dest.metadata().map(|meta| meta.len() == 0).unwrap_or(true) {
-        let _ = std::fs::remove_file(&dest);
+    if part.metadata().map(|meta| meta.len() == 0).unwrap_or(true) {
+        let _ = std::fs::remove_file(&part);
         return Err("The download was empty.".into());
+    }
+    if let Err(error) = std::fs::rename(&part, &dest) {
+        let _ = std::fs::remove_file(&part);
+        return Err(error.to_string());
     }
     Ok(dest.display().to_string())
 }
@@ -704,8 +786,17 @@ mod tests {
         assert!(link_file_name("file:///etc/passwd", Attachment::Subtitle).is_err());
         assert!(link_file_name("https://example.com/movie.mp4", Attachment::Subtitle).is_err());
         assert!(link_file_name("https://example.com/no-name", Attachment::Subtitle).is_err());
-        assert_eq!(link_file_name("https://cdn.example/Show.en.srt?dl=1", Attachment::Subtitle).unwrap(), "Show.en.srt");
+        assert_eq!(
+            link_file_name("https://cdn.example/Show.en.srt?dl=1", Attachment::Subtitle).unwrap(),
+            "Show.en.srt"
+        );
         assert!(link_file_name("https://cdn.example/track.m4a", Attachment::Audio).is_ok());
+        assert_eq!(
+            link_file_name("https://cdn.example/Show%20One.en.srt?dl=1#part", Attachment::Subtitle).unwrap(),
+            "Show One.en.srt"
+        );
+        assert!(link_file_name("https://cdn.example/a%2Fmovie.srt", Attachment::Subtitle).is_err());
+        assert!(link_file_name("https://cdn.example/a%00.srt", Attachment::Subtitle).is_err());
     }
 
     #[test]
@@ -714,16 +805,41 @@ mod tests {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
         let server = std::thread::spawn(move || {
-            let (mut sock, _) = listener.accept().unwrap();
-            let _ = std::io::Read::read(&mut sock, &mut [0; 2048]);
-            let head = format!("HTTP/1.0 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
-            let _ = std::io::Write::write_all(&mut sock, head.as_bytes());
-            let _ = std::io::Write::write_all(&mut sock, body);
+            for status in ["200 OK", "500 Internal Server Error"] {
+                let (mut sock, _) = listener.accept().unwrap();
+                std::io::Read::read(&mut sock, &mut [0; 2048]).unwrap();
+                let head = format!("HTTP/1.0 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
+                std::io::Write::write_all(&mut sock, head.as_bytes()).unwrap();
+                std::io::Write::write_all(&mut sock, body).unwrap();
+            }
         });
         let dir = tempfile::tempdir().unwrap();
-        let saved = cache_link_into(&format!("http://127.0.0.1:{port}/Episode.srt"), Attachment::Subtitle, dir.path()).unwrap();
-        assert_eq!(std::fs::read(saved).unwrap(), body);
+        let url = format!("http://127.0.0.1:{port}/Episode.srt");
+        let saved = cache_link_into(&url, Attachment::Subtitle, dir.path()).unwrap();
+        assert_eq!(file_name(&saved), "Episode.srt", "matching needs the original file name");
+        assert_eq!(std::fs::read(&saved).unwrap(), body);
+        assert!(cache_link_into(&url, Attachment::Subtitle, dir.path()).is_err());
+        assert_eq!(std::fs::read(&saved).unwrap(), body, "failed retry preserves the existing download");
+        assert_eq!(
+            std::fs::read_dir(Path::new(&saved).parent().unwrap()).unwrap().count(),
+            1,
+            "no partial files remain"
+        );
         server.join().unwrap();
+    }
+
+    #[test]
+    fn a_download_matches_only_its_video_and_keeps_other_tracks() {
+        let mut lib = Library::open_in_memory().unwrap();
+        let videos: Vec<String> = vec!["/Shows/Episode.mkv".into(), "/Shows/Second.mkv".into()];
+        lib.attach(Attachment::Subtitle, &videos[0], &["/subs/Episode.local.srt".into()]).unwrap();
+        let file = "/cache/subtitles/hash/Episode.en.srt";
+        assert_eq!(attach_download(&mut lib, "playlist", &videos, Attachment::Subtitle, file).unwrap(), 1);
+        assert_eq!(lib.attached(Attachment::Subtitle, &videos[0]).unwrap(), ["/subs/Episode.local.srt", file]);
+        assert!(lib.attached(Attachment::Subtitle, &videos[1]).unwrap().is_empty());
+        attach_download(&mut lib, "playlist", &videos, Attachment::Subtitle, file).unwrap();
+        assert_eq!(lib.attached(Attachment::Subtitle, &videos[0]).unwrap().len(), 2, "retry does not duplicate it");
+        assert!(attach_download(&mut lib, "folder", &videos, Attachment::Subtitle, "/cache/Unrelated.srt").is_err());
     }
 
     #[test]

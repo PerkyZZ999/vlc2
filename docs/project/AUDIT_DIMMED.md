@@ -201,6 +201,10 @@ The tables above are the original audit snapshot. These completed entries are no
 - Browser Grid View: two columns of 160 px library cards in the 337 px list. Home headings stay full width. List View stays the default, and the choice is kept.
 - Found on the way: snapshots of streams and "Same as window" snapshots failed since the recording commit (db78eed removed `grabSnapshot`); restored. The desktop's volume mixer named the app "mpv"; it now says "VLC".
 
+- Stereo Mode Test: short left/right tones through the configured output and filters; volume and mute kept, one test at a time, current media and queue untouched (2026-10-19, D-032). Focused seeking/volume were verified too, and seek-bar hover no longer changes playback.
+
+- Link / playlist attachments and browser grid: exercised in the running app (2026-10-20, D-033). Fixed lost download names, stale attachment selections, synchronous downloads and the grid preference binding loop. A repeatable isolated harness covers retry, cancellation, audio links and grid persistence.
+
 ## Not dimmed, but still open
 
 - 1080p120 and GPU load checks need the maintainer's 120 Hz screen (VALIDATION, 2026-10-18).

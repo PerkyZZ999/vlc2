@@ -68,6 +68,7 @@ Item {
         }
         Icon { x: pill.width - 32; y: 5; visible: pill.choice; name: "chevron-down" }
         TapHandler { onTapped: pill.clicked() }
+        KeyTarget { onActivated: pill.clicked() }
         Accessible.role: Accessible.Button
         Accessible.name: pill.text
     }
@@ -242,6 +243,7 @@ Item {
                 Icon { x: parent.width - 32; y: 6; visible: candidate.modelData.attached; name: "check-active" }
                 HoverHandler { id: candidateHover }
                 TapHandler { onTapped: root.toggled(candidate.index) }
+                KeyTarget { walking: true; onActivated: root.toggled(candidate.index) }
                 Accessible.role: Accessible.CheckBox
                 Accessible.name: candidate.modelData.title
                 Accessible.checked: candidate.modelData.attached

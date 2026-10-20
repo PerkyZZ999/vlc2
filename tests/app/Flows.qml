@@ -1,0 +1,240 @@
+import QtQuick
+import QtTest
+import Vlc2.Ui
+import vlc2_app
+import "@UI_IMPORT@" as App
+
+// Loaded by run.py over the real Main.qml and production components.
+App.Main {
+    id: app
+
+    readonly property string media: @MEDIA@
+    readonly property string server: @URL@
+    readonly property string output: @OUTPUT@
+    readonly property bool restartCheck: @RESTART@
+    property int stage: 0
+    property int ticks: 0
+    property int started: 0
+    property double canceledAt: 0
+    property int captures: 0
+    property string captureError: ""
+    property var player
+    property var library
+    property var playlist
+    property int attachmentCount: 0
+
+    function check(value, message) {
+        if (!value) throw Error(message)
+    }
+
+    function settle(predicate, message) {
+        for (let i = 0; i < 60 && !predicate(); i++) input.wait(50)
+        check(predicate(), message)
+    }
+
+    function nodes(root) {
+        const result = [], pending = [root], seen = new Set()
+        while (pending.length) {
+            const node = pending.shift()
+            if (!node || typeof node !== "object" || seen.has(node)) continue
+            seen.add(node)
+            result.push(node)
+            for (const key of ["children", "data", "contentData"])
+                if (node[key] && typeof node[key].length === "number")
+                    for (let i = 0; i < node[key].length; i++) pending.push(node[key][i])
+            if (node.contentItem) pending.push(node.contentItem)
+        }
+        return result
+    }
+
+    function form() {
+        return nodes(app).find(n => n.candidates !== undefined && n.targetRequested !== undefined)
+    }
+
+    function prompt() {
+        return nodes(app).find(n => typeof n.ask === "function")
+    }
+
+    function choose(menu, index) {
+        menu.chosen(index)
+        menu.close()
+    }
+
+    function link(url) {
+        const sheet = form()
+        const pill = nodes(sheet).find(n => n.text === "From Computer" && n.clicked)
+        const key = pill.children.find(n => n.activeFocusOnTab)
+        check(key, "origin pill takes keyboard focus")
+        input.mouseClick(pill, pill.width / 2, pill.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+        const menu = nodes(sheet).find(n => n.options && n.options.some(o => o.label === "From Link ..."))
+        settle(() => menu.visible, "origin button opens menu")
+        choose(menu, menu.options.findIndex(o => o.label === "From Link ..."))
+        submit(url)
+    }
+
+    function submit(url) {
+        const window = prompt()
+        check(window.visible, "link prompt is visible")
+        const field = nodes(window).find(n => n.multiline !== undefined && n.text !== undefined)
+        field.text = url
+        window.requestActivate()
+        settle(() => window.active, "link window activates")
+        input.mouseClick(field, field.width / 2, field.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+        settle(() => field.activeFocus, "address receives focus")
+        const add = nodes(window).find(n => n.text === "Add" && n.clicked)
+        check(add, "Add button is present")
+        input.mouseClick(add, add.width / 2, add.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+        settle(() => window.busy || !window.visible || window.note !== "", "Add submits the address")
+        // A fast local response may finish before mouseClick releases the button.
+        if (url.includes("/slow/"))
+            check(window.busy && window.visible, "request is asynchronous and prompt stays open")
+        if (window.busy)
+            check(!field.enabled, "address disables while downloading")
+    }
+
+    function capture(item, name) {
+        captures++
+        check(item.grabToImage(result => {
+            if (!result.saveToFile(output + "/flows-" + name + ".png"))
+                app.captureError = "Could not save " + name
+            app.captures--
+        }), "capture started")
+    }
+
+    TestCase { id: input; name: "AppFlowsInput"; optional: true; when: false }
+
+    Timer {
+        interval: 120
+        running: true
+        repeat: false
+        onTriggered: {
+            try {
+                check(++app.ticks < 230, "timeout at stage " + app.stage)
+                if (app.stage === 0) {
+                    app.player = app.nodes(app).find(n => n.videoReady !== undefined && n.browseGrid !== undefined)
+                    app.library = app.nodes(app).find(n => typeof n.showPlaylistInfo === "function")
+                    if (!app.player || !app.player.videoReady || LibraryBridge.scanning) return
+                    PlayerBridge.setPaused(true)
+                    if (app.restartCheck) {
+                        check(app.player.browseGrid && !Theme.dark, "grid and light theme survive restart")
+                        console.log("FLOWS PASS grid/theme persistence after restart")
+                        console.log("FLOWS COMPLETE")
+                        Qt.quit()
+                        return
+                    }
+                    const files = [app.media + "/Episode.mkv", app.media + "/Second.mkv"]
+                    LibraryBridge.createPlaylist("Episodes", JSON.stringify(files))
+                    app.playlist = JSON.parse(LibraryBridge.playlists()).find(p => p.title === "Episodes")
+                    const menu = app.nodes(app.library).find(n => n.actions && n.actions.some(a => a.label === "Rename"))
+                    menu.entry = app.playlist
+                    menu.actions.find(a => a.label === "Add Subtitle Tracks").run()
+                    app.stage++
+                } else if (app.stage === 1) {
+                    const sheet = app.form()
+                    check(sheet.target === "playlist" && sheet.pairs.length === 2, "playlist target lists local videos")
+                    check(sheet.pairs.every(p => p.fileTitle.endsWith(".local.srt")), "playlist matching")
+                    sheet.saved()
+                    check(LibraryBridge.tracks(app.media + "/Episode.mkv", "subtitle").length === 1, "playlist Save attaches matching tracks")
+                    app.editTracks("subtitle", "file", app.media + "/Episode.mkv")
+                    app.link(app.server + "/slow/Episode.srt")
+                    app.started = app.ticks
+                    app.stage++
+                } else if (app.stage === 2) {
+                    if (app.prompt().busy) return
+                    check(app.ticks - app.started >= 2, "UI timer runs during delayed download")
+                    check(!app.prompt().visible, "successful prompt closes")
+                    const sheet = app.form()
+                    check(sheet.candidates.some(c => c.title === "Episode.srt" && c.attached), "download refreshes candidates with original filename")
+                    sheet.saved()
+                    check(LibraryBridge.tracks(app.media + "/Episode.mkv", "subtitle").length === 2, "Save preserves downloaded and existing tracks")
+                    console.log("FLOWS PASS playlist matching, responsive link, candidate refresh and Save")
+                    app.editTracks("subtitle", "playlist", String(app.playlist.id))
+                    app.link(app.server + "/Second.srt")
+                    app.stage++
+                } else if (app.stage === 3) {
+                    if (app.prompt().busy) return
+                    check(!app.prompt().visible, "playlist link matched: " + app.prompt().note)
+                    app.form().saved()
+                    check(LibraryBridge.tracks(app.media + "/Second.mkv", "subtitle").length === 2, "playlist link and local track both survive Save")
+                    app.editTracks("subtitle", "file", app.media + "/Episode.mkv")
+                    app.link(app.server + "/fail/Episode.srt")
+                    app.stage++
+                } else if (app.stage === 4) {
+                    if (app.prompt().busy) return
+                    check(app.prompt().visible && app.prompt().note.includes("404"), "failure stays in prompt with explanation")
+                    app.submit(app.server + "/retry/Episode.srt")
+                    app.stage++
+                } else if (app.stage === 5) {
+                    if (app.prompt().busy) return
+                    check(!app.prompt().visible, "retry succeeds")
+                    app.form().saved()
+                    app.attachmentCount = LibraryBridge.tracks(app.media + "/Episode.mkv", "subtitle").length
+                    app.editTracks("subtitle", "file", app.media + "/Episode.mkv")
+                    app.link(app.server + "/slow/cancel/Episode.srt")
+                    app.prompt().close()
+                    app.canceledAt = Date.now()
+                    app.stage++
+                } else if (app.stage === 6) {
+                    if (Date.now() - app.canceledAt < 2400) return
+                    check(LibraryBridge.tracks(app.media + "/Episode.mkv", "subtitle").length === app.attachmentCount, "canceled result never attaches")
+                    check(!app.prompt().visible, "canceled result never reopens prompt")
+                    app.form().closeRequested()
+                    app.editTracks("audio", "file", app.media + "/Episode.mkv")
+                    app.link(app.server + "/Episode.wav")
+                    app.stage++
+                } else if (app.stage === 7) {
+                    if (app.prompt().busy) return
+                    check(!app.prompt().visible, "audio link succeeds")
+                    app.form().saved()
+                    check(LibraryBridge.tracks(app.media + "/Episode.mkv", "audio").length === 1, "audio attachment has its own kind")
+                    check(LibraryBridge.tracks(app.media + "/Episode.mkv", "subtitle").length === app.attachmentCount, "audio leaves subtitles intact")
+                    console.log("FLOWS PASS playlist links, failure/retry, cancellation and audio links")
+                    app.view = "player"
+                    app.player.browserOpen = true
+                    app.player.browseSection = "videos"
+                    app.player.browseFolder = app.media
+                    app.player.browser.viewRequested(Qt.point(400, 100))
+                    const menu = app.nodes(app.player).find(n => n.options && n.options.some(o => o.label === "Grid View"))
+                    check(menu.visible, "view action opens menu")
+                    app.choose(menu, 0)
+                    app.stage++
+                } else if (app.stage === 8) {
+                    check(app.player.browser.grid, "grid selected")
+                    const cards = app.nodes(app.player.browser).filter(n => n.pictureHeight !== undefined && n.activated && n.title && n.width === 160)
+                    check(cards.length === 2, "two media cards in grid")
+                    const a = cards[0].mapToItem(app.player.browser, 0, 0), b = cards[1].mapToItem(app.player.browser, 0, 0)
+                    // The grid may still be laying out on the first tick after the switch.
+                    if (Math.abs(a.y - b.y) >= 1 || Math.abs(a.x - b.x) !== 177) return
+                    app.capture(app.player.browser, "grid-dark")
+                    const card = cards.find(c => c.title === "Second.mkv")
+                    const key = app.nodes(card).find(n => n.activeFocusOnTab)
+                    input.parent = app.contentItem
+                    key.forceActiveFocus(Qt.TabFocusReason)
+                    input.keyClick(Qt.Key_Return)
+                    app.stage++
+                } else if (app.stage === 9) {
+                    if (PlayerBridge.path !== app.media + "/Second.mkv") return
+                    PlayerBridge.setPaused(true)
+                    SettingsBridge.setValue("general/appearance/theme", "1")
+                    app.stage++
+                } else if (app.stage === 10) {
+                    check(!Theme.dark, "light theme applied")
+                    app.capture(app.player.browser, "grid-light")
+                    check(JSON.parse(SettingsBridge.value("library/browser/grid")), "grid preference saved")
+                    console.log("FLOWS PASS grid geometry, keyboard playback, dark/light rendering and saved preference")
+                    app.stage++
+                } else {
+                    if (app.captures) return
+                    check(app.captureError === "", app.captureError)
+                    console.log("FLOWS COMPLETE")
+                    Qt.quit()
+                }
+            } catch (error) {
+                console.error("FLOWS FAIL stage " + app.stage + ": " + error)
+                Qt.exit(1)
+            } finally {
+                restart()
+            }
+        }
+    }
+}

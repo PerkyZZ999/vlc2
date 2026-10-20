@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Exercise the real QML app with isolated data and a local attachment server."""
+
+import http.server
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import threading
+import time
+import wave
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SUBTITLE = b"1\n00:00:00,000 --> 00:00:01,000\nTest subtitle\n"
+
+
+class Attachments(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        if "/slow/" in self.path:
+            time.sleep(2)
+        body = SUBTITLE
+        if self.path.endswith(".wav"):
+            with io.BytesIO() as buffer:
+                with wave.open(buffer, "wb") as audio:
+                    audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                    audio.writeframes(b"\0\0" * 800)
+                body = buffer.getvalue()
+        self.send_response(404 if "/fail/" in self.path else 200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_args):
+        pass
+
+
+def run(root):
+    subprocess.run(["cargo", "build", "--locked", "-p", "vlc2-app"], cwd=ROOT, check=True)
+    ui = root / "Vlc2/Ui"
+    ui.mkdir(parents=True)
+    source = ROOT / "crates/vlc2-app/qml/Vlc2/Ui"
+    for item in source.iterdir():
+        if item.name != "Main.qml":
+            (ui / item.name).symlink_to(item, target_is_directory=item.is_dir())
+    media = root / "media"
+    media.mkdir()
+    # Real media, independent of the optional tests/media corpus.
+    clip = media / "Episode.mkv"
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+        "color=c=blue:s=320x180:r=10:d=8", "-c:v", "mpeg4", str(clip),
+    ], check=True)
+    (media / "Second.mkv").symlink_to(clip)
+    for name in ["Episode.local.srt", "Second.local.srt"]:
+        (media / name).write_bytes(SUBTITLE)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Attachments)
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        template = (Path(__file__).with_name("Flows.qml")).read_text()
+        template = template.replace("@UI_IMPORT@", source.as_uri())
+        template = template.replace("@MEDIA@", json.dumps(str(media)))
+        template = template.replace("@URL@", json.dumps(f"http://127.0.0.1:{server.server_port}"))
+        output = ROOT / "tests/visual/out"
+        output.mkdir(parents=True, exist_ok=True)
+        template = template.replace("@OUTPUT@", json.dumps(str(output)))
+        env = dict(os.environ, XDG_CONFIG_HOME=str(root / "config"),
+                   XDG_DATA_HOME=str(root / "data"), XDG_CACHE_HOME=str(root / "cache"),
+                   QT_FORCE_STDERR_LOGGING="1", VLC2_AO="null",
+                   NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+        for restart in [False, True]:
+            (ui / "Main.qml").write_text(template.replace("@RESTART@", str(restart).lower()))
+            result = subprocess.run([
+                str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "50", str(ROOT / "target/debug/vlc2"),
+                "--no-onboarding", "--add-folder", str(media), "--qml-dir", str(root),
+            ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=65)
+            print(result.stdout, end="")
+            print(result.stderr, end="")
+            log = result.stdout + result.stderr
+            errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
+            if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
+                raise SystemExit("App flow checks failed")
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="vlc2-flows-") as directory:
+        run(Path(directory))

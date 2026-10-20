@@ -181,11 +181,34 @@ ApplicationWindow {
         subtitlesDialog.show()
     }
 
-    // "From Link ...": download the address and attach it, and say why if that failed.
+    property string linkRequest: ""
+
+    // "From Link ...": keep the prompt responsive until the download completes.
     function attachLink(url) {
-        const result = JSON.parse(LibraryBridge.attachLink(url, subtitlesDialog.target, subtitlesDialog.path, subtitlesDialog.kind))
-        if (result.error || !result.attached)
-            nameDialog.ask(qsTr("From Link"), subtitlesDialog.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), url, attachLink, result.error || qsTr("No video matches that file name."), qsTr("Add"))
+        if (nameDialog.busy)
+            return
+        nameDialog.busy = true
+        nameDialog.note = qsTr("Downloading…")
+        nameDialog.height = 318
+        linkRequest = LibraryBridge.attachLink(url, subtitlesDialog.target, subtitlesDialog.path, subtitlesDialog.kind)
+    }
+
+    Connections {
+        target: LibraryBridge
+        function onLinkFinished(request, result) {
+            if (request !== window.linkRequest)
+                return
+            window.linkRequest = ""
+            nameDialog.busy = false
+            const info = JSON.parse(result)
+            if (info.error)
+                nameDialog.note = info.error
+            else {
+                if (subtitlesLoader.item)
+                    subtitlesLoader.item.ticks = Object.assign({}, subtitlesLoader.item.ticks, { [info.file]: true })
+                nameDialog.close()
+            }
+        }
     }
 
     // "player" or "library"
@@ -384,6 +407,7 @@ ApplicationWindow {
         onVisibleChanged: if (visible) requestActivate()
 
         Loader {
+            id: subtitlesLoader
             anchors.fill: parent
             active: subtitlesDialog.visible
             focus: true
@@ -392,13 +416,19 @@ ApplicationWindow {
 
                 // Ticks changed in this dialog: path -> attached.
                 property var ticks: ({})
-                readonly property var found: JSON.parse(LibraryBridge.trackCandidates(subtitlesDialog.path, subtitlesDialog.source, subtitlesDialog.kind))
+                readonly property var found: {
+                    LibraryBridge.revision
+                    return JSON.parse(LibraryBridge.trackCandidates(subtitlesDialog.path, subtitlesDialog.source, subtitlesDialog.kind))
+                }
 
                 focus: true
                 kind: subtitlesDialog.kind
                 target: subtitlesDialog.target
                 location: subtitlesDialog.source.split("/").filter(part => part !== "").slice(-4).join(" / ")
-                pairs: target === "file" ? [] : JSON.parse(LibraryBridge.trackPairs(subtitlesDialog.path, subtitlesDialog.source, kind, target))
+                pairs: {
+                    LibraryBridge.revision
+                    return target === "file" ? [] : JSON.parse(LibraryBridge.trackPairs(subtitlesDialog.path, subtitlesDialog.source, kind, target))
+                }
                 candidates: target === "file" ? found.map(file => Object.assign({}, file, { attached: ticks[file.path] ?? file.attached })) : []
                 onToggled: index => ticks = Object.assign({}, ticks, { [candidates[index].path]: !candidates[index].attached })
                 onBrowseRequested: subtitlesFolder.open()
@@ -411,7 +441,12 @@ ApplicationWindow {
                     if (target === "file")
                         LibraryBridge.setTracks(subtitlesDialog.path, JSON.stringify(candidates.filter(file => file.attached).map(file => file.path)), kind)
                     else
-                        pairs.filter(pair => pair.file !== "").forEach(pair => LibraryBridge.setTracks(pair.path, JSON.stringify([pair.file]), kind))
+                        pairs.filter(pair => pair.file !== "").forEach(pair => {
+                            const files = LibraryBridge.tracks(pair.path, kind)
+                            if (!files.includes(pair.file))
+                                files.push(pair.file)
+                            LibraryBridge.setTracks(pair.path, JSON.stringify(files), kind)
+                        })
                     subtitlesDialog.close()
                 }
                 Keys.onEscapePressed: subtitlesDialog.close()
@@ -456,7 +491,7 @@ ApplicationWindow {
                     onChosen: index => {
                         const link = subtitlesForm.kind === "subtitle" ? index === 2 : index === 1
                         if (link)
-                            nameDialog.ask(qsTr("From Link"), subtitlesForm.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), "https://", window.attachLink, "", qsTr("Add"))
+                            nameDialog.ask(qsTr("From Link"), subtitlesForm.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), "https://", window.attachLink, "", qsTr("Add"), true)
                     }
                 }
 
@@ -634,14 +669,18 @@ ApplicationWindow {
 
         property string note
         property string confirmLabel: qsTr("Save")
+        property bool keepOpen: false
+        property bool busy: false
 
-        function ask(title, heading, name, done, note, confirm) {
+        function ask(title, heading, name, done, note, confirm, keepOpen = false) {
             nameDialog.title = title
             nameDialog.heading = heading
             nameDialog.name = name
             nameDialog.done = done
             nameDialog.note = note ?? ""
             nameDialog.confirmLabel = confirm ?? qsTr("Save")
+            nameDialog.keepOpen = keepOpen
+            nameDialog.busy = false
             nameDialog.height = nameDialog.note === "" ? 262 : 318
             show()
         }
@@ -652,7 +691,16 @@ ApplicationWindow {
         modality: Qt.ApplicationModal
         transientParent: window
         color: "transparent"
-        onVisibleChanged: if (visible) requestActivate()
+        onVisibleChanged: {
+            if (visible)
+                requestActivate()
+            else {
+                if (window.linkRequest !== "")
+                    LibraryBridge.cancelLink(window.linkRequest)
+                window.linkRequest = ""
+                busy = false
+            }
+        }
 
         Loader {
             anchors.fill: parent
@@ -666,10 +714,12 @@ ApplicationWindow {
                 name: nameDialog.name
                 note: nameDialog.note
                 confirmLabel: nameDialog.confirmLabel
+                busy: nameDialog.busy
                 onMoveRequested: nameDialog.startSystemMove()
                 onCloseRequested: nameDialog.close()
                 onAccepted: name => {
-                    nameDialog.close()
+                    if (!nameDialog.keepOpen)
+                        nameDialog.close()
                     nameDialog.done(name)
                 }
                 Keys.onEscapePressed: nameDialog.close()
