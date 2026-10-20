@@ -54,35 +54,43 @@ def run(root):
         "color=c=blue:s=320x180:r=10:d=8", "-c:v", "mpeg4", str(clip),
     ], check=True)
     (media / "Second.mkv").symlink_to(clip)
+    loose = root / "loose"
+    loose.mkdir()
+    for name in ["Clip.mkv", "Other.mkv"]:
+        (loose / name).symlink_to(clip)
     for name in ["Episode.local.srt", "Second.local.srt"]:
         (media / name).write_bytes(SUBTITLE)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Attachments)
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
     try:
-        template = (Path(__file__).with_name("Flows.qml")).read_text()
-        template = template.replace("@UI_IMPORT@", source.as_uri())
-        template = template.replace("@MEDIA@", json.dumps(str(media)))
-        template = template.replace("@URL@", json.dumps(f"http://127.0.0.1:{server.server_port}"))
         output = ROOT / "tests/visual/out"
         output.mkdir(parents=True, exist_ok=True)
-        template = template.replace("@OUTPUT@", json.dumps(str(output)))
-        env = dict(os.environ, XDG_CONFIG_HOME=str(root / "config"),
-                   XDG_DATA_HOME=str(root / "data"), XDG_CACHE_HOME=str(root / "cache"),
-                   QT_FORCE_STDERR_LOGGING="1", VLC2_AO="null",
-                   NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
-        for restart in [False, True]:
-            (ui / "Main.qml").write_text(template.replace("@RESTART@", str(restart).lower()))
-            result = subprocess.run([
-                str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "50", str(ROOT / "target/debug/vlc2"),
-                "--no-onboarding", "--add-folder", str(media), "--qml-dir", str(root),
-            ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=65)
-            print(result.stdout, end="")
-            print(result.stderr, end="")
-            log = result.stdout + result.stderr
-            errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
-            if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
-                raise SystemExit("App flow checks failed")
+        for flows in ["Flows.qml", "Settings.qml"]:
+            template = (Path(__file__).with_name(flows)).read_text()
+            template = template.replace("@UI_IMPORT@", source.as_uri())
+            template = template.replace("@MEDIA@", json.dumps(str(media)))
+            template = template.replace("@LOOSE@", json.dumps(str(loose)))
+            template = template.replace("@URL@", json.dumps(f"http://127.0.0.1:{server.server_port}"))
+            template = template.replace("@OUTPUT@", json.dumps(str(output)))
+            # Each file starts from fresh settings, library and cache.
+            state = root / flows.removesuffix(".qml")
+            env = dict(os.environ, XDG_CONFIG_HOME=str(state / "config"),
+                       XDG_DATA_HOME=str(state / "data"), XDG_CACHE_HOME=str(state / "cache"),
+                       QT_FORCE_STDERR_LOGGING="1", VLC2_AO="null",
+                       NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+            for restart in [False, True]:
+                (ui / "Main.qml").write_text(template.replace("@RESTART@", str(restart).lower()))
+                result = subprocess.run([
+                    str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "50", str(ROOT / "target/debug/vlc2"),
+                    "--no-onboarding", "--add-folder", str(media), "--qml-dir", str(root),
+                ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=65)
+                print(result.stdout, end="")
+                print(result.stderr, end="")
+                log = result.stdout + result.stderr
+                errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
+                if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
+                    raise SystemExit("App flow checks failed")
     finally:
         server.shutdown()
         server.server_close()

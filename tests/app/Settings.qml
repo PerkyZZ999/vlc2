@@ -1,0 +1,134 @@
+import QtQuick
+import Vlc2.Ui
+import vlc2_app
+import "@UI_IMPORT@" as App
+
+// Add File, Use the media library and Start in compact mode in the real Main.qml.
+App.Main {
+    id: app
+
+    readonly property string media: @MEDIA@
+    readonly property string loose: @LOOSE@
+    readonly property string output: @OUTPUT@
+    readonly property bool restartCheck: @RESTART@
+    property int stage: 0
+    property int ticks: 0
+    property int captures: 0
+    property string captureError: ""
+    property var player
+    property var library
+
+    function check(value, message) {
+        if (!value) throw Error(message)
+    }
+
+    function nodes(root) {
+        const result = [], pending = [root], seen = new Set()
+        while (pending.length) {
+            const node = pending.shift()
+            if (!node || typeof node !== "object" || seen.has(node)) continue
+            seen.add(node)
+            result.push(node)
+            for (const key of ["children", "data", "contentData"])
+                if (node[key] && typeof node[key].length === "number")
+                    for (let i = 0; i < node[key].length; i++) pending.push(node[key][i])
+            if (node.contentItem) pending.push(node.contentItem)
+        }
+        return result
+    }
+
+    function looseTitles() {
+        return JSON.parse(LibraryBridge.folder("vlc2:files", "title", "")).map(entry => entry.title)
+    }
+
+    function addFileRows() {
+        return nodes(app).filter(n => n.actions && n.actions.some && n.actions.some(a => a.label === "Add File"))
+            .map(menu => menu.actions.find(a => a.label === "Add File"))
+    }
+
+    function capture(name) {
+        captures++
+        check(app.library.grabToImage(result => {
+            if (!result.saveToFile(output + "/settings-" + name + ".png"))
+                app.captureError = "Could not save " + name
+            app.captures--
+        }), "capture started")
+    }
+
+    Timer {
+        interval: 150
+        running: true
+        repeat: false
+        onTriggered: {
+            try {
+                check(++app.ticks < 200, "timeout at stage " + app.stage)
+                // A grab renders later; change nothing until it is saved.
+                if (app.captures) return
+                if (app.stage === 0) {
+                    app.player = app.nodes(app).find(n => n.videoReady !== undefined && n.browseGrid !== undefined)
+                    app.library = app.nodes(app).find(n => typeof n.showPlaylistInfo === "function")
+                    if (!app.player || !app.library || LibraryBridge.scanning) return
+                    app.view = "library"
+                    if (app.restartCheck) {
+                        check(app.width === app.minimumWidth && app.height === app.minimumHeight,
+                              "compact start opens at " + app.minimumWidth + " x " + app.minimumHeight + ", not " + app.width + " x " + app.height)
+                        check(!app.library.libraryOn && !app.library.showHome, "library off survives restart")
+                        app.stage = 10
+                        return
+                    }
+                    check(app.height !== app.minimumHeight, "compact mode is off by default")
+                    check(app.addFileRows().length > 0 && app.addFileRows().every(row => row.run), "Add File is active")
+                    LibraryBridge.addFile("file://" + app.loose + "/Clip.mkv")
+                    LibraryBridge.addFile("file://" + app.media + "/Episode.mkv")
+                    check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]),
+                          "only the file outside the scanned folder joins Files: " + JSON.stringify(app.looseTitles()))
+                    app.library.section = "videos"
+                    app.stage++
+                } else if (app.stage === 1) {
+                    app.capture("add-file")
+                    app.stage++
+                } else if (app.stage === 2) {
+                    app.library.section = "home"
+                    SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "false")
+                    SettingsBridge.setValue("interface/playback-controls/start-in-compact-mode", "true")
+                    app.stage++
+                } else if (app.stage === 3) {
+                    check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home")
+                    check(app.addFileRows().every(row => !row.run), "Add File dims with the library off")
+                    LibraryBridge.addFile("file://" + app.loose + "/Other.mkv")
+                    check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]), "Add File does nothing with the library off")
+                    check(app.height !== app.minimumHeight, "compact mode waits for the next launch")
+                    app.capture("library-off")
+                    app.stage = 10
+                } else if (app.stage === 10) {
+                    if (app.restartCheck) {
+                        app.capture("compact-start")
+                        app.stage = 11
+                        return
+                    }
+                    app.stage = 13
+                } else if (app.stage === 11) {
+                    SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "true")
+                    app.stage++
+                } else if (app.stage === 12) {
+                    check(app.library.libraryOn, "library turns back on")
+                    if (LibraryBridge.scanning) return
+                    app.library.section = "home"
+                    check(app.library.showHome, "Home returns with the library")
+                    app.capture("library-on")
+                    app.stage = 13
+                } else {
+                    check(app.captureError === "", app.captureError)
+                    console.log("SETTINGS PASS " + (app.restartCheck ? "compact start, library back on" : "Add File, library off"))
+                    console.log("FLOWS COMPLETE")
+                    Qt.quit()
+                }
+            } catch (error) {
+                console.error("FLOWS FAIL stage " + app.stage + ": " + error)
+                Qt.exit(1)
+            } finally {
+                restart()
+            }
+        }
+    }
+}

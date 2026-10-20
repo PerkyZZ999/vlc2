@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: running-app link/playlist attachments and browser grid, 2026-10-20
+- Latest validation entry: running-app links, grid, Add File, library switch and compact start, 2026-10-20
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -30,7 +30,7 @@
 - None open: per D-020 open design questions are decided and recorded in DECISIONS.md.
 
 ## Next action
-- Continue S9's remaining small items in AUDIT_DIMMED.md. Next bounded task: exercise Add File, Use the media library and Start in compact mode in a running app; their implementation records still have GUI verification gaps. From Link / playlist attachments and browser Grid View now have a repeatable running-app harness (`python tests/app/run.py`); the Stereo Mode speaker test and focused seek / volume controls are verified too. The browser Grid View, Add File, Use the media library, Start in compact mode, From Link, To This Playlist, show minor warnings, log format, keyboard seek and volume, editable colour wells, info tooltips, crop, external audio tracks, queue sorting, About, folder Info and playlist Properties are already implemented.
+- Continue S9's remaining small items in AUDIT_DIMMED.md. Add File, Use the media library and Start in compact mode now have running-app checks too (`python tests/app/run.py`, `tests/app/Settings.qml`); no GUI verification gap remains for the recent S9 items apart from those listed in VALIDATION.md. Next bounded task: the remaining small items in AUDIT_DIMMED.md, then the final performance pass.
 - Keep the final performance pass at the end, as the maintainer requested (2026-10-14). N-001 remains unaccepted: repeat the 5-minute H.264 and AV1 runs on a quiet GPU (their last runs overlapped GUI tests), compare plain mpv and VLC, measure GPU load and visible overlays, and validate 1080p120 on the maintainer's real 120 Hz screen. Latest recorded 4K60 CPU: VLC2 11–18 % of one core versus VLC 3–5 %; zero drops alone would not satisfy N-001.
 - Then: The maintainer's light-theme review (W-072), pending slice demos and the one-week daily-use trial. L-001 to L-007 remain post-MVP; do not promote the larger items just because the audit lists them.
 - The 2026-10-18 continuation preserved and completed the inherited uncommitted quick-win batch. Acceptance evidence and tooling limitations are in VALIDATION.md; D-031 records the derived sheets and sort menu. Later the same day: seek bars and the volume meter move from the keyboard. On 2026-10-19: the speaker test plays through the configured output and filters without replacing media; keyboard seek / volume were exercised, and merely hovering the seek bar no longer seeks. On 2026-10-20: link downloads run asynchronously, preserve their names for playlist matching and survive Save; cancellation discards late results. Grid playback, both themes and preference persistence were exercised, and a startup preference binding loop was fixed (D-033).
