@@ -32,10 +32,8 @@ VLC2/
     vlc2-settings/           Typed settings (serde + TOML), defaults, migrations by version field, keyboard shortcut map. No Qt.
     vlc2-video/              C++ MpvVideoItem + build.rs (qt-build-utils moc, cc). Exposes `register()`.
     vlc2-app/                Binary: qtbridge QObjects, QML loading, CLI args, screenshot mode for visual tests.
-  qml/Vlc2/
-    Theme/                   Theme.qml singleton: Figma tokens for Dark/Light, accent presets, typography, radii, spacing, effects
-    Components/              One QML file per Figma component (Button, Toggle, Dropdown, Values, SettingCategory, ContextMenu, …)
-    Screens/                 Player/, Library/, Settings/, Onboarding/, Dialogs/
+    vlc2-app/qml/Vlc2/Ui/    QML module Vlc2.Ui: Main.qml, Theme.qml singleton (Figma tokens, accents, typography), Hotkeys.qml,
+                             primitives/, controls/, player/, library/, settings/, dialogs/, onboarding/, screens/, views/, scenes/, icons/
   assets/                    fonts/ (bundled Figma fonts), icons/ (SVG exported from Figma)
   tools/visual-diff/         Rust CLI: compare app screenshot vs Figma reference (ΔE2000, masks) → report
   tests/visual/              reference/<node-id>.png (Figma exports), masks/, fixtures/ (fake library data matching Figma content)
