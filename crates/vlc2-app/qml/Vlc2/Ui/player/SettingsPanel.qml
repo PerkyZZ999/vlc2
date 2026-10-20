@@ -11,7 +11,7 @@ Item {
 
     // "video", "audio" or "subtitle".
     property string kind: "video"
-    readonly property var panel: PanelData.panels[kind]
+    readonly property var panel: PanelData.panels[kind] ?? PanelData.panels.video
     // What the user set, by item key; a key without a value shows Figma's. The owner
     // keeps it up to date from `changed`.
     property var values: ({})
@@ -23,6 +23,8 @@ Item {
 
     // Choices of a dropdown; without any it does not open.
     property var optionsOf: key => []
+    // Temporarily unavailable actions, such as a test already playing.
+    property var enabledOf: key => true
 
     signal tabRequested(string kind)
     signal changed(string key, var value)

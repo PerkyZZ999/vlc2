@@ -10,6 +10,7 @@
 
 mod clip;
 mod probe;
+mod stereo_test;
 mod thumbnail;
 mod waveform;
 
@@ -33,6 +34,8 @@ pub enum Error {
     Io(#[from] std::io::Error),
     #[error("ffmpeg: {0}")]
     Clip(String),
+    #[error("speaker test: {0}")]
+    AudioTest(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
@@ -216,6 +219,7 @@ enum Command {
     ShowText(String, u64),
     /// Append mpv's log lines as JSON at this path; empty turns that off.
     SetJsonLog(String),
+    TestStereo(Sender<Result<()>>),
     Quit,
 }
 
@@ -413,6 +417,15 @@ impl Player {
         (version("mpv-version"), version("ffmpeg-version"))
     }
 
+    /// Plays a quiet left-then-right tone through a snapshot of the current output,
+    /// volume, mute and filters. The receiver reports completion or an output error.
+    /// Playback and its queue are untouched; an overlapping test is refused.
+    pub fn test_stereo(&self) -> Receiver<Result<()>> {
+        let (reply, finished) = mpsc::channel();
+        self.send(Command::TestStereo(reply));
+        finished
+    }
+
     fn send(&self, command: Command) {
         // The receiver lives until `drop` joins the command thread.
         let _ = self.commands.send(command);
@@ -430,6 +443,7 @@ impl Drop for Player {
 }
 
 fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &JsonLog) {
+    let mut audio_test = None;
     for command in queue {
         let quit = matches!(command, Command::Quit);
         let result = match command {
@@ -479,14 +493,23 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Js
             }
             Command::ShowText(text, milliseconds) => mpv.command("show-text", &[&text, &milliseconds.to_string()]),
             Command::SetJsonLog(path) => set_json_log(mpv, &path, json_log),
+            Command::TestStereo(reply) => {
+                stereo_test::start(mpv, &mut audio_test, reply);
+                Ok(())
+            }
             Command::Quit => mpv.command("quit", &[]),
         };
         if let Err(err) = result {
             tracing::warn!("mpv command failed: {err}");
         }
         if quit {
-            return;
+            break;
         }
+    }
+    if let Some(thread) = audio_test
+        && thread.join().is_err()
+    {
+        tracing::warn!("speaker test worker panicked");
     }
 }
 

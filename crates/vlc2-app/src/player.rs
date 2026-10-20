@@ -16,6 +16,8 @@ enum Message {
     },
     /// A full-size snapshot was written to this file, or none could be made (empty).
     Snapshot(String),
+    /// Empty on success, otherwise the speaker test's output error.
+    SpeakerTest(String),
 }
 
 /// The playback engine as the `PlayerBridge` QML singleton.
@@ -51,6 +53,7 @@ pub struct PlayerBridge {
     waveform: String,
     /// The last snapshot file `saveFrame` wrote; empty when it failed.
     snapshot: String,
+    speaker_testing: bool,
     /// The last numbered snapshot handed out, by folder, prefix and extension: it may not be written yet.
     numbered: (String, u64),
     /// JSON array of the play queue: `{ path, title, current }`.
@@ -83,6 +86,7 @@ impl PlayerBridge {
     qproperty!("artist", Member = artist, Notify = media_changed);
     qproperty!("waveform", Member = waveform, Notify = media_changed);
     qproperty!("snapshot", Member = snapshot, Notify = snapshot_changed);
+    qproperty!("speakerTesting", Member = speaker_testing, Notify = speaker_test_changed);
     qproperty!("queue", Member = queue, Notify = queue_changed);
     qproperty!("chapters", Member = chapters, Notify = chapters_changed);
     qproperty!("chapter", Member = chapter, Notify = chapters_changed);
@@ -97,6 +101,36 @@ impl PlayerBridge {
     /// `saveFrame` finished; see `snapshot`.
     #[qsignal]
     fn snapshot_changed(&mut self);
+    #[qsignal]
+    fn speaker_test_changed(&mut self);
+    #[qsignal]
+    fn speaker_test_finished(&mut self, error: String);
+
+    /// A left-then-right tone on the current output, without changing playback.
+    #[qslot]
+    fn test_stereo(&mut self) {
+        if self.speaker_testing {
+            return;
+        }
+        let (Some(player), Some((tx, _))) = (&self.player, self.events.clone()) else {
+            self.speaker_test_finished("The audio player is not ready.".into());
+            return;
+        };
+        let finished = player.test_stereo();
+        let invoker = self.get_qml_method_invoker();
+        self.speaker_testing = true;
+        self.speaker_test_changed();
+        std::thread::spawn(move || {
+            let error = match finished.recv() {
+                Ok(Ok(())) => String::new(),
+                Ok(Err(error)) => error.to_string(),
+                Err(_) => "The speaker test stopped before it could finish.".into(),
+            };
+            if tx.send(Message::SpeakerTest(error)).is_ok() {
+                invoker.invoke_method("pumpEvents");
+            }
+        });
+    }
 
     /// Writes the frame being shown, at the video's own size, to `file` (its type by
     /// extension) on a worker thread; `snapshot` then names the file, or is empty if
@@ -437,6 +471,14 @@ impl PlayerBridge {
                 Message::Snapshot(file) => {
                     self.snapshot = file;
                     self.snapshot_changed();
+                }
+                Message::SpeakerTest(error) => {
+                    self.speaker_testing = false;
+                    self.speaker_test_changed();
+                    if !error.is_empty() {
+                        tracing::warn!("speaker test failed: {error}");
+                    }
+                    self.speaker_test_finished(error);
                 }
             }
         }

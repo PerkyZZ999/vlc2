@@ -95,7 +95,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         onPressed: root.seekRequested(fraction)
-        onPositionChanged: root.seekRequested(fraction)
+        onPositionChanged: if (pressed) root.seekRequested(fraction)
     }
 
     KeyTarget {

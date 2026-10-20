@@ -299,6 +299,8 @@ Repeater {
             id: button
 
             RoundRect {
+                enabled: list.panel.enabledOf(slot.modelData.key)
+                opacity: enabled ? 1 : 0.5
                 radius: 4
                 color: slot.modelData.filled ? Theme.sliderTick : pushHover.hovered ? Theme.bgA4 : "transparent"
 

@@ -603,6 +603,14 @@ PlayerScreen {
         return values
     }
     settingsPanel.optionsOf: key => panelRows[key]?.options ?? []
+    settingsPanel.enabledOf: key => key !== "audio/defaults/stereo-mode" || !PlayerBridge.speakerTesting
+    Connections {
+        target: PlayerBridge
+        function onSpeakerTestFinished(error) {
+            if (error !== "")
+                PlayerBridge.showText(qsTr("Speaker test failed: %1").arg(error), 5000)
+        }
+    }
     // Fields show their row's value; the track fields name the selected track.
     settingsPanel.textOf: (key, value) => {
         const show = panelRows[key]?.text
@@ -652,6 +660,10 @@ PlayerScreen {
         const [kind, section, field] = key.split("/")
         if (key.endsWith("/open-advanced-settings"))
             view.settingsRequested()
+        else if (key === "audio/defaults/stereo-mode") {
+            PlayerBridge.showText(PlayerBridge.muted ? qsTr("Speaker test (muted)") : qsTr("Speaker test: left, then right"), 1800)
+            PlayerBridge.testStereo()
+        }
         // The track and language fields name the playing track; a tap moves to the next one.
         else if (section === "defaults" && (field === kind + "-track" || field === kind + "-language"))
             view.cycleTrack(kind)
