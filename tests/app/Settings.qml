@@ -138,6 +138,29 @@ App.Main {
                 } else if (app.stage === 8) {
                     if (app.ticks < app.waitUntil) return
                     app.capture("statistics-on", app.player)
+                    app.stage = 20
+                } else if (app.stage === 20) {
+                    const dialog = app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function")
+                    dialog.show()
+                    app.stage++
+                } else if (app.stage === 21) {
+                    const page = app.nodes(app).find(n => n.category !== undefined && n.live === true)
+                    if (!page) return
+                    page.category = "Interface"
+                    app.stage++
+                } else if (app.stage === 22) {
+                    const row = app.nodes(app).find(n => n.row && n.row.key === "interface/window/keep-window-above-other-windows")
+                    if (!row) return
+                    check(row.dropped && row.opacity === 0.5, "a dropped row is dimmed")
+                    check(app.nodes(row).some(n => n.sourceComponent !== undefined && !n.enabled), "its control does not react")
+                    const tip = app.nodes(row).find(n => n.delay === 400 && n.text !== undefined)
+                    check(tip.text.includes("Wayland does not let"), "its tip says why: " + tip.text)
+                    check(app.nodes(app).filter(n => n.row && n.row.key === "interface/playback-controls/start-in-compact-mode").every(n => !n.dropped && n.opacity === 1),
+                          "working rows stay as they were")
+                    app.capture("dropped-row", app.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    app.stage++
+                } else if (app.stage === 23) {
+                    app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function").close()
                     app.stage = 10
                 } else if (app.stage === 10) {
                     if (app.restartCheck) {

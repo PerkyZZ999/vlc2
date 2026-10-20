@@ -4,10 +4,38 @@
 
 const later = " Not available yet."
 
+// Rows that cannot work on Linux / Wayland or with mpv (AUDIT_DIMMED "Drop", D-037):
+// shown dimmed, their tip says why.
+const dropped = {
+    "general/startup/check-for-updates-automatically": "Distribution packages update the app; there is no release feed to check.",
+    "general/diagnostics/developer-mode": "There are no hidden options for it to show.",
+    "interface/skin/use-a-custom-skin": "VLC 3 skins cannot draw this design; the app always uses its own look.",
+    "interface/skin/skin-file": "VLC 3 skins cannot draw this design; the app always uses its own look.",
+    "interface/window/keep-window-above-other-windows": "Wayland does not let an app keep its window above others.",
+    "playback/tracks/preferred-menu-language": "It needs disc playback, which the app does not have yet.",
+    "video/output/play-video-as-desktop-wallpaper": "Wayland does not let an app draw behind the desktop.",
+    "audio/visualization/detect-dolby-surround": "mpv has no Dolby Surround detection.",
+    "subtitles/on-screen-messages/shadow-angle": "mpv's shadow has a distance but no direction.",
+    "subtitles/on-screen-messages/text-direction": "Subtitles already follow the direction of their script.",
+    "subtitles/on-screen-messages/monospace-font": "mpv draws its messages in a single font.",
+    "network/security/cipher-preference": "mpv offers no choice of encryption.",
+    "performance/developer/decoder": "Decoding always goes through FFmpeg; hardware decoding has its own row.",
+    "performance/developer/clock-jitter": "A VLC 3 clock option with no equivalent in mpv.",
+    "performance/developer/clock-reference-averaging": "A VLC 3 clock option with no equivalent in mpv.",
+}
+
+function unavailable(key) {
+    return " Not available: " + dropped[key]
+}
+
+function isDropped(key) {
+    return dropped[key] !== undefined
+}
+
 const help = {
     "general/startup/show-confirmation-and-error-dialogs": "Ask before actions that cannot be undone and show errors in a dialog." + later,
-    "general/startup/check-for-updates-automatically": "Look for a newer version of the app when it starts." + later,
-    "general/diagnostics/developer-mode": "Show extra options meant for finding problems." + later,
+    "general/startup/check-for-updates-automatically": "Look for a newer version of the app when it starts." + unavailable("general/startup/check-for-updates-automatically"),
+    "general/diagnostics/developer-mode": "Show extra options meant for finding problems." + unavailable("general/diagnostics/developer-mode"),
     "general/diagnostics/save-a-log": "Write what the player does to a log file, to help find problems.",
     "general/diagnostics/log-file": "Where the log goes. Without a file, it is written next to the settings file.",
     "general/diagnostics/log-details": "How much the log records." + later,
@@ -22,11 +50,11 @@ const help = {
     "general/developer-options/system-log-identity": "The name the messages carry in the system log; empty is vlc2. Takes effect after a restart.",
     "general/developer-options/system-log-facility": "The system log category the messages go to. Takes effect after a restart.",
 
-    "interface/skin/use-a-custom-skin": "Draw the app with a skin file instead of its own look." + later,
-    "interface/skin/skin-file": "The skin to use." + later,
+    "interface/skin/use-a-custom-skin": "Draw the app with a skin file instead of its own look." + unavailable("interface/skin/use-a-custom-skin"),
+    "interface/skin/skin-file": "The skin to use." + unavailable("interface/skin/skin-file"),
     "interface/window/play-video-inside-main-window": "Play videos in the main window rather than in a window of their own." + later,
     "interface/window/resize-window-to-fit-video": "Size the window to the video when it starts, within the screen.",
-    "interface/window/keep-window-above-other-windows": "Keep the window on top of others." + later,
+    "interface/window/keep-window-above-other-windows": "Keep the window on top of others." + unavailable("interface/window/keep-window-above-other-windows"),
     "interface/window/show-window-decorations": "Show the title bar and borders of the system." + later,
     "interface/window/show-the-file-name-in-the-title-bar": "Show the name of what is playing in the title bar.",
     "interface/window/open-fullscreen-on": "The screen fullscreen playback uses.",
@@ -53,7 +81,7 @@ const help = {
     "playback/startup/start-playing-as-soon-as-a-file-opens": "Off opens files paused.",
     "playback/startup/pause-when-another-app-uses-audio": "Pause when another app starts playing sound." + later,
     "playback/tracks/preferred-video-quality": "For online videos: the best quality up to this height.",
-    "playback/tracks/preferred-menu-language": "The language of disc menus." + later,
+    "playback/tracks/preferred-menu-language": "The language of disc menus." + unavailable("playback/tracks/preferred-menu-language"),
     "playback/tracks/default-audio-track": "The audio track number to start with in every file.",
     "playback/tracks/default-subtitle-track": "The subtitle track number to start with in every file.",
     "playback/order/repeat": "Play the same item again, or the whole queue.",
@@ -71,7 +99,7 @@ const help = {
     "video/output/enable-video": "Off plays only the sound.",
     "video/output/start-videos-in-fullscreen": "Go fullscreen when a video starts.",
     "video/output/stop-the-screensaver-during-playback": "Keep the screen awake while a video plays.",
-    "video/output/play-video-as-desktop-wallpaper": "Play the video behind your desktop icons." + later,
+    "video/output/play-video-as-desktop-wallpaper": "Play the video behind your desktop icons." + unavailable("video/output/play-video-as-desktop-wallpaper"),
     "video/deinterlacing/deinterlacing": "Remove the combing of interlaced video (TV recordings, DVDs).",
     "video/deinterlacing/method": "How interlaced video is turned into whole frames." + later,
     "video/framing/aspect-ratio": "Show the picture with this shape instead of its own.",
@@ -114,7 +142,7 @@ const help = {
     "audio/tracks/audio-delay": "Play the sound earlier or later than the picture, when they do not match.",
     "audio/visualization/visualizer": "Draw a picture of the sound when only audio plays." + later,
     "audio/visualization/pass-compressed-audio-to-the-receiver": "Send surround sound untouched to an amplifier that decodes it (S/PDIF, HDMI).",
-    "audio/visualization/detect-dolby-surround": "Recognize Dolby Surround in stereo sound." + later,
+    "audio/visualization/detect-dolby-surround": "Recognize Dolby Surround in stereo sound." + unavailable("audio/visualization/detect-dolby-surround"),
     "audio/visualization/resampling-quality": "How carefully sound is converted to the rate of your device.",
     "audio/visualization/media-role": "How the desktop treats this app's sound: always as a film's, or Automatic, where songs count as music.",
     "audio/visualization/visualization-size": "The size of the visualizer." + later,
@@ -130,9 +158,9 @@ const help = {
     "subtitles/on-screen-messages/show-filename-when-a-video-starts": "Show the file name for a moment when a video starts.",
     "subtitles/on-screen-messages/load-subtitles-from-these-folders": "More folders to look in for subtitle files, separated by commas; relative names start from the video's folder.",
     "subtitles/on-screen-messages/ignore-styling-in-ass-and-ssa-subtitles": "Draw styled subtitles with your settings instead of their own.",
-    "subtitles/on-screen-messages/shadow-angle": "The direction of the subtitle shadow." + later,
-    "subtitles/on-screen-messages/text-direction": "Right-to-left or left-to-right text." + later,
-    "subtitles/on-screen-messages/monospace-font": "The font for messages that need fixed-width letters." + later,
+    "subtitles/on-screen-messages/shadow-angle": "The direction of the subtitle shadow." + unavailable("subtitles/on-screen-messages/shadow-angle"),
+    "subtitles/on-screen-messages/text-direction": "Right-to-left or left-to-right text." + unavailable("subtitles/on-screen-messages/text-direction"),
+    "subtitles/on-screen-messages/monospace-font": "The font for messages that need fixed-width letters." + unavailable("subtitles/on-screen-messages/monospace-font"),
     "subtitles/on-screen-messages/visualization-size": "The size of on-screen messages.",
 
     "library/opening-files/only-allow-one-vlc-window": "Open files in the window that is already open: a second launch hands them over and closes. Takes effect after a restart.",
@@ -147,7 +175,7 @@ const help = {
     "network/proxy/http-proxy": "A proxy for web streams, as http://host:port.",
     "network/proxy/http-proxy-password": "The password of the proxy." + later,
     "network/security/verify-certificates-against-the-system-trust-store": "Refuse secure streams whose certificate the system does not trust.",
-    "network/security/cipher-preference": "Which encryption to prefer for secure streams." + later,
+    "network/security/cipher-preference": "Which encryption to prefer for secure streams." + unavailable("network/security/cipher-preference"),
 
     "performance/decoding/hardware-accelerated-decoding": "Decode video on the graphics card; uses less power.",
     "performance/decoding/video-post-processing": "Smooth out banding in gradients; stronger levels cost more.",
@@ -155,10 +183,10 @@ const help = {
     "performance/decoding/decoding-threads": "How many threads decode video; 0 picks for you.",
     "performance/smooth-playback/process-priority": "0 is normal; up to 19 lets other programs go first. Going back to a lower number takes a restart.",
     "performance/developer/encoder": "The encoder for recordings and streaming." + later,
-    "performance/developer/decoder": "The decoder to use." + later,
+    "performance/developer/decoder": "The decoder to use." + unavailable("performance/developer/decoder"),
     "performance/developer/clock-synchronisation": "Keep the picture in step with the sound, or with the screen's refresh.",
-    "performance/developer/clock-jitter": "How much timing irregularity is tolerated." + later,
-    "performance/developer/clock-reference-averaging": "How the stream clock is smoothed." + later,
+    "performance/developer/clock-jitter": "How much timing irregularity is tolerated." + unavailable("performance/developer/clock-jitter"),
+    "performance/developer/clock-reference-averaging": "How the stream clock is smoothed." + unavailable("performance/developer/clock-reference-averaging"),
 
     "recording/recording/save-recordings-to": "Where recordings (Shift+R) go.",
     "recording/casting/cast-quality": "The quality of video sent to another screen." + later,

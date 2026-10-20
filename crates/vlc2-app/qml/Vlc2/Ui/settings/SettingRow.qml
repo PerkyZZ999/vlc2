@@ -23,8 +23,11 @@ Item {
     // The row's button was pressed.
     signal pressed()
 
-    opacity: row.opacity ?? 1
-    enabled: opacity === 1
+    // A dropped row stays dimmed and inert; only its info tip still answers the pointer.
+    // Figma comparison scenes keep Figma's look.
+    readonly property bool dropped: AppContext.scene() === "" && SettingsHelp.isDropped(row.key)
+    opacity: dropped ? 0.5 : row.opacity ?? 1
+    enabled: dropped || opacity === 1
 
     UiText {
         y: root.row.labelY - root.row.y
@@ -60,6 +63,7 @@ Item {
     }
 
     Loader {
+        enabled: !root.dropped
         x: root.control.x - root.row.x
         y: root.control.y - root.row.y
         width: root.control.w

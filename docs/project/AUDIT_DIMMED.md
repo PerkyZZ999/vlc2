@@ -208,6 +208,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Write to the system log, debug messages, identity and facility (4 rows): the app's messages also go to syslog (2026-10-20, D-034).
 - Show a popup when the track changes: a desktop notification, never / when minimized / always (2026-10-20, D-035).
 - Only allow one VLC window: a second launch hands its files to the open window (2026-10-20, D-036). "Apply to files opened from the file manager" waits for a `.desktop` entry.
+- The 12 Drop entries (15 rows) stay dimmed, each tip saying why (2026-10-20, D-037).
 
 ## Not dimmed, but still open
 

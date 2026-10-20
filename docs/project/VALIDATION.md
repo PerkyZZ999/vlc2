@@ -750,3 +750,9 @@
 - Running app: `tests/app/Settings.qml` turns the row on; during the restart run, `run.py` waits for the new socket, launches `vlc2 loose/Other.mkv` without a display (so a failed hand-over could not open a window on the desktop), requires exit code 0, and the first window must play `Other.mkv` in the player. Passed.
 - Checks: 89 Rust tests, 29 QML checks, strict Clippy, `git diff --check`, app flows pass.
 - Open: "Apply to files opened from the file manager" needs a `.desktop` entry, which the repository does not have yet (packaging is open).
+
+## Dropped rows dimmed with a reason (2026-10-20, D-037)
+- The audit's "Drop" rows stay in Settings at 50 % and do not react; their info tip ends "Not available: <why>" (Wayland, mpv or VLC 3 limits). 15 rows: check for updates, developer mode, custom skin and skin file, keep window above, preferred menu language (until Open Disc), desktop wallpaper, Dolby Surround, shadow angle, text direction, monospace font, cipher preference, decoder, clock jitter and clock reference averaging. Figma comparison scenes keep Figma's undimmed look.
+- QML test `tst_settingsdrops.qml` (3 cases): every drop says why, every one is still a row with an info icon, working rows are not dropped; 2 fail without the change.
+- Running app: `tests/app/Settings.qml` opens Settings on Interface: "Keep window above other windows" is at 0.5 with its control disabled and its tip naming Wayland; "Start in compact mode" is unchanged. Screenshot `tests/visual/out/settings-dropped-row.png`.
+- Checks: `cargo fmt --all --check` clean, 89 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS) and all 19 `tests/visual/run.sh Settings` cases pass.
