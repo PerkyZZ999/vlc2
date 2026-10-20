@@ -73,6 +73,8 @@ def run(root):
             template = template.replace("@LOOSE@", json.dumps(str(loose)))
             template = template.replace("@URL@", json.dumps(f"http://127.0.0.1:{server.server_port}"))
             template = template.replace("@OUTPUT@", json.dumps(str(output)))
+            identity = f"vlc2-flows-{os.getpid()}"
+            template = template.replace("@SYSLOG@", json.dumps(identity))
             # Each file starts from fresh settings, library and cache.
             state = root / flows.removesuffix(".qml")
             env = dict(os.environ, XDG_CONFIG_HOME=str(state / "config"),
@@ -91,6 +93,18 @@ def run(root):
                 errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
                 if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
                     raise SystemExit("App flow checks failed")
+                if flows == "Settings.qml" and restart:
+                    # The restart rescans after the library comes back on; its log line reaches
+                    # the system log under the identity the first run chose.
+                    journal = ""
+                    for _ in range(20):
+                        journal = subprocess.run(["journalctl", "--no-pager", "-o", "cat", "-t", identity],
+                                                 capture_output=True, text=True).stdout
+                        if "scanned" in journal:
+                            break
+                        time.sleep(0.25)
+                    if "scanned" not in journal:
+                        raise SystemExit("App flow checks failed: nothing reached the system log")
                 if flows == "Settings.qml" and not restart:
                     shots = [(output / f"settings-statistics-{state}.png").read_bytes() for state in ["off", "on"]]
                     if shots[0] == shots[1]:

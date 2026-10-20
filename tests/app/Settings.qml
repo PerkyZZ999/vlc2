@@ -12,6 +12,7 @@ App.Main {
     readonly property string loose: @LOOSE@
     readonly property string output: @OUTPUT@
     readonly property bool restartCheck: @RESTART@
+    readonly property string syslogIdentity: @SYSLOG@
     property int stage: 0
     property int ticks: 0
     property int captures: 0
@@ -95,6 +96,10 @@ App.Main {
                     app.library.section = "home"
                     SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "false")
                     SettingsBridge.setValue("interface/playback-controls/start-in-compact-mode", "true")
+                    // The next launch also writes to the system log under this name (run.py reads it).
+                    SettingsBridge.setValue("general/developer-options/write-to-the-system-log", "true")
+                    SettingsBridge.setValue("general/developer-options/system-log-identity", JSON.stringify(app.syslogIdentity))
+                    SettingsBridge.setValue("general/developer-options/system-log-facility", JSON.stringify("Local 3"))
                     app.stage++
                 } else if (app.stage === 3) {
                     check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home")

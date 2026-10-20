@@ -205,6 +205,7 @@ The tables above are the original audit snapshot. These completed entries are no
 
 - Link / playlist attachments and browser grid: exercised in the running app (2026-10-20, D-033). Fixed lost download names, stale attachment selections, synchronous downloads and the grid preference binding loop. A repeatable isolated harness covers retry, cancellation, audio links and grid persistence.
 - Show Statistics (playback panel): mpv's statistics overlay over the picture (2026-10-20).
+- Write to the system log, debug messages, identity and facility (4 rows): the app's messages also go to syslog (2026-10-20, D-034).
 
 ## Not dimmed, but still open
 

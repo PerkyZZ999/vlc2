@@ -10,10 +10,12 @@ mod paths;
 mod player;
 mod priority;
 mod settings;
+mod syslog;
 
 use std::sync::OnceLock;
 
 use clap::Parser;
+use tracing_subscriber::Layer;
 use qtbridge::QApp;
 use vlc2_settings::Settings;
 
@@ -37,9 +39,15 @@ fn main() {
     // take the desktop's style, and KDE's Breeze style fails on them.
     // SAFETY: no other thread exists yet.
     unsafe { std::env::set_var("QT_QUICK_CONTROLS_STYLE", "Basic") };
-    tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::try_from_env("VLC2_LOG").unwrap_or_else(|_| "info".into()))
-        .init();
+    {
+        use tracing_subscriber::layer::SubscriberExt;
+        use tracing_subscriber::util::SubscriberInitExt;
+        let filter = tracing_subscriber::EnvFilter::try_from_env("VLC2_LOG").unwrap_or_else(|_| "info".into());
+        tracing_subscriber::registry()
+            .with(tracing_subscriber::fmt::layer().with_filter(filter))
+            .with(syslog::layer(&settings().values))
+            .init();
+    }
     let args = args::init(args::Args::parse());
 
     if args.scene.is_some() {

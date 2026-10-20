@@ -198,3 +198,8 @@ Owner of all decisions: The maintainer.
 - **Decision:** cache each URL in its own stable hash directory, preserving its decoded file name for folder/playlist matching. Reject decoded separators and control characters. Write to a unique partial file and rename only after success; a failed retry preserves the previous download. Curl remains limited to HTTP(S), including redirects, 30 seconds and 20 MB. Existing cached attachments remain readable.
 - **Decision:** refresh the open attachment form when the library changes. Saving folder/playlist matches adds to existing tracks; single-file checkboxes retain their explicit selection. The browser grid reads its saved preference declaratively; only choosing a view writes it, avoiding a startup binding loop.
 - **Reopen criteria:** concurrent link prompts, a download manager, or the maintainer wants cancellation to terminate network transfer rather than discard its result.
+
+## D-034 — The system log rows use syslog, read at start
+- **Status:** assumption (agent decision under D-020, 2026-10-20)
+- **Decision:** the app's own messages go to syslog through `libc` (journald stores them with identity and facility), not a journald-only crate, so the Facility row means something. The facility list is User, Daemon and Local 0-7 (Figma shows only "User"). Settings are read once at start; a change applies after a restart, as the help tips say. mpv's messages stay in the log file.
+- **Reopen criteria:** the maintainer wants the change applied live, more facilities, or mpv's messages in the system log too.

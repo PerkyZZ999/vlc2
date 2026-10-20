@@ -730,3 +730,9 @@
 - Core test `statistics_show_and_hide_once_each` watches the stats script's forced key section (`input_forced_stats` in `input-bindings`); without the repeat guard it fails.
 - Running app (`tests/app/Settings.qml`): a click on the switch turns it on; `run.py` requires the player captures with it off and on to differ. Screenshots: `tests/visual/out/settings-statistics-{off,on}.png`.
 - Checks: 82 Rust tests, 29 QML checks, strict Clippy, app flows pass. `cargo fmt --all --check` reports differences that already exist at HEAD (not touched here).
+
+## Write to the system log (2026-10-20, D-034)
+- The four developer-option rows act: Write to the system log sends the app's `tracing` messages to syslog (the journal) as well, at info and above, or debug and above with Include debug messages. System log identity names them (empty: `vlc2`); System log facility picks User, Daemon or Local 0-7. Read at start, like Process priority; the help tips say a restart applies a change. No new dependency: `libc` `openlog`/`syslog` behind a small `tracing` layer (`crates/vlc2-app/src/syslog.rs`). mpv's own messages still go to its log file only.
+- Unit tests: `off_unless_the_switch_is_on`, `identity_facility_and_debug_follow_the_rows`, `events_become_one_line_with_their_priority` (warn/info pass, debug filtered at info).
+- Running app: `tests/app/Settings.qml` turns the rows on with a per-run identity and Local 3; on the restart, `run.py` waits for the rescan's `vlc2::library: scanned ...` line under that identity in `journalctl`. Seen with `SYSLOG_FACILITY=19` (local3).
+- Checks: 85 Rust tests, 29 QML checks, strict Clippy, `git diff --check`, app flows pass.
