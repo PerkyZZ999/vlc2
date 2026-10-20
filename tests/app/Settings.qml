@@ -169,6 +169,31 @@ App.Main {
                 } else if (app.stage === 8) {
                     if (app.ticks < app.waitUntil) return
                     app.capture("statistics-on", app.player)
+                    app.stage = 60
+                } else if (app.stage === 60) {
+                    // "Show thumbnail while scrubbing" (on by default): pointing at the bar asks for a picture.
+                    const bar = app.player.controls.seekBar
+                    check(bar.previews, "previews are on by default")
+                    input.mouseMove(bar, bar.width * 0.6, bar.height / 2, -1)
+                    input.mouseMove(bar, bar.width * 0.6 + 1, bar.height / 2, -1)
+                    app.stage++
+                } else if (app.stage === 61) {
+                    const bar = app.player.controls.seekBar
+                    if (PlayerBridge.scrubPicture === "") return
+                    check(PlayerBridge.scrubPicture.endsWith("/060.jpg"), "the picture of 60 %: " + PlayerBridge.scrubPicture)
+                    const preview = app.nodes(bar).find(n => n.sourceSize !== undefined && n.asynchronous === true)
+                    if (preview.status !== Image.Ready) return
+                    check(preview.visible && preview.width === 160 && preview.height === 90, "the bubble shows it at 160 x 90")
+                    app.capture("scrub-thumbnail", app.player)
+                    app.stage++
+                } else if (app.stage === 62) {
+                    SettingsBridge.setValue("playback/seeking/show-thumbnail-while-scrubbing", "false")
+                    const bar = app.player.controls.seekBar
+                    check(!bar.previews, "the switch turns previews off")
+                    const preview = app.nodes(bar).find(n => n.sourceSize !== undefined && n.asynchronous === true)
+                    check(!preview.visible, "no picture with previews off")
+                    SettingsBridge.setValue("playback/seeking/show-thumbnail-while-scrubbing", "true")
+                    input.mouseMove(app.player, 10, 10, -1)
                     app.stage = 20
                 } else if (app.stage === 20) {
                     const dialog = app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function")

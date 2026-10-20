@@ -5,7 +5,8 @@ import "SliderKeys.js" as SliderKeys
 
 // Seek bar of the Figma "Controls" bar (491:1780, "Frame 21"): the played part
 // ends in an 8 px handle. Dragging reports `seekRequested(0..1)`. With a
-// `duration`, hovering shows the time under the pointer (D-030).
+// `duration`, hovering shows the time under the pointer (D-030); with
+// `previews` the bubble also shows `picture`, asked for by `previewWanted` (D-042).
 Item {
     id: root
 
@@ -14,9 +15,14 @@ Item {
     property real duration: 0
     // Fraction of the bar per arrow key. The control bar sets this from the short skip.
     property real step: 0.05
+    // "Show thumbnail while scrubbing": ask for pictures and show them in the bubble.
+    property bool previews: false
+    // File URL of the picture under the pointer; empty while it is being made.
+    property string picture
     readonly property real shown: drag.active ? drag.fraction : Math.max(0, Math.min(1, value))
 
     signal seekRequested(real fraction)
+    signal previewWanted(real fraction)
 
     implicitWidth: 400
     implicitHeight: 28
@@ -64,8 +70,10 @@ Item {
 
         x: Math.max(0, Math.min(root.width - width, drag.mouseX - width / 2))
         y: -height - 8
-        width: bubbleText.implicitWidth + 16
-        height: 26
+        readonly property bool pictured: root.previews && preview.status === Image.Ready
+
+        width: pictured ? preview.width + 8 : bubbleText.implicitWidth + 16
+        height: pictured ? preview.height + 30 : 26
         radius: 6
         color: Theme.bgB2
         borderWidth: 1
@@ -75,11 +83,25 @@ Item {
 
         Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
 
+        Image {
+            id: preview
+
+            x: 4
+            y: 4
+            width: 160
+            height: sourceSize.width > 0 ? Math.round(width * sourceSize.height / sourceSize.width) : 90
+            visible: bubble.pictured
+            source: root.previews ? root.picture : ""
+            asynchronous: true
+            cache: false
+            fillMode: Image.PreserveAspectFit
+        }
+
         UiText {
             id: bubbleText
 
-            x: 8
-            y: 5
+            x: (bubble.width - implicitWidth) / 2
+            y: bubble.height - 21
             text: Clock.format(drag.fraction * root.duration)
             color: Theme.fgA2
             font.pixelSize: 12
@@ -95,7 +117,12 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         onPressed: root.seekRequested(fraction)
-        onPositionChanged: if (pressed) root.seekRequested(fraction)
+        onPositionChanged: {
+            if (pressed)
+                root.seekRequested(fraction)
+            if (root.previews && root.duration > 0)
+                root.previewWanted(fraction)
+        }
     }
 
     KeyTarget {

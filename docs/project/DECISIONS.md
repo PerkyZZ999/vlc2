@@ -241,3 +241,8 @@ Owner of all decisions: The maintainer.
 - **Status:** decided by the maintainer (2026-10-20)
 - **Decision:** pause only when another app plays sound for 2 s or longer; ignore system and notification sounds; never resume by itself; off by default. Figma shows the switch on; the default differs on purpose.
 - **Reopen criteria:** the maintainer changes the default or wants auto-resume.
+
+## D-042 — Seek bar pictures
+- **Status:** assumption (agent decision under D-020, 2026-10-20)
+- **Decision:** the bar has 100 places; pointing at or dragging over a place asks for its picture, taken at the keyframe before that time (fast, not exact), 320 px wide and shown at 160 px in the time bubble above the time (the bubble's look is derived: Figma draws only the time). One worker makes the newest wanted picture and drops older wishes. Pictures are kept in the cache under `scrub/<file key>/<place>.jpg`, keyed by path, size and change time; nothing trims that folder yet. Local video files only: music, streams and discs get the time alone. On by default, as in Figma.
+- **Reopen criteria:** the maintainer wants exact frames, more places, a cache size limit, or a Figma design for the bubble.

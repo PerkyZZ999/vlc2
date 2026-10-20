@@ -15,6 +15,14 @@ pub fn thumbnail(url: &str, target: &Path, width: u32) -> Result<bool> {
     still(url, target, &Still { start: "10%".to_owned(), width: Some(width), format: "jpg", exact: false })
 }
 
+/// Writes a small JPEG, `width` pixels wide, of `url` near `seconds` to `target`
+/// for the seek bar's preview, and reports whether a picture was produced. Takes
+/// the keyframe before `seconds`, which is fast and close enough while scrubbing.
+/// Blocks like `thumbnail`.
+pub fn scrub_frame(url: &str, seconds: f64, target: &Path, width: u32) -> Result<bool> {
+    still(url, target, &Still { start: format!("{seconds:.3}"), width: Some(width), format: "jpg", exact: false })
+}
+
 /// Writes the frame of `url` shown at `seconds`, at the video's own size, to
 /// `target` (PNG, JPEG or WebP by its extension; PNG otherwise) and reports
 /// whether a picture was produced. Decodes in software, so it also works while
@@ -112,6 +120,30 @@ mod tests {
         let size = |at: usize| u16::from_be_bytes([bytes[sof + at], bytes[sof + at + 1]]);
         assert_eq!((size(7), size(5)), (320, 180));
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "scratch files left behind");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn scrub_frames_are_small_and_follow_the_time() {
+        let dir = scratch("scrub");
+        // A real file: lavfi sources cannot seek without decoding from the start.
+        let file = dir.join("clip.mkv");
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-nostdin", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=duration=20:size=640x360:rate=10"])
+            .args(["-c:v", "mpeg4", "-g", "10"])
+            .arg(&file)
+            .status()
+            .unwrap();
+        assert!(made.success());
+        let source = file.to_str().unwrap();
+        let (early, late) = (dir.join("early.jpg"), dir.join("late.jpg"));
+        assert!(scrub_frame(source, 1.0, &early, 160).unwrap());
+        assert!(scrub_frame(source, 15.0, &late, 160).unwrap());
+        let bytes = std::fs::read(&late).unwrap();
+        let sof = bytes.windows(2).position(|w| w == [0xFF, 0xC0]).unwrap();
+        let size = |at: usize| u16::from_be_bytes([bytes[sof + at], bytes[sof + at + 1]]);
+        assert_eq!((size(7), size(5)), (160, 90));
+        assert_ne!(std::fs::read(&early).unwrap(), bytes, "another time gives another picture");
         std::fs::remove_dir_all(dir).unwrap();
     }
 

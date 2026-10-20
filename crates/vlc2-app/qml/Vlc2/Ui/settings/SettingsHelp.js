@@ -89,7 +89,7 @@ const help = {
     "playback/order/stop-after-each-item": "Stop at the end of each item instead of moving on.",
     "playback/order/when-playback-finishes": "What happens when the last item ends.",
     "playback/seeking/seek-precisely": "Go to the exact frame when seeking, not the nearest keyframe. Slower on some files.",
-    "playback/seeking/show-thumbnail-while-scrubbing": "Show a picture of where you are dragging the seek bar." + later,
+    "playback/seeking/show-thumbnail-while-scrubbing": "Show a picture of that point of the video above the seek bar while you point at it or drag it. Pictures are made the first time and kept in the cache.",
     "playback/files-discs/default-optical-drive": "The disc drive to open." + later,
     "playback/files-discs/repair-damaged-avi-files": "Rebuild the index of AVI files that have a broken one.",
     "playback/files-discs/load-matching-mkv-files-from-the-same-folder": "Play linked parts of MKV files (ordered chapters) from the same folder.",

@@ -23,7 +23,7 @@ use libmpv2::{Format, Mpv};
 
 pub use clip::{can_clip, clip};
 pub use probe::{Probe, Stream, probe};
-pub use thumbnail::{frame, thumbnail};
+pub use thumbnail::{frame, scrub_frame, thumbnail};
 pub use waveform::waveform;
 
 #[derive(Debug, thiserror::Error)]

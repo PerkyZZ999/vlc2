@@ -478,6 +478,14 @@ PlayerScreen {
     controls.onSeekRequested: seconds => PlayerBridge.seek(seconds)
     controls.onVolumeRequested: percent => PlayerBridge.setVolume(percent)
     controls.onMuteRequested: PlayerBridge.setMuted(!PlayerBridge.muted)
+    // "Show thumbnail while scrubbing", on as in Figma.
+    controls.seekBar.previews: setting("playback/seeking/show-thumbnail-while-scrubbing", true)
+    controls.seekBar.picture: PlayerBridge.scrubPicture
+
+    Connections {
+        target: view.controls.seekBar
+        function onPreviewWanted(fraction) { PlayerBridge.wantScrubPicture(fraction) }
+    }
 
     tracksPanel.tracks: JSON.parse(PlayerBridge.tracks || "[]")
     tracksPanel.audioDevices: JSON.parse(PlayerBridge.audioDevices || "[]")

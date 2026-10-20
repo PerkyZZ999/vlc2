@@ -775,3 +775,10 @@
 - Unit tests `track_numbers_drop_their_total`, `music_tags_are_read` (core), `album_track_and_disc_orders`, `music_tags_are_read_once` (library).
 - Running app: `run.py` makes four tagged/untagged MP3s; `tests/app/Settings.qml` adds the folder, checks the album, track and disc-desc orders from `LibraryBridge.folder` and shows Music sorted by album. Screenshot `tests/visual/out/settings-album-order.png`.
 - Checks: fmt clean, 96 Rust tests, QML checks pass, strict Clippy, `git diff --check`, app flows (6 PASS).
+
+## Show thumbnail while scrubbing (2026-10-20, D-042)
+- Pointing at or dragging the seek bar of a local video shows the picture of that place above the time; the setting turns it off.
+- Unit tests `scrub_frames_are_small_and_follow_the_time` (core, a real MPEG-4 file: lavfi sources do not seek), `places_cover_the_bar_and_stay_before_the_end`, `pictures_are_kept_per_file_version`, `the_worker_makes_the_newest_wanted_picture` (app).
+- Running app: `tests/app/Settings.qml` moves the pointer to 60 % of the bar while `Episode.mkv` plays, waits for `PlayerBridge.scrubPicture` (`…/060.jpg`), checks the bubble shows it at 160 x 90, and that the switch hides it. Screenshot `tests/visual/out/settings-scrub-thumbnail.png`.
+- Not covered: the picture changing during a real drag (the test clip is one colour; the core test covers different times).
+- Checks: fmt clean, 100 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS).

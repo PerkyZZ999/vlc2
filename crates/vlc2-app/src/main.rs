@@ -9,6 +9,7 @@ mod motion;
 mod paths;
 mod player;
 mod priority;
+mod scrub;
 mod settings;
 mod single;
 mod syslog;

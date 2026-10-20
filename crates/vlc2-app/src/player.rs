@@ -18,6 +18,12 @@ enum Message {
     Snapshot(String),
     /// Empty on success, otherwise the speaker test's output error.
     SpeakerTest(String),
+    /// The seek bar picture of `step` in the file at `path`; `file` is empty if none could be made.
+    ScrubPicture {
+        path: String,
+        step: u32,
+        file: String,
+    },
 }
 
 /// The playback engine as the `PlayerBridge` QML singleton.
@@ -67,6 +73,11 @@ pub struct PlayerBridge {
     chapters: String,
     /// Index of the chapter being played, -1 for none.
     chapter: i32,
+    /// File URL of the seek bar picture last asked for with `wantScrubPicture`; empty until made.
+    scrub_picture: String,
+    /// The place of that picture, with its file.
+    scrub_wanted: Option<(String, u32)>,
+    scrub: Option<crate::scrub::Worker>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -93,6 +104,7 @@ impl PlayerBridge {
     qproperty!("queue", Member = queue, Notify = queue_changed);
     qproperty!("chapters", Member = chapters, Notify = chapters_changed);
     qproperty!("chapter", Member = chapter, Notify = chapters_changed);
+    qproperty!("scrubPicture", Member = scrub_picture, Notify = scrub_picture_changed);
 
     #[qsignal]
     fn queue_changed(&mut self);
@@ -106,6 +118,49 @@ impl PlayerBridge {
     fn snapshot_changed(&mut self);
     #[qsignal]
     fn speaker_test_changed(&mut self);
+    #[qsignal]
+    fn scrub_picture_changed(&mut self);
+
+    /// Asks for the picture at `fraction` (0..1) of the current local video for the
+    /// seek bar; `scrubPicture` follows, at once from the cache or when it is made.
+    /// It is cleared while the place has no picture yet, and for music and streams.
+    #[qslot]
+    fn want_scrub_picture(&mut self, fraction: f64) {
+        let step = crate::scrub::step(fraction);
+        if self.scrub_wanted.as_ref().is_some_and(|(path, wanted)| *path == self.path && *wanted == step) {
+            return;
+        }
+        let cache = directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|dirs| dirs.cache_dir().to_owned());
+        let target = cache
+            .filter(|_| !self.music && self.duration > 0.0)
+            .and_then(|cache| crate::scrub::picture_path(&cache, std::path::Path::new(&self.path), step));
+        self.scrub_wanted = Some((self.path.clone(), step));
+        let Some(target) = target else {
+            self.show_scrub_picture(String::new());
+            return;
+        };
+        if target.exists() {
+            self.show_scrub_picture(file_url(&target));
+            return;
+        }
+        self.show_scrub_picture(String::new());
+        if self.scrub.is_none() {
+            let Some((tx, _)) = self.events.clone() else {
+                return;
+            };
+            let invoker = self.get_qml_method_invoker();
+            self.scrub = Some(crate::scrub::Worker::start(move |wanted, made| {
+                let file = if made { file_url(&wanted.target) } else { String::new() };
+                if tx.send(Message::ScrubPicture { path: wanted.path, step: wanted.step, file }).is_ok() {
+                    invoker.invoke_method("pumpEvents");
+                }
+            }));
+        }
+        let seconds = crate::scrub::seconds(step, self.duration);
+        if let Some(worker) = &self.scrub {
+            worker.want(crate::scrub::Wanted { path: self.path.clone(), step, seconds, target });
+        }
+    }
     #[qsignal]
     fn speaker_test_finished(&mut self, error: String);
 
@@ -528,12 +583,24 @@ impl PlayerBridge {
                     }
                     self.speaker_test_finished(error);
                 }
+                Message::ScrubPicture { path, step, file } => {
+                    if self.scrub_wanted == Some((path, step)) {
+                        self.show_scrub_picture(file);
+                    }
+                }
             }
         }
     }
 }
 
 impl PlayerBridge {
+    fn show_scrub_picture(&mut self, url: String) {
+        if self.scrub_picture != url {
+            self.scrub_picture = url;
+            self.scrub_picture_changed();
+        }
+    }
+
     fn start(&mut self) {
         let settings = crate::settings();
         let config = PlayerConfig {
@@ -639,6 +706,8 @@ impl PlayerBridge {
                 self.music = media.music;
                 self.artist = media.artist.unwrap_or_default();
                 if new_file {
+                    self.scrub_wanted = None;
+                    self.show_scrub_picture(String::new());
                     self.waveform.clear();
                     if self.music {
                         self.compute_waveform();
@@ -729,6 +798,11 @@ fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
         args.push(artist.to_owned());
     }
     args
+}
+
+/// `file://` URL of a cache path, for QML `Image` sources (as the library's thumbnails).
+fn file_url(path: &std::path::Path) -> String {
+    format!("file://{}", path.display())
 }
 
 #[cfg(test)]
