@@ -213,3 +213,11 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020, 2026-10-20)
 - **Decision:** single-instance mode uses a Unix socket in the runtime directory, one per settings file, rather than D-Bus or a new crate. Handed files go through the same `play` as the command line. The setting applies from the next start.
 - **Reopen criteria:** a Flatpak or other sandbox without a shared runtime directory, or a `.desktop` entry that should distinguish file-manager launches.
+
+## D-037 — the maintainer's answers on the audit leftovers (2026-10-20)
+- **Status:** decided (the maintainer, 2026-10-20)
+- **Decision:** the 12 proposed drops stay as rows, dimmed, each with a tip saying why it cannot work.
+- **Decision:** "Show confirmation and error dialogs" reuses the existing dialog frame (`DialogFrame`). The tray icon uses the desktop's own tray menu. The playlist tree and the seek-bar subtitle marks wait for a Figma design.
+- **Decision:** "Apply to files opened from the file manager" stays as it is until packaging adds a `.desktop` entry.
+- **Decision:** next, in order: Log details, Deinterlacing method, Pause when another app uses audio, album / track / disc sorting, thumbnails while scrubbing. The whole tree is formatted with `cargo fmt --all` in its own commit.
+- **Reopen criteria:** the maintainer changes any of these, or Figma adds the waiting designs.
