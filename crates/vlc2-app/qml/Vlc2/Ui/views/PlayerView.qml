@@ -212,6 +212,9 @@ PlayerScreen {
                 view.window.raise()
                 view.window.requestActivate()
             }
+            const popup = view.setting("interface/notifications-and-system-tray/show-a-popup-when-the-track-changew", "When minimized")
+            if (popup === "Always" || popup === "When minimized" && view.window.visibility === Window.Minimized)
+                PlayerBridge.notifyTrack()
         }
         // A cycled track is known once mpv reports the new selection.
         function onTracksChanged() {

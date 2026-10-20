@@ -111,6 +111,7 @@ App.Main {
                     app.stage++
                 } else if (app.stage === 4) {
                     app.view = "player"
+                    SettingsBridge.setValue("interface/notifications-and-system-tray/show-a-popup-when-the-track-changew", JSON.stringify("Always"))
                     PlayerBridge.open("file://" + app.media + "/Episode.mkv")
                     app.stage++
                 } else if (app.stage === 5) {

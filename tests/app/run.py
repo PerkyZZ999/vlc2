@@ -60,6 +60,13 @@ def run(root):
         (loose / name).symlink_to(clip)
     for name in ["Episode.local.srt", "Second.local.srt"]:
         (media / name).write_bytes(SUBTITLE)
+    # Records the desktop notifications the app asks for, one argument list per line.
+    bin_dir = root / "bin"
+    bin_dir.mkdir()
+    notified = root / "notified.txt"
+    fake = bin_dir / "notify-send"
+    fake.write_text(f"#!/bin/sh\nprintf '%s|' \"$@\" >> {notified}\necho >> {notified}\n")
+    fake.chmod(0o755)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Attachments)
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
@@ -79,7 +86,7 @@ def run(root):
             state = root / flows.removesuffix(".qml")
             env = dict(os.environ, XDG_CONFIG_HOME=str(state / "config"),
                        XDG_DATA_HOME=str(state / "data"), XDG_CACHE_HOME=str(state / "cache"),
-                       QT_FORCE_STDERR_LOGGING="1", VLC2_AO="null",
+                       PATH=f"{bin_dir}:{os.environ['PATH']}", QT_FORCE_STDERR_LOGGING="1", VLC2_AO="null",
                        NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
             for restart in [False, True]:
                 (ui / "Main.qml").write_text(template.replace("@RESTART@", str(restart).lower()))
@@ -106,6 +113,10 @@ def run(root):
                     if "scanned" not in journal:
                         raise SystemExit("App flow checks failed: nothing reached the system log")
                 if flows == "Settings.qml" and not restart:
+                    # Only the file opened after choosing "Always"; earlier files kept "When minimized".
+                    popups = notified.read_text().splitlines() if notified.exists() else []
+                    if len(popups) != 1 or "|Episode.mkv|" not in popups[0]:
+                        raise SystemExit(f"App flow checks failed: track notifications {popups}")
                     shots = [(output / f"settings-statistics-{state}.png").read_bytes() for state in ["off", "on"]]
                     if shots[0] == shots[1]:
                         raise SystemExit("App flow checks failed: the statistics overlay did not show")

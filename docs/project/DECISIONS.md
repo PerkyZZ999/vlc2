@@ -203,3 +203,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020, 2026-10-20)
 - **Decision:** the app's own messages go to syslog through `libc` (journald stores them with identity and facility), not a journald-only crate, so the Facility row means something. The facility list is User, Daemon and Local 0-7 (Figma shows only "User"). Settings are read once at start; a change applies after a restart, as the help tips say. mpv's messages stay in the log file.
 - **Reopen criteria:** the maintainer wants the change applied live, more facilities, or mpv's messages in the system log too.
+
+## D-035 — Track popups go through notify-send
+- **Status:** assumption (agent decision under D-020, 2026-10-20)
+- **Decision:** the desktop notification is sent by the `notify-send` program (libnotify), like `curl` and `ffmpeg` elsewhere, instead of a new D-Bus crate. Choices: Never, When minimized (default, as Figma shows), Always. Title or file name, then the artist; icon name `vlc`; 4 s.
+- **Reopen criteria:** a packaged build without libnotify, or the maintainer wants a cover image or actions in the notification.

@@ -35,7 +35,7 @@ const help = {
     "interface/playback-controls/show-controls-in-fullscreen": "Bring the controls back when you move the pointer in fullscreen.",
     "interface/notifications-and-system-tray/show-a-system-tray-icon": "Keep an icon in the system tray." + later,
     "interface/notifications-and-system-tray/start-minimized-to-the-tray": "Start hidden in the system tray." + later,
-    "interface/notifications-and-system-tray/show-a-popup-when-the-track-changew": "Show a notification with the title of the next item." + later,
+    "interface/notifications-and-system-tray/show-a-popup-when-the-track-changew": "Show a desktop notification with the title of each item that starts: never, while the window is minimized, or always.",
     "interface/playlist/show-the-playlist-as-a-tree": "Group the queue by folder." + later,
     "interface/playlist/bring-vlc-to-the-front-when-playback-starts": "Raise the window when something starts playing: never, for videos, or always. The desktop may only flash the task instead.",
 

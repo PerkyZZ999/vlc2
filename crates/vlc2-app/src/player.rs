@@ -439,6 +439,18 @@ impl PlayerBridge {
         serde_json::json!({ "mpv": mpv, "ffmpeg": ffmpeg }).to_string()
     }
 
+    /// A desktop notification naming what started playing ("Show a popup when the track
+    /// changes"), through `notify-send`. Without it, or without a notification service, nothing shows.
+    #[qslot]
+    fn notify_track(&mut self) {
+        let args = notification(&self.title, &self.artist, &self.path);
+        match std::process::Command::new("notify-send").args(&args).spawn() {
+            // Reaped on its own thread so it never blocks the UI.
+            Ok(mut child) => drop(std::thread::spawn(move || child.wait())),
+            Err(error) => tracing::warn!("cannot show the track notification: {error}"),
+        }
+    }
+
     /// mpv's statistics overlay over the picture, on or off.
     #[qslot]
     fn show_statistics(&mut self, on: bool) {
@@ -659,9 +671,28 @@ fn numbered_file(folder: &std::path::Path, prefix: &str, extension: &str, after:
     (folder.join(format!("{prefix}{:05}{suffix}", last + 1)), last + 1)
 }
 
+/// `notify-send` arguments: the title (or the file name), then the artist when there is one.
+fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
+    let name = if title.is_empty() { path.rsplit('/').next().unwrap_or(path) } else { title };
+    let mut args = ["--app-name=VLC", "--icon=vlc", "--expire-time=4000", "--"].map(String::from).to_vec();
+    args.push(name.to_owned());
+    if !artist.is_empty() {
+        args.push(artist.to_owned());
+    }
+    args
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_notification_names_the_title_or_the_file() {
+        assert_eq!(notification("", "", "/films/Big Buck Bunny.mkv")[4..], ["Big Buck Bunny.mkv"]);
+        assert_eq!(notification("Song", "Band", "/m/01.flac")[4..], ["Song", "Band"]);
+        // A title starting with a dash stays text after "--".
+        assert_eq!(notification("-x", "", "/m/a.mp3")[3..], ["--", "-x"]);
+    }
 
     #[test]
     fn numbered_snapshots_follow_the_highest_number() {

@@ -21,6 +21,7 @@ const options = {
     "audio/visualization/visualizer": ["Disabled", "Spectometer", "Scope", "Spectrum", "Waveform"],
     "general/diagnostics/log-details": ["Errors only", "Warnings", "Everything"],
     "general/diagnostics/log-format": ["Plain text", "JSON"],
+    "interface/notifications-and-system-tray/show-a-popup-when-the-track-changew": ["Never", "When minimized", "Always"],
     "general/developer-options/system-log-facility": ["User", "Daemon", "Local 0", "Local 1", "Local 2", "Local 3", "Local 4", "Local 5", "Local 6", "Local 7"],
     "subtitles/appearance/font-size": ["Automatic", "Small", "Large", "Larger"],
     "subtitles/appearance/outline-thickness": ["None", "Thin", "Normal", "Thick"],

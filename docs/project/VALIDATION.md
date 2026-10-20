@@ -736,3 +736,10 @@
 - Unit tests: `off_unless_the_switch_is_on`, `identity_facility_and_debug_follow_the_rows`, `events_become_one_line_with_their_priority` (warn/info pass, debug filtered at info).
 - Running app: `tests/app/Settings.qml` turns the rows on with a per-run identity and Local 3; on the restart, `run.py` waits for the rescan's `vlc2::library: scanned ...` line under that identity in `journalctl`. Seen with `SYSLOG_FACILITY=19` (local3).
 - Checks: 85 Rust tests, 29 QML checks, strict Clippy, `git diff --check`, app flows pass.
+
+## Show a popup when the track changes (2026-10-20, D-035)
+- The row's dropdown offers Never, When minimized (Figma's value, the default) and Always, VLC 3's choices. When a file loads and the choice applies, `PlayerBridge.notifyTrack` runs `notify-send --app-name=VLC --icon=vlc --expire-time=4000 -- <title or file name> [artist]` and reaps it on a thread. Without `notify-send` a warning is logged and nothing else happens.
+- Unit test `the_notification_names_the_title_or_the_file`.
+- Running app: `run.py` puts a recording `notify-send` first on `PATH`. Files played while the choice was "When minimized" (window not minimized) produced none; after choosing Always, opening `Episode.mkv` produced exactly one, naming it.
+- Not covered: the "When minimized" case with a really minimized window, and how the desktop's notification service shows it.
+- Checks: 86 Rust tests, 29 QML checks, strict Clippy, `git diff --check`, app flows pass.
