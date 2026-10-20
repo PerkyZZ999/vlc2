@@ -38,7 +38,7 @@ const help = {
     "general/diagnostics/developer-mode": "Show extra options meant for finding problems." + unavailable("general/diagnostics/developer-mode"),
     "general/diagnostics/save-a-log": "Write what the player does to a log file, to help find problems.",
     "general/diagnostics/log-file": "Where the log goes. Without a file, it is written next to the settings file.",
-    "general/diagnostics/log-details": "How much the log records." + later,
+    "general/diagnostics/log-details": "How much the log records: errors only, warnings too, or everything mpv reports.",
     "general/diagnostics/show-minor-warnings": "Also report small problems that do not stop playback." + later,
     "general/diagnostics/additional-command-line-options": "Extra mpv options, such as --deband or --no-osc, applied as you type them.",
     "general/diagnostics/log-format": "How the log file is written." + later,

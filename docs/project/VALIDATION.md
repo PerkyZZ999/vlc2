@@ -756,3 +756,9 @@
 - QML test `tst_settingsdrops.qml` (3 cases): every drop says why, every one is still a row with an info icon, working rows are not dropped; 2 fail without the change.
 - Running app: `tests/app/Settings.qml` opens Settings on Interface: "Keep window above other windows" is at 0.5 with its control disabled and its tip naming Wayland; "Start in compact mode" is unchanged. Screenshot `tests/visual/out/settings-dropped-row.png`.
 - Checks: `cargo fmt --all --check` clean, 89 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS) and all 19 `tests/visual/run.sh Settings` cases pass.
+
+## Log details (2026-10-20, D-038)
+- The core now writes the log file itself in both formats, from mpv's log messages: plain text is `[level][prefix] text` per line, JSON one object per line. Log details picks the level it asks mpv for: Errors only (`error`, Figma's value), Warnings (`warn`) or Everything (`debug`). mpv's own `log-file` option is no longer used, so the log no longer records at `-v -v` whatever the row says. The terminal's level ("Show minor warnings") stays separate. A change applies at once.
+- Core test `log_details_choose_how_much_is_kept`: the same playback plus a missing file at each level; Everything has debug lines, Errors only only error/fatal lines and still the failed open, Warnings nothing below warn. `a_json_log_records_playback` follows the new API.
+- Running app: `run.py` reads `vlc2.log` in the isolated settings folder. Both `Flows.qml` runs (default) hold only error/fatal lines; the `Settings.qml` restart, after choosing Everything, holds debug lines.
+- Checks: `cargo fmt --all --check` clean, 90 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS). No screenshot: nothing on screen changes.

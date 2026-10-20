@@ -50,7 +50,7 @@ Item {
                 if (key === "general/diagnostics/show-minor-warnings")
                     return qsTr("Also report small problems that do not stop playback.")
                 if (key === "general/diagnostics/log-format")
-                    return qsTr("Plain text is mpv's log. JSON writes one object per line, with the prefix, level and text.")
+                    return qsTr("Plain text writes one line per message, with its level and prefix. JSON writes one object per line, with the prefix, level and text.")
                 if (key === "interface/playback-controls/start-in-compact-mode")
                     return qsTr("Open the player at its smallest size, where the controls still fit.")
                 if (key === "library/metadata-artwork/use-the-media-library")

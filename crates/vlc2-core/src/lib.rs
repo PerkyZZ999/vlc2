@@ -221,7 +221,7 @@ enum Command {
     CropTo(Option<f64>),
     ShowText(String, u64),
     /// Append mpv's log lines as JSON at this path; empty turns that off.
-    SetJsonLog(String),
+    SetLog(String, LogFormat, LogDetails),
     /// Show or hide mpv's statistics overlay.
     ShowStatistics(bool),
     TestStereo(Sender<Result<()>>),
@@ -268,7 +268,7 @@ impl Player {
         let mpv = Arc::new(mpv);
         let (commands, queue) = mpsc::channel();
         let crop = Crop::default();
-        let json_log = JsonLog::default();
+        let json_log = Log::default();
         let spawn = |name: &str, run: Box<dyn FnOnce() + Send>| {
             std::thread::Builder::new().name(name.into()).spawn(run).expect("spawn mpv thread")
         };
@@ -352,8 +352,8 @@ impl Player {
     }
 
     /// Writes mpv's log as JSON lines at `path`. An empty path leaves the plain `log-file` option in charge.
-    pub fn set_json_log(&self, path: &str) {
-        self.send(Command::SetJsonLog(path.to_owned()));
+    pub fn set_log(&self, path: &str, format: LogFormat, details: LogDetails) {
+        self.send(Command::SetLog(path.to_owned(), format, details));
     }
 
     /// Seeks to an absolute position in seconds.
@@ -452,7 +452,7 @@ impl Drop for Player {
     }
 }
 
-fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &JsonLog) {
+fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Log) {
     let mut audio_test = None;
     // The stats script only offers a toggle, so remember what it shows.
     let mut statistics = false;
@@ -506,7 +506,7 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Js
                 }
             }
             Command::ShowText(text, milliseconds) => mpv.command("show-text", &[&text, &milliseconds.to_string()]),
-            Command::SetJsonLog(path) => set_json_log(mpv, &path, json_log),
+            Command::SetLog(path, format, details) => set_log(mpv, &path, format, details, json_log),
             Command::ShowStatistics(on) if on == statistics => Ok(()),
             Command::ShowStatistics(on) => {
                 statistics = on;
@@ -562,7 +562,7 @@ pub fn crop_size(width: f64, height: f64, par: f64, aspect: f64) -> Option<(u32,
     })
 }
 
-fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: &JsonLog) {
+fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: &Log) {
     let mut position = Position::default();
     loop {
         let Some(event) = mpv.wait_event(-1.0) else {
@@ -609,8 +609,14 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: 
                 property_event(name, change).filter(|event| position.passes(event, std::time::Instant::now()))
             }
             Ok(Event::LogMessage { prefix, level, text, .. }) => {
-                if let Some(file) = json_log.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_mut() {
-                    let _ = std::io::Write::write_all(file, json_log_line(prefix, level, text).as_bytes());
+                if let Some((file, format)) =
+                    json_log.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_mut()
+                {
+                    let line = match format {
+                        LogFormat::Json => json_log_line(prefix, level, text),
+                        LogFormat::Plain => plain_log_line(prefix, level, text),
+                    };
+                    let _ = std::io::Write::write_all(file, line.as_bytes());
                 }
                 None
             }
@@ -921,8 +927,35 @@ pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> S
     filters.join(",")
 }
 
-/// The open JSON log, written from the event thread.
-type JsonLog = Arc<std::sync::Mutex<Option<std::fs::File>>>;
+/// How the log file is written ("Log format").
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogFormat {
+    /// `[level][prefix] text`, like mpv's own log.
+    Plain,
+    /// One JSON object per line.
+    Json,
+}
+
+/// How much of mpv's messages the log keeps ("Log details").
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogDetails {
+    Errors,
+    Warnings,
+    Everything,
+}
+
+impl LogDetails {
+    fn level(self) -> &'static std::ffi::CStr {
+        match self {
+            Self::Errors => c"error",
+            Self::Warnings => c"warn",
+            Self::Everything => c"debug",
+        }
+    }
+}
+
+/// The open log, written from the event thread.
+type Log = Arc<std::sync::Mutex<Option<(std::fs::File, LogFormat)>>>;
 
 /// One mpv log message as a single JSON line (`prefix`, `level`, `text`).
 pub fn json_log_line(prefix: &str, level: &str, text: &str) -> String {
@@ -934,27 +967,28 @@ pub fn json_log_line(prefix: &str, level: &str, text: &str) -> String {
     format!("{line}\n")
 }
 
-/// `path` empty stops the JSON log. Otherwise later messages are appended there, at the `msg-level` already set.
-fn set_json_log(mpv: &Mpv, path: &str, sink: &JsonLog) -> libmpv2::Result<()> {
+/// One mpv log message as a text line.
+pub fn plain_log_line(prefix: &str, level: &str, text: &str) -> String {
+    format!("[{level}][{prefix}] {}\n", text.trim_end_matches(['\r', '\n']))
+}
+
+/// `path` empty stops the log. Otherwise later messages up to `details` are appended there,
+/// whatever `msg-level` the terminal uses.
+fn set_log(mpv: &Mpv, path: &str, format: LogFormat, details: LogDetails, sink: &Log) -> libmpv2::Result<()> {
     let mut slot = sink.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    *slot = None;
+    request_log_messages(mpv, c"no");
     if path.is_empty() {
-        *slot = None;
-        request_log_messages(mpv, c"no");
         return Ok(());
     }
     match std::fs::OpenOptions::new().create(true).append(true).open(path) {
         Ok(file) => {
-            *slot = Some(file);
-            request_log_messages(mpv, c"terminal-default");
-            Ok(())
+            *slot = Some((file, format));
+            request_log_messages(mpv, details.level());
         }
-        Err(err) => {
-            *slot = None;
-            request_log_messages(mpv, c"no");
-            tracing::warn!("json log {path}: {err}");
-            Ok(())
-        }
+        Err(err) => tracing::warn!("log {path}: {err}"),
     }
+    Ok(())
 }
 
 fn request_log_messages(mpv: &Mpv, level: &std::ffi::CStr) {
@@ -1073,7 +1107,7 @@ mod tests {
         let mut config = headless();
         config.log_level = "all=info".into();
         let player = Player::new(&config, |_| {}).unwrap();
-        player.set_json_log(path.to_str().unwrap());
+        player.set_log(path.to_str().unwrap(), LogFormat::Json, LogDetails::Everything);
         player.open("av://lavfi:sine=frequency=440:duration=1");
         let deadline = Instant::now() + Duration::from_secs(5);
         let mut text = String::new();
@@ -1085,6 +1119,40 @@ mod tests {
             std::thread::sleep(Duration::from_millis(50));
         }
         panic!("no json log line in {text:?}");
+    }
+
+    #[test]
+    fn log_details_choose_how_much_is_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let read = |details, name: &str| {
+            let path = dir.path().join(name);
+            // The terminal level must not decide what the log keeps.
+            let player = Player::new(&headless(), |_| {}).unwrap();
+            player.set_log(path.to_str().unwrap(), LogFormat::Plain, details);
+            player.open("av://lavfi:sine=frequency=440:duration=0.3");
+            player.open("/vlc2-missing/file.mkv");
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while Instant::now() < deadline
+                && !std::fs::read_to_string(&path).unwrap_or_default().contains("vlc2-missing")
+            {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            drop(player);
+            std::fs::read_to_string(&path).unwrap_or_default()
+        };
+        let everything = read(LogDetails::Everything, "all.log");
+        assert!(everything.lines().any(|line| line.starts_with("[debug]")), "everything keeps debug lines");
+        assert!(
+            everything.lines().all(|line| line.starts_with('[') && line.contains("][")),
+            "plain lines: {everything}"
+        );
+        let errors = read(LogDetails::Errors, "errors.log");
+        assert!(errors.contains("vlc2-missing"), "the failed open is an error: {errors}");
+        assert!(errors.lines().all(|line| line.starts_with("[error]") || line.starts_with("[fatal]")), "{errors}");
+        let warnings = read(LogDetails::Warnings, "warnings.log");
+        assert!(
+            warnings.lines().all(|line| ["[error]", "[fatal]", "[warn]"].iter().any(|level| line.starts_with(level)))
+        );
     }
 
     #[test]

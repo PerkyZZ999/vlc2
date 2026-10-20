@@ -97,6 +97,8 @@ App.Main {
                     SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "false")
                     SettingsBridge.setValue("interface/playback-controls/start-in-compact-mode", "true")
                     SettingsBridge.setValue("library/opening-files/only-allow-one-vlc-window", "true")
+                    // From the next launch the log keeps everything (run.py reads it).
+                    SettingsBridge.setValue("general/diagnostics/log-details", JSON.stringify("Everything"))
                     // The next launch also writes to the system log under this name (run.py reads it).
                     SettingsBridge.setValue("general/developer-options/write-to-the-system-log", "true")
                     SettingsBridge.setValue("general/developer-options/system-log-identity", JSON.stringify(app.syslogIdentity))

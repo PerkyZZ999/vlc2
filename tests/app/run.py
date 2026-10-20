@@ -129,6 +129,17 @@ def run(root):
                 errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
                 if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
                     raise SystemExit("App flow checks failed")
+                if flows == "Flows.qml" or restart:
+                    # Log details: "Errors only" by default (Flows.qml never changes it); "Everything"
+                    # once the first Settings.qml run chose it.
+                    logs = list((state / "config").rglob("vlc2.log"))
+                    lines = [line for log in logs for line in log.read_text().splitlines()]
+                    levels = {line[1:line.index("]")] for line in lines if line.startswith("[") and "]" in line}
+                    wanted_debug = flows == "Settings.qml"
+                    if wanted_debug and "debug" not in levels or not wanted_debug and levels - {"error", "fatal"}:
+                        raise SystemExit(f"App flow checks failed: log levels {sorted(levels)} in {logs}")
+                    for log in logs:
+                        log.unlink()
                 if second and SECOND_LAUNCH != [0]:
                     raise SystemExit(f"App flow checks failed: the second launch ended with {SECOND_LAUNCH}")
                 if flows == "Settings.qml" and restart:

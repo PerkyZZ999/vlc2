@@ -229,11 +229,18 @@ impl PlayerBridge {
         }
     }
 
-    /// Appends the log as JSON lines at `path`. Empty leaves mpv's own log file in charge.
+    /// Writes mpv's log to `path` ("" for none): `json` one object per line, otherwise text;
+    /// `details` is "Errors only", "Warnings" or "Everything".
     #[qslot]
-    fn set_json_log(&mut self, path: String) {
+    fn set_log(&mut self, path: String, json: bool, details: String) {
+        let format = if json { vlc2_core::LogFormat::Json } else { vlc2_core::LogFormat::Plain };
+        let details = match details.as_str() {
+            "Everything" => vlc2_core::LogDetails::Everything,
+            "Warnings" => vlc2_core::LogDetails::Warnings,
+            _ => vlc2_core::LogDetails::Errors,
+        };
         if let Some(p) = &self.player {
-            p.set_json_log(&path);
+            p.set_log(&path, format, details);
         }
     }
 

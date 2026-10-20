@@ -221,3 +221,8 @@ Owner of all decisions: The maintainer.
 - **Decision:** "Apply to files opened from the file manager" stays as it is until packaging adds a `.desktop` entry.
 - **Decision:** next, in order: Log details, Deinterlacing method, Pause when another app uses audio, album / track / disc sorting, thumbnails while scrubbing. The whole tree is formatted with `cargo fmt --all` in its own commit.
 - **Reopen criteria:** the maintainer changes any of these, or Figma adds the waiting designs.
+
+## D-038 — The app writes the log file itself
+- **Status:** assumption (agent decision under D-020, 2026-10-20)
+- **Decision:** mpv's `log-file` always records at `-v -v`, so "Log details" could not work through it. The core writes both formats from `mpv_request_log_messages` at the chosen level (Errors only `error`, Warnings `warn`, Everything `debug`). Plain lines are `[level][prefix] text`, without mpv's timestamps.
+- **Reopen criteria:** the maintainer wants timestamps or mpv's exact log format back.

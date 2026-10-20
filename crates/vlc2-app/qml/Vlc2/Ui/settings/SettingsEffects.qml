@@ -77,6 +77,7 @@ QtObject {
         "general/diagnostics/save-a-log": () => root.logFile(),
         "general/diagnostics/log-file": () => root.logFile(),
         "general/diagnostics/log-format": () => root.logFile(),
+        "general/diagnostics/log-details": () => root.logFile(),
         "general/diagnostics/additional-command-line-options": text => root.commandLine(text),
         "playback/order/shuffle": on => ({ "shuffle": on ? "yes" : "no" }),
         // Keep each file open at its end, not only the last one: playback stops after every item.
@@ -131,18 +132,15 @@ QtObject {
         return { "aid": track > 0 ? track : "auto" }
     }
 
-    // With no file chosen the log goes next to settings.toml.
-    // JSON is written by the core, one object per line; plain text stays mpv's own log file.
+    // With no file chosen the log goes next to settings.toml. The core writes it, as text or one
+    // JSON object per line, keeping what "Log details" asks for; mpv's own log file stays off.
     function logFile() {
-        if (!stored("general/diagnostics/save-a-log", true)) {
-            PlayerBridge.setJsonLog("")
-            return { "log-file": "" }
-        }
         const chosen = stored("general/diagnostics/log-file", "")
         const path = chosen || SettingsBridge.configFolder().replace("file://", "") + "/vlc2.log"
-        const json = stored("general/diagnostics/log-format", "Plain text") === "JSON"
-        PlayerBridge.setJsonLog(json ? path : "")
-        return { "log-file": json ? "" : path }
+        PlayerBridge.setLog(stored("general/diagnostics/save-a-log", true) ? path : "",
+                            stored("general/diagnostics/log-format", "Plain text") === "JSON",
+                            stored("general/diagnostics/log-details", "Errors only"))
+        return { "log-file": "" }
     }
 
     // Off, as the switch is drawn: errors only. On adds mpv's warnings.
