@@ -724,3 +724,9 @@
 - `Settings.qml`: Add File puts a file outside the scanned folders under Files and leaves a file inside one alone; with Use the media library off, Home disappears, Add File dims and adding does nothing; Start in compact mode does not resize the open window, and the next launch opens at 960 x 660 with the library still off; turning the library back on brings Home back. No app bug was found. Screenshots: `tests/visual/out/settings-{add-file,library-off,compact-start,library-on}.png`.
 - Checks: workspace build, 81 Rust tests, 29 QML checks, strict Clippy, `git diff --check` and both app flow files (6 PASS lines) pass.
 - Not covered: the native file chooser itself (the flow calls `LibraryBridge.addFile` as its accept handler does), the Settings window switches by pointer, Home with play history after the library returns, a real compositor's window placement.
+
+## Show Statistics (2026-10-20)
+- The playback panel's Show Statistics switch shows mpv's built-in stats overlay over the picture (`Player::show_statistics`, `script-binding stats/display-stats-toggle`). The core remembers what it shows, so a repeated on or off does not flip it. It stays up for the next files until switched off. No dependency or new UI: the row is Figma's, and the overlay is mpv's own.
+- Core test `statistics_show_and_hide_once_each` watches the stats script's forced key section (`input_forced_stats` in `input-bindings`); without the repeat guard it fails.
+- Running app (`tests/app/Settings.qml`): a click on the switch turns it on; `run.py` requires the player captures with it off and on to differ. Screenshots: `tests/visual/out/settings-statistics-{off,on}.png`.
+- Checks: 82 Rust tests, 29 QML checks, strict Clippy, app flows pass. `cargo fmt --all --check` reports differences that already exist at HEAD (not touched here).

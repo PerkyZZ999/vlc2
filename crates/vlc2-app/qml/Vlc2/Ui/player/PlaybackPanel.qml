@@ -10,6 +10,7 @@ Item {
     // Playback rate, 0.25 to 2.
     property real speed: 1
     property bool reverse: false
+    property bool statistics: false
     property string sleepTimer: sleepTimers[0]
     readonly property var sleepTimers: [qsTr("Off"), qsTr("15 minutes"), qsTr("30 minutes"), qsTr("45 minutes"), qsTr("1 hour")]
     readonly property real slowest: 0.25
@@ -18,6 +19,7 @@ Item {
     signal tabRequested(string kind)
     signal speedRequested(real speed)
     signal reverseRequested(bool on)
+    signal statisticsRequested(bool on)
     signal sleepTimerRequested(string choice)
 
     implicitWidth: 400
@@ -91,12 +93,19 @@ Item {
         Accessible.name: choice.text
     }
 
-    // The subtitle timeline, the statistics overlay and the visualizers are not built yet.
+    // The subtitle timeline and the visualizers are not built yet.
     Pending {
         Label { y: 78.5; text: qsTr("Show Subtitle Timeline on Seekbar") }
         Toggle { x: 312; y: 71; checked: false }
-        Label { y: 130.5; text: qsTr("Show Statistics") }
-        Toggle { x: 312; y: 123; checked: false }
+    }
+
+    Label { y: 130.5; text: qsTr("Show Statistics") }
+    Toggle {
+        x: 312
+        y: 123
+        checked: root.statistics
+        onToggled: root.statisticsRequested(checked)
+        Accessible.name: qsTr("Show Statistics")
     }
 
     Label { y: 182.5; text: qsTr("Reverse") }

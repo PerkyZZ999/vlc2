@@ -1,4 +1,5 @@
 import QtQuick
+import QtTest
 import Vlc2.Ui
 import vlc2_app
 import "@UI_IMPORT@" as App
@@ -17,6 +18,7 @@ App.Main {
     property string captureError: ""
     property var player
     property var library
+    property int waitUntil: 0
 
     function check(value, message) {
         if (!value) throw Error(message)
@@ -46,14 +48,16 @@ App.Main {
             .map(menu => menu.actions.find(a => a.label === "Add File"))
     }
 
-    function capture(name) {
+    function capture(name, item) {
         captures++
-        check(app.library.grabToImage(result => {
+        check((item ?? app.library).grabToImage(result => {
             if (!result.saveToFile(output + "/settings-" + name + ".png"))
                 app.captureError = "Could not save " + name
             app.captures--
         }), "capture started")
     }
+
+    TestCase { id: input; name: "SettingsInput"; optional: true; when: false }
 
     Timer {
         interval: 150
@@ -99,6 +103,34 @@ App.Main {
                     check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]), "Add File does nothing with the library off")
                     check(app.height !== app.minimumHeight, "compact mode waits for the next launch")
                     app.capture("library-off")
+                    app.stage++
+                } else if (app.stage === 4) {
+                    app.view = "player"
+                    PlayerBridge.open("file://" + app.media + "/Episode.mkv")
+                    app.stage++
+                } else if (app.stage === 5) {
+                    if (PlayerBridge.path !== app.media + "/Episode.mkv" || PlayerBridge.position < 0.3) return
+                    PlayerBridge.setPaused(true)
+                    app.waitUntil = app.ticks + 6
+                    app.stage++
+                } else if (app.stage === 6) {
+                    if (app.ticks < app.waitUntil) return
+                    app.capture("statistics-off", app.player)
+                    app.player.panel = "playback"
+                    app.stage++
+                } else if (app.stage === 7) {
+                    const panel = app.player.playbackPanel
+                    if (panel.opacity < 1) return
+                    const toggle = app.nodes(panel).find(n => n.x === 312 && n.y === 123 && n.checked !== undefined)
+                    check(toggle && toggle.enabled, "Show Statistics is active")
+                    input.mouseClick(toggle, toggle.width / 2, toggle.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
+                    check(panel.statistics && toggle.checked, "the switch turns statistics on")
+                    app.player.panel = ""
+                    app.waitUntil = app.ticks + 8
+                    app.stage++
+                } else if (app.stage === 8) {
+                    if (app.ticks < app.waitUntil) return
+                    app.capture("statistics-on", app.player)
                     app.stage = 10
                 } else if (app.stage === 10) {
                     if (app.restartCheck) {

@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: running-app links, grid, Add File, library switch and compact start, 2026-10-20
+- Latest validation entry: Show Statistics, 2026-10-20
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.

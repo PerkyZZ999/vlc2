@@ -219,6 +219,8 @@ enum Command {
     ShowText(String, u64),
     /// Append mpv's log lines as JSON at this path; empty turns that off.
     SetJsonLog(String),
+    /// Show or hide mpv's statistics overlay.
+    ShowStatistics(bool),
     TestStereo(Sender<Result<()>>),
     Quit,
 }
@@ -341,6 +343,11 @@ impl Player {
         self.send(Command::SetOption(name.to_owned(), value.to_owned()));
     }
 
+    /// Shows or hides mpv's statistics overlay (its built-in `stats` script) over the picture.
+    pub fn show_statistics(&self, on: bool) {
+        self.send(Command::ShowStatistics(on));
+    }
+
     /// Writes mpv's log as JSON lines at `path`. An empty path leaves the plain `log-file` option in charge.
     pub fn set_json_log(&self, path: &str) {
         self.send(Command::SetJsonLog(path.to_owned()));
@@ -444,6 +451,8 @@ impl Drop for Player {
 
 fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &JsonLog) {
     let mut audio_test = None;
+    // The stats script only offers a toggle, so remember what it shows.
+    let mut statistics = false;
     for command in queue {
         let quit = matches!(command, Command::Quit);
         let result = match command {
@@ -493,6 +502,11 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Js
             }
             Command::ShowText(text, milliseconds) => mpv.command("show-text", &[&text, &milliseconds.to_string()]),
             Command::SetJsonLog(path) => set_json_log(mpv, &path, json_log),
+            Command::ShowStatistics(on) if on == statistics => Ok(()),
+            Command::ShowStatistics(on) => {
+                statistics = on;
+                mpv.command("script-binding", &["stats/display-stats-toggle"])
+            }
             Command::TestStereo(reply) => {
                 stereo_test::start(mpv, &mut audio_test, reply);
                 Ok(())
@@ -990,6 +1004,34 @@ mod tests {
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Duration(d) if (*d - 3.0).abs() < 0.1)));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)));
+    }
+
+    #[test]
+    fn statistics_show_and_hide_once_each() {
+        let player = Player::new(&headless(), |_| {}).unwrap();
+        // While the overlay is up, the stats script holds its page keys in a forced section.
+        let shown = || {
+            let bindings = player.mpv.get_property::<String>("input-bindings").unwrap_or_default();
+            bindings.contains("input_forced_stats")
+        };
+        let settle = |want: bool| {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while shown() != want && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            shown() == want
+        };
+        assert!(!shown());
+        player.show_statistics(true);
+        player.show_statistics(true);
+        assert!(settle(true), "on shows the overlay, and a repeat leaves it up");
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(shown(), "a repeated on does not toggle it off");
+        player.show_statistics(false);
+        player.show_statistics(false);
+        assert!(settle(false), "off hides it");
+        std::thread::sleep(Duration::from_millis(300));
+        assert!(!shown(), "a repeated off does not toggle it on");
     }
 
     #[test]

@@ -204,6 +204,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Stereo Mode Test: short left/right tones through the configured output and filters; volume and mute kept, one test at a time, current media and queue untouched (2026-10-19, D-032). Focused seeking/volume were verified too, and seek-bar hover no longer changes playback.
 
 - Link / playlist attachments and browser grid: exercised in the running app (2026-10-20, D-033). Fixed lost download names, stale attachment selections, synchronous downloads and the grid preference binding loop. A repeatable isolated harness covers retry, cancellation, audio links and grid persistence.
+- Show Statistics (playback panel): mpv's statistics overlay over the picture (2026-10-20).
 
 ## Not dimmed, but still open
 

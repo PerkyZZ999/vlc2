@@ -682,6 +682,10 @@ PlayerScreen {
         playbackPanel.reverse = on
         PlayerBridge.setOption("play-direction", on ? "backward" : "forward")
     }
+    playbackPanel.onStatisticsRequested: on => {
+        playbackPanel.statistics = on
+        PlayerBridge.showStatistics(on)
+    }
     playbackPanel.onSleepTimerRequested: choice => playbackPanel.sleepTimer = choice
 
     // Pauses playback when the sleep timer runs out.

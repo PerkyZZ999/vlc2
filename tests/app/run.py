@@ -91,6 +91,10 @@ def run(root):
                 errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
                 if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
                     raise SystemExit("App flow checks failed")
+                if flows == "Settings.qml" and not restart:
+                    shots = [(output / f"settings-statistics-{state}.png").read_bytes() for state in ["off", "on"]]
+                    if shots[0] == shots[1]:
+                        raise SystemExit("App flow checks failed: the statistics overlay did not show")
     finally:
         server.shutdown()
         server.server_close()

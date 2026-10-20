@@ -439,6 +439,14 @@ impl PlayerBridge {
         serde_json::json!({ "mpv": mpv, "ffmpeg": ffmpeg }).to_string()
     }
 
+    /// mpv's statistics overlay over the picture, on or off.
+    #[qslot]
+    fn show_statistics(&mut self, on: bool) {
+        if let Some(p) = &self.player {
+            p.show_statistics(on);
+        }
+    }
+
     /// A short message over the picture (shortcut feedback, the file name at start).
     #[qslot]
     fn show_text(&mut self, text: String, milliseconds: i32) {
