@@ -236,3 +236,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020, 2026-10-20)
 - **Decision:** after a scan the worker probes each song not read yet (library v9 `tags_read`) for album, track and disc tags; the first number counts ("3/12" is 3). Album orders keep disc then track order inside an album and put untagged songs first, like the artist orders; track and disc orders put untagged songs last. A song is read once; a changed file is not read again until it is removed and added back.
 - **Reopen criteria:** the maintainer wants untagged songs placed differently, or tags refreshed when a file changes.
+
+## D-041 — Pause when another app uses audio
+- **Status:** decided by the maintainer (2026-10-20)
+- **Decision:** pause only when another app plays sound for 2 s or longer; ignore system and notification sounds; never resume by itself; off by default. Figma shows the switch on; the default differs on purpose.
+- **Reopen criteria:** the maintainer changes the default or wants auto-resume.
