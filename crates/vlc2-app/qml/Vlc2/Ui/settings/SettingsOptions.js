@@ -90,3 +90,14 @@ function choices(key, audioDevices, screens, stored) {
     }
     return options[key] ?? []
 }
+
+// Defaults that differ on purpose from the value Figma draws.
+const defaults = {
+    // D-041: off until the user turns it on.
+    "playback/startup/pause-when-another-app-uses-audio": false,
+}
+
+// The value a row shows while it was never changed.
+function initial(key, drawn) {
+    return key in defaults ? defaults[key] : drawn
+}

@@ -20,6 +20,11 @@ QtObject {
         "audio/loudness/replay-gain": choice => ({ "replaygain": ({ Track: "track", Album: "album" })[choice] ?? "no" }),
         "video/deinterlacing/deinterlacing": () => root.deinterlace(),
         "video/deinterlacing/method": () => root.deinterlace(),
+        // Off by default, unlike Figma's switch (D-041).
+        "playback/startup/pause-when-another-app-uses-audio": () => {
+            PlayerBridge.setPauseForOthers(stored("playback/startup/pause-when-another-app-uses-audio", false))
+            return {}
+        },
         "video/framing/aspect-ratio": choice => ({ "video-aspect-override": choice === "Automatic" ? "-1" : choice }),
         "audio/tracks/audio-delay": seconds => ({ "audio-delay": Number(seconds) || 0 }),
         "subtitles/tracks-languages/enable-subtitles": on => ({ "sub-visibility": on ? "yes" : "no" }),

@@ -97,6 +97,10 @@ def run(root):
     (media / "Second.mkv").symlink_to(clip)
     loose = root / "loose"
     loose.mkdir()
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i",
+        "color=c=green:s=320x180:r=10:d=40", "-c:v", "mpeg4", str(loose / "Long.mkv"),
+    ], check=True)
     for name in ["Clip.mkv", "Other.mkv"]:
         (loose / name).symlink_to(clip)
     # Songs for the album, track and disc orders: (album, disc, track); Untagged has none.
@@ -115,6 +119,22 @@ def run(root):
     fake = bin_dir / "notify-send"
     fake.write_text(f"#!/bin/sh\nprintf '%s|' \"$@\" >> {notified}\necho >> {notified}\n")
     fake.chmod(0o755)
+    # "Pause when another app uses audio": a sound server whose streams follow a timeline from its first listing.
+    started = root / "pactl-started"
+    pactl = bin_dir / "pactl"
+    pactl.write_text(f"""#!/usr/bin/env python3
+import json, os, time
+mark = {str(started)!r}
+if not os.path.exists(mark):
+    open(mark, "w").write(str(time.time()))
+t = time.time() - float(open(mark).read())
+def stream(index, role):
+    return {{"index": index, "corked": False, "properties": {{"application.process.id": "999999", "media.role": role}}}}
+# 1-5 s a long system sound, 6-7.2 s a short song blip, 8-11 s another app's music.
+streams = [stream(3, "event")] if 1 <= t < 5 else [stream(5, "music")] if 6 <= t < 7.2 else [stream(7, "music")] if 8 <= t < 11 else []
+print(json.dumps(streams))
+""")
+    pactl.chmod(0o755)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Attachments)
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
@@ -191,9 +211,9 @@ def run(root):
                     if "scanned" not in journal:
                         raise SystemExit("App flow checks failed: nothing reached the system log")
                 if flows == "Settings.qml" and not restart:
-                    # Only the file opened after choosing "Always"; earlier files kept "When minimized".
+                    # Only the files opened after choosing "Always"; earlier files kept "When minimized".
                     popups = notified.read_text().splitlines() if notified.exists() else []
-                    if len(popups) != 1 or "|Episode.mkv|" not in popups[0]:
+                    if [name for line in popups for name in ["Episode.mkv", "Long.mkv"] if f"|{name}|" in line] != ["Episode.mkv", "Long.mkv"]:
                         raise SystemExit(f"App flow checks failed: track notifications {popups}")
                     shots = [(output / f"settings-statistics-{state}.png").read_bytes() for state in ["off", "on"]]
                     if shots[0] == shots[1]:

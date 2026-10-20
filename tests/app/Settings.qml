@@ -21,6 +21,7 @@ App.Main {
     property var player
     property var library
     property int waitUntil: 0
+    property real othersStart: 0
 
     function check(value, message) {
         if (!value) throw Error(message)
@@ -67,7 +68,7 @@ App.Main {
         repeat: false
         onTriggered: {
             try {
-                check(++app.ticks < 200, "timeout at stage " + app.stage)
+                check(++app.ticks < 400, "timeout at stage " + app.stage)
                 // A grab renders later; change nothing until it is saved.
                 if (app.captures) return
                 if (app.stage === 0) {
@@ -194,6 +195,35 @@ App.Main {
                     check(!preview.visible, "no picture with previews off")
                     SettingsBridge.setValue("playback/seeking/show-thumbnail-while-scrubbing", "true")
                     input.mouseMove(app.player, 10, 10, -1)
+                    app.stage = 70
+                } else if (app.stage === 70) {
+                    // "Pause when another app uses audio" (D-041): off by default, then on with run.py's fake pactl.
+                    check(SettingsBridge.value("playback/startup/pause-when-another-app-uses-audio") === "", "the row starts unset (off)")
+                    PlayerBridge.open("file://" + app.loose + "/Long.mkv")
+                    SettingsBridge.setValue("playback/startup/pause-when-another-app-uses-audio", "true")
+                    app.othersStart = Date.now()
+                    app.stage++
+                } else if (app.stage === 71) {
+                    const elapsed = (Date.now() - app.othersStart) / 1000
+                    if (elapsed < 2) return
+                    // A system sound for 4 s and a 1.2 s song blip leave playback alone.
+                    check(!PlayerBridge.paused, "still playing at " + elapsed.toFixed(1) + " s")
+                    if (elapsed < 9.6) return
+                    app.stage++
+                } else if (app.stage === 72) {
+                    const elapsed = (Date.now() - app.othersStart) / 1000
+                    if (!PlayerBridge.paused) {
+                        check(elapsed < 11, "another app's music pauses within 2 s")
+                        return
+                    }
+                    check(elapsed >= 9.6, "paused at " + elapsed.toFixed(1) + " s, before 2 s of music")
+                    app.capture("paused-for-other-app", app.player)
+                    app.stage++
+                } else if (app.stage === 73) {
+                    // The other app stops at 11 s; playback stays paused.
+                    if ((Date.now() - app.othersStart) / 1000 < 12.5) return
+                    check(PlayerBridge.paused, "playback does not resume by itself")
+                    SettingsBridge.setValue("playback/startup/pause-when-another-app-uses-audio", "false")
                     app.stage = 20
                 } else if (app.stage === 20) {
                     const dialog = app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function")

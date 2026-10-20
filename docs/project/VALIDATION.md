@@ -782,3 +782,10 @@
 - Running app: `tests/app/Settings.qml` moves the pointer to 60 % of the bar while `Episode.mkv` plays, waits for `PlayerBridge.scrubPicture` (`…/060.jpg`), checks the bubble shows it at 160 x 90, and that the switch hides it. Screenshot `tests/visual/out/settings-scrub-thumbnail.png`.
 - Not covered: the picture changing during a real drag (the test clip is one colour; the core test covers different times).
 - Checks: fmt clean, 100 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS).
+
+## Pause when another app uses audio (2026-10-20, D-041)
+- With the row on, another app's sound for 2 s pauses playback once; system and notification sounds and shorter sounds do not; playback never resumes by itself. The row shows off by default although Figma draws it on.
+- Unit tests `reads_pactl_json`, `pauses_once_after_two_seconds_of_another_app`, `short_sounds_system_sounds_and_own_streams_do_not_count` (app); QML `SettingsDefaults`.
+- Running app: `run.py` puts a fake `pactl` on `PATH` whose streams follow a timeline (a 4 s `event` sound, a 1.2 s song, then 3 s of another app's music). `tests/app/Settings.qml` plays `Long.mkv`, turns the row on, sees playback continue through the first two, pause about 2 s into the music, and stay paused after it ends. With the 2 s rule removed the check fails ("still playing at 6.3 s"). Screenshot `tests/visual/out/settings-paused-for-other-app.png`.
+- Not covered: a real PipeWire session with real apps (the test does not make sound on the machine).
+- Checks: fmt clean, 103 Rust tests, 37 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS).

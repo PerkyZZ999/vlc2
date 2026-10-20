@@ -240,6 +240,7 @@ Owner of all decisions: The maintainer.
 ## D-041 — Pause when another app uses audio
 - **Status:** decided by the maintainer (2026-10-20)
 - **Decision:** pause only when another app plays sound for 2 s or longer; ignore system and notification sounds; never resume by itself; off by default. Figma shows the switch on; the default differs on purpose.
+- **How (agent, 2026-10-20):** every 0.4 s while the row is on, `pactl -f json list sink-inputs` (PulseAudio or PipeWire's Pulse server) lists the playback streams. A stream counts when it is not paused, belongs to another process, and its `media.role` is not `event`, `notification`, `a11y` or `test`; after 2 s of it, playback pauses once. The same stream counts again only after it stops. Without `pactl` the row does nothing and the log says so. The row shows off until set (`SettingsOptions.defaults`).
 - **Reopen criteria:** the maintainer changes the default or wants auto-resume.
 
 ## D-042 — Seek bar pictures

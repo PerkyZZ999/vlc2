@@ -79,7 +79,7 @@ const help = {
 
     "playback/startup/continue-where-you-left-off": "Start a file where you stopped it last time.",
     "playback/startup/start-playing-as-soon-as-a-file-opens": "Off opens files paused.",
-    "playback/startup/pause-when-another-app-uses-audio": "Pause when another app starts playing sound." + later,
+    "playback/startup/pause-when-another-app-uses-audio": "Pause when another app plays sound for two seconds or more. System and notification sounds do not count. Playback does not start again by itself. Off unless you turn it on.",
     "playback/tracks/preferred-video-quality": "For online videos: the best quality up to this height.",
     "playback/tracks/preferred-menu-language": "The language of disc menus." + unavailable("playback/tracks/preferred-menu-language"),
     "playback/tracks/default-audio-track": "The audio track number to start with in every file.",

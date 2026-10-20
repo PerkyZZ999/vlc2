@@ -13,10 +13,10 @@ Item {
 
     required property var row
     readonly property var control: row.control
-    // The stored value; undefined shows the one Figma draws.
+    // The stored value; undefined shows the one Figma draws (or `SettingsOptions.defaults`).
     property var value
     function current(fallback) {
-        return value ?? fallback
+        return value ?? SettingsOptions.initial(row.key, fallback)
     }
 
     signal changed(var value)

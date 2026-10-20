@@ -112,7 +112,7 @@ Note: the Figma label says "track changew" (a typo in the design).
 |---|---|---|
 | Time-shift buffer folder, size | mpv `cache-dir`, `demuxer-max-back-bytes` | S |
 | Show thumbnail while scrubbing | done 2026-10-20 (D-042) | M |
-| Pause when another app uses audio | PipeWire / Pulse `media.role` with role corking | M |
+| Pause when another app uses audio | done 2026-10-20 (D-041) | M |
 | Default optical drive | with Open Disc | M |
 | Preferred menu language | with Open Disc | Drop until Open Disc |
 

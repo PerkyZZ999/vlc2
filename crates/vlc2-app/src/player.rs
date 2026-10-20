@@ -24,6 +24,8 @@ enum Message {
         step: u32,
         file: String,
     },
+    /// Another app has played sound long enough (see `others`).
+    OthersPlaying,
 }
 
 /// The playback engine as the `PlayerBridge` QML singleton.
@@ -78,6 +80,8 @@ pub struct PlayerBridge {
     /// The place of that picture, with its file.
     scrub_wanted: Option<(String, u32)>,
     scrub: Option<crate::scrub::Worker>,
+    /// Watches other apps' sound while "Pause when another app uses audio" is on.
+    others: Option<crate::others::Watcher>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -120,6 +124,23 @@ impl PlayerBridge {
     fn speaker_test_changed(&mut self);
     #[qsignal]
     fn scrub_picture_changed(&mut self);
+
+    /// "Pause when another app uses audio" (D-041): while on, playback pauses once
+    /// another app has played sound for 2 s; it never resumes by itself.
+    #[qslot]
+    fn set_pause_for_others(&mut self, on: bool) {
+        let (events, invoker) = (self.events.clone(), self.get_qml_method_invoker());
+        let watcher = self.others.get_or_insert_with(crate::others::Watcher::default);
+        let Some((tx, _)) = events.filter(|_| on) else {
+            watcher.stop();
+            return;
+        };
+        watcher.start(move || {
+            if tx.send(Message::OthersPlaying).is_ok() {
+                invoker.invoke_method("pumpEvents");
+            }
+        });
+    }
 
     /// Asks for the picture at `fraction` (0..1) of the current local video for the
     /// seek bar; `scrubPicture` follows, at once from the cache or when it is made.
@@ -582,6 +603,14 @@ impl PlayerBridge {
                         tracing::warn!("speaker test failed: {error}");
                     }
                     self.speaker_test_finished(error);
+                }
+                Message::OthersPlaying => {
+                    if !self.paused && !self.idle && !self.ended {
+                        tracing::info!("another app plays sound: pausing");
+                        if let Some(player) = &self.player {
+                            player.set_paused(true);
+                        }
+                    }
                 }
                 Message::ScrubPicture { path, step, file } => {
                     if self.scrub_wanted == Some((path, step)) {
