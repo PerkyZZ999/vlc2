@@ -5,6 +5,7 @@ import http.server
 import io
 import json
 import os
+import socket
 from pathlib import Path
 import subprocess
 import tempfile
@@ -38,6 +39,23 @@ class Attachments(http.server.BaseHTTPRequestHandler):
 
 
 SECOND_LAUNCH = []
+SEEN_FILTERS = set()
+
+
+def watch_filters(path):
+    """Deinterlacing method: asks mpv for its `vf` over JSON IPC until a deinterlacer shows up."""
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline and not any("yadif" in name for name in SEEN_FILTERS):
+        try:
+            with socket.socket(socket.AF_UNIX) as connection:
+                connection.settimeout(2)
+                connection.connect(str(path))
+                connection.sendall(b'{"command": ["get_property", "vf"]}\n')
+                reply = json.loads(connection.makefile().readline())
+                SEEN_FILTERS.update(item.get("name", "") for item in reply.get("data") or [])
+        except (OSError, ValueError):
+            pass
+        time.sleep(0.3)
 
 
 def launch_again(env, media):
@@ -56,8 +74,8 @@ def launch_again(env, media):
         SECOND_LAUNCH.append(second.returncode)
     except subprocess.TimeoutExpired:
         SECOND_LAUNCH.append("timeout")
-    for socket in set(runtime.glob("vlc2-*.sock")) - before:
-        socket.unlink(missing_ok=True)
+    for stale in set(runtime.glob("vlc2-*.sock")) - before:
+        stale.unlink(missing_ok=True)
 
 
 def run(root):
@@ -114,6 +132,11 @@ def run(root):
             for restart in [False, True]:
                 (ui / "Main.qml").write_text(template.replace("@RESTART@", str(restart).lower()))
                 second = None
+                filters = None
+                if flows == "Settings.qml" and not restart:
+                    env["VLC2_MPV_IPC"] = str(state / "mpv.sock")
+                    filters = threading.Thread(target=watch_filters, args=(state / "mpv.sock",))
+                    filters.start()
                 if flows == "Settings.qml" and restart:
                     second = threading.Thread(target=launch_again, args=(env, loose / "Other.mkv"))
                     second.start()
@@ -123,6 +146,11 @@ def run(root):
                 ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=65)
                 if second:
                     second.join()
+                if filters:
+                    filters.join()
+                    env.pop("VLC2_MPV_IPC")
+                    if not any("yadif" in name for name in SEEN_FILTERS):
+                        raise SystemExit(f"App flow checks failed: mpv filters {SEEN_FILTERS}")
                 print(result.stdout, end="")
                 print(result.stderr, end="")
                 log = result.stdout + result.stderr

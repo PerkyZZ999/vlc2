@@ -12,6 +12,7 @@ const options = {
     "playback/startup/continue-where-you-left-off": ["Always", "Never"],
     "playback/order/repeat": ["Off", "One", "All"],
     "video/deinterlacing/deinterlacing": ["Automatic", "On", "Off"],
+    "video/deinterlacing/method": ["Automatic", "Bwdif", "Yadif", "Yadif (2x)"],
     "video/framing/aspect-ratio": ["Automatic", "16:9", "16:10", "4:3", "5:4", "1:1", "2.21:1", "2.35:1", "2.39:1"],
     "video/snapshots/format": ["PNG", "JPEG", "WebP"],
     "video/snapshots/size": ["Same as video", "Same as window"],

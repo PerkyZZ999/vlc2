@@ -60,6 +60,9 @@ pub struct PlayerBridge {
     queue: String,
     /// The configured hardware decoding mode.
     hwdec: String,
+    /// The flip filter of the video panel and the chosen deinterlacer; both end up in `vf`.
+    flip: String,
+    deinterlacer: String,
     /// JSON array of `{ title, time }`.
     chapters: String,
     /// Index of the chapter being played, -1 for none.
@@ -374,9 +377,27 @@ impl PlayerBridge {
     /// frames in system memory, so hardware decoding copies its frames back while it is on.
     #[qslot]
     fn set_flip(&mut self, filter: String) {
+        self.flip = filter;
+        self.apply_video_filters();
+    }
+
+    /// "Deinterlacing" (`mode`: Automatic, On, Off) and its "Method" (Automatic is mpv's own choice).
+    #[qslot]
+    fn set_deinterlace(&mut self, mode: String, method: String) {
+        let (option, filter) = deinterlacing(&mode, &method);
+        self.deinterlacer = filter;
         if let Some(p) = &self.player {
-            p.set_option("hwdec", if filter.is_empty() { &self.hwdec } else { "auto-copy" });
-            p.set_option("vf", &filter);
+            p.set_option("deinterlace", option);
+        }
+        self.apply_video_filters();
+    }
+
+    /// Filters need the frames in memory, so hardware decoding copies them back while any is on.
+    fn apply_video_filters(&self) {
+        let chain = video_filters(&self.deinterlacer, &self.flip);
+        if let Some(p) = &self.player {
+            p.set_option("hwdec", if chain.is_empty() { &self.hwdec } else { "auto-copy" });
+            p.set_option("vf", &chain);
         }
     }
 
@@ -678,6 +699,27 @@ fn numbered_file(folder: &std::path::Path, prefix: &str, extension: &str, after:
     (folder.join(format!("{prefix}{:05}{suffix}", last + 1)), last + 1)
 }
 
+/// mpv's `deinterlace` option and a `vf` filter for a mode and method. A chosen method replaces
+/// mpv's automatic filter; with mode Automatic it only touches frames marked interlaced.
+fn deinterlacing(mode: &str, method: &str) -> (&'static str, String) {
+    if mode == "Off" {
+        return ("no", String::new());
+    }
+    let deint = if mode == "On" { "all" } else { "interlaced" };
+    let filter = match method {
+        "Bwdif" => format!("lavfi-bwdif=mode=send_field:deint={deint}"),
+        "Yadif" => format!("lavfi-yadif=mode=send_frame:deint={deint}"),
+        "Yadif (2x)" => format!("lavfi-yadif=mode=send_field:deint={deint}"),
+        _ => return (if mode == "On" { "yes" } else { "auto" }, String::new()),
+    };
+    ("no", filter)
+}
+
+/// Deinterlacing first, so the flip sees whole frames.
+fn video_filters(deinterlacer: &str, flip: &str) -> String {
+    [deinterlacer, flip].into_iter().filter(|filter| !filter.is_empty()).collect::<Vec<_>>().join(",")
+}
+
 /// `notify-send` arguments: the title (or the file name), then the artist when there is one.
 fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
     let name = if title.is_empty() { path.rsplit('/').next().unwrap_or(path) } else { title };
@@ -692,6 +734,23 @@ fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_deinterlacing_method_replaces_mpvs_choice() {
+        assert_eq!(deinterlacing("Automatic", "Automatic"), ("auto", String::new()));
+        assert_eq!(deinterlacing("On", "Automatic"), ("yes", String::new()));
+        assert_eq!(deinterlacing("Off", "Yadif"), ("no", String::new()));
+        assert_eq!(deinterlacing("Automatic", "Yadif"), ("no", "lavfi-yadif=mode=send_frame:deint=interlaced".into()));
+        assert_eq!(deinterlacing("On", "Yadif (2x)"), ("no", "lavfi-yadif=mode=send_field:deint=all".into()));
+        assert_eq!(deinterlacing("On", "Bwdif").1, "lavfi-bwdif=mode=send_field:deint=all");
+    }
+
+    #[test]
+    fn the_flip_follows_the_deinterlacer() {
+        assert_eq!(video_filters("", ""), "");
+        assert_eq!(video_filters("", "hflip"), "hflip");
+        assert_eq!(video_filters("lavfi-yadif=deint=all", "vflip"), "lavfi-yadif=deint=all,vflip");
+    }
 
     #[test]
     fn the_notification_names_the_title_or_the_file() {

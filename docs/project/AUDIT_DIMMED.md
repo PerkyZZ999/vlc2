@@ -210,6 +210,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Only allow one VLC window: a second launch hands its files to the open window (2026-10-20, D-036). "Apply to files opened from the file manager" waits for a `.desktop` entry.
 - The 12 Drop entries (15 rows) stay dimmed, each tip saying why (2026-10-20, D-037).
 - Log details: errors only, warnings, or everything, in both log formats (2026-10-20, D-038).
+- Deinterlacing method: Automatic, Bwdif, Yadif, Yadif (2x) (2026-10-20, D-039).
 
 ## Not dimmed, but still open
 

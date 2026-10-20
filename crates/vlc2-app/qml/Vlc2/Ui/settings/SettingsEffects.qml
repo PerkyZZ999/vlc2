@@ -18,7 +18,8 @@ QtObject {
         "video/picture/gamma": position => ({ "gamma": root.around("video/picture/gamma", position) }),
         "audio/volume/maximum-volume": position => ({ "volume-max": Math.round(100 + position * 200) }),
         "audio/loudness/replay-gain": choice => ({ "replaygain": ({ Track: "track", Album: "album" })[choice] ?? "no" }),
-        "video/deinterlacing/deinterlacing": choice => ({ "deinterlace": ({ On: "yes", Off: "no" })[choice] ?? "auto" }),
+        "video/deinterlacing/deinterlacing": () => root.deinterlace(),
+        "video/deinterlacing/method": () => root.deinterlace(),
         "video/framing/aspect-ratio": choice => ({ "video-aspect-override": choice === "Automatic" ? "-1" : choice }),
         "audio/tracks/audio-delay": seconds => ({ "audio-delay": Number(seconds) || 0 }),
         "subtitles/tracks-languages/enable-subtitles": on => ({ "sub-visibility": on ? "yes" : "no" }),
@@ -141,6 +142,11 @@ QtObject {
                             stored("general/diagnostics/log-format", "Plain text") === "JSON",
                             stored("general/diagnostics/log-details", "Errors only"))
         return { "log-file": "" }
+    }
+
+    function deinterlace() {
+        PlayerBridge.setDeinterlace(stored("video/deinterlacing/deinterlacing", "Automatic"), stored("video/deinterlacing/method", "Automatic"))
+        return {}
     }
 
     // Off, as the switch is drawn: errors only. On adds mpv's warnings.

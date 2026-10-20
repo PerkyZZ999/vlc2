@@ -101,7 +101,7 @@ const help = {
     "video/output/stop-the-screensaver-during-playback": "Keep the screen awake while a video plays.",
     "video/output/play-video-as-desktop-wallpaper": "Play the video behind your desktop icons." + unavailable("video/output/play-video-as-desktop-wallpaper"),
     "video/deinterlacing/deinterlacing": "Remove the combing of interlaced video (TV recordings, DVDs).",
-    "video/deinterlacing/method": "How interlaced video is turned into whole frames." + later,
+    "video/deinterlacing/method": "How interlaced video is turned into whole frames: mpv's choice, Bwdif or Yadif at the field rate, or Yadif at the frame rate.",
     "video/framing/aspect-ratio": "Show the picture with this shape instead of its own.",
     "video/framing/crop": "Cut the picture down to this shape around its centre, for example to remove black bars.",
     "video/framing/scale-video-to-the-window": "Off shows the video pixel for pixel.",

@@ -115,6 +115,8 @@ App.Main {
                 } else if (app.stage === 4) {
                     app.view = "player"
                     SettingsBridge.setValue("interface/notifications-and-system-tray/show-a-popup-when-the-track-changew", JSON.stringify("Always"))
+                    // run.py asks mpv for its filters over IPC while this file plays.
+                    SettingsBridge.setValue("video/deinterlacing/method", JSON.stringify("Yadif"))
                     PlayerBridge.open("file://" + app.media + "/Episode.mkv")
                     app.stage++
                 } else if (app.stage === 5) {
@@ -160,7 +162,11 @@ App.Main {
                     check(app.nodes(app).filter(n => n.row && n.row.key === "interface/playback-controls/start-in-compact-mode").every(n => !n.dropped && n.opacity === 1),
                           "working rows stay as they were")
                     app.capture("dropped-row", app.nodes(app).find(n => n.category !== undefined && n.live === true))
-                    app.stage++
+                    app.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Video"
+                    app.stage = 30
+                } else if (app.stage === 30) {
+                    app.capture("deinterlacing", app.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    app.stage = 23
                 } else if (app.stage === 23) {
                     app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function").close()
                     app.stage = 10

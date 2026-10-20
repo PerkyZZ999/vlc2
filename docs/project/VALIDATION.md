@@ -762,3 +762,10 @@
 - Core test `log_details_choose_how_much_is_kept`: the same playback plus a missing file at each level; Everything has debug lines, Errors only only error/fatal lines and still the failed open, Warnings nothing below warn. `a_json_log_records_playback` follows the new API.
 - Running app: `run.py` reads `vlc2.log` in the isolated settings folder. Both `Flows.qml` runs (default) hold only error/fatal lines; the `Settings.qml` restart, after choosing Everything, holds debug lines.
 - Checks: `cargo fmt --all --check` clean, 90 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS). No screenshot: nothing on screen changes.
+
+## Deinterlacing method (2026-10-20, D-039)
+- Method offers Automatic (Figma's value: mpv picks, `bwdif` or the hardware deinterlacer), Bwdif, Yadif and Yadif (2x). A chosen method turns mpv's `deinterlace` off and puts the FFmpeg filter first in `vf`, before the video panel's flip; Deinterlacing Automatic limits it to frames marked interlaced (`deint=interlaced`), On to every frame, Off removes it. Hardware decoding copies frames back while any filter is on, as for the flip.
+- Unit tests `a_deinterlacing_method_replaces_mpvs_choice` and `the_flip_follows_the_deinterlacer`.
+- Running app: `tests/app/Settings.qml` chooses Yadif before playing `Episode.mkv`; `run.py` asks the app's mpv for `vf` over JSON IPC (`VLC2_MPV_IPC`) and saw `lavfi-yadif`. Screenshot `tests/visual/out/settings-deinterlacing.png`.
+- Not covered: picture quality on real interlaced footage (the corpus has none).
+- Checks: fmt clean, 92 Rust tests, 34 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS).

@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: Log details, 2026-10-20
+- Latest validation entry: Deinterlacing method, 2026-10-20
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.

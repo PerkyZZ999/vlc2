@@ -226,3 +226,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020, 2026-10-20)
 - **Decision:** mpv's `log-file` always records at `-v -v`, so "Log details" could not work through it. The core writes both formats from `mpv_request_log_messages` at the chosen level (Errors only `error`, Warnings `warn`, Everything `debug`). Plain lines are `[level][prefix] text`, without mpv's timestamps.
 - **Reopen criteria:** the maintainer wants timestamps or mpv's exact log format back.
+
+## D-039 — Deinterlacing methods
+- **Status:** assumption (agent decision under D-020, 2026-10-20)
+- **Decision:** the Method list is Automatic, Bwdif, Yadif, Yadif (2x): the FFmpeg deinterlacers mpv can run. VLC 3's Discard, Blend, Mean, Linear, X, Phosphor and IVTC have no FFmpeg filter of the same meaning and are left out (Figma shows only "Automatic").
+- **Reopen criteria:** the maintainer wants more methods (for example `w3fdif` or `estdif`).
