@@ -743,3 +743,10 @@
 - Running app: `run.py` puts a recording `notify-send` first on `PATH`. Files played while the choice was "When minimized" (window not minimized) produced none; after choosing Always, opening `Episode.mkv` produced exactly one, naming it.
 - Not covered: the "When minimized" case with a really minimized window, and how the desktop's notification service shows it.
 - Checks: 86 Rust tests, 29 QML checks, strict Clippy, `git diff --check`, app flows pass.
+
+## Only allow one VLC window (2026-10-20, D-036)
+- With the row on, the first window listens on `$XDG_RUNTIME_DIR/vlc2-<hash of the settings path>.sock`. A later launch connects, sends its files and URLs (paths made absolute) one per line, and exits before Qt starts. The window plays them through the usual `play` (so "Add to the playlist instead of replacing it" applies), then raises itself; a launch without files only raises it. A socket left by a window that is gone is replaced. Read at start, as the help tip says.
+- Unit tests: `a_second_launch_hands_its_files_over` (also replaces a stale socket file), `paths_become_absolute_and_urls_stay`, `off_by_default`.
+- Running app: `tests/app/Settings.qml` turns the row on; during the restart run, `run.py` waits for the new socket, launches `vlc2 loose/Other.mkv` without a display (so a failed hand-over could not open a window on the desktop), requires exit code 0, and the first window must play `Other.mkv` in the player. Passed.
+- Checks: 89 Rust tests, 29 QML checks, strict Clippy, `git diff --check`, app flows pass.
+- Open: "Apply to files opened from the file manager" needs a `.desktop` entry, which the repository does not have yet (packaging is open).

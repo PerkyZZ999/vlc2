@@ -37,6 +37,29 @@ class Attachments(http.server.BaseHTTPRequestHandler):
         pass
 
 
+SECOND_LAUNCH = []
+
+
+def launch_again(env, media):
+    """"Only allow one VLC window": once the first window listens, a second launch hands over and exits."""
+    runtime = Path(env["XDG_RUNTIME_DIR"])
+    before = set(runtime.glob("vlc2-*.sock"))
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline and not set(runtime.glob("vlc2-*.sock")) - before:
+        time.sleep(0.2)
+    time.sleep(3)  # the first window finishes its earlier checks
+    # No display: should the hand-over fail, the launch must not open a window on the desktop.
+    quiet = {key: value for key, value in env.items() if key not in ("DISPLAY", "WAYLAND_DISPLAY")}
+    quiet["QT_QPA_PLATFORM"] = "offscreen"
+    try:
+        second = subprocess.run([str(ROOT / "target/debug/vlc2"), str(media)], env=quiet, capture_output=True, timeout=10)
+        SECOND_LAUNCH.append(second.returncode)
+    except subprocess.TimeoutExpired:
+        SECOND_LAUNCH.append("timeout")
+    for socket in set(runtime.glob("vlc2-*.sock")) - before:
+        socket.unlink(missing_ok=True)
+
+
 def run(root):
     subprocess.run(["cargo", "build", "--locked", "-p", "vlc2-app"], cwd=ROOT, check=True)
     ui = root / "Vlc2/Ui"
@@ -90,16 +113,24 @@ def run(root):
                        NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
             for restart in [False, True]:
                 (ui / "Main.qml").write_text(template.replace("@RESTART@", str(restart).lower()))
+                second = None
+                if flows == "Settings.qml" and restart:
+                    second = threading.Thread(target=launch_again, args=(env, loose / "Other.mkv"))
+                    second.start()
                 result = subprocess.run([
                     str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "50", str(ROOT / "target/debug/vlc2"),
                     "--no-onboarding", "--add-folder", str(media), "--qml-dir", str(root),
                 ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=65)
+                if second:
+                    second.join()
                 print(result.stdout, end="")
                 print(result.stderr, end="")
                 log = result.stdout + result.stderr
                 errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
                 if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
                     raise SystemExit("App flow checks failed")
+                if second and SECOND_LAUNCH != [0]:
+                    raise SystemExit(f"App flow checks failed: the second launch ended with {SECOND_LAUNCH}")
                 if flows == "Settings.qml" and restart:
                     # The restart rescans after the library comes back on; its log line reaches
                     # the system log under the identity the first run chose.

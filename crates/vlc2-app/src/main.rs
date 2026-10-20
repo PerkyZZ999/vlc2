@@ -10,6 +10,7 @@ mod paths;
 mod player;
 mod priority;
 mod settings;
+mod single;
 mod syslog;
 
 use std::sync::OnceLock;
@@ -49,6 +50,9 @@ fn main() {
             .init();
     }
     let args = args::init(args::Args::parse());
+    if args.scene.is_none() && single::start(&settings().values, &args.media) {
+        return;
+    }
 
     if args.scene.is_some() {
         // Component scenes contain no video; keep Qt's default renderer.

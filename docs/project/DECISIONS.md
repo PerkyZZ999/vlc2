@@ -208,3 +208,8 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020, 2026-10-20)
 - **Decision:** the desktop notification is sent by the `notify-send` program (libnotify), like `curl` and `ffmpeg` elsewhere, instead of a new D-Bus crate. Choices: Never, When minimized (default, as Figma shows), Always. Title or file name, then the artist; icon name `vlc`; 4 s.
 - **Reopen criteria:** a packaged build without libnotify, or the maintainer wants a cover image or actions in the notification.
+
+## D-036 — One window through a Unix socket
+- **Status:** assumption (agent decision under D-020, 2026-10-20)
+- **Decision:** single-instance mode uses a Unix socket in the runtime directory, one per settings file, rather than D-Bus or a new crate. Handed files go through the same `play` as the command line. The setting applies from the next start.
+- **Reopen criteria:** a Flatpak or other sandbox without a shared runtime directory, or a `.desktop` entry that should distinguish file-manager launches.

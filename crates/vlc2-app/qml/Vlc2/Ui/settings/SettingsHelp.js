@@ -135,7 +135,7 @@ const help = {
     "subtitles/on-screen-messages/monospace-font": "The font for messages that need fixed-width letters." + later,
     "subtitles/on-screen-messages/visualization-size": "The size of on-screen messages.",
 
-    "library/opening-files/only-allow-one-vlc-window": "Open files in the window that is already open." + later,
+    "library/opening-files/only-allow-one-vlc-window": "Open files in the window that is already open: a second launch hands them over and closes. Takes effect after a restart.",
     "library/opening-files/apply-to-files-opened-from-the-file-manager": "Use these choices for files opened from the file manager too." + later,
     "library/opening-files/add-to-the-playlist-instead-of-replacing-it": "Files opened while something plays join the queue.",
     "library/opening-files/when-opening-a-folder": "Play what is in subfolders too, or only the folder itself.",

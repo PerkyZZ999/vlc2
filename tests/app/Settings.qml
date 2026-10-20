@@ -96,6 +96,7 @@ App.Main {
                     app.library.section = "home"
                     SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "false")
                     SettingsBridge.setValue("interface/playback-controls/start-in-compact-mode", "true")
+                    SettingsBridge.setValue("library/opening-files/only-allow-one-vlc-window", "true")
                     // The next launch also writes to the system log under this name (run.py reads it).
                     SettingsBridge.setValue("general/developer-options/write-to-the-system-log", "true")
                     SettingsBridge.setValue("general/developer-options/system-log-identity", JSON.stringify(app.syslogIdentity))
@@ -144,7 +145,7 @@ App.Main {
                         app.stage = 11
                         return
                     }
-                    app.stage = 13
+                    app.stage = 14
                 } else if (app.stage === 11) {
                     SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "true")
                     app.stage++
@@ -154,7 +155,12 @@ App.Main {
                     app.library.section = "home"
                     check(app.library.showHome, "Home returns with the library")
                     app.capture("library-on")
-                    app.stage = 13
+                    app.stage++
+                } else if (app.stage === 13 && app.restartCheck) {
+                    // run.py launches the app again with Other.mkv; it plays in this window.
+                    if (PlayerBridge.path !== app.loose + "/Other.mkv") return
+                    check(app.view === "player", "the handed file shows the player")
+                    app.stage = 14
                 } else {
                     check(app.captureError === "", app.captureError)
                     console.log("SETTINGS PASS " + (app.restartCheck ? "compact start, library back on" : "Add File, library off"))

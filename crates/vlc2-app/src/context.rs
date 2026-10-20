@@ -1,6 +1,9 @@
-use qtbridge::qobject;
+use qtbridge::{QmlObject, qobject};
 
 use crate::args;
+
+/// Launches handed over by the listener thread, waiting for the Qt thread.
+static HANDED: std::sync::Mutex<Vec<Vec<String>>> = std::sync::Mutex::new(Vec::new());
 
 /// Start-up options exposed to QML as the `AppContext` singleton.
 #[derive(Default)]
@@ -8,6 +11,33 @@ pub struct AppContext {}
 
 #[qobject(Singleton, ConvertToCamelCase)]
 impl AppContext {
+    /// Another launch handed these over ("Only allow one VLC window"): a JSON array, maybe empty.
+    #[qsignal]
+    fn files_handed(&mut self, media: String);
+
+    /// Starts receiving later launches, when this window is the one they go to.
+    #[qslot]
+    fn listen(&mut self) {
+        let Some(listener) = crate::single::take_listener() else {
+            return;
+        };
+        let invoker = self.get_qml_method_invoker();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().map_while(Result::ok) {
+                HANDED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(crate::single::read(stream));
+                invoker.invoke_method("handOver");
+            }
+        });
+    }
+
+    #[qslot]
+    fn hand_over(&mut self) {
+        let handed = std::mem::take(&mut *HANDED.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
+        for media in handed {
+            self.files_handed(serde_json::Value::from(media).to_string());
+        }
+    }
+
     #[qslot]
     fn start_media(&self) -> Vec<String> {
         args::get().media.clone()

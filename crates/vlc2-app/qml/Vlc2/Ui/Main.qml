@@ -28,6 +28,8 @@ ApplicationWindow {
     minimumHeight: scene ? 0 : 660
     // "Start in compact mode": once, so a later resize is kept until the next launch.
     Component.onCompleted: {
+        if (!scene)
+            AppContext.listen()
         const size = WindowSize.opened(!scene && effects.stored("interface/playback-controls/start-in-compact-mode", false), minimumWidth, minimumHeight)
         if (!size)
             return
@@ -147,6 +149,18 @@ ApplicationWindow {
     Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_folder"); onActivated: openFolder.open() }
     Shortcut { enabled: !window.scene; sequence: Hotkeys.of("toggle_library"); onActivated: window.view = window.view === "library" ? "player" : "library" }
     Shortcut { enabled: !window.scene; sequence: "Shift+F1"; onActivated: window.showAbout() }
+
+    // "Only allow one VLC window": a later launch's files play here, and the window comes forward.
+    Connections {
+        target: AppContext
+        function onFilesHanded(media) {
+            const urls = JSON.parse(media).map(item => item.includes("://") ? item : "file://" + item)
+            if (urls.length > 0)
+                window.play(urls)
+            window.raise()
+            window.requestActivate()
+        }
+    }
 
     // Shows the player and plays `urls` there.
     function play(urls) {
