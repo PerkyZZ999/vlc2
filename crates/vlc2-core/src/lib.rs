@@ -1165,6 +1165,9 @@ mod tests {
         player.open("av://lavfi:sine=duration=0.3");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Ended(true)));
+        // Paused, so the short clip cannot reach its end again before mpv reports
+        // `eof-reached` false: mpv only reports a property's latest value.
+        player.set_paused(true);
         player.seek_to(0.0);
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Ended(false)), "seeking back leaves the end");
     }
