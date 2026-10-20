@@ -79,8 +79,10 @@ const VIDEO_EXTENSIONS: &[&str] = &[
     "wmv",
 ];
 const SUBTITLE_EXTENSIONS: &[&str] = &["ass", "idx", "srt", "ssa", "sub", "sup", "vtt"];
-const AUDIO_EXTENSIONS: &[&str] =
-    &["aac", "ac3", "aiff", "alac", "ape", "dts", "eac3", "flac", "m4a", "mka", "mp3", "oga", "ogg", "opus", "wav", "wma", "wv"];
+const AUDIO_EXTENSIONS: &[&str] = &[
+    "aac", "ac3", "aiff", "alac", "ape", "dts", "eac3", "flac", "m4a", "mka", "mp3", "oga", "ogg", "opus", "wav",
+    "wma", "wv",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaKind {
@@ -373,8 +375,11 @@ impl Library {
             [&root_text],
         )?;
         let mut added = 0;
-        let shown = |entry: &walkdir::DirEntry| hidden || entry.depth() == 0 || !entry.file_name().to_string_lossy().starts_with('.');
-        for file in WalkDir::new(root).follow_links(true).into_iter().filter_entry(shown).filter_map(|entry| entry.ok()) {
+        let shown = |entry: &walkdir::DirEntry| {
+            hidden || entry.depth() == 0 || !entry.file_name().to_string_lossy().starts_with('.')
+        };
+        for file in WalkDir::new(root).follow_links(true).into_iter().filter_entry(shown).filter_map(|entry| entry.ok())
+        {
             let Some(kind) = MediaKind::of(file.path()).filter(|_| file.file_type().is_file()) else {
                 continue;
             };
@@ -404,8 +409,9 @@ impl Library {
         };
         let text = path.to_string_lossy().to_string();
         let tx = self.db.transaction()?;
-        let placed: Option<String> =
-            tx.query_row("SELECT folder FROM media WHERE path = ?1 AND indexed = 1", [&text], |row| row.get(0)).optional()?;
+        let placed: Option<String> = tx
+            .query_row("SELECT folder FROM media WHERE path = ?1 AND indexed = 1", [&text], |row| row.get(0))
+            .optional()?;
         if placed.as_deref().is_some_and(|folder| folder != LOOSE_ROOT) {
             return Ok(true);
         }
@@ -531,10 +537,7 @@ impl Library {
 
     /// Playlists whose entries were played most often.
     pub fn frequent_playlists(&self, limit: usize) -> Result<Vec<Playlist>> {
-        self.playlists_where(
-            "WHERE plays > 0 ORDER BY plays DESC, lower(name), id LIMIT ?1",
-            [limit as i64],
-        )
+        self.playlists_where("WHERE plays > 0 ORDER BY plays DESC, lower(name), id LIMIT ?1", [limit as i64])
     }
 
     /// Artists whose songs were played most often (by their tag).
@@ -885,7 +888,9 @@ mod tests {
         let inside = dir.path().join("top.webm");
         assert!(lib.add_loose_file(&inside).unwrap());
         let listed = lib.folder(root, SortOrder::default(), None).unwrap();
-        assert!(listed.iter().any(|entry| matches!(entry, Entry::Media(item) if item.path == inside.to_string_lossy())));
+        assert!(
+            listed.iter().any(|entry| matches!(entry, Entry::Media(item) if item.path == inside.to_string_lossy()))
+        );
 
         let outside = tempfile::tempdir().unwrap();
         let loose = outside.path().join("song.mp3");
@@ -894,7 +899,9 @@ mod tests {
         assert!(!lib.add_loose_file(&dir.path().join("notes.txt")).unwrap());
         assert!(lib.roots().unwrap().contains(&LOOSE_ROOT.to_owned()));
         let files = lib.folder(LOOSE_ROOT, SortOrder::default(), None).unwrap();
-        assert!(matches!(&files[..], [Entry::Media(item)] if item.path == loose.to_string_lossy() && item.kind == MediaKind::Audio));
+        assert!(
+            matches!(&files[..], [Entry::Media(item)] if item.path == loose.to_string_lossy() && item.kind == MediaKind::Audio)
+        );
 
         lib.scan(dir.path(), false).unwrap();
         assert_eq!(lib.folder(LOOSE_ROOT, SortOrder::default(), None).unwrap().len(), 1);
@@ -951,7 +958,11 @@ mod tests {
         let mut lib = Library::open_in_memory().unwrap();
         assert_eq!(lib.scan(dir.path(), false).unwrap(), ScanReport { added: 2, removed: 0 });
         assert_eq!(lib.scan(dir.path(), true).unwrap(), ScanReport { added: 3, removed: 0 });
-        assert_eq!(lib.scan(dir.path(), false).unwrap(), ScanReport { added: 0, removed: 3 }, "turning it off forgets them again");
+        assert_eq!(
+            lib.scan(dir.path(), false).unwrap(),
+            ScanReport { added: 0, removed: 3 },
+            "turning it off forgets them again"
+        );
     }
 
     #[test]
@@ -1050,11 +1061,13 @@ mod tests {
     #[test]
     fn playlists_of_urls_are_streams() {
         let mut lib = Library::open_in_memory().unwrap();
-        let radio = lib.create_playlist("Radio", &["https://a.example/live".into(), "rtsp://b.example/cam".into()]).unwrap();
+        let radio =
+            lib.create_playlist("Radio", &["https://a.example/live".into(), "rtsp://b.example/cam".into()]).unwrap();
         lib.create_playlist("Mixed", &["https://a.example/live".into(), "/m/a.flac".into()]).unwrap();
         lib.create_playlist("Empty", &[]).unwrap();
         let tv = lib.create_playlist("TV", &["udp://@239.0.0.1:1234".into()]).unwrap();
-        let streams = |lists: Vec<Playlist>| lists.into_iter().filter(|p| p.streams).map(|p| p.name).collect::<Vec<_>>();
+        let streams =
+            |lists: Vec<Playlist>| lists.into_iter().filter(|p| p.streams).map(|p| p.name).collect::<Vec<_>>();
         assert_eq!(streams(lib.playlists().unwrap()), ["Radio", "TV"]);
         let latest = lib.latest_streams(10).unwrap();
         assert_eq!(latest.iter().map(|p| p.id).collect::<Vec<_>>(), [tv, radio]);
@@ -1124,7 +1137,10 @@ mod tests {
         let listed = lib.playlists().unwrap();
         assert_eq!(
             listed,
-            [Playlist { id: abc, name: "Abc".into(), length: 1, streams: false }, Playlist { id: zed, name: "zed".into(), length: 3, streams: false }]
+            [
+                Playlist { id: abc, name: "Abc".into(), length: 1, streams: false },
+                Playlist { id: zed, name: "zed".into(), length: 3, streams: false }
+            ]
         );
         let items = lib.playlist_items(zed).unwrap();
         let entries: Vec<_> = items.iter().map(|item| (item.path.as_str(), item.kind, item.position)).collect();
@@ -1148,7 +1164,10 @@ mod tests {
         let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();
         assert_eq!(paths, ["/v/b.mkv", "/v/a.mkv", "/v/c.mkv"]);
         lib.rename_playlist(zed, "Best of").unwrap();
-        assert_eq!(lib.playlists().unwrap()[1], Playlist { id: zed, name: "Best of".into(), length: 3, streams: false });
+        assert_eq!(
+            lib.playlists().unwrap()[1],
+            Playlist { id: zed, name: "Best of".into(), length: 3, streams: false }
+        );
 
         lib.delete_playlist(zed).unwrap();
         assert_eq!(lib.playlists().unwrap().len(), 1);

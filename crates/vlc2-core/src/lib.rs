@@ -150,7 +150,10 @@ pub enum PlayerEvent {
     /// The last file of the queue played to its end and stays on its last frame.
     Ended(bool),
     /// Size of the picture as shown (after aspect correction); zero without video.
-    VideoSize { width: u32, height: u32 },
+    VideoSize {
+        width: u32,
+        height: u32,
+    },
     /// The track list or the selection changed.
     Tracks(Vec<Track>),
     /// Follows every `Tracks` event while a file is loaded.
@@ -457,7 +460,9 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Js
         let quit = matches!(command, Command::Quit);
         let result = match command {
             // Opening a file is asking to watch it, even after a pause or the end of the last one.
-            Command::Open(url) => mpv.set_property("pause", false).and_then(|()| mpv.command("loadfile", &[&url, "replace"])),
+            Command::Open(url) => {
+                mpv.set_property("pause", false).and_then(|()| mpv.command("loadfile", &[&url, "replace"]))
+            }
             Command::Enqueue(url) => mpv.command("loadfile", &[&url, "append-play"]),
             Command::PlayQueued(index) => mpv.set_property("playlist-pos", index as i64),
             Command::RemoveQueued(index) => mpv.command("playlist-remove", &[&index.to_string()]),
@@ -529,11 +534,14 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Js
 
 /// Sets `video-crop` to the centre of the current picture with the shown `aspect`.
 fn apply_crop(mpv: &Mpv, aspect: f64) -> libmpv2::Result<()> {
-    let (Ok(width), Ok(height)) = (mpv.get_property::<i64>("video-params/w"), mpv.get_property::<i64>("video-params/h")) else {
+    let (Ok(width), Ok(height)) =
+        (mpv.get_property::<i64>("video-params/w"), mpv.get_property::<i64>("video-params/h"))
+    else {
         return Ok(());
     };
     let par = mpv.get_property::<f64>("video-params/par").unwrap_or(1.0);
-    let crop = crop_size(width as f64, height as f64, par, aspect).map_or_else(String::new, |(w, h)| format!("{w}x{h}"));
+    let crop =
+        crop_size(width as f64, height as f64, par, aspect).map_or_else(String::new, |(w, h)| format!("{w}x{h}"));
     if mpv.get_property::<String>("video-crop").unwrap_or_default() != crop {
         mpv.set_property("video-crop", crop)?;
     }
@@ -1132,7 +1140,8 @@ mod tests {
         player.open("av://lavfi:testsrc=size=320x240:rate=10:duration=30");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         let dub = "av://lavfi:sine=frequency=330:duration=30";
-        let external_audio = |tracks: &[Track]| tracks.iter().filter(|t| t.kind == TrackKind::Audio && t.external).count();
+        let external_audio =
+            |tracks: &[Track]| tracks.iter().filter(|t| t.kind == TrackKind::Audio && t.external).count();
         player.add_audio(dub);
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Tracks(tracks) if external_audio(tracks) == 1)));
         // The second add is skipped; the volume change after it marks the end of the check.
@@ -1344,7 +1353,11 @@ mod tests {
         let target = |lufs| AudioEffects { loudness_target: Some(lufs), ..normalize.clone() };
         assert_eq!(audio_filters(&target(-16.0), None), "loudnorm=I=-16");
         assert_eq!(audio_filters(&target(1.0), None), "loudnorm", "a target outside -70..-5 keeps the default");
-        assert_eq!(audio_filters(&AudioEffects { loudness_target: Some(-16.0), ..none.clone() }, None), "", "no target without normalisation");
+        assert_eq!(
+            audio_filters(&AudioEffects { loudness_target: Some(-16.0), ..none.clone() }, None),
+            "",
+            "no target without normalisation"
+        );
 
         let shaped = Equalizer { preamp: -3.0, bands: vec![(60.0, 4.5), (170.0, 0.0), (16000.0, -12.0)] };
         assert_eq!(
@@ -1391,7 +1404,10 @@ mod tests {
     fn audio_effects_join_the_chain_in_order() {
         let band = Equalizer { preamp: 0.0, bands: vec![(600.0, 2.0)] };
         let two_pass = AudioEffects { two_pass: true, ..AudioEffects::default() };
-        assert_eq!(audio_filters(&two_pass, Some(&band)), "lavfi=[equalizer=f=600:t=o:w=1:g=2.0,equalizer=f=600:t=o:w=1:g=2.0]");
+        assert_eq!(
+            audio_filters(&two_pass, Some(&band)),
+            "lavfi=[equalizer=f=600:t=o:w=1:g=2.0,equalizer=f=600:t=o:w=1:g=2.0]"
+        );
         assert_eq!(audio_filters(&two_pass, None), "", "two-pass alone changes nothing");
 
         let all = AudioEffects {

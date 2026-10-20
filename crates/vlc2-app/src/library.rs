@@ -450,7 +450,8 @@ impl LibraryBridge {
                 .filter(|path| path.starts_with('/') && MediaKind::of(Path::new(path)) == Some(MediaKind::Video))
                 .collect();
         }
-        let entries = self.library().and_then(|lib| lib.folder(path, SortOrder::default(), None).ok()).unwrap_or_default();
+        let entries =
+            self.library().and_then(|lib| lib.folder(path, SortOrder::default(), None).ok()).unwrap_or_default();
         entries
             .iter()
             .filter_map(|entry| match entry {

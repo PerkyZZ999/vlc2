@@ -16,8 +16,8 @@ mod syslog;
 use std::sync::OnceLock;
 
 use clap::Parser;
-use tracing_subscriber::Layer;
 use qtbridge::QApp;
+use tracing_subscriber::Layer;
 use vlc2_settings::Settings;
 
 use crate::context::AppContext;

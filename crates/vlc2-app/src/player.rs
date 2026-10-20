@@ -707,6 +707,9 @@ mod tests {
         // A name handed out but not written yet is not given again.
         assert_eq!(numbered_file(dir.path(), "snap-", "png", 10), (dir.path().join("snap-00011.png"), 11));
         assert_eq!(name("snap-", "png", 3), dir.path().join("snap-00010.png"));
-        assert_eq!(numbered_file(&dir.path().join("missing"), "snap-", "png", 0).0, dir.path().join("missing/snap-00001.png"));
+        assert_eq!(
+            numbered_file(&dir.path().join("missing"), "snap-", "png", 0).0,
+            dir.path().join("missing/snap-00001.png")
+        );
     }
 }

@@ -36,7 +36,10 @@ mod tests {
 
     #[test]
     fn the_kde_factor_scales_animations() {
-        assert_eq!(scale_in("[General]\nAnimationDurationFactor=3\n[KDE]\nwidgetStyle=Breeze\nAnimationDurationFactor=0.5\n"), 0.5);
+        assert_eq!(
+            scale_in("[General]\nAnimationDurationFactor=3\n[KDE]\nwidgetStyle=Breeze\nAnimationDurationFactor=0.5\n"),
+            0.5
+        );
         assert_eq!(scale_in("[KDE]\nAnimationDurationFactor=0\n"), 0.0);
     }
 

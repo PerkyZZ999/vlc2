@@ -94,7 +94,18 @@ mod tests {
         let file = dir.path().join("film.mkv");
         let made = std::process::Command::new("ffmpeg")
             .args(["-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=4"])
-            .args(["-f", "lavfi", "-i", "sine=sample_rate=48000:duration=4", "-ac", "2", "-c:v", "libx264", "-c:a", "aac"])
+            .args([
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=sample_rate=48000:duration=4",
+                "-ac",
+                "2",
+                "-c:v",
+                "libx264",
+                "-c:a",
+                "aac",
+            ])
             .args(["-metadata:s:a:0", "language=fre"])
             .arg(&file)
             .status()
@@ -105,7 +116,10 @@ mod tests {
         assert_eq!(found.container, "mkv");
         assert!((found.duration.unwrap() - 4.0).abs() < 0.1, "{:?}", found.duration);
         let video = found.streams.iter().find(|s| s.kind == TrackKind::Video).unwrap();
-        assert_eq!((video.codec.as_str(), video.width, video.height, video.fps), ("h264", Some(320), Some(240), Some(25.0)));
+        assert_eq!(
+            (video.codec.as_str(), video.width, video.height, video.fps),
+            ("h264", Some(320), Some(240), Some(25.0))
+        );
         let sound = found.streams.iter().find(|s| s.kind == TrackKind::Audio).unwrap();
         assert_eq!((sound.codec.as_str(), sound.channels, sound.sample_rate), ("aac", Some(2), Some(48000)));
         assert_eq!(sound.language.as_deref(), Some("fre"));

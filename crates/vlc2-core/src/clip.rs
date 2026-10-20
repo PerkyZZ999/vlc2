@@ -7,7 +7,12 @@ use crate::{Error, Result};
 
 /// Whether the `ffmpeg` program that `clip` needs is installed.
 pub fn can_clip() -> bool {
-    Command::new("ffmpeg").arg("-version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+    Command::new("ffmpeg")
+        .arg("-version")
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|s| s.success())
 }
 
 /// Copies the video, audio and subtitle streams of `source` from `from` to `to`
@@ -18,7 +23,20 @@ pub fn clip(source: &Path, from: f64, to: f64, target: &Path) -> Result<()> {
     let output = Command::new("ffmpeg")
         .args(["-nostdin", "-loglevel", "error", "-y", "-ss", &format!("{from:.3}"), "-i"])
         .arg(source)
-        .args(["-t", &format!("{:.3}", to - from), "-map", "0:v?", "-map", "0:a?", "-map", "0:s?", "-c", "copy", "-f", "matroska"])
+        .args([
+            "-t",
+            &format!("{:.3}", to - from),
+            "-map",
+            "0:v?",
+            "-map",
+            "0:a?",
+            "-map",
+            "0:s?",
+            "-c",
+            "copy",
+            "-f",
+            "matroska",
+        ])
         .arg(target)
         .stdin(Stdio::null())
         .output()?;
@@ -48,7 +66,18 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let source = dir.path().join("source.mkv");
         let made = Command::new("ffmpeg")
-            .args(["-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=320x240:d=10", "-f", "lavfi", "-i", "sine=d=10"])
+            .args([
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "testsrc2=s=320x240:d=10",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=d=10",
+            ])
             .args(["-g", "10", "-c:v", "libx264", "-c:a", "aac"])
             .arg(&source)
             .status()
