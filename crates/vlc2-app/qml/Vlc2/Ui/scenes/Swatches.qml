@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Vlc2.Ui
 
@@ -5,6 +6,6 @@ import Vlc2.Ui
 Row {
     Repeater {
         model: [Theme.bgB2, Theme.bgA3, Theme.accentMain, Theme.fg1]
-        Rectangle { width: 20; height: 20; color: modelData }
+        Rectangle { required property string modelData; width: 20; height: 20; color: modelData }
     }
 }

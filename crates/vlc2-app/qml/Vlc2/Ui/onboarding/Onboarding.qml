@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import Vlc2.Ui
@@ -361,6 +362,8 @@ Item {
                         model: entry.modelData.keys
 
                         Loader {
+                            id: keyCap
+
                             required property string modelData
 
                             sourceComponent: modelData === "/" ? slash : cap
@@ -368,7 +371,7 @@ Item {
                             Component {
                                 id: cap
 
-                                Key { text: modelData }
+                                Key { text: keyCap.modelData }
                             }
                             Component {
                                 id: slash
