@@ -1,6 +1,6 @@
-id-shadows-member 10
+id-shadows-member 14
 import 15
-missing-property 19
+missing-property 16
 property-override 3
-unqualified 555
+unqualified 165
 unresolved-type 1
