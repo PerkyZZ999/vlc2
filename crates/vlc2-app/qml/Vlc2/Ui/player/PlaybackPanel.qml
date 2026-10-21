@@ -53,6 +53,8 @@ Item {
 
         property string text
         property var options: []
+        // What the choice is about, for screen readers; the shown value is its description.
+        property string label
 
         signal chosen(string option)
 
@@ -91,7 +93,8 @@ Item {
         TapHandler { onTapped: menu.open() }
         KeyTarget { onActivated: menu.open() }
         Accessible.role: Accessible.ComboBox
-        Accessible.name: choice.text
+        Accessible.name: choice.label || choice.text
+        Accessible.description: choice.text
     }
 
     // The subtitle timeline and the visualizers are not built yet.
@@ -121,6 +124,7 @@ Item {
     Label { y: 242.5; text: qsTr("Sleep Timer") }
     Choice {
         y: 227
+        label: qsTr("Sleep Timer")
         text: root.sleepTimer
         options: root.sleepTimers
         onChosen: option => root.sleepTimerRequested(option)
@@ -128,7 +132,7 @@ Item {
 
     Pending {
         Label { y: 310.5; text: qsTr("Audio Visualizer") }
-        Choice { y: 295; text: qsTr("Disabled") }
+        Choice { y: 295; label: qsTr("Audio Visualizer"); text: qsTr("Disabled") }
     }
 
     Label { y: 376.5; text: qsTr("Speed") }

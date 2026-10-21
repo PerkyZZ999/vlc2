@@ -34,6 +34,7 @@ cargo test --workspace     # unit and libmpv integration tests
 tests/qml/run.sh           # QML unit tests (offscreen)
 tests/visual/run.sh        # screenshots compared with Figma references
 python tests/app/run.py    # running-app flows
+tests/a11y/run.sh          # screen-reader names over AT-SPI (N-004)
 tests/corpus/run.sh        # robustness against generated media
 tests/perf/run.sh          # performance (N-001)
 ```
