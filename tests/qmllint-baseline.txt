@@ -1,6 +1,7 @@
-id-shadows-member 14
+id-shadows-member 10
 import 15
 missing-property 16
+Plugin.BestPractices.prefer-typed-properties 123
 property-override 3
 unqualified 165
 unresolved-type 1
