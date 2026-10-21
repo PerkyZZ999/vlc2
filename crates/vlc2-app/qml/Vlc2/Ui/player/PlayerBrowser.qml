@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Vlc2.Ui
 import "../icons/IconData.js" as IconData

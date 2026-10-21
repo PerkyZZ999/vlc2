@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Vlc2.Ui
 import "Clock.js" as Clock

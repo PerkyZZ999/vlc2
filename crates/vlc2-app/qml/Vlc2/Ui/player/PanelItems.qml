@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Vlc2.Ui
 
@@ -6,7 +7,7 @@ import Vlc2.Ui
 Repeater {
     id: list
 
-    required property Item panel
+    required property SettingsPanel panel
     // Offset of the item coordinates: the list's own origin in the panel.
     property real originY: 0
 
