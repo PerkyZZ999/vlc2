@@ -39,4 +39,10 @@ TestCase {
     function test_working_rows_are_not_dropped() {
         verify(!SettingsHelp.isDropped("general/diagnostics/log-format"))
     }
+
+    function test_working_rows_do_not_say_not_available() {
+        for (const key of ["general/diagnostics/show-minor-warnings", "general/diagnostics/log-format",
+                           "interface/playback-controls/start-in-compact-mode", "library/metadata-artwork/use-the-media-library"])
+            verify(!SettingsHelp.of(key).includes("Not available"), key + ": " + SettingsHelp.of(key))
+    }
 }
