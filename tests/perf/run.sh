@@ -9,6 +9,10 @@
 # its "frames displayed" and "frames lost" (counted from the start); VLC2_PERF_VLC=0
 # skips it. VLC2_PERF_OPTIONS="name=value ..." sets mpv options once a clip plays.
 # VLC2_PERF_PLAYER=mpv plays the clips in plain mpv instead, as a baseline.
+# cpu% is the player's CPU time over the run as a percentage of one core (200 = two
+# cores' worth). gpu-r% / gpu-v% are its share of the GPU's render (rcs + ccs) and
+# video (vcs + vecs, summed) engine time from DRM fdinfo (tests/perf/gpu.py). The
+# busiest threads of each run are written to out/<clip>.threads.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
@@ -36,9 +40,14 @@ make 2160p60-av1.mkv 3840x2160 60 -c:v libsvtav1 -preset 12
 
 ask() { printf '{"command":["get_property","%s"]}\n' "$1" | socat - "UNIX-CONNECT:$out/mpv.sock" 2>/dev/null | sed -n 's/.*"data":"\{0,1\}\([^,}"]*\).*/\1/p'; }
 ticks() { awk '{ print $14 + $15 }' "/proc/$1/stat"; }
+# "tid name ticks" for every thread of $1.
+thread_ticks() { for t in /proc/"$1"/task/*; do awk -v t="${t##*/}" '{ sub(/^[^(]*\(/, ""); n = $0; sub(/\).*/, "", n); gsub(/ /, "_", n); sub(/^[^)]*\) /, ""); print t, n, $12 + $13 }' "$t/stat" 2>/dev/null; done; }
+# CPU % of one core per thread between two thread_ticks lists over $3 seconds, busiest first.
+thread_report() { awk -v main="$4" -v s="$3" -v hz="$(getconf CLK_TCK)" 'NR == FNR { a[$1] = $3; next } { d = $3 - a[$1]; if (d > 0) printf "%6.1f %s%s\n", d / hz / s * 100, $2, ($1 == main ? " (main)" : "") }' "$1" "$2" | sort -rn | head -12; }
 now() { date +%s.%N; }
 
-printf '%-34s %-11s %6s %8s %7s %8s %8s %6s %7s\n' clip decoder fps at-start dropped delayed dec-drop cpu% start-s
+echo "load average at start: $(cut -d' ' -f1-3 /proc/loadavg)"
+printf '%-34s %-11s %6s %8s %7s %8s %8s %6s %6s %6s %7s\n' clip decoder fps at-start dropped delayed dec-drop cpu% gpu-r% gpu-v% start-s
 failed=0
 for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     [[ -e "$path" ]] || continue
@@ -77,6 +86,8 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     sleep 2
     early="$(ask frame-drop-count)"
     before="$(ticks "$pid")"
+    gpu_before="$("$here/gpu.py" snapshot "$pid")"
+    thread_ticks "$pid" > "$out/threads.before"
     # mpv restarts its counters each time the clip loops, so they are polled and summed.
     declare -A last=([frame-drop-count]="$early") total=()
     end=$((SECONDS + seconds))
@@ -91,8 +102,11 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     done
     count() { echo $((${total[$1]:-0} + ${last[$1]:-0})); }
     cpu="$(awk -v a="$before" -v b="$(ticks "$pid")" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }')"
-    printf '%-34s %-11s %6.1f %8s %7s %8s %8s %6s %7.2f\n' "$name" "$(ask hwdec-current)" "$(ask container-fps)" \
-        "$early" "$(($(count frame-drop-count) - early))" "$(count vo-delayed-frame-count)" "$(count decoder-frame-drop-count)" "$cpu" \
+    read -r gpu_r gpu_v < <("$here/gpu.py" busy "$gpu_before" "$("$here/gpu.py" snapshot "$pid")")
+    thread_ticks "$pid" > "$out/threads.after"
+    thread_report "$out/threads.before" "$out/threads.after" "$seconds" "$pid" > "$out/$name.threads"
+    printf '%-34s %-11s %6.1f %8s %7s %8s %8s %6s %6s %6s %7.2f\n' "$name" "$(ask hwdec-current)" "$(ask container-fps)" \
+        "$early" "$(($(count frame-drop-count) - early))" "$(count vo-delayed-frame-count)" "$(count decoder-frame-drop-count)" "$cpu" "$gpu_r" "$gpu_v" \
         "$(awk -v a="$launched" -v b="$started" 'BEGIN { print b - a }')"
     unset last total
     kill "$pid" 2>/dev/null || true
@@ -104,11 +118,13 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
         vlc_pid=$!
         sleep 2
         before="$(ticks "$vlc_pid" 2>/dev/null || echo 0)"
+        gpu_before="$("$here/gpu.py" snapshot "$vlc_pid")"
         sleep "$seconds"
+        read -r vlc_gpu_r vlc_gpu_v < <("$here/gpu.py" busy "$gpu_before" "$("$here/gpu.py" snapshot "$vlc_pid")")
         vlc_cpu="$(awk -v a="$before" -v b="$(ticks "$vlc_pid" 2>/dev/null || echo 0)" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }')"
         wait "$vlc_pid" 2>/dev/null || true
-        printf '%-34s VLC: %s frames displayed, %s lost, %s%% CPU\n' "" \
-            "$(sed -n 's/.*frames displayed *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$(sed -n 's/.*frames lost *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$vlc_cpu"
+        printf '%-34s VLC: %s frames displayed, %s lost, %s%% CPU, GPU render %s%% video %s%%\n' "" \
+            "$(sed -n 's/.*frames displayed *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$(sed -n 's/.*frames lost *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$vlc_cpu" "$vlc_gpu_r" "$vlc_gpu_v"
     fi
 done
 exit $failed
