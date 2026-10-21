@@ -248,3 +248,8 @@ Owner of all decisions: The maintainer.
 - **Decision:** the bar has 100 places; pointing at or dragging over a place asks for its picture, taken at the keyframe before that time (fast, not exact), 320 px wide and shown at 160 px in the time bubble above the time (the bubble's look is derived: Figma draws only the time). One worker makes the newest wanted picture and drops older wishes. Pictures are kept in the cache under `scrub/<file key>/<place>.jpg`, keyed by path, size and change time; nothing trims that folder yet. Local video files only: music, streams and discs get the time alone. On by default, as in Figma.
 - **The maintainer (2026-10-21):** keep this bubble layout until Figma has a frame for it.
 - **Reopen criteria:** Figma gains a frame for the bubble; The maintainer wants exact frames, more places, or a cache size limit.
+
+## D-043 — Video item stays a framebuffer object item (D-009 unchanged)
+- **Status:** agent decision, the maintainer asked for the trial (2026-10-21)
+- **Decision:** keep `QQuickFramebufferObject` on OpenGL. A `QQuickRhiItem` prototype (local branch `rhi-video-item`, 039c0f1, OpenGL backend) passed every check but used the same CPU in the 5-minute 4K60 runs (10 % vs 10 % for H.264 and AV1). It moved about 0.5-1 point from the main thread to the render thread, with no total gain. Qt still syncs the scene on the main thread for every video frame with either item.
+- **Reopen criteria:** a Vulkan path, or a render path that does not update the item for every video frame; Qt changes `QQuickRhiItem`.

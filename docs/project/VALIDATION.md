@@ -807,3 +807,19 @@
 - **Findings:** VLC2 uses about twice mpv's CPU (10-11 % vs 5-6 %) at lower GPU render load. Thread breakdown: VLC2 main thread 4.6-4.7 %, QSGRenderThread 3.1-3.2 %; mpv's vo thread 2.9-3.2 %, main 0.4-1.8 %. The extra cost is the Qt main thread doing a scene-graph sync for every video frame (QQuickFramebufferObject path), not decoding (zero-copy VA-API is in use). VLC2 occasionally drops one burst of ~45 frames per 5 min; mpv drops none.
 - **Tried and reverted:** throttling position notifications to QML to 10 Hz: CPU 11→10 (H.264), 10→10 (AV1), main thread unchanged (4.7 %); within noise, so not kept.
 - **Not met:** zero drops over 5 minutes (VLC2 H.264 run 1 and AV1). N-001 stays unaccepted. 1080p120 on the real 120 Hz screen is not covered.
+
+## Slice S9: performance (N-001), drops fixed and QQuickRhiItem trial (2026-10-21)
+- **Drops:** a per-change counter log (ab4b4ba) showed the ~45 drops per 5 minutes were one drop every 5 s, not bursts. The 5 s progress save bumped the library revision, which made QML re-query recent/home/roots/queue on the main thread. cd266e6 saves quietly while playing and refreshes once playback pauses or stops.
+- **Results (VLC2, 300 s, 2160p60, VLC comparison off):**
+
+| Build | Clip | CPU % | GPU render / video % | Dropped (after start) |
+|---|---|---|---|---|
+| before fix (af6fc07) | H.264 | 10 | 6.5 / 21.7 | 46 |
+| before fix | AV1 (extra repeat) | 10 | 7.5 / 25.2 | 47 |
+| with fix (cd266e6) | H.264 | 10 | 6.5 / 21.9 | 0 |
+| with fix | AV1 | 9 | 7.6 / 25.3 | 1 (at 9 s) |
+| rhi-video-item (039c0f1) | H.264 | 10 | 6.5 / 21.9 | 0 (10 at start) |
+| rhi-video-item | AV1 | 10 | 7.7 / 25.3 | 0 (3 at start) |
+
+- Checks with the fix and on the branch: fmt, clippy, cargo test 103/103, QML 37/37, app flows, all 60 visual scenes PASS. The branch's video orientation was not checked against a real frame: the visual scenes do not draw real video.
+- Not merged (D-043). Still open: the ~2x CPU versus mpv (main-thread scene sync), one stray AV1 drop, 1080p120 on the real screen. A test for the quiet save is only the perf counter log; the existing flows don't cover it.
