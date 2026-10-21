@@ -10,7 +10,11 @@ qmllint="${QMLLINT:-/usr/lib/qt6/bin/qmllint}"
 plugin="${QML_BEST_PRACTICES:-../QtQmlBestPractices/build}"
 baseline="$root/tests/qmllint-baseline.txt"
 args=(-I "$root/crates/vlc2-app/qml")
-if [[ -d "$plugin" ]] && "$qmllint" -P "$plugin" --list-plugins 2>/dev/null | grep -q BestPractices; then
+# `--list-plugins` prints nothing on Qt 6.12, so probe with a file the plugin must flag.
+probe="$(mktemp --suffix=.qml)"
+trap 'rm -f "$probe"' EXIT
+printf 'import QtQuick 2.15\nItem {}\n' > "$probe"
+if [[ -d "$plugin" ]] && "$qmllint" -P "$plugin" --Plugin.BestPractices.versioned-imports warning "$probe" 2>&1 | grep -q 'Plugin.BestPractices'; then
     args+=(-P "$plugin")
     for c in prefer-typed-properties layout-child-geometry versioned-imports no-state-in-delegates \
         imperative-completed-assignment native-style-customization prefer-interaction-signals redundant-window-import; do
@@ -21,7 +25,7 @@ else
 fi
 mapfile -d '' files < <(find "$root/crates/vlc2-app/qml" -name '*.qml' -print0 | sort -z)
 out="$("$qmllint" "${args[@]}" "${files[@]}" 2>&1 || true)"
-counts="$(grep -E '^(Warning|Info): ' <<<"$out" | grep -oE '\[[a-z-]+\]$' | tr -d '[]' | sort | uniq -c | awk '{ print $2, $1 }' || true)"
+counts="$(grep -E '^(Warning|Info): ' <<<"$out" | grep -oE '\[[A-Za-z.-]+\]$' | tr -d '[]' | sort | uniq -c | awk '{ print $2, $1 }' || true)"
 if [[ "${1:-}" == --update-baseline ]]; then
     printf '%s\n' "$counts" > "$baseline"
     echo "baseline written:"; cat "$baseline"; exit 0
