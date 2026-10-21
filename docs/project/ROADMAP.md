@@ -21,7 +21,7 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S3 — Music mode
 - **Acceptance:** `Player - Music` frames: art, blurred backdrop, waveform seek bar, ±15 s (Figma draws 15 s skip buttons, so 15 replaces the 10 of R-014).
 - **Requirements:** R-014
-- **Status:** done (2026-10-12) for 4767:23726; the second frame 4778:25123 is not compared yet; demo to the maintainer pending
+- **Status:** done (2026-10-12) for 4767:23726; the second frame 4778:25123 is compared too (`PlayerMusic@browser`, W-030); demo to the maintainer pending
 
 ## Slice S4 — Library: sidebar, Home, folder browser
 - **Acceptance:** add a folder → scanned; Home rows; browser grid and list, sort, view options, search, breadcrumbs, thumbnails, context menus.
@@ -50,7 +50,7 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S9 — MVP hardening
 - **Acceptance:** full visual-diff sweep of all MVP screens; fixture corpus without crashes; N-001 performance checks; one-week daily-use trial starts.
 - **Requirements:** N-001…N-006, BRIEF success signal
-- **Status:** in progress (2026-10-18): three quick-win batches (on-screen feedback, snapshot previews, settings/panel wiring, About and library info sheets, queue sorting in both players); fixture corpus (W-090, 18/18), every MVP screen in the visual cases (60 pass), accessibility and keyboard reach (W-091: Tab order, focus rings, focused controls scroll into view, seek bars and volume move from the keyboard), most settings and panel rows acting, tooltips; performance (W-010): swaps reported to mpv and position events thinned, 5-minute 4K60 HEVC / VP9 / real HEVC pass with zero drops, H.264 / AV1 need quiet reruns; open: remaining accessibility/settings/menu items, light-theme review, N-001 sign-off (CPU above VLC, quiet 5-minute runs, overlays visible, real 120 Hz screen, GPU load), pending demos and the one-week daily-use trial with the maintainer
+- **Status:** in progress (2026-10-18): three quick-win batches (on-screen feedback, snapshot previews, settings/panel wiring, About and library info sheets, queue sorting in both players); fixture corpus (W-090, 18/18), every MVP screen in the visual cases (60 pass), accessibility and keyboard reach (W-091: Tab order, focus rings, focused controls scroll into view, seek bars and volume move from the keyboard), most settings and panel rows acting, tooltips; performance (N-001, 2026-10-21): quiet 5-minute 4K60 runs for every codec, 0 or 1 dropped frames after the quiet progress save (cd266e6), GPU load measured, the CPU gap to mpv accepted by the maintainer; a desktop entry (`packaging/vlc2.desktop`); open: remaining accessibility/settings/menu items, light-theme review, 1080p120 on the maintainer's 120 Hz screen, pending demos and the one-week daily-use trial with the maintainer
 
 ## Traceability
 | Requirement | Slice(s) | Validation |
