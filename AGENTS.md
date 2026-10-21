@@ -66,3 +66,17 @@ Stack: Rust 2024 workspace (rust-version 1.88), libmpv via `libmpv2`, Qt 6 QML v
 
 - The shell is zsh and `ls` is aliased to eza, which can hang on this drive; use `command ls`, `find` or `rg`.
 - Use `git --no-pager`.
+
+## Rust-Toolchain (local quality gate)
+Rust-Toolchain is the maintainer's local stack (`../Rust-Toolchain/RUST-TOOLCHAIN.md`). The command is `rust-tc` (it runs the root `justfile`); it is not the `rust-doctor` binary, and there is no Sonar or cargo-audit here.
+- After meaningful edits: `rust-tc quick` (fmt, check, clippy, nextest, doctests). Before finishing substantial work: `rust-tc doctor` (adds cargo-deny, cargo-shear, cargo-hack). `rust-tc check` is the fast compile-only path.
+- On the maintainer's machine wrap them like other heavy cargo work: `systemd-run --user --wait --pipe -p WorkingDirectory=$PWD -p MemoryMax=8G -p MemorySwapMax=0 -E PATH="$PATH" -- rust-tc doctor`.
+- `cargo hack --no-dev-deps` (in doctor) edits the crates' `Cargo.toml` while it runs and restores them; do not commit or edit while doctor is running.
+- Project gates the Rust stack does not cover, still required: `tests/qml/run.sh`, `python tests/app/run.py`, `tests/visual/run.sh`, and `rust-tc qml-lint`.
+- Narrow exceptions (deny.toml): per-crate license exceptions for libmpv2 / libmpv2-sys (`LGPL-2.1`, a deprecated SPDX id upstream, so cargo-deny also warns about parsing it) and the qtbridge crates (`LGPL-3.0-only`, the LGPL side of their LGPL-or-commercial license); `0BSD`, `MPL-2.0` and `Unlicense` for small transitive crates; `[licenses.private] ignore = true` for our own unpublished GPL-3.0-or-later crates; `allow-wildcard-paths = true` for the versionless workspace path dependencies. Duplicate crate versions are warnings (upstream).
+- No Clippy `allow`s were added. Suppressions must be understood, intentional, as narrow as possible and commented.
+
+## QML lint
+`tools/qmllint.sh` (`rust-tc qml-lint`) runs Qt's qmllint on every app QML file, plus the maintainer's BestPractices qmllint plugin (`../QtQmlBestPractices`) when it loads with the installed Qt. It fails when any category goes above `tests/qmllint-baseline.txt`; lower the baseline as findings are fixed (`tools/qmllint.sh --update-baseline`), never raise it to pass.
+- Most of the baseline is `unqualified` / `import` / `missing-property`: the Rust bridges (`PlayerBridge`, `LibraryBridge`, `SettingsBridge`, `AppContext`) and `Vlc2.Video` are registered at run time with no qmltypes, and delegates read `modelData` / `index` from context instead of `required property`.
+- Narrow suppressions: `// qmllint disable confusing-expression-statement` on the bare `LibraryBridge.revision` lines that exist only to make a binding depend on the revision.
