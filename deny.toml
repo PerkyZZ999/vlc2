@@ -1,0 +1,69 @@
+# Rust-Toolchain dependency policy.
+# Review licenses, bans, and sources for the target project.
+# See https://embarkstudios.github.io/cargo-deny/ for full options.
+
+[graph]
+targets = [
+    { triple = "x86_64-unknown-linux-gnu" },
+]
+all-features = true
+
+[advisories]
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    # VLC2 dependencies (2026-10-21, `cargo deny list -l license`).
+    "0BSD",        # adler2 (also MIT / Apache-2.0)
+    "MPL-2.0",     # option-ext, via directories
+    "Unlicense",   # memchr, walkdir, same-file, termcolor, byteorder-lite (all also MIT)
+]
+
+# Copyleft libraries VLC2 (GPL-3.0-or-later) may link: allowed per crate, not globally.
+exceptions = [
+    # Rust bindings to libmpv; mpv itself is built LGPL here.
+    { allow = ["LGPL-2.1"], crate = "libmpv2" },
+    { allow = ["LGPL-2.1"], crate = "libmpv2-sys" },
+    # Qt Bridges: "LGPL-3.0-only OR LicenseRef-Qt-Commercial"; VLC2 uses the LGPL side.
+    { allow = ["LGPL-3.0-only"], crate = "qtbridge" },
+    { allow = ["LGPL-3.0-only"], crate = "qtbridge-build-utils" },
+    { allow = ["LGPL-3.0-only"], crate = "qtbridge-gen" },
+    { allow = ["LGPL-3.0-only"], crate = "qtbridge-gen-common" },
+    { allow = ["LGPL-3.0-only"], crate = "qtbridge-interfaces" },
+    { allow = ["LGPL-3.0-only"], crate = "qtbridge-runtime" },
+    { allow = ["LGPL-3.0-only"], crate = "qtbridge-type-lib" },
+]
+unused-allowed-license = "allow"
+confidence-threshold = 0.8
+
+# The workspace crates are GPL-3.0-or-later and unpublished (publish = false).
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Workspace path dependencies (vlc2-* crates, publish = false) carry no version.
+allow-wildcard-paths = true
+highlight = "all"
+workspace-default-features = "allow"
+external-default-features = "allow"
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
