@@ -294,17 +294,17 @@ Item {
     TracksPanel {
         id: tracksPanel
 
-        readonly property bool shown: ["video", "audio", "subtitle"].includes(root.panel)
+        readonly property bool panelOpen: ["video", "audio", "subtitle"].includes(root.panel)
 
         x: root.width - width - 20
         y: controls.y - height - 20
-        opacity: shown ? 1 : 0
+        opacity: panelOpen ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
 
         // Keeps its tab while it fades out.
-        Binding on tab { when: tracksPanel.shown; value: root.panel; restoreMode: Binding.RestoreNone }
+        Binding on tab { when: tracksPanel.panelOpen; value: root.panel; restoreMode: Binding.RestoreNone }
         onTabRequested: kind => root.panel = kind
     }
 

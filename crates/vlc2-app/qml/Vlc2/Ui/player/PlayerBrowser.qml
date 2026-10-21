@@ -76,7 +76,7 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool current: modelData.section !== "" && modelData.section === root.section
-                readonly property string state: !current ? "" : root.atRoot ? "-active" : "-selected"
+                readonly property string iconState: !current ? "" : root.atRoot ? "-active" : "-selected"
 
                 x: 9
                 y: 8 + index * 46
@@ -93,7 +93,7 @@ Item {
                 Icon {
                     x: 4
                     y: 4
-                    name: IconData.icons[entry.modelData.icon + entry.state] ? entry.modelData.icon + entry.state : entry.modelData.icon
+                    name: IconData.icons[entry.modelData.icon + entry.iconState] ? entry.modelData.icon + entry.iconState : entry.modelData.icon
                     scale: navTap.pressed ? Theme.pressScale : 1
 
                     Behavior on scale { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }

@@ -50,7 +50,7 @@ Rectangle {
             required property var modelData
             required property int index
             readonly property bool current: modelData.section !== "" && root.current === modelData.section
-            readonly property string state: !current ? "" : root.atRoot ? "-active" : "-selected"
+            readonly property string iconState: !current ? "" : root.atRoot ? "-active" : "-selected"
             // In Figma the Videos icon sits in a 32 px wrapper, the others in 30 px ones.
             readonly property real wrapper: modelData.section === "videos" ? 32 : 30
 
@@ -71,7 +71,7 @@ Rectangle {
             Icon {
                 x: (item.wrapper - 24) / 2
                 y: 4
-                name: IconData.icons[item.modelData.icon + item.state] ? item.modelData.icon + item.state : item.modelData.icon
+                name: IconData.icons[item.modelData.icon + item.iconState] ? item.modelData.icon + item.iconState : item.modelData.icon
             }
             UiText {
                 x: item.wrapper + 8
