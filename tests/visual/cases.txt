@@ -61,7 +61,8 @@ Settings@3180:17398 figma/settings-audio-3180-17398.png 000000 1.0 0.005
 Settings@3180:17989 figma/settings-subtitles-3180-17989.png 000000 1.0 0.005
 Settings@6536:13908 figma/settings-subtitles-6536-13908.png 000000 1.0 0.005
 Settings@6536:14482 figma/settings-controls-6536-14482.png 000000 1.0 0.005
-Settings@6542:15251 figma/settings-library-6542-15251.png 000000 1.0 0.005
+# 6542:15251: Figma dims "Apply to files opened from the file manager"; the app draws it as a normal row (D-044), so that row is masked.
+Settings@6542:15251 figma/settings-library-6542-15251.png 000000 1.0 0.005  230,150,800,42
 Settings@6543:15649 figma/settings-network-6543-15649.png 000000 1.0 0.005
 Settings@6571:15958 figma/settings-performance-6571-15958.png 000000 1.0 0.005
 Settings@6571:16429 figma/settings-recording-6571-16429.png 000000 1.0 0.005

@@ -27,7 +27,7 @@ Item {
     // A dropped row stays dimmed and inert; only its info tip still answers the pointer.
     // Figma comparison scenes keep Figma's look.
     readonly property bool dropped: AppContext.scene() === "" && SettingsHelp.isDropped(row.key)
-    opacity: dropped ? 0.5 : row.opacity ?? 1
+    opacity: dropped ? 0.5 : SettingsHelp.isUsable(row.key) ? 1 : row.opacity ?? 1
     enabled: dropped || opacity === 1
 
     UiText {

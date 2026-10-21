@@ -253,3 +253,9 @@ Owner of all decisions: The maintainer.
 - **Status:** agent decision, the maintainer asked for the trial (2026-10-21)
 - **Decision:** keep `QQuickFramebufferObject` on OpenGL. A `QQuickRhiItem` prototype (local branch `rhi-video-item`, 039c0f1, OpenGL backend) passed every check but used the same CPU in the 5-minute 4K60 runs (10 % vs 10 % for H.264 and AV1). It moved about 0.5-1 point from the main thread to the render thread, with no total gain. Qt still syncs the scene on the main thread for every video frame with either item.
 - **Reopen criteria:** a Vulkan path, or a render path that does not update the item for every video frame; Qt changes `QQuickRhiItem`.
+
+## D-044 — Files opened from the file manager go to the open window (2026-10-21)
+- **Status:** decided (the maintainer, 2026-10-21)
+- **Decision:** "Apply to files opened from the file manager" keeps VLC 3's meaning: with it on, a launch from the desktop entry (`vlc2 --from-file-manager %F`, `packaging/vlc2.desktop`) hands its files to the running window even when "Only allow one VLC window" is off; other launches open their own window. Either setting makes a window listen on the D-036 socket; a later listening window takes the socket over. Like D-036 it applies from the next start.
+- **Decision:** Figma draws the row dimmed (opacity 0.3); it is a normal, usable row (`SettingsHelp.usable`). The visual case `Settings@6542:15251` masks that row (230,150,800,42); the rest of the frame still compares (0.140 %).
+- **Reopen criteria:** a sandbox without the shared runtime directory, or a file manager that launches without the desktop entry.

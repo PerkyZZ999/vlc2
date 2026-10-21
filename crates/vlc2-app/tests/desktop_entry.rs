@@ -8,7 +8,7 @@ fn value(key: &str) -> Option<&'static str> {
 
 #[test]
 fn opens_the_chosen_files_as_local_paths() {
-    assert_eq!(value("Exec"), Some("vlc2 %F"));
+    assert_eq!(value("Exec"), Some("vlc2 --from-file-manager %F"));
     assert_eq!(value("StartupWMClass"), Some("vlc2"));
 }
 

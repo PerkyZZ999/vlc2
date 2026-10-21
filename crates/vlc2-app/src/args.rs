@@ -38,6 +38,11 @@ pub struct Args {
     #[arg(long)]
     pub light: bool,
 
+    /// The launch comes from the file manager (the desktop entry); with "Apply to files opened
+    /// from the file manager" on, its files go to the open window.
+    #[arg(long)]
+    pub from_file_manager: bool,
+
     /// Load QML from this directory instead of the embedded copy (live editing).
     #[arg(long, env = "VLC2_QML_DIR")]
     pub qml_dir: Option<PathBuf>,

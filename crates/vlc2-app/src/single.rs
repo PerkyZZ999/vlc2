@@ -1,5 +1,7 @@
 //! "Only allow one VLC window" (Library settings): a second launch hands its files to the
 //! window already open, over a Unix socket in the runtime directory, and exits.
+//! "Apply to files opened from the file manager" does the same for launches from the desktop
+//! entry (`--from-file-manager`) only, as VLC 3's one-instance-from-file-manager option (D-044).
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
@@ -10,21 +12,36 @@ use std::sync::Mutex;
 use vlc2_settings::Value;
 
 const KEY: &str = "library/opening-files/only-allow-one-vlc-window";
+const FILE_MANAGER_KEY: &str = "library/opening-files/apply-to-files-opened-from-the-file-manager";
+
+fn on(values: &BTreeMap<String, Value>, key: &str) -> bool {
+    matches!(values.get(key), Some(Value::Bool(true)))
+}
+
+/// Whether this launch hands its files to a running window.
+fn hands_over(values: &BTreeMap<String, Value>, from_file_manager: bool) -> bool {
+    on(values, KEY) || (from_file_manager && on(values, FILE_MANAGER_KEY))
+}
+
+/// Whether a window that keeps running listens for later launches.
+fn listens(values: &BTreeMap<String, Value>) -> bool {
+    on(values, KEY) || on(values, FILE_MANAGER_KEY)
+}
 
 /// Bound by the first window at start; `AppContext.listen` takes it.
 static LISTENER: Mutex<Option<UnixListener>> = Mutex::new(None);
 
-/// With the setting on, hands `media` to a running window and returns true (the caller exits);
+/// With the settings on, hands `media` to a running window and returns true (the caller exits);
 /// otherwise becomes the window that receives later launches.
-pub fn start(values: &BTreeMap<String, Value>, media: &[String]) -> bool {
-    if !matches!(values.get(KEY), Some(Value::Bool(true))) {
+pub fn start(values: &BTreeMap<String, Value>, media: &[String], from_file_manager: bool) -> bool {
+    if !listens(values) {
         return false;
     }
     let Some(path) = socket_path() else {
         return false;
     };
     let media: Vec<String> = media.iter().map(|item| absolute(item)).collect();
-    if hand_over(&path, &media) {
+    if hands_over(values, from_file_manager) && hand_over(&path, &media) {
         return true;
     }
     match bind(&path) {
@@ -107,9 +124,37 @@ mod tests {
         assert_eq!(absolute("a.mkv"), std::env::current_dir().unwrap().join("a.mkv").display().to_string());
     }
 
+    fn values(one_window: bool, file_manager: bool) -> BTreeMap<String, Value> {
+        BTreeMap::from([
+            (KEY.to_owned(), Value::Bool(one_window)),
+            (FILE_MANAGER_KEY.to_owned(), Value::Bool(file_manager)),
+        ])
+    }
+
+    #[test]
+    fn file_manager_launches_go_to_the_open_window_with_their_setting_alone() {
+        assert!(hands_over(&values(false, true), true));
+        assert!(!hands_over(&values(false, true), false), "other launches open their own window");
+        assert!(listens(&values(false, true)), "the first window waits for file-manager launches");
+    }
+
+    #[test]
+    fn one_window_hands_every_launch_over() {
+        assert!(hands_over(&values(true, false), false));
+        assert!(hands_over(&values(true, false), true));
+        assert!(!hands_over(&values(false, false), true));
+        assert!(!listens(&values(false, false)));
+    }
+
+    #[test]
+    fn the_desktop_entry_marks_its_launches() {
+        let entry = include_str!("../../../packaging/vlc2.desktop");
+        assert!(entry.lines().any(|line| line == "Exec=vlc2 --from-file-manager %F"));
+    }
+
     #[test]
     fn off_by_default() {
-        assert!(!start(&BTreeMap::new(), &[]));
+        assert!(!start(&BTreeMap::new(), &[], true));
         assert!(take_listener().is_none());
     }
 }

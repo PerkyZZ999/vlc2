@@ -52,7 +52,7 @@ fn main() {
             .init();
     }
     let args = args::init(args::Args::parse());
-    if args.scene.is_none() && single::start(&settings().values, &args.media) {
+    if args.scene.is_none() && single::start(&settings().values, &args.media, args.from_file_manager) {
         return;
     }
 

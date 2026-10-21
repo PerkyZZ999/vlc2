@@ -218,6 +218,9 @@ print(json.dumps(streams))
                     shots = [(output / f"settings-statistics-{state}.png").read_bytes() for state in ["off", "on"]]
                     if shots[0] == shots[1]:
                         raise SystemExit("App flow checks failed: the statistics overlay did not show")
+                    shots = [(output / f"settings-file-manager-{state}.png").read_bytes() for state in ["off", "on"]]
+                    if shots[0] == shots[1]:
+                        raise SystemExit("App flow checks failed: the file-manager switch did not turn on")
     finally:
         server.shutdown()
         server.server_close()

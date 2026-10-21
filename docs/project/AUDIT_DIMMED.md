@@ -207,7 +207,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Show Statistics (playback panel): mpv's statistics overlay over the picture (2026-10-20).
 - Write to the system log, debug messages, identity and facility (4 rows): the app's messages also go to syslog (2026-10-20, D-034).
 - Show a popup when the track changes: a desktop notification, never / when minimized / always (2026-10-20, D-035).
-- Only allow one VLC window: a second launch hands its files to the open window (2026-10-20, D-036). The desktop entry `packaging/vlc2.desktop` exists since 2026-10-21; "Apply to files opened from the file manager" still waits for the maintainer on what it should do (see STATE).
+- Only allow one VLC window: a second launch hands its files to the open window (2026-10-20, D-036). The desktop entry `packaging/vlc2.desktop` exists since 2026-10-21; "Apply to files opened from the file manager" works as in VLC 3 (2026-10-21, D-044).
 - The 12 Drop entries (15 rows) stay dimmed, each tip saying why (2026-10-20, D-037).
 - Log details: errors only, warnings, or everything, in both log formats (2026-10-20, D-038).
 - Deinterlacing method: Automatic, Bwdif, Yadif, Yadif (2x) (2026-10-20, D-039).

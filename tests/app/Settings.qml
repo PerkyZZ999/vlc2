@@ -24,6 +24,8 @@ App.Main {
     property real othersStart: 0
     property int revisionAtPlay: -1
     property var screen: null
+    property real switchedAt: 0
+    readonly property string fileManagerKey: "library/opening-files/apply-to-files-opened-from-the-file-manager"
 
     function check(value, message) {
         if (!value) throw Error(message)
@@ -285,6 +287,26 @@ App.Main {
                     app.stage = 30
                 } else if (app.stage === 30) {
                     app.capture("deinterlacing", app.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    app.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Library"
+                    app.stage = 31
+                } else if (app.stage === 31) {
+                    // "Apply to files opened from the file manager": Figma dims it; here it is a normal row (D-044).
+                    const row = app.nodes(app).find(n => n.row && n.row.key === app.fileManagerKey && n.dropped !== undefined)
+                    check(row && row.opacity === 1 && row.enabled, "the file-manager row is usable")
+                    app.capture("file-manager-off", app.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    app.stage = 32
+                } else if (app.stage === 32) {
+                    if (app.captures > 0) return  // the grab happens on a later frame
+                    SettingsBridge.setValue(app.fileManagerKey, "true")
+                    app.switchedAt = Date.now()
+                    app.stage = 33
+                } else if (app.stage === 33) {
+                    if (Date.now() - app.switchedAt < 800) return  // the switch finishes its animation
+                    app.capture("file-manager-on", app.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    app.stage = 34
+                } else if (app.stage === 34) {
+                    if (app.captures > 0) return
+                    SettingsBridge.setValue(app.fileManagerKey, "false")
                     app.stage = 23
                 } else if (app.stage === 23) {
                     app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function").close()
