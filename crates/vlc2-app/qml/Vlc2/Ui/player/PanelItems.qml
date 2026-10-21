@@ -234,7 +234,7 @@ Repeater {
             id: dropdown
 
             RoundRect {
-                id: closed
+                id: closedBox
 
                 readonly property var choices: list.panel.optionsOf(slot.modelData.key)
 
@@ -262,17 +262,17 @@ Repeater {
                 DropdownMenu {
                     id: choicesMenu
 
-                    width: closed.width
-                    rowHeight: closed.height - 4
-                    options: closed.choices
+                    width: closedBox.width
+                    rowHeight: closedBox.height - 4
+                    options: closedBox.choices
                     current: slot.value ?? slot.modelData.text.text
                     onChosen: option => list.panel.set(slot.modelData.key, option)
                 }
                 TapHandler {
-                    enabled: closed.choices.length > 0
+                    enabled: closedBox.choices.length > 0
                     onTapped: choicesMenu.open()
                 }
-                KeyTarget { enabled: closed.choices.length > 0; onActivated: choicesMenu.open() }
+                KeyTarget { enabled: closedBox.choices.length > 0; onActivated: choicesMenu.open() }
                 Accessible.role: Accessible.ComboBox
                 Accessible.name: slot.label
             }

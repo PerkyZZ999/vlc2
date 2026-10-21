@@ -138,7 +138,7 @@ Item {
         id: dropdown
 
         Well {
-            id: closed
+            id: closedBox
 
             Accessible.role: Accessible.ComboBox
             Accessible.name: root.row.label
@@ -150,20 +150,20 @@ Item {
             DropdownMenu {
                 id: choicesMenu
 
-                width: closed.width
-                rowHeight: closed.height - 4
-                options: closed.choices
+                width: closedBox.width
+                rowHeight: closedBox.height - 4
+                options: closedBox.choices
                 current: root.current(root.control.value)
                 onChosen: option => root.changed(option)
             }
-            HoverHandler { id: closedHover; enabled: closed.choices.length > 0 }
+            HoverHandler { id: closedHover; enabled: closedBox.choices.length > 0 }
             TapHandler {
                 id: closedTap
 
-                enabled: closed.choices.length > 0
+                enabled: closedBox.choices.length > 0
                 onTapped: choicesMenu.open()
             }
-            KeyTarget { enabled: closed.choices.length > 0; onActivated: choicesMenu.open() }
+            KeyTarget { enabled: closedBox.choices.length > 0; onActivated: choicesMenu.open() }
             Chip {
                 x: 2
                 y: 2

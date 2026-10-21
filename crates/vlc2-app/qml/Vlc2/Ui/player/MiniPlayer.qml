@@ -11,9 +11,9 @@ import Vlc2.Ui
 Item {
     id: root
 
-    default property alias video: picture.data
+    default property alias video: pictureBox.data
     // Where the video item goes while the mini-player shows it.
-    readonly property Item videoSlot: picture
+    readonly property Item videoSlot: pictureBox
     property string title
     property string folder
     property string artist
@@ -63,7 +63,7 @@ Item {
     }
 
     Item {
-        id: picture
+        id: pictureBox
 
         x: 8
         y: 8 + root.queueHeight
@@ -72,18 +72,18 @@ Item {
     }
 
     Rectangle {
-        x: picture.x
-        y: picture.y
-        width: picture.width
-        height: picture.height
+        x: pictureBox.x
+        y: pictureBox.y
+        width: pictureBox.width
+        height: pictureBox.height
         visible: root.hovered
         color: Theme.miniPlayerShade
     }
 
     // The picture's 6 px corners and its 2 px inner border, drawn over the video.
     Shape {
-        x: picture.x
-        y: picture.y
+        x: pictureBox.x
+        y: pictureBox.y
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -91,15 +91,15 @@ Item {
             fillColor: Theme.bgA3
             fillRule: ShapePath.OddEvenFill
 
-            PathRectangle { width: picture.width; height: picture.height }
-            PathRectangle { width: picture.width; height: picture.height; radius: 6 }
+            PathRectangle { width: pictureBox.width; height: pictureBox.height }
+            PathRectangle { width: pictureBox.width; height: pictureBox.height; radius: 6 }
         }
     }
     RoundRect {
-        x: picture.x
-        y: picture.y
-        width: picture.width
-        height: picture.height
+        x: pictureBox.x
+        y: pictureBox.y
+        width: pictureBox.width
+        height: pictureBox.height
         radius: 6
         color: "transparent"
         borderWidth: 2
@@ -140,10 +140,10 @@ Item {
     }
 
     Item {
-        x: picture.x
-        y: picture.y
-        width: picture.width
-        height: picture.height
+        x: pictureBox.x
+        y: pictureBox.y
+        width: pictureBox.width
+        height: pictureBox.height
 
         TapHandler {
             gesturePolicy: TapHandler.ReleaseWithinBounds
@@ -156,27 +156,27 @@ Item {
         }
     }
 
-    Control { x: 24; y: picture.y + 16; iconName: "close"; name: qsTr("Stop"); onClicked: root.closeRequested() }
-    Control { x: root.width - 49; y: picture.y + 16; iconName: "open"; name: qsTr("Open the player"); onClicked: root.expandRequested() }
+    Control { x: 24; y: pictureBox.y + 16; iconName: "close"; name: qsTr("Stop"); onClicked: root.closeRequested() }
+    Control { x: root.width - 49; y: pictureBox.y + 16; iconName: "open"; name: qsTr("Open the player"); onClicked: root.expandRequested() }
     Control {
-        x: picture.x + (picture.width - width) / 2 - 77.215
-        y: picture.y + (picture.height - height) / 2
+        x: pictureBox.x + (pictureBox.width - width) / 2 - 77.215
+        y: pictureBox.y + (pictureBox.height - height) / 2
         size: 42.857
         iconName: "previous"
         name: qsTr("Previous")
         onClicked: root.previousRequested()
     }
     Control {
-        x: picture.x + (picture.width - width) / 2
-        y: picture.y + (picture.height - height) / 2
+        x: pictureBox.x + (pictureBox.width - width) / 2
+        y: pictureBox.y + (pictureBox.height - height) / 2
         size: 42.857
         iconName: root.playing ? "pause" : "play"
         name: root.playing ? qsTr("Pause") : qsTr("Play")
         onClicked: root.playPauseRequested()
     }
     Control {
-        x: picture.x + (picture.width - width) / 2 + 72.785
-        y: picture.y + (picture.height - height) / 2
+        x: pictureBox.x + (pictureBox.width - width) / 2 + 72.785
+        y: pictureBox.y + (pictureBox.height - height) / 2
         size: 42.857
         iconName: "next"
         name: qsTr("Next")
@@ -185,7 +185,7 @@ Item {
 
     SeekBar {
         x: 8
-        y: picture.y + picture.height + 4
+        y: pictureBox.y + pictureBox.height + 4
         width: root.width - 16
         height: 16
         value: root.progress

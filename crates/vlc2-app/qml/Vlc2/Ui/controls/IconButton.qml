@@ -9,7 +9,7 @@ AbstractButton {
     id: control
 
     required property string iconName
-    property color iconColor: icon.figmaColor
+    property color iconColor: iconGlyph.figmaColor
     property real radius: 4
     property string tip: Accessible.name
 
@@ -34,7 +34,7 @@ AbstractButton {
 
     contentItem: Item {
         Icon {
-            id: icon
+            id: iconGlyph
 
             x: (parent.width - width) / 2
             y: (parent.height - height) / 2

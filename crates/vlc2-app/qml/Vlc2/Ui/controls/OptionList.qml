@@ -65,7 +65,7 @@ Item {
                 radius: 6
                 hover: Theme.optionBack
                 rest: row.modelData.checked ? Theme.optionBack : Qt.alpha(Theme.optionBack, 0)
-                hovered: hover.hovered && row.available
+                hovered: rowHover.hovered && row.available
                 pressed: tap.pressed
             }
             Icon {
@@ -79,7 +79,7 @@ Item {
                 y: 15.5
                 width: Math.min(implicitWidth, row.width - x - 48)
                 text: row.modelData.label
-                color: hover.hovered && row.available ? Theme.lift(Theme.fgA2) : Theme.fgA2
+                color: rowHover.hovered && row.available ? Theme.lift(Theme.fgA2) : Theme.fgA2
                 elide: Text.ElideRight
                 font.pixelSize: 14
 
@@ -101,7 +101,7 @@ Item {
                 color: Theme.fgA3
                 font.pixelSize: 14
             }
-            HoverHandler { id: hover }
+            HoverHandler { id: rowHover }
             TapHandler {
                 id: tap
 
