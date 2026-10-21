@@ -789,3 +789,21 @@
 - Running app: `run.py` puts a fake `pactl` on `PATH` whose streams follow a timeline (a 4 s `event` sound, a 1.2 s song, then 3 s of another app's music). `tests/app/Settings.qml` plays `Long.mkv`, turns the row on, sees playback continue through the first two, pause about 2 s into the music, and stay paused after it ends. With the 2 s rule removed the check fails ("still playing at 6.3 s"). Screenshot `tests/visual/out/settings-paused-for-other-app.png`.
 - Not covered: a real PipeWire session with real apps (the test does not make sound on the machine).
 - Checks: fmt clean, 103 Rust tests, 37 QML checks, strict Clippy, `git diff --check`, app flows (6 PASS).
+
+## Slice S9: performance (N-001), 5-minute 4K60 runs on a quiet GPU (2026-10-21)
+- **Method:** `tests/perf/run.sh 300 <clip>` (143cef9 adds GPU engine load from DRM fdinfo and per-thread CPU), one run at a time under systemd-run (8G cap), no other GPU work, desktop otherwise idle (load ~1.5). Synthetic 3840x2160 60 fps clips, looped, VA-API decoding in all players. CPU is % of one core; GPU is the process's share of render (rcs+ccs) and video (vcs+vecs) engine time.
+- **Results:**
+
+| Clip | Player | Runs | CPU % | GPU render % | GPU video % | Dropped (of ~18 000) |
+|---|---|---|---|---|---|---|
+| H.264 | VLC2 | 2 | 11, 11 | 6.6, 6.9 | 21.7, 21.7 | 43, 0 |
+| H.264 | mpv | 2 | 5, 6 | 9.1, 9.1 | 21.6, 21.6 | 0, 0 |
+| H.264 | VLC | 2 | 4, 4 | 0.6, 0.6 | 21.5, 21.5 | counter unusable (43 displayed reported) |
+| AV1 | VLC2 | 1 (2nd row lost) | 10 | 7.5 | 25.2 | 47 |
+| AV1 | mpv | 2 | 6, 5 | 10.3, 10.6 | 25.2, 25.1 | 0, 0 |
+| AV1 | VLC | 1 | 238 | 6.6 | 0.0 | 1 664 lost of 2 124 (software decode, cannot keep up) |
+
+- Variance between repeats is ≤1 point CPU and ≤0.3 points GPU; drops vary (0 vs 43 for VLC2 H.264).
+- **Findings:** VLC2 uses about twice mpv's CPU (10-11 % vs 5-6 %) at lower GPU render load. Thread breakdown: VLC2 main thread 4.6-4.7 %, QSGRenderThread 3.1-3.2 %; mpv's vo thread 2.9-3.2 %, main 0.4-1.8 %. The extra cost is the Qt main thread doing a scene-graph sync for every video frame (QQuickFramebufferObject path), not decoding (zero-copy VA-API is in use). VLC2 occasionally drops one burst of ~45 frames per 5 min; mpv drops none.
+- **Tried and reverted:** throttling position notifications to QML to 10 Hz: CPU 11→10 (H.264), 10→10 (AV1), main thread unchanged (4.7 %); within noise, so not kept.
+- **Not met:** zero drops over 5 minutes (VLC2 H.264 run 1 and AV1). N-001 stays unaccepted. 1080p120 on the real 120 Hz screen is not covered.
