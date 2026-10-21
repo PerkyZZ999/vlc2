@@ -253,13 +253,22 @@ impl LibraryBridge {
         self.update(&path, |lib| lib.record_play(&path, now()));
     }
 
-    /// Remembers where playback of a local file is, and how long the file is.
+    /// Remembers where playback of a local file is, and how long the file is. With
+    /// `notify` false QML is not told: views re-query the library on every change, which
+    /// during playback cost a dropped frame each time (N-001).
     #[qslot]
-    fn save_progress(&mut self, path: String, position: f64, duration: f64) {
-        self.update(&path, |lib| {
+    fn save_progress(&mut self, path: String, position: f64, duration: f64, notify: bool) {
+        let write = |lib: &Library| {
             lib.save_position(&path, position, now())?;
             lib.set_duration(&path, duration)
-        });
+        };
+        if notify {
+            self.update(&path, write);
+        } else if path.starts_with('/')
+            && let Some(Err(err)) = self.library().map(write)
+        {
+            tracing::warn!("library update failed: {err}");
+        }
     }
 
     /// JSON array (as `folder`) of what was played, most recent first.

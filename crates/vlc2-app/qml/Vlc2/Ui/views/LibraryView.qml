@@ -490,9 +490,12 @@ LibraryScreen {
         interval: 5000
         repeat: true
         running: !PlayerBridge.idle && !PlayerBridge.paused && PlayerBridge.duration > 0
-        onTriggered: {
-            if (view.remembered(PlayerBridge.path))
-                LibraryBridge.saveProgress(PlayerBridge.path, PlayerBridge.position, PlayerBridge.duration)
+        // Quietly while playing; the views refresh once playback pauses or stops.
+        onTriggered: save(false)
+        onRunningChanged: if (!running) save(true)
+        function save(notify) {
+            if (PlayerBridge.path && PlayerBridge.duration > 0 && view.remembered(PlayerBridge.path))
+                LibraryBridge.saveProgress(PlayerBridge.path, PlayerBridge.position, PlayerBridge.duration, notify)
         }
     }
 }
