@@ -1,2 +1,2 @@
-missing-property 15
+missing-property 10
 Plugin.BestPractices.prefer-typed-properties 122

@@ -219,11 +219,17 @@ ApplicationWindow {
             if (info.error)
                 nameDialog.note = info.error
             else {
-                if (subtitlesLoader.item)
-                    subtitlesLoader.item.ticks = Object.assign({}, subtitlesLoader.item.ticks, { [info.file]: true })
+                const form = subtitlesLoader.item as SubtitlesForm
+                if (form)
+                    form.ticks = Object.assign({}, form.ticks, { [info.file]: true })
                 nameDialog.close()
             }
         }
+    }
+
+    // The add-subtitles form, with the ticks changed in this dialog: path -> attached.
+    component SubtitlesForm: AddSubtitles {
+        property var ticks: ({})
     }
 
     // "player" or "library"
@@ -426,11 +432,9 @@ ApplicationWindow {
             anchors.fill: parent
             active: subtitlesDialog.visible
             focus: true
-            sourceComponent: AddSubtitles {
+            sourceComponent: SubtitlesForm {
                 id: subtitlesForm
 
-                // Ticks changed in this dialog: path -> attached.
-                property var ticks: ({})
                 readonly property var found: {
                     // Re-evaluate when the library changes (a dependency, not a value).
                     LibraryBridge.revision // qmllint disable confusing-expression-statement

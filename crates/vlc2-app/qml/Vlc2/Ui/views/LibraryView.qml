@@ -268,12 +268,16 @@ LibraryScreen {
         onChosen: index => view.sortOrder = view.sortOrders[index].order
     }
 
-    // Figma `file context menu` 2404:13340; rows without an action wait for their feature.
-    OptionMenu {
-        id: fileMenu
-
+    // A context menu for one library entry.
+    component EntryMenu: OptionMenu {
         property var entry: ({})
         property int index: -1
+    }
+
+    // Figma `file context menu` 2404:13340; rows without an action wait for their feature.
+    EntryMenu {
+        id: fileMenu
+
         // Inside a playlist the menu ends with taking the entry out of it (D-018).
         readonly property var actions: [
             { label: qsTr("Play"), icon: "playback-twotone", run: () => view.activate(entry, view.entries) },
@@ -305,11 +309,9 @@ LibraryScreen {
     }
 
     // Figma `playlist context menu` 2459:9389; rows without an action wait for their feature.
-    OptionMenu {
+    EntryMenu {
         id: playlistMenu
 
-        property var entry: ({})
-        property int index: -1
         readonly property var actions: [
             { label: qsTr("Play"), icon: "playback-twotone", run: () => view.playRequested(view.playlistPaths(entry.id)) },
             { label: qsTr("Favorite"), icon: "favorite-twotone" },

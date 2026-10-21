@@ -19,11 +19,16 @@ Item {
 
     signal chosen(int index)
 
+    // A row, with the item that takes its keyboard focus.
+    component OptionRow: Item {
+        property Item keys
+    }
+
     // Gives the keyboard focus to the next available row from `from` in `step` (+1 down, -1 up).
     function focusRow(from, step) {
         for (let i = from + step; i >= 0 && i < options.length; i += step) {
             if (options[i].enabled ?? true) {
-                rows.itemAt(i).keys.forceActiveFocus(Qt.TabFocusReason)
+                (rows.itemAt(i) as OptionRow).keys.forceActiveFocus(Qt.TabFocusReason)
                 return
             }
         }
@@ -47,13 +52,13 @@ Item {
 
         model: root.options
 
-        Item {
+        OptionRow {
             id: row
 
             required property var modelData
             required property int index
             readonly property bool available: modelData.enabled ?? true
-            readonly property alias keys: keys
+            keys: keyArea
 
             x: root.inset
             y: root.tops[index]
@@ -110,7 +115,7 @@ Item {
                 onTapped: root.chosen(row.index)
             }
             KeyTarget {
-                id: keys
+                id: keyArea
 
                 enabled: row.available
                 stepping: true
