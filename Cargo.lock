@@ -1390,7 +1390,6 @@ dependencies = [
 name = "vlc2-app"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "clap",
  "crossbeam-channel",
  "directories",
