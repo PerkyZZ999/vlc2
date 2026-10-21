@@ -43,9 +43,7 @@ impl SettingsBridge {
     /// The folder the first-run page proposes: the user's videos directory.
     #[qslot]
     fn default_media_folder(&self) -> String {
-        directories::UserDirs::new()
-            .and_then(|dirs| dirs.video_dir().map(|dir| dir.display().to_string()))
-            .unwrap_or_default()
+        directories::UserDirs::new().map(|dirs| media_folder(dirs.video_dir(), dirs.home_dir())).unwrap_or_default()
     }
 
     /// Where snapshots go unless the settings name a folder: the pictures directory, or home without one.
@@ -153,5 +151,26 @@ impl SettingsBridge {
 
     fn settings(&mut self) -> &mut Settings {
         self.settings.get_or_insert_with(|| crate::settings().clone())
+    }
+}
+
+/// The videos directory, or home when the desktop names none (D-045).
+fn media_folder(videos: Option<&std::path::Path>, home: &std::path::Path) -> String {
+    videos.unwrap_or(home).display().to_string()
+}
+
+#[cfg(test)]
+mod media_folder_tests {
+    use super::media_folder;
+    use std::path::Path;
+
+    #[test]
+    fn the_first_run_folder_is_the_videos_folder() {
+        assert_eq!(media_folder(Some(Path::new("/home/me/Videos")), Path::new("/home/me")), "/home/me/Videos");
+    }
+
+    #[test]
+    fn without_a_videos_folder_it_is_home() {
+        assert_eq!(media_folder(None, Path::new("/home/me")), "/home/me");
     }
 }

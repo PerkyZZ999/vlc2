@@ -259,3 +259,7 @@ Owner of all decisions: The maintainer.
 - **Decision:** "Apply to files opened from the file manager" keeps VLC 3's meaning: with it on, a launch from the desktop entry (`vlc2 --from-file-manager %F`, `packaging/vlc2.desktop`) hands its files to the running window even when "Only allow one VLC window" is off; other launches open their own window. Either setting makes a window listen on the D-036 socket; a later listening window takes the socket over. Like D-036 it applies from the next start.
 - **Decision:** Figma draws the row dimmed (opacity 0.3); it is a normal, usable row (`SettingsHelp.usable`). The visual case `Settings@6542:15251` masks that row (230,150,800,42); the rest of the frame still compares (0.140 %).
 - **Reopen criteria:** a sandbox without the shared runtime directory, or a file manager that launches without the desktop entry.
+
+## D-045 — First-run folder falls back to home (2026-10-21)
+- **Status:** decided (the maintainer, 2026-10-21)
+- **Decision:** the first-run page proposes the desktop's Videos folder, or the home folder when the desktop names none (it was empty before).
