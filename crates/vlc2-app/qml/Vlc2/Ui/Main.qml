@@ -8,7 +8,7 @@ import "primitives/Reveal.js" as Reveal
 import "views/WindowSize.js" as WindowSize
 
 ApplicationWindow {
-    id: window
+    id: appWindow
     onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
     readonly property string scene: AppContext.scene()
@@ -49,16 +49,16 @@ ApplicationWindow {
     Binding {
         target: Theme
         property: "dark"
-        value: !AppContext.lightTheme() && AppContext.sceneVariant() !== "light" && (window.themeChoice === 2 ? Qt.styleHints.colorScheme !== Qt.Light : window.themeChoice === 0)
+        value: !AppContext.lightTheme() && AppContext.sceneVariant() !== "light" && (appWindow.themeChoice === 2 ? Qt.styleHints.colorScheme !== Qt.Light : appWindow.themeChoice === 0)
     }
     Binding {
         target: Theme
         property: "accent"
-        when: !window.scene
-        value: window.scene ? 0 : effects.stored("general/appearance/accent-color", 0)
+        when: !appWindow.scene
+        value: appWindow.scene ? 0 : effects.stored("general/appearance/accent-color", 0)
     }
     Shortcut {
-        enabled: !window.scene
+        enabled: !appWindow.scene
         sequence: Hotkeys.of("open_settings")
         onActivated: settingsDialog.show()
     }
@@ -76,18 +76,18 @@ ApplicationWindow {
         id: appMenu
 
         readonly property var actions: [
-            { label: qsTr("Open File(s)"), icon: "file-twotone", shortcut: window.spelled("open_file"), run: () => openFiles.open() },
-            { label: qsTr("Open Folder"), icon: "folder-twotone", shortcut: window.spelled("open_folder"), run: () => openFolder.open() },
-            { label: qsTr("Open Network Stream"), icon: "streaming-twotone", shortcut: window.spelled("open_network"), run: () => networkDialog.show() },
+            { label: qsTr("Open File(s)"), icon: "file-twotone", shortcut: appWindow.spelled("open_file"), run: () => openFiles.open() },
+            { label: qsTr("Open Folder"), icon: "folder-twotone", shortcut: appWindow.spelled("open_folder"), run: () => openFolder.open() },
+            { label: qsTr("Open Network Stream"), icon: "streaming-twotone", shortcut: appWindow.spelled("open_network"), run: () => networkDialog.show() },
             { label: qsTr("Open Disc"), icon: "disc-twotone", shortcut: "Ctrl + D" },
             { label: qsTr("Open Capture Device"), icon: "capture-device-twotone", shortcut: "Ctrl + C" },
             { label: qsTr("Convert"), icon: "swap-twotone", shortcut: "Ctrl + R" },
-            { label: qsTr("Open Recent"), icon: "recent-twotone", more: true, run: () => window.openSubmenu(recentMenu, 6) },
-            { label: qsTr("Profile (%1)").arg(window.profile), icon: "profile-twotone", more: true, spaceBefore: 1, run: () => window.openSubmenu(profileMenu, 7) },
+            { label: qsTr("Open Recent"), icon: "recent-twotone", more: true, run: () => appWindow.openSubmenu(recentMenu, 6) },
+            { label: qsTr("Profile (%1)").arg(appWindow.profile), icon: "profile-twotone", more: true, spaceBefore: 1, run: () => appWindow.openSubmenu(profileMenu, 7) },
             { label: qsTr("Keyboard Shortcuts"), icon: "hotkeys-twotone", run: () => shortcutsDialog.show() },
             { label: qsTr("Customize Player"), icon: "paint-twotone" },
-            { label: qsTr("Settings"), icon: "settings-twotone", shortcut: window.spelled("open_settings"), run: () => settingsDialog.show() },
-            { label: qsTr("About VLC"), icon: "info-twotone", shortcut: "Shift + F1", run: () => window.showAbout() },
+            { label: qsTr("Settings"), icon: "settings-twotone", shortcut: appWindow.spelled("open_settings"), run: () => settingsDialog.show() },
+            { label: qsTr("About VLC"), icon: "info-twotone", shortcut: "Shift + F1", run: () => appWindow.showAbout() },
         ]
 
         menuWidth: 375
@@ -108,7 +108,7 @@ ApplicationWindow {
 
         readonly property var names: SettingsBridge.revision >= 0 ? SettingsBridge.profileNames() : []
 
-        options: names.map(name => ({ label: name, icon: name === window.profile ? "check-active" : "" }))
+        options: names.map(name => ({ label: name, icon: name === appWindow.profile ? "check-active" : "" }))
             .concat([{ label: qsTr("New"), icon: "add", spaceBefore: 1 }])
         onChosen: index => {
             if (index < names.length)
@@ -127,7 +127,7 @@ ApplicationWindow {
 
         options: files.map(file => ({ label: file.title, icon: file.kind === "audio" ? "music" : "video" }))
             .concat([{ label: qsTr("Show All"), icon: "recent", spaceBefore: files.length > 0 ? 1 : 0 }])
-        onChosen: index => index < files.length ? window.play([files[index].path]) : window.recentRequested()
+        onChosen: index => index < files.length ? appWindow.play([files[index].path]) : appWindow.recentRequested()
     }
 
     FileDialog {
@@ -135,7 +135,7 @@ ApplicationWindow {
 
         title: qsTr("Open files")
         fileMode: FileDialog.OpenFiles
-        onAccepted: window.play(selectedFiles)
+        onAccepted: appWindow.play(selectedFiles)
     }
     FolderDialog {
         id: openFolder
@@ -143,13 +143,13 @@ ApplicationWindow {
         title: qsTr("Open a folder")
         onAccepted: {
             LibraryBridge.addFolder(selectedFolder)
-            window.view = "library"
+            appWindow.view = "library"
         }
     }
-    Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_file"); onActivated: openFiles.open() }
-    Shortcut { enabled: !window.scene; sequence: Hotkeys.of("open_folder"); onActivated: openFolder.open() }
-    Shortcut { enabled: !window.scene; sequence: Hotkeys.of("toggle_library"); onActivated: window.view = window.view === "library" ? "player" : "library" }
-    Shortcut { enabled: !window.scene; sequence: "Shift+F1"; onActivated: window.showAbout() }
+    Shortcut { enabled: !appWindow.scene; sequence: Hotkeys.of("open_file"); onActivated: openFiles.open() }
+    Shortcut { enabled: !appWindow.scene; sequence: Hotkeys.of("open_folder"); onActivated: openFolder.open() }
+    Shortcut { enabled: !appWindow.scene; sequence: Hotkeys.of("toggle_library"); onActivated: appWindow.view = appWindow.view === "library" ? "player" : "library" }
+    Shortcut { enabled: !appWindow.scene; sequence: "Shift+F1"; onActivated: appWindow.showAbout() }
 
     // "Only allow one VLC window": a later launch's files play here, and the window comes forward.
     Connections {
@@ -157,9 +157,9 @@ ApplicationWindow {
         function onFilesHanded(media) {
             const urls = JSON.parse(media).map(item => item.includes("://") ? item : "file://" + item)
             if (urls.length > 0)
-                window.play(urls)
-            window.raise()
-            window.requestActivate()
+                appWindow.play(urls)
+            appWindow.raise()
+            appWindow.requestActivate()
         }
     }
 
@@ -211,9 +211,9 @@ ApplicationWindow {
     Connections {
         target: LibraryBridge
         function onLinkFinished(request, result) {
-            if (request !== window.linkRequest)
+            if (request !== appWindow.linkRequest)
                 return
-            window.linkRequest = ""
+            appWindow.linkRequest = ""
             nameDialog.busy = false
             const info = JSON.parse(result)
             if (info.error)
@@ -231,13 +231,13 @@ ApplicationWindow {
 
     Loader {
         anchors.fill: parent
-        active: !window.scene
+        active: !appWindow.scene
         sourceComponent: Item {
             PlayerView {
                 id: playerView
 
                 anchors.fill: parent
-                visible: window.view === "player"
+                visible: appWindow.view === "player"
                 videoHost: libraryView.miniPlayer.visible ? libraryView.miniPlayer.videoSlot : null
                 volumeStep: Math.max(1, Number(effects.stored("audio/volume/volume-step", 5)) || 5)
                 // The "Hide after" slider runs from 0 to 10 s.
@@ -256,13 +256,13 @@ ApplicationWindow {
                         if (PlayerBridge.path === started || PlayerBridge.music || PlayerBridge.idle)
                             return
                         started = PlayerBridge.path
-                        if (effects.stored("video/output/start-videos-in-fullscreen", false) && window.view === "player")
-                            window.showFullScreen()
+                        if (effects.stored("video/output/start-videos-in-fullscreen", false) && appWindow.view === "player")
+                            appWindow.showFullScreen()
                     }
                 }
-                onLibraryRequested: window.view = "library"
+                onLibraryRequested: appWindow.view = "library"
                 onFolderInfoRequested: folder => libraryView.showFolderInfo(folder)
-                onTracksRequested: (kind, target, path) => window.editTracks(kind, target, path)
+                onTracksRequested: (kind, target, path) => appWindow.editTracks(kind, target, path)
                 onSettingsRequested: settingsDialog.show()
                 onOpenMediaRequested: openFiles.open()
                 onNewPlaylistRequested: {
@@ -271,7 +271,7 @@ ApplicationWindow {
                 }
                 onPlaylistsRequested: {
                     libraryView.section = "playlists"
-                    window.view = "library"
+                    appWindow.view = "library"
                 }
                 onNetworkStreamRequested: networkDialog.show()
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
@@ -281,12 +281,12 @@ ApplicationWindow {
                 id: libraryView
 
                 anchors.fill: parent
-                visible: window.view === "library"
-                onPlayerRequested: window.view = "player"
-                onPlayRequested: paths => window.play(paths)
+                visible: appWindow.view === "library"
+                onPlayerRequested: appWindow.view = "player"
+                onPlayRequested: paths => appWindow.play(paths)
                 onMenuRequested: appMenu.openAt(Qt.point(47, 40))
                 onNetworkStreamRequested: networkDialog.show()
-                onTracksRequested: (kind, target, path) => window.editTracks(kind, target, path)
+                onTracksRequested: (kind, target, path) => appWindow.editTracks(kind, target, path)
                 onInfoRequested: (heading, sections) => infoDialog.showSheet(heading, sections)
                 onPropertiesRequested: path => {
                     LibraryBridge.requestProperties(path)
@@ -301,17 +301,17 @@ ApplicationWindow {
             }
 
             Connections {
-                target: window
+                target: appWindow
                 function onPlayRequested(urls) { playerView.play(urls) }
                 function onRecentRequested() {
                     libraryView.section = "recent"
-                    window.view = "library"
+                    appWindow.view = "library"
                 }
             }
         }
     }
 
-    ResizeBorder { enabled: !window.scene }
+    ResizeBorder { enabled: !appWindow.scene }
 
     Window {
         id: networkDialog
@@ -321,7 +321,7 @@ ApplicationWindow {
         height: 631
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         title: qsTr("Open Network Stream")
         onVisibleChanged: if (visible) requestActivate()
@@ -338,7 +338,7 @@ ApplicationWindow {
                 onAccepted: (urls, playlistName) => {
                     if (playlistName !== "")
                         LibraryBridge.createPlaylist(playlistName, JSON.stringify(urls))
-                    window.play(urls)
+                    appWindow.play(urls)
                     networkDialog.close()
                 }
                 Keys.onEscapePressed: networkDialog.close()
@@ -355,10 +355,10 @@ ApplicationWindow {
         height: 759
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         title: qsTr("Welcome to VLC")
-        visible: !window.scene && !SettingsBridge.onboardingDone()
+        visible: !appWindow.scene && !SettingsBridge.onboardingDone()
 
         Loader {
             anchors.fill: parent
@@ -367,7 +367,7 @@ ApplicationWindow {
                 id: firstRun
 
                 folder: SettingsBridge.defaultMediaFolder()
-                theme: window.themeChoice
+                theme: appWindow.themeChoice
                 onBrowseRequested: firstRunFolder.open()
                 onThemeChosen: choice => SettingsBridge.setValue("general/appearance/theme", JSON.stringify(choice))
                 onAccentChosen: accent => SettingsBridge.setValue("general/appearance/accent-color", JSON.stringify(accent))
@@ -416,7 +416,7 @@ ApplicationWindow {
         height: 800
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         title: kind === "audio" ? qsTr("Add Audio Tracks") : qsTr("Add Subtitles")
         onVisibleChanged: if (visible) requestActivate()
@@ -508,7 +508,7 @@ ApplicationWindow {
                     onChosen: index => {
                         const link = subtitlesForm.kind === "subtitle" ? index === 2 : index === 1
                         if (link)
-                            nameDialog.ask(qsTr("From Link"), subtitlesForm.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), "https://", window.attachLink, "", qsTr("Add"), true)
+                            nameDialog.ask(qsTr("From Link"), subtitlesForm.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), "https://", appWindow.attachLink, "", qsTr("Add"), true)
                     }
                 }
 
@@ -530,7 +530,7 @@ ApplicationWindow {
         height: 800
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         title: qsTr("Keyboard Shortcuts")
         onVisibleChanged: if (visible) requestActivate()
@@ -574,7 +574,7 @@ ApplicationWindow {
         width: 1048
         height: 865
         flags: Qt.Dialog | Qt.FramelessWindowHint
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         title: qsTr("Settings")
         onVisibleChanged: if (visible) requestActivate()
@@ -602,7 +602,7 @@ ApplicationWindow {
         height: 560
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         title: qsTr("Properties & Metadata")
         onVisibleChanged: if (visible) requestActivate()
@@ -638,7 +638,7 @@ ApplicationWindow {
         height: 560
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         onVisibleChanged: if (visible) requestActivate()
 
@@ -706,15 +706,15 @@ ApplicationWindow {
         height: 262
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         onVisibleChanged: {
             if (visible)
                 requestActivate()
             else {
-                if (window.linkRequest !== "")
-                    LibraryBridge.cancelLink(window.linkRequest)
-                window.linkRequest = ""
+                if (appWindow.linkRequest !== "")
+                    LibraryBridge.cancelLink(appWindow.linkRequest)
+                appWindow.linkRequest = ""
                 busy = false
             }
         }
@@ -755,7 +755,7 @@ ApplicationWindow {
         height: 589
         flags: Qt.Dialog | Qt.FramelessWindowHint
         modality: Qt.ApplicationModal
-        transientParent: window
+        transientParent: appWindow
         color: "transparent"
         title: qsTr("New Playlist")
         onVisibleChanged: if (visible) requestActivate()
@@ -793,24 +793,24 @@ ApplicationWindow {
     // Single-component scenes for visual diffs (`vlc2 --scene X --screenshot out.png`).
     Rectangle {
         id: sceneFrame
-        visible: !!window.scene
+        visible: !!appWindow.scene
         width: sceneLoader.implicitWidth
         height: sceneLoader.implicitHeight
         color: AppContext.sceneBackground()
         Loader {
             id: sceneLoader
-            active: !!window.scene
-            source: window.scene ? Qt.resolvedUrl("scenes/" + window.scene + ".qml") : ""
+            active: !!appWindow.scene
+            source: appWindow.scene ? Qt.resolvedUrl("scenes/" + appWindow.scene + ".qml") : ""
         }
     }
 
     Timer {
         // Two frames are not always enough for text layout; wait a moment.
         interval: 400
-        running: !!window.screenshotPath && sceneLoader.status === Loader.Ready
+        running: !!appWindow.screenshotPath && sceneLoader.status === Loader.Ready
         onTriggered: sceneFrame.grabToImage(result => {
-            if (!result.saveToFile(window.screenshotPath))
-                console.error("cannot write", window.screenshotPath)
+            if (!result.saveToFile(appWindow.screenshotPath))
+                console.error("cannot write", appWindow.screenshotPath)
             Qt.exit(0)
         }, Qt.size(sceneFrame.width, sceneFrame.height))
     }
