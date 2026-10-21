@@ -173,7 +173,7 @@ const help = {
 
     "network/buffering/buffering": "How much of a stream is loaded ahead: more is smoother, less starts sooner.",
     "network/proxy/http-proxy": "A proxy for web streams, as http://host:port.",
-    "network/proxy/http-proxy-password": "The password of the proxy." + later,
+    "network/proxy/http-proxy-password": "The password of the proxy, for the user named in its address (http://user@host:port).",
     "network/security/verify-certificates-against-the-system-trust-store": "Refuse secure streams whose certificate the system does not trust.",
     "network/security/cipher-preference": "Which encryption to prefer for secure streams." + unavailable("network/security/cipher-preference"),
 

@@ -2,6 +2,7 @@ import QtQuick
 import vlc2_app
 import "Equalizer.js" as Equalizer
 import "SettingsRows.js" as SettingsRows
+import "Proxy.js" as Proxy
 
 // Makes stored settings act on playback: each key below maps its value to an
 // mpv option. Only rows the user changed are applied; untouched ones leave
@@ -93,7 +94,8 @@ QtObject {
         "subtitles/appearance/font": text => ({ "sub-font": text === "System, sans-serif" ? "sans-serif" : text }),
         "subtitles/appearance/text-opacity": () => root.subtitleText(),
         "library/opening-files/when-opening-a-folder": choice => ({ "directory-mode": choice === "Only this folder" ? "ignore" : "recursive" }),
-        "network/proxy/http-proxy": text => ({ "http-proxy": text === "System proxy" ? "" : text }),
+        "network/proxy/http-proxy": () => root.proxy(),
+        "network/proxy/http-proxy-password": () => root.proxy(),
         "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
         // mpv can only tell the desktop "music" (songs) or "movie" (everything else).
         "audio/visualization/media-role": choice => ({ "audio-set-media-role": choice === "Automatic" ? "yes" : "no" }),
@@ -147,6 +149,10 @@ QtObject {
                             stored("general/diagnostics/log-format", "Plain text") === "JSON",
                             stored("general/diagnostics/log-details", "Errors only"))
         return { "log-file": "" }
+    }
+
+    function proxy() {
+        return { "http-proxy": Proxy.url(stored("network/proxy/http-proxy", "System proxy"), stored("network/proxy/http-proxy-password", "")) }
     }
 
     function deinterlace() {
