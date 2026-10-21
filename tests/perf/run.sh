@@ -88,6 +88,7 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     before="$(ticks "$pid")"
     gpu_before="$("$here/gpu.py" snapshot "$pid")"
     thread_ticks "$pid" > "$out/threads.before"
+    : > "$out/$name.counters"
     # mpv restarts its counters each time the clip loops, so they are polled and summed.
     declare -A last=([frame-drop-count]="$early") total=()
     end=$((SECONDS + seconds))
@@ -96,6 +97,7 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
         for counter in frame-drop-count vo-delayed-frame-count decoder-frame-drop-count; do
             value="$(ask "$counter")"
             [[ "$value" =~ ^[0-9]+$ ]] || continue
+            [[ "$value" != "${last[$counter]:-0}" ]] && printf '%s %s %s %s -> %s\n' "$((seconds - end + SECONDS))" "$(ask time-pos)" "$counter" "${last[$counter]:-0}" "$value" >> "$out/$name.counters"
             ((value < ${last[$counter]:-0})) && total[$counter]=$((${total[$counter]:-0} + ${last[$counter]}))
             last[$counter]=$value
         done
