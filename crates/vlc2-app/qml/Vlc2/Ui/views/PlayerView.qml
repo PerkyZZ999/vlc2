@@ -293,7 +293,8 @@ PlayerScreen {
     readonly property string browseKind: browseSection === "videos" ? "video" : browseSection === "music" ? "audio" : ""
     readonly property string browseRoot: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => browseFolder === r || browseFolder.startsWith(r + "/")) ?? "") : ""
     readonly property var browseEntries: {
-        LibraryBridge.revision
+        // Re-evaluate when the library changes (a dependency, not a value).
+        LibraryBridge.revision // qmllint disable confusing-expression-statement
         if (!browserOpen)
             return []
         const name = path => LibrarySections.title(path)

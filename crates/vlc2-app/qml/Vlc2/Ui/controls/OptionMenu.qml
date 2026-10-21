@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls.Basic
-import QtQuick.Effects
 import Vlc2.Ui
 
 // A Figma menu as a popup: an `OptionList` over the "bg blur + shadow" effect,

@@ -215,7 +215,7 @@ Item {
             spacing: 8
             visible: text !== ""
 
-            Icon { id: icon }
+            Icon { id: icon; name: "" }
             UiText {
                 id: label
 

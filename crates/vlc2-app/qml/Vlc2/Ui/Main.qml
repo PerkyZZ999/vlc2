@@ -431,7 +431,8 @@ ApplicationWindow {
                 // Ticks changed in this dialog: path -> attached.
                 property var ticks: ({})
                 readonly property var found: {
-                    LibraryBridge.revision
+                    // Re-evaluate when the library changes (a dependency, not a value).
+                    LibraryBridge.revision // qmllint disable confusing-expression-statement
                     return JSON.parse(LibraryBridge.trackCandidates(subtitlesDialog.path, subtitlesDialog.source, subtitlesDialog.kind))
                 }
 
@@ -440,7 +441,8 @@ ApplicationWindow {
                 target: subtitlesDialog.target
                 location: subtitlesDialog.source.split("/").filter(part => part !== "").slice(-4).join(" / ")
                 pairs: {
-                    LibraryBridge.revision
+                    // Re-evaluate when the library changes (a dependency, not a value).
+                    LibraryBridge.revision // qmllint disable confusing-expression-statement
                     return target === "file" ? [] : JSON.parse(LibraryBridge.trackPairs(subtitlesDialog.path, subtitlesDialog.source, kind, target))
                 }
                 candidates: target === "file" ? found.map(file => Object.assign({}, file, { attached: ticks[file.path] ?? file.attached })) : []
