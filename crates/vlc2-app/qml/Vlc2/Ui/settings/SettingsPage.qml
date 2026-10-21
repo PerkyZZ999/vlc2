@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Vlc2.Ui
 import "Equalizer.js" as Equalizer
