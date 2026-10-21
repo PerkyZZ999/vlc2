@@ -246,4 +246,5 @@ Owner of all decisions: The maintainer.
 ## D-042 — Seek bar pictures
 - **Status:** assumption (agent decision under D-020, 2026-10-20)
 - **Decision:** the bar has 100 places; pointing at or dragging over a place asks for its picture, taken at the keyframe before that time (fast, not exact), 320 px wide and shown at 160 px in the time bubble above the time (the bubble's look is derived: Figma draws only the time). One worker makes the newest wanted picture and drops older wishes. Pictures are kept in the cache under `scrub/<file key>/<place>.jpg`, keyed by path, size and change time; nothing trims that folder yet. Local video files only: music, streams and discs get the time alone. On by default, as in Figma.
-- **Reopen criteria:** the maintainer wants exact frames, more places, a cache size limit, or a Figma design for the bubble.
+- **The maintainer (2026-10-21):** keep this bubble layout until Figma has a frame for it.
+- **Reopen criteria:** Figma gains a frame for the bubble; The maintainer wants exact frames, more places, or a cache size limit.
