@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Lints every QML file of the app with qmllint, plus the maintainer's BestPractices plugin
+# (../QtQmlBestPractices) when it loads with this Qt.
+# Fails when any warning category goes above tests/qmllint-baseline.txt (a ratchet:
+# lower the numbers as findings are fixed; never raise them to pass).
+# Usage: tools/qmllint.sh [--update-baseline]
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+qmllint="${QMLLINT:-/usr/lib/qt6/bin/qmllint}"
+plugin="${QML_BEST_PRACTICES:-../QtQmlBestPractices/build}"
+baseline="$root/tests/qmllint-baseline.txt"
+args=(-I "$root/crates/vlc2-app/qml")
+if [[ -d "$plugin" ]] && "$qmllint" -P "$plugin" --list-plugins 2>/dev/null | grep -q BestPractices; then
+    args+=(-P "$plugin")
+    for c in prefer-typed-properties layout-child-geometry versioned-imports no-state-in-delegates \
+        imperative-completed-assignment native-style-customization prefer-interaction-signals redundant-window-import; do
+        args+=(--Plugin.BestPractices.$c warning)
+    done
+else
+    echo "note: BestPractices plugin not loaded from $plugin (rebuild it for this Qt); built-in checks only" >&2
+fi
+mapfile -d '' files < <(find "$root/crates/vlc2-app/qml" -name '*.qml' -print0 | sort -z)
+out="$("$qmllint" "${args[@]}" "${files[@]}" 2>&1 || true)"
+counts="$(grep -E '^(Warning|Info): ' <<<"$out" | grep -oE '\[[a-z-]+\]$' | tr -d '[]' | sort | uniq -c | awk '{ print $2, $1 }' || true)"
+if [[ "${1:-}" == --update-baseline ]]; then
+    printf '%s\n' "$counts" > "$baseline"
+    echo "baseline written:"; cat "$baseline"; exit 0
+fi
+printf '%s\n' "$out" > "$root/target/qmllint.log" 2>/dev/null || true
+fail=0
+while read -r category count; do
+    [[ -n "$category" ]] || continue
+    allowed="$(awk -v c="$category" '$1 == c { print $2 }' "$baseline")"
+    printf '%-40s %5s (baseline %s)\n' "$category" "$count" "${allowed:-0}"
+    if (( count > ${allowed:-0} )); then fail=1; fi
+done <<<"$counts"
+if (( fail )); then echo "qmllint: FAIL (new findings; full output in target/qmllint.log)"; exit 1; fi
+echo "qmllint: PASS"
