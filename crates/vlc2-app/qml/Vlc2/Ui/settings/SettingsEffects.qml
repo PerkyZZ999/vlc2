@@ -243,7 +243,7 @@ QtObject {
         PlayerBridge.setOption("loop-playlist", choice === "All" ? "inf" : "no")
     }
 
-    readonly property var bandLabels: Equalizer.labels()
+    readonly property list<string> bandLabels: Equalizer.labels()
 
     // The output device row stores mpv's description of the device; mpv lists the devices
     // only once it runs, and changing the device lists them again, so set it only when it differs.
