@@ -22,6 +22,7 @@ App.Main {
     property var library
     property int waitUntil: 0
     property real othersStart: 0
+    property int revisionAtPlay: -1
 
     function check(value, message) {
         if (!value) throw Error(message)
@@ -68,7 +69,7 @@ App.Main {
         repeat: false
         onTriggered: {
             try {
-                check(++app.ticks < 400, "timeout at stage " + app.stage)
+                check(++app.ticks < 480, "timeout at stage " + app.stage)
                 // A grab renders later; change nothing until it is saved.
                 if (app.captures) return
                 if (app.stage === 0) {
@@ -224,6 +225,27 @@ App.Main {
                     if ((Date.now() - app.othersStart) / 1000 < 12.5) return
                     check(PlayerBridge.paused, "playback does not resume by itself")
                     SettingsBridge.setValue("playback/startup/pause-when-another-app-uses-audio", "false")
+                    PlayerBridge.setPaused(false)
+                    app.stage = 74
+                } else if (app.stage === 74) {
+                    // Progress saves every 5 s while playing must not refresh the library views (N-001,
+                    // a dropped frame each time); pausing saves once and refreshes them.
+                    if (PlayerBridge.paused) return
+                    app.revisionAtPlay = LibraryBridge.revision
+                    app.othersStart = Date.now()
+                    app.stage++
+                } else if (app.stage === 75) {
+                    check(!PlayerBridge.paused, "playback continues while progress is saved")
+                    check(LibraryBridge.revision === app.revisionAtPlay,
+                          "library views refreshed during playback (revision " + app.revisionAtPlay + " -> " + LibraryBridge.revision + ")")
+                    if ((Date.now() - app.othersStart) / 1000 < 6.5) return
+                    PlayerBridge.setPaused(true)
+                    app.stage++
+                } else if (app.stage === 76) {
+                    if ((Date.now() - app.othersStart) / 1000 > 9)
+                        check(false, "pausing did not refresh the library views")
+                    if (LibraryBridge.revision === app.revisionAtPlay) return
+                    console.log("FLOWS PASS progress saves stay quiet while playing and refresh on pause")
                     app.stage = 20
                 } else if (app.stage === 20) {
                     const dialog = app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function")

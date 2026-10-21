@@ -169,9 +169,9 @@ print(json.dumps(streams))
                     second = threading.Thread(target=launch_again, args=(env, loose / "Other.mkv"))
                     second.start()
                 result = subprocess.run([
-                    str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "50", str(ROOT / "target/debug/vlc2"),
+                    str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "65", str(ROOT / "target/debug/vlc2"),
                     "--no-onboarding", "--add-folder", str(media), "--qml-dir", str(root),
-                ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=65)
+                ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=80)
                 if second:
                     second.join()
                 if filters:
