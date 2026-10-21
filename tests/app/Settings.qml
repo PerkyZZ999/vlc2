@@ -23,6 +23,7 @@ App.Main {
     property int waitUntil: 0
     property real othersStart: 0
     property int revisionAtPlay: -1
+    property var screen: null
 
     function check(value, message) {
         if (!value) throw Error(message)
@@ -246,6 +247,20 @@ App.Main {
                         check(false, "pausing did not refresh the library views")
                     if (LibraryBridge.revision === app.revisionAtPlay) return
                     console.log("FLOWS PASS progress saves stay quiet while playing and refresh on pause")
+                    // The tracks panel inside the player screen lists the playing file's tracks.
+                    app.screen = app.nodes(app).find(n => typeof n.panel === "string" && n.controls !== undefined && n.autoHide !== undefined && n.immersive !== undefined)
+                    check(app.screen, "player screen is present")
+                    app.screen.panel = "video"
+                    app.stage = 77
+                } else if (app.stage === 77) {
+                    const panel = app.nodes(app.screen).find(n => n.audioDevices !== undefined && n.tab !== undefined && n.split !== undefined)
+                    check(panel, "tracks panel is present")
+                    if (panel.tab !== "video") return
+                    const embedded = panel.embedded
+                    check(embedded && embedded.length > 0 && embedded.every(track => track.kind === "video"),
+                          "tracks panel lists the video tracks (embedded: " + JSON.stringify(embedded) + ", shown: " + JSON.stringify(panel.shown) + ")")
+                    app.screen.panel = ""
+                    console.log("FLOWS PASS the player's tracks panel lists the playing file's tracks")
                     app.stage = 20
                 } else if (app.stage === 20) {
                     const dialog = app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function")
