@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=VLC
+GenericName=Media Player
+Comment=Play videos and music
+Exec=vlc2 %F
+TryExec=vlc2
+Icon=vlc
+Terminal=false
+StartupNotify=true
+StartupWMClass=vlc2
+Categories=AudioVideo;Player;Video;Audio;
+Keywords=video;music;player;movie;audio;
+MimeType=video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/mpeg;video/ogg;video/x-flv;video/x-ms-wmv;video/mp2t;video/3gpp;video/x-m4v;audio/mpeg;audio/flac;audio/x-flac;audio/ogg;audio/opus;audio/x-wav;audio/wav;audio/mp4;audio/x-m4a;audio/aac;audio/x-matroska;audio/webm;audio/x-ms-wma;audio/x-aiff;application/x-matroska;audio/x-mpegurl;audio/x-scpls;application/vnd.apple.mpegurl;

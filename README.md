@@ -24,6 +24,9 @@ cargo build --workspace
 cargo run -p vlc2-app -- path/to/file.mkv   # binary: target/debug/vlc2
 ```
 
+To open files from the file manager, put `vlc2` on your `PATH` and copy the desktop entry:
+`install -Dm644 packaging/vlc2.desktop ~/.local/share/applications/vlc2.desktop`.
+
 ## Tests
 
 ```sh
@@ -48,6 +51,7 @@ The GUI scripts run inside a private, invisible KWin session (`tools/headless.sh
 | `crates/vlc2-app` | the `vlc2` binary: Qt Bridge objects and the QML UI (`qml/Vlc2/Ui`) |
 | `tools/visual-diff` | compares an app screenshot with a Figma reference |
 | `tools/` | headless session, hwdec check, Figma export scripts |
+| `packaging/` | the desktop entry (`vlc2.desktop`) |
 | `tests/` | app, qml, visual, corpus and perf harnesses |
 | `docs/project/` | brief, requirements, architecture, decisions, roadmap, validation log |
 | `docs/design/STATES.md` | interaction states not drawn in Figma (D-012) |
