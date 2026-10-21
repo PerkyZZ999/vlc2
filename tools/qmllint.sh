@@ -9,7 +9,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 qmllint="${QMLLINT:-/usr/lib/qt6/bin/qmllint}"
 plugin="${QML_BEST_PRACTICES:-../QtQmlBestPractices/build}"
 baseline="$root/tests/qmllint-baseline.txt"
-args=(-I "$root/crates/vlc2-app/qml")
+# Lint-only type descriptions of the Rust bridges and Vlc2.Video (not used by the app).
+python3 "$root/tools/qmllint-types.py" "$root/target/qmllint-types" > /dev/null
+args=(-I "$root/crates/vlc2-app/qml" -I "$root/target/qmllint-types")
 # `--list-plugins` prints nothing on Qt 6.12, so probe with a file the plugin must flag.
 probe="$(mktemp --suffix=.qml)"
 trap 'rm -f "$probe"' EXIT
