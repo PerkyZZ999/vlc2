@@ -10,6 +10,7 @@ TestCase {
     readonly property var drops: [
         "general/startup/check-for-updates-automatically", "general/diagnostics/developer-mode",
         "interface/skin/use-a-custom-skin", "interface/skin/skin-file", "interface/window/keep-window-above-other-windows",
+        "interface/window/show-window-decorations", "interface/window/play-video-inside-main-window",
         "playback/tracks/preferred-menu-language", "video/output/play-video-as-desktop-wallpaper",
         "audio/visualization/detect-dolby-surround", "subtitles/on-screen-messages/shadow-angle",
         "subtitles/on-screen-messages/text-direction", "subtitles/on-screen-messages/monospace-font",
