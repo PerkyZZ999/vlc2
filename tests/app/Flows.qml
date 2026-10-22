@@ -337,6 +337,13 @@ App.Main {
                     if (!app.vzOff) { app.vzOff = true; SettingsBridge.setValue("audio/visualization/visualizer", JSON.stringify("Disabled")) }
                     if (PlayerBridge.videoWidth !== 0 || !PlayerBridge.music) return
                     console.log("FLOWS PASS visualizer draws audio-only files as video and Disabled restores music")
+                    // W-030: a stream's music seek bar says why it has no waveform.
+                    PlayerBridge.open(app.server + "/stream/Song.wav")
+                    app.stage = 30
+                } else if (app.stage === 30) {
+                    if (PlayerBridge.path !== app.server + "/stream/Song.wav" || !PlayerBridge.music) return
+                    check(PlayerBridge.waveformNote === "No waveform for streams", "a stream reports its missing waveform: " + PlayerBridge.waveformNote)
+                    console.log("FLOWS PASS a stream says it has no waveform")
                     PlayerBridge.setPaused(true)
                     app.stage = 25
                 } else if (app.stage === 20) {

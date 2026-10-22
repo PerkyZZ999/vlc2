@@ -13,6 +13,8 @@ enum Message {
     Waveform {
         path: String,
         peaks: Vec<f32>,
+        /// Why there is none, shown over the seek bar; empty when `peaks` came.
+        note: String,
     },
     /// A full-size snapshot was written to this file, or none could be made (empty).
     Snapshot(String),
@@ -61,6 +63,8 @@ pub struct PlayerBridge {
     artist: String,
     /// JSON array of loudness levels 0..1 over the file; empty until computed.
     waveform: String,
+    /// Why the music seek bar has no waveform (a stream, an unreadable file); empty otherwise.
+    waveform_note: String,
     /// The last snapshot file `saveFrame` wrote; empty when it failed.
     snapshot: String,
     speaker_testing: bool,
@@ -112,6 +116,7 @@ impl PlayerBridge {
     qproperty!("music", Member = music, Notify = media_changed);
     qproperty!("artist", Member = artist, Notify = media_changed);
     qproperty!("waveform", Member = waveform, Notify = media_changed);
+    qproperty!("waveformNote", Member = waveform_note, Notify = media_changed);
     qproperty!("snapshot", Member = snapshot, Notify = snapshot_changed);
     qproperty!("speakerTesting", Member = speaker_testing, Notify = speaker_test_changed);
     qproperty!("queue", Member = queue, Notify = queue_changed);
@@ -645,8 +650,9 @@ impl PlayerBridge {
         for message in rx.try_iter() {
             match message {
                 Message::Player(event) => self.apply(event),
-                Message::Waveform { path, peaks } if path == self.path => {
+                Message::Waveform { path, peaks, note } if path == self.path => {
                     self.waveform = serde_json::Value::from(peaks).to_string();
+                    self.waveform_note = note;
                     self.media_changed();
                 }
                 Message::Waveform { .. } => {}
@@ -738,11 +744,17 @@ impl PlayerBridge {
         let (path, invoker) = (self.path.clone(), self.get_qml_method_invoker());
         std::thread::spawn(move || match vlc2_core::waveform(&path, WAVEFORM_BARS) {
             Ok(peaks) => {
-                if tx.send(Message::Waveform { path, peaks }).is_ok() {
+                if tx.send(Message::Waveform { path, peaks, note: String::new() }).is_ok() {
                     invoker.invoke_method("pumpEvents");
                 }
             }
-            Err(err) => tracing::warn!("no waveform for {path}: {err}"),
+            Err(err) => {
+                tracing::warn!("no waveform for {path}: {err}");
+                let note = "No waveform: the file could not be read".to_owned();
+                if tx.send(Message::Waveform { path, peaks: Vec::new(), note }).is_ok() {
+                    invoker.invoke_method("pumpEvents");
+                }
+            }
         });
     }
 
@@ -820,8 +832,12 @@ impl PlayerBridge {
                     self.scrub_wanted = None;
                     self.show_scrub_picture(String::new());
                     self.waveform.clear();
-                    if self.music {
+                    self.waveform_note.clear();
+                    if self.music && vlc2_core::has_waveform(&self.path) {
                         self.compute_waveform();
+                    } else if self.music {
+                        tracing::info!("no waveform for the stream {}", self.path);
+                        self.waveform_note = "No waveform for streams".to_owned();
                     }
                 }
                 self.media_changed();

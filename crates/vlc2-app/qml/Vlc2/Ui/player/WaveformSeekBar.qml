@@ -14,6 +14,8 @@ Item {
     property real step: 0.05
     // Loudness per bar, 0..1; resampled to the number of bars that fit.
     property var peaks: []
+    // Why there are no peaks (W-030), told by the hover tip; empty when there is nothing to say.
+    property string note: ""
     readonly property real shown: drag.pressed ? drag.fraction : Math.max(0, Math.min(1, value))
     readonly property int slots: Math.max(1, Math.floor((width - 21) / 5))
     readonly property int handleSlot: Math.round(shown * (slots - 1))
@@ -55,6 +57,11 @@ Item {
         anchors.fill: parent
         onPressed: root.seekRequested(fraction)
         onPositionChanged: root.seekRequested(fraction)
+    }
+
+    HoverTip {
+        text: root.note
+        suppressed: drag.pressed
     }
 
     KeyTarget {

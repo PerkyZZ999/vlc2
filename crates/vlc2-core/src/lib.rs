@@ -26,7 +26,7 @@ use libmpv2::{Format, Mpv};
 pub use clip::{can_clip, clip};
 pub use probe::{Probe, Stream, probe};
 pub use thumbnail::{frame, scrub_frame, thumbnail};
-pub use waveform::waveform;
+pub use waveform::{has_waveform, waveform};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

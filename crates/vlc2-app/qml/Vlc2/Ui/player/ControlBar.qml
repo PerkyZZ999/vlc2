@@ -26,6 +26,7 @@ Rectangle {
     property bool music: false
     // Loudness samples for the waveform (see WaveformSeekBar).
     property var peaks: []
+    property string waveformNote: ""
     readonly property real seekX: music ? 330 : 254
     readonly property real seekRight: music ? 344 : 428
 
@@ -125,6 +126,7 @@ Rectangle {
         visible: root.music
         value: seekBar.value
         peaks: root.peaks
+        note: root.waveformNote
         step: root.seekFraction
         onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
     }

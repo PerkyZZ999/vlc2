@@ -11,6 +11,16 @@ use crate::{Result, ensure_c_numeric_locale};
 /// Samples per second of the scratch decode; plenty for a few hundred bars.
 const SAMPLE_RATE: usize = 4000;
 
+/// Whether `url` can be drawn as a waveform: local files (paths, `file://`) and
+/// generated sources (`av://`). A network stream is not decoded twice (and a live
+/// one never ends), so it gets none (W-030).
+pub fn has_waveform(url: &str) -> bool {
+    match url.split_once("://") {
+        Some((scheme, _)) => matches!(scheme.to_ascii_lowercase().as_str(), "file" | "av"),
+        None => !url.is_empty(),
+    }
+}
+
 /// Decodes the audio of `url` and returns `bars` peak levels from 0 to 1, the
 /// loudest being 1. Blocks until the whole file is decoded (faster than real
 /// time), so call it from a worker thread. Empty if the file has no audio.
@@ -80,6 +90,16 @@ fn peaks(samples: &[i16], bars: usize) -> Vec<f32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_local_and_generated_sources_get_a_waveform() {
+        for url in ["/music/a.flac", "file:///music/a.flac", "av://lavfi:sine", "relative/a.mp3"] {
+            assert!(has_waveform(url), "{url}");
+        }
+        for url in ["http://radio/x.mp3", "HTTPS://radio/x", "rtsp://cam", "ytdl://abc", ""] {
+            assert!(!has_waveform(url), "{url}");
+        }
+    }
 
     #[test]
     fn peaks_follow_the_envelope() {
