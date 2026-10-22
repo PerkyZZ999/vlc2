@@ -710,6 +710,8 @@ impl PlayerBridge {
         let config = PlayerConfig {
             hwdec: std::env::var("VLC2_HWDEC").unwrap_or_else(|_| settings.playback.hwdec.clone()),
             ipc_server: std::env::var("VLC2_MPV_IPC").ok(),
+            // The app tests' "null": no sound server is reachable from the sealed session.
+            audio_output: std::env::var("VLC2_AO").ok(),
             ..PlayerConfig::default()
         };
         let (tx, rx) = unbounded();
