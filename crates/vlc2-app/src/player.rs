@@ -358,7 +358,10 @@ impl PlayerBridge {
             pitch: effects.get("pitch").and_then(serde_json::Value::as_f64).unwrap_or(0.0),
             two_pass: on("twoPass"),
             spatial: match effects.get("spatial").and_then(serde_json::Value::as_str) {
-                Some("headphones") => Some(vlc2_core::Spatial::Headphones { sofa: crate::settings::sofa_file() }),
+                Some("headphones") => Some(vlc2_core::Spatial::Headphones {
+                    sofa: crate::settings::hrtf_file("sofa"),
+                    hrir: crate::settings::hrtf_file("wav"),
+                }),
                 Some("crossfeed") => Some(vlc2_core::Spatial::Crossfeed),
                 Some("speakers") => Some(vlc2_core::Spatial::Speakers),
                 _ => None,
@@ -673,7 +676,7 @@ impl PlayerBridge {
     /// Sends the visualizer graph to mpv, or clears it.
     fn apply_visualizer(&self) {
         let graph = match (self.visualizing, self.visualizer) {
-            (true, Some((visualizer, width, height))) => visualizer.graph(width, height),
+            (true, Some((visualizer, width, height))) => visualizer.graph(width, height).unwrap_or_default(),
             _ => String::new(),
         };
         if let Some(p) = &self.player {

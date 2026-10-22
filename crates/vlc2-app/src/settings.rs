@@ -160,36 +160,26 @@ fn media_folder(videos: Option<&std::path::Path>, home: &std::path::Path) -> Str
     videos.unwrap_or(home).display().to_string()
 }
 
-/// The HRTF file for "Spatial audio" on headphones (D-051): the first `.sofa` in
-/// `vlc2/hrtf` under the data folder, else libmysofa's default; `None` when there is
-/// none or this libavfilter has no `sofalizer` (it then uses crossfeed).
-pub fn sofa_file() -> Option<PathBuf> {
+/// An HRTF file for "Spatial audio" on headphones (D-051), by extension: `sofa`
+/// for `sofalizer`, `wav` (a multichannel HRIR) for `headphone`. The first in
+/// `vlc2/hrtf` under the data folder, else libmysofa's shared folder for SOFA.
+/// Whether the library can use it is vlc2-core's choice at runtime.
+pub fn hrtf_file(extension: &str) -> Option<PathBuf> {
     let user = directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|dirs| dirs.data_dir().join("hrtf"));
-    let found = sofa_in(user.into_iter().chain([PathBuf::from("/usr/share/libmysofa")]))?;
-    has_sofalizer().then_some(found)
+    let shared = (extension == "sofa").then(|| PathBuf::from("/usr/share/libmysofa"));
+    files_in(user.into_iter().chain(shared), extension)
 }
 
-/// The first `.sofa` file, by name, in the first folder that has one.
-fn sofa_in(folders: impl IntoIterator<Item = PathBuf>) -> Option<PathBuf> {
+/// The first file with `extension`, by name, in the first folder that has one.
+fn files_in(folders: impl IntoIterator<Item = PathBuf>, extension: &str) -> Option<PathBuf> {
     folders.into_iter().find_map(|folder| {
         let mut files: Vec<PathBuf> = std::fs::read_dir(folder)
             .ok()?
             .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-            .filter(|path| path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("sofa")))
+            .filter(|path| path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case(extension)))
             .collect();
         files.sort();
         files.into_iter().next()
-    })
-}
-
-/// Whether the system's libavfilter (shared with mpv) was built with libmysofa.
-fn has_sofalizer() -> bool {
-    static HAS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *HAS.get_or_init(|| {
-        std::process::Command::new("ffmpeg")
-            .args(["-hide_banner", "-h", "filter=sofalizer"])
-            .output()
-            .is_ok_and(|out| String::from_utf8_lossy(&out.stdout).contains("Filter sofalizer"))
     })
 }
 
@@ -211,7 +201,7 @@ mod media_folder_tests {
 
 #[cfg(test)]
 mod sofa_tests {
-    use super::sofa_in;
+    use super::files_in;
 
     #[test]
     fn the_first_sofa_file_of_the_first_folder_that_has_one_wins() {
@@ -224,8 +214,8 @@ mod sofa_tests {
         std::fs::write(user.join("a.sofa"), "").unwrap();
         std::fs::write(user.join("c.wav"), "").unwrap();
         std::fs::write(system.join("default.sofa"), "").unwrap();
-        assert_eq!(sofa_in([empty.clone(), user.clone(), system.clone()]), Some(user.join("a.sofa")));
-        assert_eq!(sofa_in([empty.clone(), system.clone()]), Some(system.join("default.sofa")));
-        assert_eq!(sofa_in([empty, dir.path().join("missing")]), None);
+        assert_eq!(files_in([empty.clone(), user.clone(), system.clone()], "sofa"), Some(user.join("a.sofa")));
+        assert_eq!(files_in([empty.clone(), system.clone()], "sofa"), Some(system.join("default.sofa")));
+        assert_eq!(files_in([empty, dir.path().join("missing")], "sofa"), None);
     }
 }

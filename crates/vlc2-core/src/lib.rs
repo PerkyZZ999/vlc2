@@ -9,11 +9,13 @@
 //! mpv call from the UI thread would stall playback.
 
 mod clip;
+mod lavfi;
 mod probe;
 mod stereo_test;
 mod thumbnail;
 mod waveform;
 
+pub use lavfi::has_filter;
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread::JoinHandle;
@@ -876,27 +878,55 @@ impl StereoMode {
 }
 
 /// "Spatial audio" (D-051), after VLC 3's `spatialaudio` and `headphone` modules.
+/// Each mode takes the best filter the linked libavfilter has and ends on `pan`,
+/// which every build carries, so it never asks mpv for a filter it lacks.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Spatial {
-    /// Speakers around a listener on headphones: `sofalizer` with an HRTF file
-    /// (VLC 3's binaural mode) when there is one, else `bs2b` crossfeed with its
-    /// "cmoy" profile (closest to VLC 3's headphone channel mixer).
-    Headphones { sofa: Option<std::path::PathBuf> },
+    /// Speakers around a listener on headphones: `sofalizer` with a SOFA HRTF
+    /// (VLC 3's binaural mode), else `headphone` with a multichannel HRIR WAV,
+    /// else `bs2b` crossfeed ("cmoy", closest to VLC 3's headphone mixer), else
+    /// `crossfeed`, else a `pan` crossfeed.
+    Headphones { sofa: Option<std::path::PathBuf>, hrir: Option<std::path::PathBuf> },
     /// A light crossfeed only, for plain stereo on headphones.
     Crossfeed,
-    /// Stereo spread to 5.1 for a speaker setup (`surround`).
+    /// Stereo spread to 5.1 for a speaker setup: `surround`, else a `pan` upmix.
     Speakers,
 }
 
+/// A crossfeed out of `pan` alone: a fifth of each side into the other.
+const PAN_CROSSFEED: &str = "pan=stereo|c0=0.8*c0+0.2*c1|c1=0.8*c1+0.2*c0";
+/// A 5.1 upmix out of `pan` alone.
+const PAN_UPMIX: &str = "pan=5.1|FL=c0|FR=c1|FC=0.5*c0+0.5*c1|LFE=0.5*c0+0.5*c1|BL=0.7*c0|BR=0.7*c1";
+
+fn usable(path: &Option<std::path::PathBuf>) -> Option<&std::path::Path> {
+    path.as_deref().filter(|path| usable_in_graph(path))
+}
+
 impl Spatial {
-    fn filter(&self) -> String {
+    /// The filter for this mode out of those `has` says the library provides.
+    pub fn filter(&self, has: &dyn Fn(&str) -> bool) -> String {
         match self {
-            Self::Headphones { sofa: Some(path) } if usable_in_graph(path) => {
-                format!("sofalizer=sofa={}:type=freq:radius=1", path.display())
+            Self::Headphones { sofa, hrir } => {
+                if let Some(path) = usable(sofa).filter(|_| has("sofalizer")) {
+                    format!("sofalizer=sofa={}:type=freq:radius=1", path.display())
+                } else if let Some(path) =
+                    usable(hrir).filter(|_| ["headphone", "amovie", "aformat"].iter().all(|f| has(f)))
+                {
+                    format!(
+                        "aformat=channel_layouts=stereo[s];amovie={}[h];[s][h]headphone=map=FL|FR:hrir=multich",
+                        path.display()
+                    )
+                } else if has("bs2b") {
+                    "bs2b=profile=cmoy".to_owned()
+                } else {
+                    Self::Crossfeed.filter(has)
+                }
             }
-            Self::Headphones { .. } => "bs2b=profile=cmoy".to_owned(),
-            Self::Crossfeed => "crossfeed".to_owned(),
-            Self::Speakers => "surround=chl_out=5.1".to_owned(),
+            Self::Crossfeed if has("crossfeed") => "crossfeed".to_owned(),
+            Self::Crossfeed if has("bs2b") => "bs2b".to_owned(),
+            Self::Crossfeed => PAN_CROSSFEED.to_owned(),
+            Self::Speakers if has("surround") => "surround=chl_out=5.1".to_owned(),
+            Self::Speakers => PAN_UPMIX.to_owned(),
         }
     }
 }
@@ -929,6 +959,11 @@ pub struct AudioEffects {
 
 /// mpv's `af` value for the effects and the equalizer; empty when nothing changes the sound.
 pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> String {
+    audio_filters_with(effects, equalizer, &has_filter)
+}
+
+/// [`audio_filters`] with the filters `has` says the library provides.
+pub fn audio_filters_with(effects: &AudioEffects, equalizer: Option<&Equalizer>, has: &dyn Fn(&str) -> bool) -> String {
     let mut filters = Vec::new();
     if effects.normalize {
         filters.push(match effects.loudness_target.filter(|lufs| (-70.0..=-5.0).contains(lufs)) {
@@ -964,7 +999,7 @@ pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> S
         chain.push("chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3".to_owned());
     }
     if let Some(spatial) = &effects.spatial {
-        chain.push(spatial.filter());
+        chain.push(spatial.filter(has));
     }
     if effects.compressor {
         chain.push("acompressor".to_owned());
@@ -999,15 +1034,29 @@ pub enum Visualizer {
 impl Visualizer {
     /// The `lavfi-complex` graph at `width` x `height` pixels: the first audio
     /// track goes on to the speakers and, split off, becomes the video.
-    pub fn graph(self, width: u32, height: u32) -> String {
+    /// `None` when the linked libavfilter can draw none of them.
+    pub fn graph(self, width: u32, height: u32) -> Option<String> {
+        self.graph_with(width, height, &has_filter)
+    }
+
+    /// [`Visualizer::graph`] with the filters `has` says the library provides: a
+    /// missing analyser gives way to the next one, the oscilloscope last.
+    pub fn graph_with(self, width: u32, height: u32, has: &dyn Fn(&str) -> bool) -> Option<String> {
         let size = format!("s={width}x{height}");
-        let picture = match self {
-            Self::Spectrometer => format!("showcqt={size}:r=30"),
-            Self::Scope => format!("showwaves={size}:mode=line:rate=30:colors=0xff8800"),
-            Self::Spectrum => format!("showfreqs={size}:mode=bar:fscale=log:ascale=log:colors=0xff8800"),
-            Self::Waveform => format!("showwaves={size}:mode=cline:split_channels=1:rate=30:colors=0xff8800|0xffb060"),
+        let picture = |visualizer| match visualizer {
+            Self::Spectrometer => ("showcqt", format!("showcqt={size}:r=30")),
+            Self::Scope => ("showwaves", format!("showwaves={size}:mode=line:rate=30:colors=0xff8800")),
+            Self::Spectrum => ("showfreqs", format!("showfreqs={size}:mode=bar:fscale=log:ascale=log:colors=0xff8800")),
+            Self::Waveform => {
+                ("showwaves", format!("showwaves={size}:mode=cline:split_channels=1:rate=30:colors=0xff8800|0xffb060"))
+            }
         };
-        format!("[aid1]asplit[ao][a];[a]{picture},format=yuv420p[vo]")
+        if !has("asplit") || !has("format") {
+            return None;
+        }
+        let order = [self, Self::Spectrum, Self::Spectrometer, Self::Scope];
+        let (_, picture) = order.into_iter().map(picture).find(|(filter, _)| has(filter))?;
+        Some(format!("[aid1]asplit[ao][a];[a]{picture},format=yuv420p[vo]"))
     }
 }
 
@@ -1597,21 +1646,55 @@ mod tests {
         assert_eq!(audio_filters(&right, None), "lavfi=[pan=stereo|c0=c1|c1=c1]");
     }
 
+    /// A fake libavfilter with only these filters, plus `pan`.
+    fn only(filters: &'static [&'static str]) -> impl Fn(&str) -> bool {
+        move |name| name == "pan" || filters.contains(&name)
+    }
+
     #[test]
-    fn spatial_audio_picks_the_filter_for_its_mode() {
-        let with = |spatial| audio_filters(&AudioEffects { spatial: Some(spatial), ..AudioEffects::default() }, None);
-        assert_eq!(with(Spatial::Headphones { sofa: None }), "lavfi=[bs2b=profile=cmoy]");
+    fn spatial_audio_picks_the_best_filter_the_library_has() {
+        let all = only(&["sofalizer", "headphone", "amovie", "aformat", "bs2b", "crossfeed", "surround"]);
+        let with = |spatial: Spatial, has: &dyn Fn(&str) -> bool| {
+            audio_filters_with(&AudioEffects { spatial: Some(spatial), ..AudioEffects::default() }, None, has)
+        };
+        let phones = |sofa: Option<&str>, hrir: Option<&str>| Spatial::Headphones {
+            sofa: sofa.map(Into::into),
+            hrir: hrir.map(Into::into),
+        };
+        let sofa = Some("/usr/share/libmysofa/default.sofa");
+        let hrir = Some("/data/hrir.wav");
         assert_eq!(
-            with(Spatial::Headphones { sofa: Some("/usr/share/libmysofa/default.sofa".into()) }),
+            with(phones(sofa, hrir), &all),
             "lavfi=[sofalizer=sofa=/usr/share/libmysofa/default.sofa:type=freq:radius=1]"
         );
         assert_eq!(
-            with(Spatial::Headphones { sofa: Some("/home/a b/x.sofa".into()) }),
-            "lavfi=[bs2b=profile=cmoy]",
-            "a path the graph cannot hold falls back to crossfeed"
+            with(phones(sofa, hrir), &only(&["headphone", "amovie", "aformat", "bs2b"])),
+            "lavfi=[aformat=channel_layouts=stereo[s];amovie=/data/hrir.wav[h];[s][h]headphone=map=FL|FR:hrir=multich]",
+            "no sofalizer: headphone with the HRIR file"
         );
-        assert_eq!(with(Spatial::Crossfeed), "lavfi=[crossfeed]");
-        assert_eq!(with(Spatial::Speakers), "lavfi=[surround=chl_out=5.1]");
+        assert_eq!(
+            with(phones(sofa, None), &only(&["headphone", "amovie", "aformat", "bs2b"])),
+            "lavfi=[bs2b=profile=cmoy]"
+        );
+        assert_eq!(
+            with(phones(Some("/home/a b/x.sofa"), None), &all),
+            "lavfi=[bs2b=profile=cmoy]",
+            "a path the graph cannot hold"
+        );
+        assert_eq!(with(phones(sofa, hrir), &only(&["crossfeed"])), "lavfi=[crossfeed]", "no bs2b: crossfeed");
+        assert_eq!(
+            with(phones(sofa, hrir), &only(&[])),
+            "lavfi=[pan=stereo|c0=0.8*c0+0.2*c1|c1=0.8*c1+0.2*c0]",
+            "nothing optional: a pan crossfeed, never silence"
+        );
+        assert_eq!(with(Spatial::Crossfeed, &all), "lavfi=[crossfeed]");
+        assert_eq!(with(Spatial::Crossfeed, &only(&["bs2b"])), "lavfi=[bs2b]");
+        assert_eq!(with(Spatial::Crossfeed, &only(&[])), "lavfi=[pan=stereo|c0=0.8*c0+0.2*c1|c1=0.8*c1+0.2*c0]");
+        assert_eq!(with(Spatial::Speakers, &all), "lavfi=[surround=chl_out=5.1]");
+        assert_eq!(
+            with(Spatial::Speakers, &only(&[])),
+            "lavfi=[pan=5.1|FL=c0|FR=c1|FC=0.5*c0+0.5*c1|LFE=0.5*c0+0.5*c1|BL=0.7*c0|BR=0.7*c1]"
+        );
         let both = AudioEffects {
             spatial: Some(Spatial::Crossfeed),
             compressor: true,
@@ -1619,20 +1702,57 @@ mod tests {
             ..AudioEffects::default()
         };
         assert_eq!(
-            audio_filters(&both, None),
+            audio_filters_with(&both, None, &all),
             "lavfi=[chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,crossfeed,acompressor]",
             "spatial sound comes after the colouring effects, before the compressors"
         );
     }
 
     #[test]
+    fn mpv_plays_each_fallback_spatial_chain() {
+        let phones = Spatial::Headphones { sofa: None, hrir: None };
+        for (spatial, has) in [
+            (phones.clone(), only(&[])),
+            (Spatial::Crossfeed, only(&[])),
+            (Spatial::Speakers, only(&[])),
+            (phones, only(&["crossfeed"])),
+        ] {
+            let (tx, rx) = unbounded();
+            let player = Player::new(&headless(), move |ev| {
+                let _ = tx.send(ev);
+            })
+            .unwrap();
+            let effects = AudioEffects { spatial: Some(spatial.clone()), ..AudioEffects::default() };
+            player.set_option("af", &audio_filters_with(&effects, None, &has));
+            player.open("av://lavfi:sine=duration=1");
+            assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+            assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)), "{spatial:?} plays");
+        }
+    }
+
+    #[test]
+    fn a_visualizer_gives_way_to_one_the_library_has() {
+        let scope = "[aid1]asplit[ao][a];[a]showwaves=s=640x360:mode=line:rate=30:colors=0xff8800,format=yuv420p[vo]";
+        let base = only(&["asplit", "format", "showwaves"]);
+        assert_eq!(
+            Visualizer::Spectrometer.graph_with(640, 360, &base).as_deref(),
+            Some(scope),
+            "no showcqt or showfreqs"
+        );
+        let freqs = only(&["asplit", "format", "showfreqs"]);
+        assert!(Visualizer::Scope.graph_with(640, 360, &freqs).unwrap().contains("showfreqs="));
+        assert_eq!(Visualizer::Scope.graph_with(640, 360, &only(&["asplit", "format"])), None, "nothing to draw with");
+        assert_eq!(Visualizer::Scope.graph_with(640, 360, &only(&["showwaves"])), None, "no asplit");
+    }
+
+    #[test]
     fn each_visualizer_draws_the_first_audio_track() {
         assert_eq!(
-            Visualizer::Scope.graph(640, 360),
+            Visualizer::Scope.graph(640, 360).unwrap(),
             "[aid1]asplit[ao][a];[a]showwaves=s=640x360:mode=line:rate=30:colors=0xff8800,format=yuv420p[vo]"
         );
         for visualizer in [Visualizer::Spectrometer, Visualizer::Scope, Visualizer::Spectrum, Visualizer::Waveform] {
-            let graph = visualizer.graph(1280, 720);
+            let graph = visualizer.graph(1280, 720).unwrap();
             assert!(
                 graph.starts_with("[aid1]asplit[ao][a];[a]") && graph.ends_with("[vo]") && graph.contains("s=1280x720"),
                 "{graph}"
@@ -1648,7 +1768,7 @@ mod tests {
                 let _ = tx.send(ev);
             })
             .unwrap();
-            player.set_option("lavfi-complex", &visualizer.graph(320, 180));
+            player.set_option("lavfi-complex", &visualizer.graph(320, 180).unwrap());
             player.open("av://lavfi:sine=duration=2");
             assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
             assert!(
@@ -1667,7 +1787,7 @@ mod tests {
         .unwrap();
         player.open("av://lavfi:sine=duration=5");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
-        player.set_graph(&Visualizer::Spectrum.graph(320, 180), 1.0);
+        player.set_graph(&Visualizer::Spectrum.graph(320, 180).unwrap(), 1.0);
         assert!(
             wait_for(&rx, |e| matches!(e, PlayerEvent::VideoSize { width: 320, height: 180, .. })),
             "the graph applies at runtime"
@@ -1679,7 +1799,7 @@ mod tests {
 
     #[test]
     fn mpv_plays_through_each_spatial_mode() {
-        for spatial in [Spatial::Headphones { sofa: None }, Spatial::Crossfeed, Spatial::Speakers] {
+        for spatial in [Spatial::Headphones { sofa: None, hrir: None }, Spatial::Crossfeed, Spatial::Speakers] {
             let (tx, rx) = unbounded();
             let player = Player::new(&headless(), move |ev| {
                 let _ = tx.send(ev);
