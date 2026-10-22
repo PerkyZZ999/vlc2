@@ -343,6 +343,19 @@ App.Main {
                 } else if (app.stage === 34) {
                     if (app.captures > 0) return
                     SettingsBridge.setValue(app.fileManagerKey, "false")
+                    // W-061: the empty add-ons list says nothing is installed.
+                    app.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Extensions"
+                    app.stage = 35
+                } else if (app.stage === 35) {
+                    const page = app.nodes(app).find(n => n.category !== undefined && n.live === true)
+                    const empty = app.nodes(page).find(n => n.text === "None installed")
+                    if (!empty) return
+                    check(empty.visible && empty.color.toString() === Theme.fgA2.toString(), "the add-ons list says None installed")
+                    app.capture("add-ons-empty", page)
+                    console.log("SETTINGS PASS the empty add-ons list says None installed")
+                    app.stage = 36
+                } else if (app.stage === 36) {
+                    if (app.captures > 0) return
                     app.stage = 23
                 } else if (app.stage === 23) {
                     app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function").close()

@@ -77,7 +77,7 @@ Flickable {
                 }
             }
 
-            // Lists (the add-ons) have nothing to show yet.
+            // The add-ons list: VLC2 has no add-ons yet, so it says so.
             Component {
                 id: listBox
 
@@ -86,6 +86,13 @@ Flickable {
                     color: Theme.bgB2
                     borderWidth: 2
                     borderColor: Theme.bgA4
+
+                    UiText {
+                        anchors.centerIn: parent
+                        text: qsTr("None installed")
+                        color: Theme.fgA2
+                        font.pixelSize: 14
+                    }
                 }
             }
 
