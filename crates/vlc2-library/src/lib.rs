@@ -74,6 +74,9 @@ const MIGRATIONS: &[&str] = &[
      ALTER TABLE media ADD COLUMN track INTEGER;
      ALTER TABLE media ADD COLUMN disc INTEGER;
      ALTER TABLE media ADD COLUMN tags_read INTEGER NOT NULL DEFAULT 0;",
+    // v10: Favorites (D-048): when a file or playlist was marked, NULL when it is not.
+    "ALTER TABLE media ADD COLUMN favorited_at INTEGER;
+     ALTER TABLE playlists ADD COLUMN favorited_at INTEGER;",
 ];
 
 /// Library root that holds files added one at a time, outside the scanned folders.
@@ -698,7 +701,8 @@ impl Library {
                     (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id) AS length,
                     (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id AND path LIKE '/%') AS local,
                     (SELECT coalesce(sum(media.play_count), 0) FROM playlist_items JOIN media ON media.path = playlist_items.path
-                     WHERE playlist = playlists.id) AS plays
+                     WHERE playlist = playlists.id) AS plays,
+                    favorited_at
                 FROM playlists) {clause}"
         ))?;
         let rows = query.query_map(params, |row| {
@@ -781,11 +785,57 @@ impl Library {
         Ok(())
     }
 
+    /// Marks or unmarks a file as a favorite; a file not seen before is remembered by its path.
+    pub fn set_favorite(&self, path: &str, on: bool, unix_time: i64) -> Result<()> {
+        let at = on.then_some(unix_time);
+        self.db.execute(
+            "INSERT INTO media (path, favorited_at) VALUES (?1, ?2)
+             ON CONFLICT(path) DO UPDATE SET favorited_at = ?2",
+            params![path, at],
+        )?;
+        Ok(())
+    }
+
+    /// Whether the file is a favorite.
+    pub fn is_favorite(&self, path: &str) -> Result<bool> {
+        Ok(self
+            .db
+            .query_row("SELECT favorited_at IS NOT NULL FROM media WHERE path = ?1", [path], |row| row.get(0))
+            .optional()?
+            .unwrap_or(false))
+    }
+
+    /// Marks or unmarks a playlist as a favorite.
+    pub fn set_playlist_favorite(&self, id: i64, on: bool, unix_time: i64) -> Result<()> {
+        self.db
+            .execute("UPDATE playlists SET favorited_at = ?2 WHERE id = ?1", params![id, on.then_some(unix_time)])?;
+        Ok(())
+    }
+
+    /// Whether the playlist is a favorite.
+    pub fn is_playlist_favorite(&self, id: i64) -> Result<bool> {
+        Ok(self
+            .db
+            .query_row("SELECT favorited_at IS NOT NULL FROM playlists WHERE id = ?1", [id], |row| row.get(0))
+            .optional()?
+            .unwrap_or(false))
+    }
+
+    /// Favorite files, the last marked first.
+    pub fn favorites(&self, limit: usize) -> Result<Vec<MediaItem>> {
+        self.media("WHERE favorited_at IS NOT NULL ORDER BY favorited_at DESC, path LIMIT ?1", [limit as i64])
+    }
+
+    /// Favorite playlists, the last marked first.
+    pub fn favorite_playlists(&self, limit: usize) -> Result<Vec<Playlist>> {
+        self.playlists_where("WHERE favorited_at IS NOT NULL ORDER BY favorited_at DESC, id LIMIT ?1", [limit as i64])
+    }
+
     /// Forgets what was played, when and how far: Home, Recent and resume start empty again.
     /// Files outside the library folders, known only from being played, go altogether.
     pub fn clear_history(&self) -> Result<()> {
         self.db.execute_batch(
-            "DELETE FROM media WHERE indexed = 0;
+            "DELETE FROM media WHERE indexed = 0 AND favorited_at IS NULL;
              UPDATE media SET position = 0, last_played = NULL, play_count = 0, watched = 0;",
         )?;
         Ok(())
@@ -1399,5 +1449,49 @@ mod tests {
         assert_eq!(MediaKind::of(Path::new("song.opus")), Some(MediaKind::Audio));
         assert_eq!(MediaKind::of(Path::new("cover.jpg")), None);
         assert_eq!(MediaKind::of(Path::new("README")), None);
+    }
+
+    #[test]
+    fn favorites_are_marked_listed_last_first_and_unmarked() {
+        let mut lib = Library::open_in_memory().unwrap();
+        lib.set_favorite("/m/a.mkv", true, 10).unwrap();
+        lib.set_favorite("/m/b.mkv", true, 20).unwrap();
+        assert!(lib.is_favorite("/m/a.mkv").unwrap());
+        assert!(!lib.is_favorite("/m/c.mkv").unwrap());
+        let paths: Vec<String> = lib.favorites(10).unwrap().into_iter().map(|item| item.path).collect();
+        assert_eq!(paths, ["/m/b.mkv", "/m/a.mkv"]);
+        lib.set_favorite("/m/b.mkv", false, 30).unwrap();
+        assert!(!lib.is_favorite("/m/b.mkv").unwrap());
+        assert_eq!(lib.favorites(10).unwrap().len(), 1);
+        let id = lib.create_playlist("Trip", &["/m/a.mkv".to_owned()]).unwrap();
+        lib.set_playlist_favorite(id, true, 40).unwrap();
+        assert!(lib.is_playlist_favorite(id).unwrap());
+        assert_eq!(lib.favorite_playlists(10).unwrap()[0].name, "Trip");
+    }
+
+    #[test]
+    fn a_favorite_survives_play_history_and_clearing_it() {
+        let lib = Library::open_in_memory().unwrap();
+        lib.set_favorite("https://x.example/live", true, 10).unwrap();
+        lib.save_position("https://x.example/live", 5.0, 11).unwrap();
+        lib.clear_history().unwrap();
+        assert!(lib.is_favorite("https://x.example/live").unwrap());
+    }
+
+    #[test]
+    fn a_rescan_keeps_favorites_and_a_removed_file_drops_out() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("a.mkv"), b"").unwrap();
+        std::fs::write(dir.path().join("b.mkv"), b"").unwrap();
+        let mut lib = Library::open_in_memory().unwrap();
+        let root = dir.path().display().to_string();
+        lib.scan(dir.path(), false).unwrap();
+        let (a, b) = (format!("{root}/a.mkv"), format!("{root}/b.mkv"));
+        lib.set_favorite(&a, true, 1).unwrap();
+        lib.set_favorite(&b, true, 2).unwrap();
+        std::fs::remove_file(&b).unwrap();
+        lib.scan(dir.path(), false).unwrap();
+        assert!(lib.is_favorite(&a).unwrap());
+        assert!(lib.favorites(10).unwrap().iter().all(|item| item.path != b));
     }
 }

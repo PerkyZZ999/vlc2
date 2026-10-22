@@ -271,3 +271,7 @@ Owner of all decisions: The maintainer.
 ## D-047 — "Collect playback statistics" opens the statistics overlay at start (2026-10-21)
 - **Status:** decided (the maintainer, 2026-10-21)
 - **Decision:** with the row on, the player opens mpv's statistics overlay (the playback panel's "Show Statistics") as soon as the video item is ready; the panel's switch shows it on and still closes it. Nothing is written to disk.
+
+## D-048 — Favorites (2026-10-21)
+- **Status:** decided (the maintainer, 2026-10-21)
+- **Decision:** "Favorite" in the file and playlist menus marks or unmarks; the row shows Figma's filled `favorite-active` icon while marked. Storage: `favorited_at` on `media` and `playlists` (migration v10), the last marked first; a file is keyed by its path, so rescans keep the mark and a removed file drops out; clearing the history keeps favorites. Home gets a "Favorites" shelf in the existing shelf layout (not in Figma; The maintainer, 2026-10-21).
