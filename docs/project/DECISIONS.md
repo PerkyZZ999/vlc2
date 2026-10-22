@@ -308,3 +308,10 @@ Owner of all decisions: The maintainer.
 - **Revised (2026-10-22, with D-051):** the analysers have no external library but a distro can still disable a filter, so the graph is checked the same way: a missing analyser gives way to the next one the library has (the chosen one, then Spectrum `showfreqs`, Spectrometer `showcqt`, Scope `showwaves`); with none, or no `asplit`/`format`, there is no visualizer and the file stays in the music layout. Test: `a_visualizer_gives_way_to_one_the_library_has`.
 - **Known limit:** mpv applies a changed `lavfi-complex` only when a file starts, so turning the visualizer on or off (and the first video after a visualized song) restarts the current file where it was; the restart takes a fraction of a second.
 - **Reopen criteria:** the maintainer wants the visualizer inside the music layout (needs a Figma frame; the playback panel's Audio Visualizer 2372:8639 is still held), or other modes.
+
+## D-053 — Pitch shift only where libavfilter can do it (2026-10-22)
+- **Status:** decided (the maintainer, 2026-10-22: "skip the pitch filter and show a short on-screen note")
+- **VLC 3:** its `scaletempo_pitch` audio filter is built in, so VLC never lacks a pitch shifter.
+- **Decision:** "Pitch shift" goes through libavfilter's `rubberband` (`lavfi=[rubberband=pitch=…]`, last in the `af` chain), chosen like D-051 from what the linked library has. Without it (FFmpeg built without librubberband) the pitch filter is left out, so the rest of the chain still plays, and mpv's on-screen text says "Pitch shift unavailable: this FFmpeg has no rubberband" for 3 s, once per pitch value asked for. This replaces mpv's own `rubberband` audio filter, whose librubberband is a separate build choice of mpv.
+- **Reopen criteria:** a pitch shifter out of always-present filters (`asetrate`+`atempo` needs the input rate), or a note in the Settings row instead of the picture.
+

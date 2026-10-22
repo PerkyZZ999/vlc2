@@ -1011,10 +1011,17 @@ pub fn audio_filters_with(effects: &AudioEffects, equalizer: Option<&Equalizer>,
     if !chain.is_empty() {
         filters.push(format!("lavfi=[{}]", chain.join(",")));
     }
-    if effects.pitch != 0.0 {
-        filters.push(format!("rubberband=pitch-scale={:.4}", 2f64.powf(effects.pitch / 12.0)));
+    // libavfilter's `rubberband` needs librubberband; without it the pitch is left
+    // alone (the app says so, `pitch_unavailable`) rather than silencing mpv.
+    if effects.pitch != 0.0 && has("rubberband") {
+        filters.push(format!("lavfi=[rubberband=pitch={:.4}]", 2f64.powf(effects.pitch / 12.0)));
     }
     filters.join(",")
+}
+
+/// Whether `effects` asks for a pitch shift this libavfilter cannot do.
+pub fn pitch_unavailable(effects: &AudioEffects, has: &dyn Fn(&str) -> bool) -> bool {
+    effects.pitch != 0.0 && !has("rubberband")
 }
 
 /// "Visualizer" (D-052): VLC 3's visualizations redone with libavfilter, drawn
@@ -1628,12 +1635,15 @@ mod tests {
             spatial: None,
         };
         assert_eq!(
-            audio_filters(&all, None),
+            audio_filters_with(&all, None, &|_| true),
             "loudnorm,lavfi=[pan=stereo|c0=c0-c1|c1=c1-c0,stereowiden,chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,acompressor,\
-             acompressor=threshold=0.05:ratio=10:attack=5:release=300:makeup=4],rubberband=pitch-scale=2.0000"
+             acompressor=threshold=0.05:ratio=10:attack=5:release=300:makeup=4],lavfi=[rubberband=pitch=2.0000]"
         );
         let down = AudioEffects { pitch: -12.0, ..AudioEffects::default() };
-        assert_eq!(audio_filters(&down, None), "rubberband=pitch-scale=0.5000");
+        assert_eq!(audio_filters_with(&down, None, &|_| true), "lavfi=[rubberband=pitch=0.5000]");
+        assert_eq!(audio_filters_with(&down, None, &|f| f != "rubberband"), "", "no rubberband: the pitch is skipped");
+        assert!(pitch_unavailable(&down, &|f| f != "rubberband") && !pitch_unavailable(&down, &|_| true));
+        assert!(!pitch_unavailable(&AudioEffects::default(), &|_| false), "no pitch, nothing to say");
 
         // The stereo mode comes first, so the effects work on what the speakers will get.
         let swapped = AudioEffects { stereo_mode: StereoMode::Reverse, compressor: true, ..AudioEffects::default() };

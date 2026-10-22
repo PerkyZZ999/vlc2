@@ -85,6 +85,8 @@ pub struct PlayerBridge {
     visualizer: Option<(vlc2_core::Visualizer, u32, u32)>,
     /// Whether mpv draws the visualizer now.
     visualizing: bool,
+    /// The pitch last reported as unavailable (no `rubberband` in libavfilter).
+    pitch_noted: Option<f64>,
     scrub: Option<crate::scrub::Worker>,
     /// Watches other apps' sound while "Pause when another app uses audio" is on.
     others: Option<crate::others::Watcher>,
@@ -371,6 +373,12 @@ impl PlayerBridge {
             .ok()
             .map(|(preamp, bands)| vlc2_core::Equalizer { preamp, bands });
         self.audio_filters = vlc2_core::audio_filters(&effects, equalizer.as_ref());
+        // Said once per pitch asked for, not on every other effect change.
+        let unavailable = vlc2_core::pitch_unavailable(&effects, &vlc2_core::has_filter).then_some(effects.pitch);
+        if unavailable.is_some() && unavailable != self.pitch_noted {
+            self.show_text("Pitch shift unavailable: this FFmpeg has no rubberband".to_owned(), 3000);
+        }
+        self.pitch_noted = unavailable;
         if let Some(p) = &self.player {
             p.set_option("af", &self.audio_filters);
         }
