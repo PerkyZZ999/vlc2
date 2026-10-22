@@ -156,25 +156,29 @@ impl LibraryBridge {
     }
 
     /// JSON object for the Home views: `{ watching, listening, folders, playlists,
-    /// artists, streams, count }`, the arrays as `folder` / `playlists` return
+    /// artists, streams, count, favorites }` (`favorites`: marked media, last marked
+    /// first, then marked playlists; D-048), the arrays as `folder` / `playlists` return
     /// (artists are `{ kind: "artist", title }`; streams are the latest playlists of
     /// network streams), `count` the media in the library;
     /// songs also carry `subtitle` (the artist).
     #[qslot]
     fn home(&mut self) -> String {
         const SHELF: usize = 12;
-        let (watching, listening, folders, playlists, artists, streams, count) = match self.library() {
-            Some(lib) => (
-                lib.continue_watching(SHELF).unwrap_or_default(),
-                lib.listen_again(SHELF).unwrap_or_default(),
-                lib.frequent_folders(SHELF).unwrap_or_default(),
-                lib.frequent_playlists(SHELF).unwrap_or_default(),
-                lib.frequent_artists(SHELF).unwrap_or_default(),
-                lib.latest_streams(SHELF).unwrap_or_default(),
-                lib.media_count().unwrap_or_default(),
-            ),
-            None => Default::default(),
-        };
+        let (watching, listening, folders, playlists, artists, streams, count, favorites, favorite_lists) =
+            match self.library() {
+                Some(lib) => (
+                    lib.continue_watching(SHELF).unwrap_or_default(),
+                    lib.listen_again(SHELF).unwrap_or_default(),
+                    lib.frequent_folders(SHELF).unwrap_or_default(),
+                    lib.frequent_playlists(SHELF).unwrap_or_default(),
+                    lib.frequent_artists(SHELF).unwrap_or_default(),
+                    lib.latest_streams(SHELF).unwrap_or_default(),
+                    lib.media_count().unwrap_or_default(),
+                    lib.favorites(SHELF).unwrap_or_default(),
+                    lib.favorite_playlists(SHELF).unwrap_or_default(),
+                ),
+                None => Default::default(),
+            };
         json!({
             "watching": watching.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
             "listening": listening.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
@@ -183,6 +187,7 @@ impl LibraryBridge {
             "artists": artists.iter().map(|name| json!({ "kind": "artist", "title": name, "progress": 0 })).collect::<Vec<_>>(),
             "streams": streams.iter().map(playlist_json).collect::<Vec<_>>(),
             "count": count,
+            "favorites": favorites.iter().map(|item| self.media_json(item)).chain(favorite_lists.iter().map(playlist_json)).take(SHELF).collect::<Vec<_>>(),
         })
         .to_string()
     }

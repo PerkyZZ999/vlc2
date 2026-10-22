@@ -123,8 +123,9 @@ App.Main {
                         check(kept && LibraryBridge.isPlaylistFavorite(kept.id), "favorite playlist survives restart")
                         check(!LibraryBridge.isFavorite(app.media + "/Second.mkv"), "unmarked file stays unmarked")
                         console.log("FLOWS PASS favorites persistence after restart")
-                        console.log("FLOWS COMPLETE")
-                        Qt.quit()
+                        app.view = "library"
+                        app.library.sidebar.selected("home")
+                        app.stage = 20
                         return
                     }
                     const files = [app.media + "/Episode.mkv", app.media + "/Second.mkv"]
@@ -258,6 +259,18 @@ App.Main {
                     app.capture(files.contentItem, "favorite-menu")
                     console.log("FLOWS PASS favorite toggles in file and playlist menus")
                     app.stage++
+                } else if (app.stage === 20) {
+                    // D-048: the Home "Favorites" shelf lists the marked file and playlist.
+                    const shelf = app.nodes(app.library).find(n => n.heading === "Favorites")
+                    check(shelf, "Home has a Favorites shelf")
+                    const titles = shelf.entries.map(e => e.title)
+                    check(shelf.visible && titles.includes("Episode.mkv") && titles.includes("Episodes") && !titles.includes("Second.mkv"),
+                          "Favorites shelf lists the marked file and playlist: " + titles)
+                    const cards = app.nodes(shelf).filter(n => n.pictureHeight !== undefined && n.title)
+                    if (cards.length !== titles.length) return
+                    app.capture(app.library, "favorites-shelf")
+                    console.log("FLOWS PASS Home Favorites shelf after restart")
+                    app.stage = 21
                 } else {
                     if (app.captures) return
                     check(app.captureError === "", app.captureError)

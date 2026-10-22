@@ -276,3 +276,4 @@ Owner of all decisions: The maintainer.
 - **Status:** decided (the maintainer, 2026-10-21)
 - **Decision:** "Favorite" in the file and playlist menus marks or unmarks; the row shows Figma's filled `favorite-active` icon while marked. Storage: `favorited_at` on `media` and `playlists` (migration v10), the last marked first; a file is keyed by its path, so rescans keep the mark and a removed file drops out; clearing the history keeps favorites. Home gets a "Favorites" shelf in the existing shelf layout (not in Figma; The maintainer, 2026-10-21).
   - Unit C2 implementation: LibraryBridge.setFavorite/isFavorite/setPlaylistFavorite/isPlaylistFavorite; menu rows re-read the mark on each library revision.
+  - Unit C3: Home "Favorites" shelf after Listen Again, in the Listen Again layout: marked media (last marked first), then marked playlists, 12 at most. Its heading opens nothing yet (no Favorites section in Figma).

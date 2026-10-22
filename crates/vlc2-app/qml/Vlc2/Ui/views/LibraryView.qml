@@ -188,6 +188,7 @@ LibraryScreen {
     showHome: libraryOn && section === "home" && toolbar.searchText === ""
     home.watching: shelves.watching
     home.listening: shelves.listening
+    home.favorites: shelves.favorites
     home.folders: shelves.folders
     home.onShelfRequested: shelf => shelf === "folders" && sidebar.selected("videos")
     home.onActivated: entry => activate(entry, entry.kind === "audio" ? shelves.listening : [entry])
@@ -238,10 +239,10 @@ LibraryScreen {
         menu.openAt(position)
     }
 
-    items: showHome ? shelves.watching.concat(shelves.listening, shelves.folders) : entries
+    items: showHome ? shelves.watching.concat(shelves.listening, shelves.favorites, shelves.folders) : entries
     Component.onCompleted: {
         AppContext.foldersToAdd().forEach(path => LibraryBridge.addFolder(path))
-        if (libraryOn && shelves.watching.length + shelves.listening.length + shelves.folders.length > 0)
+        if (libraryOn && shelves.watching.length + shelves.listening.length + shelves.favorites.length + shelves.folders.length > 0)
             section = "home"
     }
     onItemActivated: index => activate(entries[index], entries)

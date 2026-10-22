@@ -9,6 +9,7 @@ Flickable {
 
     property var watching: []
     property var listening: []
+    property list<var> favorites: []
     property var folders: []
 
     signal activated(var entry)
@@ -100,6 +101,12 @@ Flickable {
             heading: qsTr("Listen Again")
             name: "listening"
             entries: root.listening
+        }
+        // Not in Figma; approved by the maintainer (D-048): the Listen Again shelf layout.
+        Shelf {
+            heading: qsTr("Favorites")
+            name: "favorites"
+            entries: root.favorites
         }
         Shelf {
             heading: qsTr("Frequently Visited Folders")
