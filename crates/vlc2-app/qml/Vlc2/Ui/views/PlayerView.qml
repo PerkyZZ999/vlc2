@@ -744,6 +744,11 @@ PlayerScreen {
                 PlayerBridge.setOption("osd-font", Theme.fontFamily)
             }
             view.videoReady = true
+            // "Collect playback statistics": the statistics overlay is open from the start (D-047).
+            if (view.setting("general/diagnostics/collect-playback-statistics", false)) {
+                view.playbackPanel.statistics = true
+                PlayerBridge.showStatistics(true)
+            }
             view.play(view.pending)
         }
 

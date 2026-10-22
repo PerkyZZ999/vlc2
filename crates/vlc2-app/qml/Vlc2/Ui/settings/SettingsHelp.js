@@ -51,7 +51,7 @@ const help = {
     "general/diagnostics/show-minor-warnings": "Also report small problems that do not stop playback.",
     "general/diagnostics/additional-command-line-options": "Extra mpv options, such as --deband or --no-osc, applied as you type them.",
     "general/diagnostics/log-format": "How the log file is written.",
-    "general/diagnostics/collect-playback-statistics": "Keep counts of dropped frames and buffering while playing." + later,
+    "general/diagnostics/collect-playback-statistics": "Show the statistics over the picture (dropped frames, buffering, decoder) from the start.",
     "general/diagnostics/open-configurations-folder": "Open the folder that holds the settings file.",
     "general/diagnostics/reset-all-settings": "Put every setting back to how it was first.",
     "general/developer-options/write-to-the-system-log": "Send the app's messages to the system log (the journal) as well. Takes effect after a restart.",

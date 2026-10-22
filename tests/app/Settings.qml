@@ -135,6 +135,8 @@ App.Main {
                     SettingsBridge.setValue("general/developer-options/write-to-the-system-log", "true")
                     SettingsBridge.setValue("general/developer-options/system-log-identity", JSON.stringify(app.syslogIdentity))
                     SettingsBridge.setValue("general/developer-options/system-log-facility", JSON.stringify("Local 3"))
+                    // The next launch opens the statistics overlay from the start.
+                    SettingsBridge.setValue("general/diagnostics/collect-playback-statistics", "true")
                     app.stage++
                 } else if (app.stage === 3) {
                     check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home " + [app.library.libraryOn, app.library.section, app.library.showHome])
@@ -313,6 +315,8 @@ App.Main {
                     app.stage = 10
                 } else if (app.stage === 10) {
                     if (app.restartCheck) {
+                        const stats = app.nodes(app).find(n => n.statistics !== undefined && n.sleepTimers !== undefined)
+                        check(stats && stats.statistics, "Collect playback statistics opens the statistics overlay at start")
                         app.capture("compact-start")
                         app.stage = 11
                         return

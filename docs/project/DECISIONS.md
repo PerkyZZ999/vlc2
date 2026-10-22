@@ -267,3 +267,7 @@ Owner of all decisions: The maintainer.
 ## D-046 — Window decorations and "Play video inside main window" are dropped rows (2026-10-21)
 - **Status:** decided (the maintainer, 2026-10-21)
 - **Decision:** both rows stay, dimmed and inert like the D-037 drops, their tips saying "Not available" and why: the app draws its own frameless title bar (Figma), and it has a single window, so video always plays inside it.
+
+## D-047 — "Collect playback statistics" opens the statistics overlay at start (2026-10-21)
+- **Status:** decided (the maintainer, 2026-10-21)
+- **Decision:** with the row on, the player opens mpv's statistics overlay (the playback panel's "Show Statistics") as soon as the video item is ready; the panel's switch shows it on and still closes it. Nothing is written to disk.
