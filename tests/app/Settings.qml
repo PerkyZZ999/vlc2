@@ -81,6 +81,29 @@ App.Main {
                     if (!app.player || !app.library || LibraryBridge.scanning) return
                     app.view = "library"
                     if (app.restartCheck) {
+                        // D-050: started hidden in the tray; its entries and a click bring it back.
+                        const tray = app.nodes(app).find(n => n.menu !== undefined && n.tooltip !== undefined)
+                        check(tray, "the tray icon exists")
+                        if (tray.available) {
+                            check(tray.visible && !app.visible, "Start minimized to the tray hides the window at start")
+                        } else {
+                            check(!tray.visible && app.visible, "with no tray available the window starts shown and no icon is made")
+                            console.log("SETTINGS PASS no tray available: window shown, no icon")
+                        }
+                        const items = tray.menu.items
+                        const labels = []
+                        for (let i = 0; i < items.length; i++) if (items[i].text) labels.push(items[i].text)
+                        check(labels.slice(1).join(",") === "Play,Previous,Next,Quit", "tray menu entries: " + labels)
+                        if (!app.visible) {
+                            items[0].triggered()
+                            check(app.visible, "Show brings the window back")
+                        }
+                        check(items[0].text === "Hide", "the first entry hides a shown window")
+                        items[0].triggered()
+                        check(!app.visible && items[0].text === "Show", "Hide hides it")
+                        tray.activated(3) // SystemTrayIcon.Trigger
+                        check(app.visible, "a left click on the icon raises the window")
+                        console.log("SETTINGS PASS tray start hidden, menu and click")
                         check(app.width === app.minimumWidth && app.height === app.minimumHeight,
                               "compact start opens at " + app.minimumWidth + " x " + app.minimumHeight + ", not " + app.width + " x " + app.height)
                         check(!app.library.libraryOn && !app.library.showHome, "library off survives restart")
@@ -137,6 +160,7 @@ App.Main {
                     SettingsBridge.setValue("general/developer-options/system-log-facility", JSON.stringify("Local 3"))
                     // The next launch opens the statistics overlay from the start.
                     SettingsBridge.setValue("general/diagnostics/collect-playback-statistics", "true")
+                    SettingsBridge.setValue("interface/notifications-and-system-tray/start-minimized-to-the-tray", "true")
                     app.stage++
                 } else if (app.stage === 3) {
                     check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home " + [app.library.libraryOn, app.library.section, app.library.showHome])

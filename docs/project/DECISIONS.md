@@ -281,3 +281,9 @@ Owner of all decisions: The maintainer.
 ## D-049 — Confirmation and error dialogs (2026-10-21)
 - **Status:** decided (the maintainer, 2026-10-21)
 - **Decision:** with "Show confirmation and error dialogs" on (off by default, as in Figma), Delete Playlist and Clear History Now ask first in a `DialogFrame` dialog with Cancel and the action; a file that cannot be played shows a dialog with OK only. With the row off, both actions run at once, and the player's own failure notice is the only error shown.
+
+## D-050 — System tray icon (2026-10-22)
+- **Status:** decided (the maintainer, 2026-10-22)
+- **Decision:** the app object is a `QApplication` (Qt Widgets), so Qt.labs.platform's `SystemTrayIcon` can use its widget fallback; `qtbridge-runtime` 0.3.0 is vendored under `vendor/` with that one change (`QApp::new`) and patched in through `[patch.crates-io]`.
+- **Decision:** with "Show a system tray icon" on (the default) and a tray on the desktop (`SystemTrayIcon.available`), the icon (`vlc` theme icon) carries the desktop's native menu: Show/Hide, Play/Pause, Previous, Next, Quit; Play, Previous and Next are disabled with nothing loaded. A left click raises the window. "Start minimized to the tray" hides the window at start only while the icon is really there, so with no tray the window starts shown and no icon is made. Closing the window still quits.
+- **Reopen criteria:** qtbridge gains a way to choose the application class (drop the vendored copy), or the maintainer wants closing to hide to the tray.

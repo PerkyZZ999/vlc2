@@ -1,0 +1,31 @@
+# Copyright (C) 2025 The Qt Company Ltd.
+# SPDX-License-Identifier: LicenseRef-Qt-Commercial OR LGPL-3.0-only
+
+[package]
+name = "qtbridge-runtime"
+links = "qtbridge-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+description = "Qt Bridge: bridging code to be run in applications."
+
+[dependencies]
+cxx.workspace = true
+cxx-qt.workspace = true
+cxx-qt-lib.workspace = true
+linkme = { workspace = true, optional = true }
+qtbridge-type-lib = { workspace = true }
+serde_json = { workspace = true, optional = true }
+
+[build-dependencies]
+cxx-build.workspace = true
+qtbridge-build-utils = { workspace = true }
+
+[dev-dependencies]
+qtbridge = { path = "../qtbridge" }
+
+[features]
+linkme = ["dep:linkme"]
+serde_json = ["dep:serde_json"]

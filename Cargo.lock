@@ -900,8 +900,6 @@ dependencies = [
 [[package]]
 name = "qtbridge-runtime"
 version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "00c737d1839f84b2b14e77c426677cfedfcb881d5675d2e71f4ebeca31cdd4d9"
 dependencies = [
  "cxx",
  "cxx-build",

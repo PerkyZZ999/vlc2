@@ -40,3 +40,8 @@ walkdir = "2.5.0"
 
 [profile.dev.package."*"]
 opt-level = 2
+
+# D-050: qtbridge-runtime 0.3.0 with a QApplication (Qt Widgets) instead of a
+# QGuiApplication, so Qt.labs.platform's tray icon can fall back to widgets.
+[patch.crates-io]
+qtbridge-runtime = { path = "vendor/qtbridge-runtime" }

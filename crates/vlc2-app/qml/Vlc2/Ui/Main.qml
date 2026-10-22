@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
+import Qt.labs.platform as Platform
 import Vlc2.Ui
 import vlc2_app
 import "primitives/Reveal.js" as Reveal
@@ -61,7 +62,22 @@ ApplicationWindow {
         width = size.width
         height = size.height
     }
-    visible: true
+    // "Show a system tray icon" / "Start minimized to the tray" (D-050): hidden at
+    // start only while the tray icon is there to bring the window back.
+    readonly property bool trayOn: {
+        if (SettingsBridge.revision < 0)
+            return false
+        return !scene && effects.stored("interface/notifications-and-system-tray/show-a-system-tray-icon", true)
+    }
+    readonly property bool startsHidden: trayOn && tray.available && effects.stored("interface/notifications-and-system-tray/start-minimized-to-the-tray", false)
+
+    function raiseWindow() {
+        show()
+        raise()
+        requestActivate()
+    }
+
+    visible: !startsHidden
     flags: scene ? Qt.Window : Qt.Window | Qt.FramelessWindowHint
     color: scene ? "transparent" : Theme.bgA3
     title: PlayerBridge.title ? PlayerBridge.title + " - VLC" : "VLC"
@@ -620,6 +636,47 @@ ApplicationWindow {
                 onShortcutsRequested: shortcutsDialog.show()
                 onCloseRequested: settingsDialog.close()
                 Keys.onEscapePressed: settingsDialog.close()
+            }
+        }
+    }
+
+    // The desktop's own tray icon and menu (D-037, D-050).
+    Platform.SystemTrayIcon {
+        id: tray
+
+        // No tray on this desktop (no StatusNotifier host and no X11 tray): no icon.
+        visible: appWindow.trayOn && available
+        icon.name: "vlc"
+        tooltip: appWindow.title
+        onActivated: reason => {
+            if (reason === Platform.SystemTrayIcon.Trigger)
+                appWindow.raiseWindow()
+        }
+
+        menu: Platform.Menu {
+            Platform.MenuItem {
+                text: appWindow.visible ? qsTr("Hide") : qsTr("Show")
+                onTriggered: appWindow.visible ? appWindow.hide() : appWindow.raiseWindow()
+            }
+            Platform.MenuItem {
+                text: PlayerBridge.paused || PlayerBridge.path === "" ? qsTr("Play") : qsTr("Pause")
+                enabled: PlayerBridge.path !== ""
+                onTriggered: PlayerBridge.togglePause()
+            }
+            Platform.MenuItem {
+                text: qsTr("Previous")
+                enabled: PlayerBridge.path !== ""
+                onTriggered: PlayerBridge.previous()
+            }
+            Platform.MenuItem {
+                text: qsTr("Next")
+                enabled: PlayerBridge.path !== ""
+                onTriggered: PlayerBridge.next()
+            }
+            Platform.MenuSeparator {}
+            Platform.MenuItem {
+                text: qsTr("Quit")
+                onTriggered: Qt.quit()
             }
         }
     }
