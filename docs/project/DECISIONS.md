@@ -320,3 +320,9 @@ Owner of all decisions: The maintainer.
 - **VLC 3:** besides the file's own picture, its `folder` art finder (`modules/meta_engine/folder.c`) takes `Folder.jpg`, `AlbumArt.jpg`, `cover.jpg`, `front.jpg` and the like beside the file; downloading art from the internet is a separate "Album art policy".
 - **Decision:** "Fetch titles and artwork" lists "From the file only" (Figma's value, the default) and "From the file and its folder". With the second, a music file without cover art gets the first of VLC 3's names in its folder (case ignored) as its library picture (`vlc2_library::folder_artwork`); its thumbnail is cached apart, so switching back shows the file's own picture again. Titles always come from the file. No internet choice: nothing fetches metadata online.
 - **Reopen criteria:** an online artwork source, or folder art in the player's music layout too.
+
+## D-055 — The app ends without libc's exit handlers (2026-10-22)
+- **Status:** decided (the maintainer, 2026-10-22: "find the root cause of the intermittent vlc2 segfault ... fix it")
+- **Evidence:** gdb on a stress loop of the app flows (2 crashes in 4 runs): `std::process::exit` ran libc's exit handlers, freeing Qt's statics (`QThreadStorageData`, font database) while QSGRenderThread was still in `QRhi::endFrame`. Dropping the engine first instead crashed in Qt's own teardown (`~QQuickWindow` → `QQuickItemPrivate::derefWindow`).
+- **Decision:** after `exec` returns, `main` flushes stdio and calls `_exit`. Settings, library and logs are already written by then, and Rust destructors never ran at exit before either. Stress loop after the fix: 10 runs, 0 crashes.
+- **Reopen criteria:** something that must run at exit (a final save, a lock file), which then goes before `quit_now`.
