@@ -42,7 +42,7 @@ function isDropped(key) {
 }
 
 const help = {
-    "general/startup/show-confirmation-and-error-dialogs": "Ask before actions that cannot be undone and show errors in a dialog." + later,
+    "general/startup/show-confirmation-and-error-dialogs": "Ask before deleting a playlist or clearing the history, and show playback errors in a dialog.",
     "general/startup/check-for-updates-automatically": "Look for a newer version of the app when it starts." + unavailable("general/startup/check-for-updates-automatically"),
     "general/diagnostics/developer-mode": "Show extra options meant for finding problems." + unavailable("general/diagnostics/developer-mode"),
     "general/diagnostics/save-a-log": "Write what the player does to a log file, to help find problems.",

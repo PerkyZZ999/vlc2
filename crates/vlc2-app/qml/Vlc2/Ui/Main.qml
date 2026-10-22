@@ -14,6 +14,30 @@ ApplicationWindow {
     readonly property string scene: AppContext.scene()
     readonly property string screenshotPath: AppContext.screenshotPath()
 
+    // "Show confirmation and error dialogs" (D-049): off runs the action at once.
+    readonly property bool asks: {
+        if (SettingsBridge.revision < 0)
+            return false
+        return effects.stored("general/startup/show-confirmation-and-error-dialogs", false)
+    }
+
+    function confirm(title, message, label, run) {
+        if (!asks || scene) {
+            run()
+            return
+        }
+        confirmDialog.question(title, message, label, run)
+    }
+
+    function report(title, message) {
+        if (asks && !scene)
+            confirmDialog.question(title, message, "", null)
+    }
+
+    readonly property string playError: PlayerBridge.error
+    onPlayErrorChanged: if (playError !== "")
+        report(qsTr("Cannot play the file"), qsTr("“%1” could not be opened: %2").arg(PlayerBridge.title || PlayerBridge.path).arg(playError))
+
     // "Remember window size and position" (Wayland leaves the position to the compositor).
     readonly property bool remembersSize: !scene && effects.stored("interface/window/remember-window-size-and-position", true)
 
@@ -298,6 +322,7 @@ ApplicationWindow {
                     LibraryBridge.requestProperties(path)
                     propertiesDialog.show()
                 }
+                confirm: appWindow.confirm
                 onRenamePlaylistRequested: playlist => nameDialog.ask(qsTr("Rename Playlist"), qsTr("Playlist Name"), playlist.title,
                     name => LibraryBridge.renamePlaylist(playlist.id, name))
                 onNewPlaylistRequested: files => {
@@ -590,10 +615,57 @@ ApplicationWindow {
             sourceComponent: SettingsWindow {
                 focus: true
                 live: true
+                confirm: appWindow.confirm
                 onMoveRequested: settingsDialog.startSystemMove()
                 onShortcutsRequested: shortcutsDialog.show()
                 onCloseRequested: settingsDialog.close()
                 Keys.onEscapePressed: settingsDialog.close()
+            }
+        }
+    }
+
+    Window {
+        id: confirmDialog
+
+        property string message
+        property string confirmLabel
+        // The action waiting for the answer (none for an error).
+        property list<var> pending: []
+
+        function question(title, message, label, run) {
+            confirmDialog.title = title
+            confirmDialog.message = message
+            confirmDialog.confirmLabel = label
+            confirmDialog.pending = run ? [run] : []
+            show()
+        }
+
+        width: 581
+        height: 222
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: appWindow
+        color: "transparent"
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: confirmDialog.visible
+            focus: true
+            sourceComponent: ConfirmDialog {
+                focus: true
+                title: confirmDialog.title
+                message: confirmDialog.message
+                confirmLabel: confirmDialog.confirmLabel
+                onMoveRequested: confirmDialog.startSystemMove()
+                onCloseRequested: confirmDialog.close()
+                onAccepted: {
+                    const run = confirmDialog.pending[0]
+                    confirmDialog.close()
+                    if (run)
+                        run()
+                }
+                Keys.onEscapePressed: confirmDialog.close()
             }
         }
     }

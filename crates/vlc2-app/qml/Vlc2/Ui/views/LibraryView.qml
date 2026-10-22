@@ -85,6 +85,8 @@ LibraryScreen {
     signal newPlaylistRequested(var files)
     // Asks for a new name for a playlist `{ id, title }`.
     signal renamePlaylistRequested(var playlist)
+    // Asks before an action that cannot be undone (D-049); Main passes its dialog.
+    property var confirm: (title, message, label, run) => run()
 
     // A value of the settings file, read once.
     function stored(key, fallback) {
@@ -329,7 +331,11 @@ LibraryScreen {
             { label: qsTr("Properties & Metadata"), icon: "info-twotone", run: () => view.showPlaylistInfo(entry) },
             // Rename and Delete are not in Figma (D-018).
             { label: qsTr("Rename"), icon: "edit", run: () => view.renamePlaylistRequested(entry) },
-            { label: qsTr("Delete"), icon: "close", run: () => LibraryBridge.deletePlaylist(entry.id) },
+            { label: qsTr("Delete"), icon: "close", run: () => {
+                const list = entry
+                view.confirm(qsTr("Delete Playlist"), qsTr("Delete the playlist “%1”? Its files stay where they are.").arg(list.title),
+                             qsTr("Delete"), () => LibraryBridge.deletePlaylist(list.id))
+            } },
         ]
 
         options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))

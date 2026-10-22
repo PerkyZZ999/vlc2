@@ -48,6 +48,7 @@ PanelItems 1.0 player/PanelItems.qml
 BookmarkList 1.0 player/BookmarkList.qml
 NewPlaylist 1.0 dialogs/NewPlaylist.qml
 NameDialog 1.0 dialogs/NameDialog.qml
+ConfirmDialog 1.0 dialogs/ConfirmDialog.qml
 InfoDialog 1.0 dialogs/InfoDialog.qml
 QueueSortMenu 1.0 player/QueueSortMenu.qml
 MediaProperties 1.0 dialogs/MediaProperties.qml

@@ -61,7 +61,8 @@ Item {
             keys: keyArea
 
             x: root.inset
-            y: root.tops[index]
+            // A row briefly outlives a shorter list of options while the Repeater rebuilds.
+            y: root.tops[index] ?? 0
             width: root.width - 2 * root.inset
             height: 48
             opacity: available ? 1 : 0.5

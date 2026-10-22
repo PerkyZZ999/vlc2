@@ -92,6 +92,26 @@ App.Main {
             check(!field.enabled, "address disables while downloading")
     }
 
+    property bool playBad: false
+
+    function files() {
+        return nodes(app.library).find(n => n.options && n.options.some(o => o.label === "Mark as Watched"))
+    }
+
+    function spare() {
+        return JSON.parse(LibraryBridge.playlists()).find(p => p.title === "Spare")
+    }
+
+    function deleteSpare() {
+        const menu = nodes(app.library).find(n => n.options && n.options.some(o => o.label === "Shuffle"))
+        menu.entry = spare()
+        choose(menu, menu.options.findIndex(o => o.label === "Delete"))
+    }
+
+    function confirmBox() {
+        return nodes(app).find(n => n.confirmLabel !== undefined && n.message !== undefined && typeof n.accepted === "function" && n.title !== undefined && n.parent)
+    }
+
     function capture(item, name) {
         captures++
         check(item.grabToImage(result => {
@@ -258,6 +278,49 @@ App.Main {
                     check(files.options.find(o => o.label === "Favorite").icon === "favorite-active", "open menu shows the filled heart")
                     app.capture(files.contentItem, "favorite-menu")
                     console.log("FLOWS PASS favorite toggles in file and playlist menus")
+                    app.stage++
+                } else if (app.stage === 13) {
+                    // D-049: with the row on, Delete asks first; Cancel keeps the playlist.
+                    if (app.captures) return
+                    files().close()
+                    LibraryBridge.createPlaylist("Spare", JSON.stringify([app.media + "/Second.mkv"]))
+                    SettingsBridge.setValue("general/startup/show-confirmation-and-error-dialogs", "true")
+                    deleteSpare()
+                    app.stage++
+                } else if (app.stage === 14) {
+                    const box = confirmBox()
+                    if (!box || !box.visible || box.width < 500) return
+                    check(spare(), "Delete waits for the answer")
+                    check(box.confirmLabel === "Delete", "the dialog offers Delete")
+                    app.capture(box, "confirm-delete")
+                    app.stage++
+                } else if (app.stage === 15) {
+                    if (app.captures) return
+                    const box = confirmBox()
+                    nodes(box).find(n => n.text === "Cancel" && n.clicked).clicked()
+                    check(spare(), "Cancel keeps the playlist")
+                    deleteSpare()
+                    nodes(confirmBox()).find(n => n.text === "Delete" && n.clicked).clicked()
+                    check(!spare(), "Delete in the dialog deletes the playlist")
+                    console.log("FLOWS PASS Delete Playlist asks first when confirmations are on")
+                    app.playBad = true
+                    app.play([app.media + "/Missing.mkv"])
+                    app.stage++
+                } else if (app.stage === 16) {
+                    const box = confirmBox()
+                    if (!box || !box.visible || box.width < 500) return
+                    check(box.confirmLabel === "" && box.message.includes("Missing.mkv"), "a playback error shows an OK dialog: " + box.message)
+                    app.capture(box, "error-dialog")
+                    app.stage++
+                } else if (app.stage === 17) {
+                    if (app.captures) return
+                    nodes(confirmBox()).find(n => n.text === "OK" && n.clicked).clicked()
+                    check(!confirmBox() || !confirmBox().visible, "OK closes the error dialog")
+                    SettingsBridge.setValue("general/startup/show-confirmation-and-error-dialogs", "false")
+                    LibraryBridge.createPlaylist("Spare", JSON.stringify([app.media + "/Second.mkv"]))
+                    deleteSpare()
+                    check(!spare(), "with the row off, Delete deletes at once")
+                    console.log("FLOWS PASS playback error dialog and the row off")
                     app.stage++
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.

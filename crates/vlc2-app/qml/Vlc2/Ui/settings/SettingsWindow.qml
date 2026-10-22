@@ -61,11 +61,15 @@ Item {
         return items
     }
 
+    // Asks before an action that cannot be undone (D-049); Main passes its dialog.
+    property var confirm: (title, message, label, run) => run()
+
     // What the buttons of the pages do, by row key.
     readonly property var actions: ({
         "video/picture/reset-picture": () => ["hue", "brightness", "contrast", "saturation", "gamma"].map(name => "video/picture/" + name)
             .forEach(key => SettingsBridge.setValue(key, JSON.stringify(SettingsRows.row(key).control.value))),
-        "privacy/history/clear-history-now": () => LibraryBridge.clearHistory(),
+        "privacy/history/clear-history-now": () => root.confirm(qsTr("Clear History"), qsTr("Clear the playback history? Favorites stay."),
+                                                                qsTr("Clear"), () => LibraryBridge.clearHistory()),
         "general/diagnostics/open-configurations-folder": () => Qt.openUrlExternally(SettingsBridge.configFolder()),
         "general/diagnostics/reset-all-settings": () => SettingsBridge.resetValues(),
         "controls/keyboard-shortcuts/reset-all-shortcuts": () => SettingsBridge.resetShortcuts(),
