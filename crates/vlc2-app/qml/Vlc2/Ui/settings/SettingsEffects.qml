@@ -298,12 +298,14 @@ QtObject {
     Component.onCompleted: {
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
         LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
+        LibraryBridge.setFolderArtwork(stored("library/metadata-artwork/fetch-titles-and-artwork", "From the file only") === "From the file and its folder")
     }
 
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
         LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
+        LibraryBridge.setFolderArtwork(stored("library/metadata-artwork/fetch-titles-and-artwork", "From the file only") === "From the file and its folder")
         applyDiagnostics()
         applyRepeat()
         applyCrop()

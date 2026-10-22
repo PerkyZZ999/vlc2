@@ -168,6 +168,14 @@ mod tests {
     }
 
     #[test]
+    fn a_picture_file_gives_its_own_thumbnail() {
+        let dir = tempfile::tempdir().unwrap();
+        let cover = dir.path().join("cover.jpg");
+        assert!(frame("av://lavfi:testsrc=duration=5:size=640x640:rate=10", 1.0, &cover).unwrap());
+        assert!(thumbnail(&cover.display().to_string(), &dir.path().join("t.jpg"), 320).unwrap());
+    }
+
+    #[test]
     fn audio_without_cover_and_missing_files_give_none() {
         let dir = scratch("none");
         assert!(!thumbnail("av://lavfi:sine=duration=2", &dir.join("a.jpg"), 320).unwrap());

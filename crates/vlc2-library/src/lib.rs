@@ -2,7 +2,7 @@
 //! where playback stopped. Thumbnails and playlists arrive in S4/S5.
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
@@ -353,6 +353,41 @@ impl Attachment {
             Self::Audio => MediaKind::of(path) == Some(MediaKind::Audio),
         }
     }
+}
+
+/// Picture names VLC 3's folder art finder (`modules/meta_engine/folder.c`)
+/// looks for beside a music file, in its order.
+const FOLDER_ART: &[&str] = &[
+    "folder.jpg",
+    "folder.png",
+    "albumartsmall.jpg",
+    "albumart.jpg",
+    "album.jpg",
+    ".folder.png",
+    "cover.jpg",
+    "cover.png",
+    "cover.gif",
+    "front.jpg",
+    "front.png",
+    "front.gif",
+    "front.bmp",
+    "thumb.jpg",
+];
+
+/// The album picture in the folder of `media` (`Folder.jpg`, `cover.png` and
+/// the other names VLC 3 knows, case ignored), if there is one.
+pub fn folder_artwork(media: &Path) -> Option<PathBuf> {
+    let pictures: Vec<PathBuf> = std::fs::read_dir(media.parent()?)
+        .ok()?
+        .filter_map(|entry| entry.ok().map(|e| e.path()))
+        .filter(|path| path.is_file())
+        .collect();
+    FOLDER_ART.iter().find_map(|name| {
+        pictures
+            .iter()
+            .find(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.eq_ignore_ascii_case(name)))
+            .cloned()
+    })
 }
 
 /// Whether `path` has a subtitle file extension.
@@ -1493,5 +1528,18 @@ mod tests {
         lib.scan(dir.path(), false).unwrap();
         assert!(lib.is_favorite(&a).unwrap());
         assert!(lib.favorites(10).unwrap().iter().all(|item| item.path != b));
+    }
+
+    #[test]
+    fn folder_artwork_takes_vlcs_names_in_its_order_whatever_the_case() {
+        let dir = tempfile::tempdir().unwrap();
+        let song = dir.path().join("01 Song.flac");
+        std::fs::write(&song, b"").unwrap();
+        assert_eq!(folder_artwork(&song), None);
+        std::fs::write(dir.path().join("Front.JPG"), b"").unwrap();
+        std::fs::write(dir.path().join("poster.jpg"), b"").unwrap();
+        assert_eq!(folder_artwork(&song), Some(dir.path().join("Front.JPG")));
+        std::fs::write(dir.path().join("Cover.jpg"), b"").unwrap();
+        assert_eq!(folder_artwork(&song), Some(dir.path().join("Cover.jpg")));
     }
 }

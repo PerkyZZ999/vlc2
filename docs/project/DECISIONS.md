@@ -315,3 +315,8 @@ Owner of all decisions: The maintainer.
 - **Decision:** "Pitch shift" goes through libavfilter's `rubberband` (`lavfi=[rubberband=pitch=…]`, last in the `af` chain), chosen like D-051 from what the linked library has. Without it (FFmpeg built without librubberband) the pitch filter is left out, so the rest of the chain still plays, and mpv's on-screen text says "Pitch shift unavailable: this FFmpeg has no rubberband" for 3 s, once per pitch value asked for. This replaces mpv's own `rubberband` audio filter, whose librubberband is a separate build choice of mpv.
 - **Reopen criteria:** a pitch shifter out of always-present filters (`asetrate`+`atempo` needs the input rate), or a note in the Settings row instead of the picture.
 
+## D-054 — Artwork from the file, or also from its folder (2026-10-22)
+- **Status:** decided (the maintainer, 2026-10-22: "W-063 artwork dropdown list")
+- **VLC 3:** besides the file's own picture, its `folder` art finder (`modules/meta_engine/folder.c`) takes `Folder.jpg`, `AlbumArt.jpg`, `cover.jpg`, `front.jpg` and the like beside the file; downloading art from the internet is a separate "Album art policy".
+- **Decision:** "Fetch titles and artwork" lists "From the file only" (Figma's value, the default) and "From the file and its folder". With the second, a music file without cover art gets the first of VLC 3's names in its folder (case ignored) as its library picture (`vlc2_library::folder_artwork`); its thumbnail is cached apart, so switching back shows the file's own picture again. Titles always come from the file. No internet choice: nothing fetches metadata online.
+- **Reopen criteria:** an online artwork source, or folder art in the player's music layout too.

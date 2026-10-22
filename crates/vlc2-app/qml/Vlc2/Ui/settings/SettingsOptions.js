@@ -22,6 +22,8 @@ const options = {
     // D-051: VLC 3's headphone virtualization and binaural modes, a crossfeed, and its speaker mode.
     "audio/effects/spatial-audio-mode": ["Headphone virtualization", "Crossfeed", "Speakers (5.1 upmix)"],
     "audio/visualization/visualizer": ["Disabled", "Spectometer", "Scope", "Spectrum", "Waveform"],
+    // D-054: VLC 3 takes cover art from the file, then the folder (cover.jpg, Folder.jpg, ...).
+    "library/metadata-artwork/fetch-titles-and-artwork": ["From the file only", "From the file and its folder"],
     "general/diagnostics/log-details": ["Errors only", "Warnings", "Everything"],
     "general/diagnostics/log-format": ["Plain text", "JSON"],
     "interface/notifications-and-system-tray/show-a-popup-when-the-track-changew": ["Never", "When minimized", "Always"],

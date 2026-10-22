@@ -28,11 +28,14 @@ pub struct LibraryBridge {
     scanning: bool,
     /// "Show hidden files" (Library settings): scans include dot files and folders.
     include_hidden: bool,
+    /// "Fetch titles and artwork" is "From the file and its folder" (D-054):
+    /// music without cover art takes the folder's `cover.jpg` and the like.
+    folder_artwork: bool,
     /// "Use the media library" off: new scans are skipped. On by default.
     library_off: bool,
     /// Queue of the thumbnail worker, started on first use.
-    thumbnails: Option<Sender<(String, PathBuf)>>,
-    /// Files already handed to the worker in this run (some have no picture).
+    thumbnails: Option<Sender<(String, PathBuf, bool)>>,
+    /// Thumbnails already asked of the worker in this run (some have no picture).
     requested: HashSet<String>,
     /// JSON of the last `requestProperties`; "" while it is being read.
     properties: String,
@@ -106,6 +109,15 @@ impl LibraryBridge {
     #[qslot]
     fn set_include_hidden(&mut self, hidden: bool) {
         self.include_hidden = hidden;
+    }
+
+    /// Whether music without cover art takes the picture in its folder.
+    #[qslot]
+    fn set_folder_artwork(&mut self, on: bool) {
+        if self.folder_artwork != on {
+            self.folder_artwork = on;
+            self.changed();
+        }
     }
 
     /// "Use the media library". Turning it back on scans the folders already stored.
@@ -600,33 +612,42 @@ impl LibraryBridge {
             "title": item.title.as_deref().filter(|_| item.kind == MediaKind::Audio).unwrap_or_else(|| file_name(&item.path)),
             "subtitle": item.artist.as_deref().unwrap_or_default(),
             "progress": item.progress(),
-            "thumbnail": self.thumbnail_url(&item.path).unwrap_or_default(),
+            "thumbnail": self.thumbnail_url(&item.path, self.folder_artwork && item.kind == MediaKind::Audio).unwrap_or_default(),
         })
     }
 
     /// URL of the cached thumbnail of `path`; if there is none yet, asks the worker for it.
-    fn thumbnail_url(&mut self, path: &str) -> Option<String> {
-        let target = thumbnail_path(Path::new(path))?;
+    /// With `folder`, a file without a picture of its own takes its folder's.
+    fn thumbnail_url(&mut self, path: &str, folder: bool) -> Option<String> {
+        let target = thumbnail_path(Path::new(path), folder)?;
         if target.exists() {
             return Some(format!("file://{}", target.display()));
         }
-        if self.requested.insert(path.to_owned()) {
-            let _ = self.thumbnail_worker().send((path.to_owned(), target));
+        if self.requested.insert(target.display().to_string()) {
+            let _ = self.thumbnail_worker().send((path.to_owned(), target, folder));
         }
         None
     }
 
-    fn thumbnail_worker(&mut self) -> &Sender<(String, PathBuf)> {
+    fn thumbnail_worker(&mut self) -> &Sender<(String, PathBuf, bool)> {
         let invoker = self.get_qml_method_invoker();
         self.thumbnails.get_or_insert_with(|| {
-            let (tx, rx) = unbounded::<(String, PathBuf)>();
+            let (tx, rx) = unbounded::<(String, PathBuf, bool)>();
             std::thread::spawn(move || {
-                for (done, (path, target)) in rx.iter().enumerate() {
+                for (done, (path, target, folder)) in rx.iter().enumerate() {
                     if let Some(dir) = target.parent() {
                         let _ = std::fs::create_dir_all(dir);
                     }
-                    if let Err(err) = vlc2_core::thumbnail(&path, &target, THUMBNAIL_WIDTH) {
+                    let own = vlc2_core::thumbnail(&path, &target, THUMBNAIL_WIDTH);
+                    if let Err(err) = &own {
                         tracing::warn!("no thumbnail for {path}: {err}");
+                    }
+                    if folder
+                        && !matches!(own, Ok(true))
+                        && let Some(art) = vlc2_library::folder_artwork(Path::new(&path))
+                        && let Err(err) = vlc2_core::thumbnail(&art.display().to_string(), &target, THUMBNAIL_WIDTH)
+                    {
+                        tracing::warn!("no folder picture for {path}: {err}");
                     }
                     // Refresh the view in batches, and when the queue runs dry.
                     if rx.is_empty() || done % 8 == 7 {
@@ -672,10 +693,13 @@ const THUMBNAIL_WIDTH: u32 = 632;
 /// Cache file for the thumbnail of `media`: named after the path, size and
 /// modification time, so a changed file gets a new picture. `None` if the file
 /// cannot be read.
-fn thumbnail_path(media: &Path) -> Option<PathBuf> {
+/// Where the thumbnail of `media` is cached; with `folder` (D-054) apart, so
+/// switching the setting shows the matching picture.
+fn thumbnail_path(media: &Path, folder: bool) -> Option<PathBuf> {
     let meta = std::fs::metadata(media).ok()?;
     let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
-    let key = fnv1a(format!("{}\0{}\0{modified}", media.display(), meta.len()).as_bytes());
+    let tag = if folder { "\0folder" } else { "" };
+    let key = fnv1a(format!("{}\0{}\0{modified}{tag}", media.display(), meta.len()).as_bytes());
     let dirs = directories::ProjectDirs::from("org", "vlc2", "vlc2")?;
     Some(dirs.cache_dir().join("thumbnails").join(format!("{key:016x}.jpg")))
 }
@@ -906,11 +930,12 @@ mod tests {
         let (a, b) = (dir.path().join("a.mkv"), dir.path().join("b.mkv"));
         std::fs::write(&a, b"one").unwrap();
         std::fs::write(&b, b"one").unwrap();
-        let first = thumbnail_path(&a).unwrap();
-        assert_eq!(thumbnail_path(&a).unwrap(), first);
-        assert_ne!(thumbnail_path(&b).unwrap(), first);
+        let first = thumbnail_path(&a, false).unwrap();
+        assert_eq!(thumbnail_path(&a, false).unwrap(), first);
+        assert_ne!(thumbnail_path(&b, false).unwrap(), first);
         std::fs::write(&a, b"longer").unwrap();
-        assert_ne!(thumbnail_path(&a).unwrap(), first);
-        assert!(thumbnail_path(&dir.path().join("missing.mkv")).is_none());
+        assert_ne!(thumbnail_path(&a, false).unwrap(), first);
+        assert!(thumbnail_path(&dir.path().join("missing.mkv"), false).is_none());
+        assert_ne!(thumbnail_path(&a, true).unwrap(), thumbnail_path(&a, false).unwrap(), "folder art is cached apart");
     }
 }
