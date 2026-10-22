@@ -326,3 +326,9 @@ Owner of all decisions: The maintainer.
 - **Evidence:** gdb on a stress loop of the app flows (2 crashes in 4 runs): `std::process::exit` ran libc's exit handlers, freeing Qt's statics (`QThreadStorageData`, font database) while QSGRenderThread was still in `QRhi::endFrame`. Dropping the engine first instead crashed in Qt's own teardown (`~QQuickWindow` → `QQuickItemPrivate::derefWindow`).
 - **Decision:** after `exec` returns, `main` flushes stdio and calls `_exit`. Settings, library and logs are already written by then, and Rust destructors never ran at exit before either. Stress loop after the fix: 10 runs, 0 crashes.
 - **Reopen criteria:** something that must run at exit (a final save, a lock file), which then goes before `quit_now`.
+
+## D-056 — Open Disc: DVD, Blu-ray or audio CD from a udisks drive (2026-10-22)
+- **Status:** decided (the maintainer, 2026-10-22: "Open Disc picker: the Open Network Stream dialog layout, a drive DropdownMenu from udisks, and a Disc type segmented control")
+- **VLC 3:** "Open Media → Disc" offers DVD, Blu-ray, Audio CD and SVCD/VCD, a "No disc menus" box, a device field and starting title / chapter / audio and subtitle track.
+- **Decision:** the dialog in Open Network Stream's layout: "Disc Type" (DVD / Blu-ray / Audio CD; mpv plays no VCD and no DVD menus, so neither is offered) and "Disc Device", the optical drives udisks reports (`busctl --system ... GetManagedObjects`, drives whose media compatibility is optical). Play opens `dvd:///dev/srN`, `bd:///dev/srN` or `cdda:///dev/srN` from the first title or track; without a drive the field says "No disc drive found" and Play is off. The segmented control and the closed dropdown are now shared controls (`SegmentedControl`, `DropdownField`), drawn as in Settings. Ctrl+D opens it, as the menu says.
+- **Reopen criteria:** starting title, chapter or track; DVD menus once mpv has them; a drive appearing while the dialog is open.

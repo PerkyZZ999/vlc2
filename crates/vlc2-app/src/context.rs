@@ -119,4 +119,23 @@ impl AppContext {
     fn light_theme(&self) -> bool {
         args::get().light
     }
+
+    /// The optical drives udisks reports, as a JSON array of `{device, name}` (VLC 3's "Open Disc").
+    #[qslot]
+    fn disc_drives(&self) -> String {
+        let drives = vlc2_core::disc_drives();
+        let drives: Vec<_> = drives.iter().map(|d| serde_json::json!({"device": d.device, "name": d.name})).collect();
+        serde_json::Value::from(drives).to_string()
+    }
+
+    /// The URL playing the disc in `device`: `kind` 0 is a DVD, 1 a Blu-ray, 2 an audio CD.
+    #[qslot]
+    fn disc_url(&self, kind: i32, device: String) -> String {
+        let kind = match kind {
+            1 => vlc2_core::DiscKind::BluRay,
+            2 => vlc2_core::DiscKind::AudioCd,
+            _ => vlc2_core::DiscKind::Dvd,
+        };
+        vlc2_core::disc_url(kind, &device)
+    }
 }

@@ -119,7 +119,7 @@ ApplicationWindow {
             { label: qsTr("Open File(s)"), icon: "file-twotone", shortcut: appWindow.spelled("open_file"), run: () => openFiles.open() },
             { label: qsTr("Open Folder"), icon: "folder-twotone", shortcut: appWindow.spelled("open_folder"), run: () => openFolder.open() },
             { label: qsTr("Open Network Stream"), icon: "streaming-twotone", shortcut: appWindow.spelled("open_network"), run: () => networkDialog.show() },
-            { label: qsTr("Open Disc"), icon: "disc-twotone", shortcut: "Ctrl + D" },
+            { label: qsTr("Open Disc"), icon: "disc-twotone", shortcut: "Ctrl + D", run: () => discDialog.show() },
             { label: qsTr("Open Capture Device"), icon: "capture-device-twotone", shortcut: "Ctrl + C" },
             { label: qsTr("Convert"), icon: "swap-twotone", shortcut: "Ctrl + R" },
             { label: qsTr("Open Recent"), icon: "recent-twotone", more: true, run: () => appWindow.openSubmenu(recentMenu, 6) },
@@ -389,6 +389,38 @@ ApplicationWindow {
                     networkDialog.close()
                 }
                 Keys.onEscapePressed: networkDialog.close()
+            }
+        }
+    }
+
+    Shortcut { sequence: "Ctrl+D"; onActivated: discDialog.show() }
+
+    Window {
+        id: discDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
+
+        width: 1048
+        height: 440
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: appWindow
+        color: "transparent"
+        title: qsTr("Open Disc")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: discDialog.visible
+            focus: true
+            sourceComponent: OpenDisc {
+                focus: true
+                onMoveRequested: discDialog.startSystemMove()
+                onCloseRequested: discDialog.close()
+                onAccepted: url => {
+                    appWindow.play([url])
+                    discDialog.close()
+                }
+                Keys.onEscapePressed: discDialog.close()
             }
         }
     }

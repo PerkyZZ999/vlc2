@@ -363,6 +363,40 @@ App.Main {
                     check(firstRun.folder === "/tmp/a b", "the chosen folder fills the first run: " + firstRun.folder)
                     welcome.close()
                     console.log("FLOWS PASS first run Browse picks a media folder")
+                    // D-056: the menu's Open Disc opens the disc dialog.
+                    const menu = app.nodes(app).find(n => n.actions && n.actions.some(a => a.label === "Open Disc"))
+                    const disc = menu.actions.find(a => a.label === "Open Disc")
+                    check(disc.run, "Open Disc has an action")
+                    disc.run()
+                    app.stage = 32
+                } else if (app.stage === 32) {
+                    const window = app.nodes(app).find(n => n.title === "Open Disc" && n.visible !== undefined && n.modality !== undefined)
+                    check(window && window.visible, "Open Disc opens its dialog")
+                    const dialog = app.nodes(window).find(n => n.drives !== undefined && n.kind !== undefined)
+                    if (!dialog) return
+                    const field = app.nodes(dialog).find(n => n.accessibleName === "Disc Device")
+                    const play = app.nodes(dialog).find(n => n.text === "Play" && n.primary !== undefined)
+                    check(JSON.stringify(Array.from(dialog.drives)) === AppContext.discDrives(), "the drives are udisks' optical drives: " + JSON.stringify(Array.from(dialog.drives)))
+                    dialog.drives = []
+                    dialog.device = ""
+                    check(field.value === "No disc drive found" && !field.opens && !play.enabled, "without a drive nothing plays: " + field.value)
+                    dialog.drives = [{ device: "/dev/sr0", name: "Optical Drive (/dev/sr0)" }, { device: "/dev/sr1", name: "Blu-ray Drive (/dev/sr1)" }]
+                    dialog.device = "/dev/sr0"
+                    check(dialog.url === "dvd:///dev/sr0" && play.enabled && field.opens, "a DVD plays from its drive: " + dialog.url)
+                    field.chosen("Blu-ray Drive (/dev/sr1)")
+                    const bar = app.nodes(dialog).find(n => n.currentIndex !== undefined && n.options && n.options.includes("Blu-ray"))
+                    bar.selected(1)
+                    check(dialog.url === "bd:///dev/sr1", "a Blu-ray plays from the chosen drive: " + dialog.url)
+                    bar.selected(2)
+                    check(dialog.url === "cdda:///dev/sr1" && field.value === "Blu-ray Drive (/dev/sr1)", "an audio CD: " + dialog.url)
+                    bar.selected(0)
+                    field.chosen("Optical Drive (/dev/sr0)")
+                    app.capture(dialog, "open-disc")
+                    console.log("FLOWS PASS Open Disc lists the drives and plays the chosen disc type")
+                    app.stage = 33
+                } else if (app.stage === 33) {
+                    if (app.captures > 0) return
+                    app.nodes(app).find(n => n.title === "Open Disc" && n.modality !== undefined).close()
                     app.stage = 25
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.

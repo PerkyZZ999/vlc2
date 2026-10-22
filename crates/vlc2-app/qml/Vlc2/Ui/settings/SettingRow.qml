@@ -137,102 +137,22 @@ Item {
     Component {
         id: dropdown
 
-        Well {
-            id: closedBox
-
-            Accessible.role: Accessible.ComboBox
-            Accessible.name: root.row.label
-            Accessible.description: root.current(root.control.value)
-
-            readonly property var choices: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices, Qt.application.screens.map(screen => screen.name),
+        DropdownField {
+            accessibleName: root.row.label
+            options: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices, Qt.application.screens.map(screen => screen.name),
                 key => SettingsBridge.revision >= 0 && SettingsBridge.value(key) !== "" ? JSON.parse(SettingsBridge.value(key)) : "")
-
-            DropdownMenu {
-                id: choicesMenu
-
-                width: closedBox.width
-                rowHeight: closedBox.height - 4
-                options: closedBox.choices
-                current: root.current(root.control.value)
-                onChosen: option => root.changed(option)
-            }
-            HoverHandler { id: closedHover; enabled: closedBox.choices.length > 0 }
-            TapHandler {
-                id: closedTap
-
-                enabled: closedBox.choices.length > 0
-                onTapped: choicesMenu.open()
-            }
-            KeyTarget { enabled: closedBox.choices.length > 0; onActivated: choicesMenu.open() }
-            Chip {
-                x: 2
-                y: 2
-                width: parent.width - 4
-                height: parent.height - 4
-                hovered: closedHover.hovered
-                pressed: closedTap.pressed
-
-                UiText {
-                    x: 14
-                    y: 7.5
-                    width: Math.min(implicitWidth, parent.width - 62)
-                    text: root.current(root.control.value)
-                    color: Theme.fgA2
-                    elide: Text.ElideRight
-                    font.pixelSize: 14
-                }
-                Icon { x: parent.width - 38; y: 4; name: "chevron-down" }
-            }
+            value: root.current(root.control.value)
+            onChosen: option => root.changed(option)
         }
     }
 
     Component {
         id: segments
 
-        Well {
-            id: bar
-
-            readonly property real cell: (width - 4 - 2 * (root.control.options.length - 1)) / root.control.options.length
-
-            Repeater {
-                model: root.control.options
-
-                Chip {
-                    id: segment
-
-                    required property string modelData
-                    required property int index
-                    readonly property bool current: index === root.current(root.control.selected)
-
-                    x: 2 + index * (bar.cell + 2)
-                    y: 2
-                    width: bar.cell
-                    height: bar.height - 4
-                    rest: current ? Theme.bgAccentBright : Theme.bgA4
-                    hovered: segmentHover.hovered && !current
-                    pressed: segmentTap.pressed && !current
-
-                    UiText {
-                        x: (parent.width - width) / 2
-                        y: 7.5
-                        text: segment.modelData
-                        color: segment.current ? Theme.accentMain : segment.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
-                        font.pixelSize: 14
-
-                        Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                    }
-                    HoverHandler { id: segmentHover }
-                    TapHandler {
-                        id: segmentTap
-
-                        onTapped: root.changed(segment.index)
-                    }
-                    KeyTarget { radius: 4; onActivated: root.changed(segment.index) }
-                    Accessible.role: Accessible.RadioButton
-                    Accessible.name: segment.modelData
-                    Accessible.checked: segment.current
-                }
-            }
+        SegmentedControl {
+            options: root.control.options
+            currentIndex: root.current(root.control.selected)
+            onSelected: index => root.changed(index)
         }
     }
 

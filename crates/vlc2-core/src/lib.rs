@@ -9,6 +9,7 @@
 //! mpv call from the UI thread would stall playback.
 
 mod clip;
+mod discs;
 mod lavfi;
 mod probe;
 mod stereo_test;
@@ -24,6 +25,7 @@ use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
 pub use clip::{can_clip, clip};
+pub use discs::{DiscDrive, DiscKind, disc_drives, disc_url, optical_drives};
 pub use probe::{Probe, Stream, probe};
 pub use thumbnail::{frame, scrub_frame, thumbnail};
 pub use waveform::{has_waveform, waveform};

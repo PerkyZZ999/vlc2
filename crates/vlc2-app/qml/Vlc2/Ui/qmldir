@@ -62,5 +62,8 @@ KeyboardShortcuts 1.0 dialogs/KeyboardShortcuts.qml
 AddSubtitles 1.0 dialogs/AddSubtitles.qml
 QueuePanel 1.0 player/QueuePanel.qml
 DropdownMenu 1.0 controls/DropdownMenu.qml
+DropdownField 1.0 controls/DropdownField.qml
+SegmentedControl 1.0 controls/SegmentedControl.qml
+OpenDisc 1.0 dialogs/OpenDisc.qml
 HoverTip 1.0 controls/HoverTip.qml
 FolderMenu 1.0 library/FolderMenu.qml
