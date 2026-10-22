@@ -128,6 +128,24 @@ impl AppContext {
         serde_json::Value::from(drives).to_string()
     }
 
+    /// The cameras and audio sources to capture from, as JSON `{video, audio}` arrays of `{id, name}`.
+    #[qslot]
+    fn capture_devices(&self) -> String {
+        let (video, audio) = vlc2_core::capture_devices();
+        let list = |devices: Vec<vlc2_core::CaptureDevice>| {
+            devices.into_iter().map(|d| serde_json::json!({"id": d.id, "name": d.name})).collect::<Vec<_>>()
+        };
+        serde_json::json!({"video": list(video), "audio": list(audio)}).to_string()
+    }
+
+    /// What plays a capture from camera `video` and audio source `audio` (either may be ""):
+    /// JSON `{url, options}`, the options for that file alone.
+    #[qslot]
+    fn capture_open(&self, video: String, audio: String) -> String {
+        let (url, options) = vlc2_core::capture_open(&video, &audio);
+        serde_json::json!({"url": url, "options": options}).to_string()
+    }
+
     /// The URL playing the disc in `device`: `kind` 0 is a DVD, 1 a Blu-ray, 2 an audio CD.
     #[qslot]
     fn disc_url(&self, kind: i32, device: String) -> String {

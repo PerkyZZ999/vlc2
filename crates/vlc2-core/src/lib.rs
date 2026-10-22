@@ -8,6 +8,7 @@
 //! completes once the UI's render thread has drawn a frame, so a synchronous
 //! mpv call from the UI thread would stall playback.
 
+mod captures;
 mod clip;
 mod discs;
 mod lavfi;
@@ -24,6 +25,7 @@ use std::thread::JoinHandle;
 use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
+pub use captures::{CaptureDevice, audio_inputs, capture_devices, capture_open, video_inputs};
 pub use clip::{can_clip, clip};
 pub use discs::{DiscDrive, DiscKind, disc_drives, disc_url, optical_drives};
 pub use probe::{Probe, Stream, probe};
@@ -200,6 +202,7 @@ const OBSERVED: &[(&str, Format, u64)] = &[
 
 enum Command {
     Open(String),
+    OpenWith(String, String),
     Enqueue(String),
     PlayQueued(usize),
     RemoveQueued(usize),
@@ -299,6 +302,11 @@ impl Player {
 
     pub fn open(&self, url: &str) {
         self.send(Command::Open(url.to_owned()));
+    }
+
+    /// Opens `url` with mpv `options` (`name=value,...`) that hold for this file only.
+    pub fn open_with(&self, url: &str, options: &str) {
+        self.send(Command::OpenWith(url.to_owned(), options.to_owned()));
     }
 
     /// Adds a file to the end of the play queue; starts it if nothing is playing.
@@ -477,6 +485,10 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Lo
                 mpv.set_property("pause", false).and_then(|()| mpv.command("loadfile", &[&url, "replace"]))
             }
             Command::Enqueue(url) => mpv.command("loadfile", &[&url, "append-play"]),
+            // Options for this file only, such as a capture's separate sound.
+            Command::OpenWith(url, options) => mpv
+                .set_property("pause", false)
+                .and_then(|()| mpv.command("loadfile", &[&url, "replace", "-1", &options])),
             Command::PlayQueued(index) => mpv.set_property("playlist-pos", index as i64),
             Command::RemoveQueued(index) => mpv.command("playlist-remove", &[&index.to_string()]),
             // mpv inserts before the target index, counted before the entry is taken out.
@@ -1216,6 +1228,30 @@ mod tests {
         assert!(settle(false), "off hides it");
         std::thread::sleep(Duration::from_millis(300));
         assert!(!shown(), "a repeated off does not toggle it on");
+    }
+
+    #[test]
+    fn options_given_with_a_file_hold_for_that_file_only() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        let tracks = |want: i64| {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            while player.mpv.get_property::<i64>("track-list/count").unwrap_or(-1) != want && Instant::now() < deadline
+            {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            player.mpv.get_property::<i64>("track-list/count").unwrap_or(-1)
+        };
+        // A capture's picture with its sound from elsewhere.
+        player.open_with("av://lavfi:testsrc=duration=5", "audio-file=av://lavfi:sine=duration=5");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        assert_eq!(tracks(2), 2, "the picture and the added sound");
+        player.open("av://lavfi:testsrc=duration=5");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        assert_eq!(tracks(1), 1, "the next file has no added sound");
     }
 
     #[test]

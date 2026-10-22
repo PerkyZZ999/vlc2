@@ -120,7 +120,7 @@ ApplicationWindow {
             { label: qsTr("Open Folder"), icon: "folder-twotone", shortcut: appWindow.spelled("open_folder"), run: () => openFolder.open() },
             { label: qsTr("Open Network Stream"), icon: "streaming-twotone", shortcut: appWindow.spelled("open_network"), run: () => networkDialog.show() },
             { label: qsTr("Open Disc"), icon: "disc-twotone", shortcut: "Ctrl + D", run: () => discDialog.show() },
-            { label: qsTr("Open Capture Device"), icon: "capture-device-twotone", shortcut: "Ctrl + C" },
+            { label: qsTr("Open Capture Device"), icon: "capture-device-twotone", shortcut: "Ctrl + C", run: () => captureDialog.show() },
             { label: qsTr("Convert"), icon: "swap-twotone", shortcut: "Ctrl + R" },
             { label: qsTr("Open Recent"), icon: "recent-twotone", more: true, run: () => appWindow.openSubmenu(recentMenu, 6) },
             { label: qsTr("Profile (%1)").arg(appWindow.profile), icon: "profile-twotone", more: true, spaceBefore: 1, run: () => appWindow.openSubmenu(profileMenu, 7) },
@@ -394,6 +394,38 @@ ApplicationWindow {
     }
 
     Shortcut { sequence: "Ctrl+D"; onActivated: discDialog.show() }
+    // Ctrl+C copies in a text field first; elsewhere it opens a capture, as in VLC 3.
+    Shortcut { sequence: "Ctrl+C"; onActivated: captureDialog.show() }
+
+    Window {
+        id: captureDialog
+        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
+
+        width: 1048
+        height: 440
+        flags: Qt.Dialog | Qt.FramelessWindowHint
+        modality: Qt.ApplicationModal
+        transientParent: appWindow
+        color: "transparent"
+        title: qsTr("Open Capture Device")
+        onVisibleChanged: if (visible) requestActivate()
+
+        Loader {
+            anchors.fill: parent
+            active: captureDialog.visible
+            focus: true
+            sourceComponent: OpenCaptureDevice {
+                focus: true
+                onMoveRequested: captureDialog.startSystemMove()
+                onCloseRequested: captureDialog.close()
+                onAccepted: entry => {
+                    appWindow.play([entry])
+                    captureDialog.close()
+                }
+                Keys.onEscapePressed: captureDialog.close()
+            }
+        }
+    }
 
     Window {
         id: discDialog

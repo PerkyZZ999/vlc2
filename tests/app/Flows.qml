@@ -397,6 +397,54 @@ App.Main {
                 } else if (app.stage === 33) {
                     if (app.captures > 0) return
                     app.nodes(app).find(n => n.title === "Open Disc" && n.modality !== undefined).close()
+                    // D-057: the menu's Open Capture Device opens the capture dialog.
+                    const menu = app.nodes(app).find(n => n.actions && n.actions.some(a => a.label === "Open Capture Device"))
+                    const capture = menu.actions.find(a => a.label === "Open Capture Device")
+                    check(capture.run, "Open Capture Device has an action")
+                    capture.run()
+                    app.stage = 34
+                } else if (app.stage === 34) {
+                    const window = app.nodes(app).find(n => n.title === "Open Capture Device" && n.modality !== undefined)
+                    check(window && window.visible, "Open Capture Device opens its dialog")
+                    const dialog = app.nodes(window).find(n => n.cameras !== undefined && n.microphones !== undefined)
+                    if (!dialog) return
+                    const devices = JSON.parse(AppContext.captureDevices())
+                    check(JSON.stringify(Array.from(dialog.cameras)) === JSON.stringify(devices.video)
+                          && JSON.stringify(Array.from(dialog.microphones)) === JSON.stringify(devices.audio), "the devices are the machine's")
+                    const fields = app.nodes(dialog).filter(n => n.accessibleName === "Video Device" || n.accessibleName === "Audio Device")
+                    const videoField = fields.find(n => n.accessibleName === "Video Device")
+                    const audioField = fields.find(n => n.accessibleName === "Audio Device")
+                    const play = app.nodes(dialog).find(n => n.text === "Play" && n.primary !== undefined)
+                    dialog.cameras = []
+                    dialog.microphones = []
+                    dialog.video = ""
+                    dialog.audio = ""
+                    check(videoField.value === "None" && audioField.value === "None" && !play.enabled, "without devices nothing plays")
+                    dialog.cameras = [{ id: "/dev/video0", name: "HD Webcam (/dev/video0)" }]
+                    dialog.microphones = [{ id: "alsa_input.usb-mic", name: "USB Microphone" }]
+                    videoField.chosen("HD Webcam (/dev/video0)")
+                    check(play.enabled && JSON.parse(dialog.opening).url === "av://v4l2:/dev/video0" && JSON.parse(dialog.opening).options === "",
+                          "a camera alone plays: " + dialog.opening)
+                    check(audioField.options.join("|") === "None|USB Microphone", "the audio choices: " + audioField.options.join("|"))
+                    audioField.chosen("USB Microphone")
+                    check(JSON.parse(dialog.opening).url === "av://v4l2:/dev/video0" && JSON.parse(dialog.opening).options === "audio-file=av://pulse:alsa_input.usb-mic",
+                          "the camera plays with the microphone's sound: " + dialog.opening)
+                    app.capture(dialog, "open-capture-device")
+                    console.log("FLOWS PASS Open Capture Device lists cameras and microphones and plays them together")
+                    app.stage = 35
+                } else if (app.stage === 35) {
+                    if (app.captures > 0) return
+                    const window = app.nodes(app).find(n => n.title === "Open Capture Device" && n.modality !== undefined)
+                    const dialog = app.nodes(window).find(n => n.cameras !== undefined && n.microphones !== undefined)
+                    // A picture with its sound from elsewhere plays as one file.
+                    dialog.accepted({ url: "av://lavfi:testsrc=duration=30", options: "audio-file=av://lavfi:sine=duration=30" })
+                    check(!window.visible, "Play closes the dialog")
+                    app.stage = 36
+                } else if (app.stage === 36) {
+                    const tracks = JSON.parse(PlayerBridge.tracks || "[]")
+                    if (PlayerBridge.path !== "av://lavfi:testsrc=duration=30" || !tracks.some(t => t.kind === "audio" && t.external)) return
+                    console.log("FLOWS PASS a capture's picture plays with its separate sound")
+                    PlayerBridge.setPaused(true)
                     app.stage = 25
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.

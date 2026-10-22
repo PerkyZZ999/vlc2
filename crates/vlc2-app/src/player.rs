@@ -307,6 +307,16 @@ impl PlayerBridge {
         }
     }
 
+    /// Opens `url` with mpv options for it alone (`name=value,...`), such as a capture's sound.
+    #[qslot]
+    fn open_with(&mut self, url: String, options: String) {
+        self.error.clear();
+        self.media_changed();
+        if let Some(p) = &self.player {
+            p.open_with(&url, &options);
+        }
+    }
+
     #[qslot]
     fn enqueue(&mut self, url: String) {
         if let Some(p) = &self.player {

@@ -136,7 +136,9 @@ PlayerScreen {
             return
         }
         const adding = !PlayerBridge.idle && setting("library/opening-files/add-to-the-playlist-instead-of-replacing-it", false)
-        urls.forEach((url, i) => i === 0 && !adding ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
+        // An entry may be `{url, options}`: mpv options for that file alone (a capture's sound).
+        urls.forEach((url, i) => url.options ? PlayerBridge.openWith(url.url, url.options)
+                                 : i === 0 && !adding ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
         if (!adding && !setting("playback/startup/start-playing-as-soon-as-a-file-opens", true))
             PlayerBridge.setPaused(true)
     }
