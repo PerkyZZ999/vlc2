@@ -84,5 +84,20 @@ fn main() {
         }
     };
     let code = app.load_qml_from_file(&main_url).run();
-    std::process::exit(code);
+    quit_now(code)
+}
+
+/// Ends the process without running libc's exit handlers. Qt's render threads are still
+/// finishing a frame when `exec` returns, and `exit` would free Qt's statics under them
+/// (a QSGRenderThread crash at exit); destroying the engine first crashes in Qt's own window
+/// teardown. Everything worth keeping is already written, so only stdio needs flushing.
+fn quit_now(code: i32) -> ! {
+    use std::io::Write;
+    let _ = std::io::stdout().flush();
+    let _ = std::io::stderr().flush();
+    // SAFETY: fflush(NULL) flushes every C stream; _exit ends the process at once.
+    unsafe {
+        libc::fflush(std::ptr::null_mut());
+        libc::_exit(code)
+    }
 }
