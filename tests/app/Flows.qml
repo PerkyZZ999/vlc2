@@ -118,6 +118,11 @@ App.Main {
                     if (app.restartCheck) {
                         check(app.player.browseGrid && !Theme.dark, "grid and light theme survive restart")
                         console.log("FLOWS PASS grid/theme persistence after restart")
+                        const kept = JSON.parse(LibraryBridge.playlists()).find(p => p.title === "Episodes")
+                        check(LibraryBridge.isFavorite(app.media + "/Episode.mkv"), "favorite file survives restart")
+                        check(kept && LibraryBridge.isPlaylistFavorite(kept.id), "favorite playlist survives restart")
+                        check(!LibraryBridge.isFavorite(app.media + "/Second.mkv"), "unmarked file stays unmarked")
+                        console.log("FLOWS PASS favorites persistence after restart")
                         console.log("FLOWS COMPLETE")
                         Qt.quit()
                         return
@@ -222,6 +227,36 @@ App.Main {
                     app.capture(app.player.browser, "grid-light")
                     check(JSON.parse(SettingsBridge.value("library/browser/grid")), "grid preference saved")
                     console.log("FLOWS PASS grid geometry, keyboard playback, dark/light rendering and saved preference")
+                    app.stage++
+                } else if (app.stage === 11) {
+                    // D-048: the Favorite rows of the file and playlist menus mark and unmark.
+                    if (app.captures) return
+                    app.view = "library"
+                    const menus = app.nodes(app.library).filter(n => n.options && n.options.some(o => o.label === "Favorite"))
+                    const files = menus.find(m => m.options.some(o => o.label === "Mark as Watched"))
+                    const lists = menus.find(m => m.options.some(o => o.label === "Shuffle"))
+                    check(files && lists, "file and playlist menus have Favorite rows")
+                    const row = menu => menu.options.findIndex(o => o.label === "Favorite")
+                    files.entry = { kind: "video", path: app.media + "/Second.mkv", title: "Second.mkv" }
+                    check(files.options[row(files)].icon === "favorite-twotone" && files.options[row(files)].enabled, "Favorite row is live and outlined")
+                    app.choose(files, row(files))
+                    check(LibraryBridge.isFavorite(app.media + "/Second.mkv"), "Favorite marks the file")
+                    check(files.options[row(files)].icon === "favorite-active", "marked file shows the filled heart")
+                    app.choose(files, row(files))
+                    check(!LibraryBridge.isFavorite(app.media + "/Second.mkv"), "Favorite again unmarks the file")
+                    files.entry = { kind: "video", path: app.media + "/Episode.mkv", title: "Episode.mkv" }
+                    app.choose(files, row(files))
+                    lists.entry = app.playlist
+                    app.choose(lists, row(lists))
+                    check(LibraryBridge.isPlaylistFavorite(app.playlist.id), "Favorite marks the playlist")
+                    files.openAt(Qt.point(200, 120))
+                    app.stage++
+                } else if (app.stage === 12) {
+                    const files = app.nodes(app.library).find(n => n.options && n.options.some(o => o.label === "Mark as Watched"))
+                    if (!files.opened) return
+                    check(files.options.find(o => o.label === "Favorite").icon === "favorite-active", "open menu shows the filled heart")
+                    app.capture(files.contentItem, "favorite-menu")
+                    console.log("FLOWS PASS favorite toggles in file and playlist menus")
                     app.stage++
                 } else {
                     if (app.captures) return

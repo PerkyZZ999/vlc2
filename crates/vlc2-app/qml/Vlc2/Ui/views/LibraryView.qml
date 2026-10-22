@@ -278,11 +278,14 @@ LibraryScreen {
     EntryMenu {
         id: fileMenu
 
+        // D-048: the row shows a filled heart while the entry is a favorite.
+        readonly property bool favorite: LibraryBridge.revision >= 0 && !!entry.path && LibraryBridge.isFavorite(entry.path)
+
         // Inside a playlist the menu ends with taking the entry out of it (D-018).
         readonly property var actions: [
             { label: qsTr("Play"), icon: "playback-twotone", run: () => view.activate(entry, view.entries) },
             { label: qsTr("Mark as Watched"), icon: "check-selected-twotone", run: () => LibraryBridge.markWatched(entry.path) },
-            { label: qsTr("Favorite"), icon: "favorite-twotone" },
+            { label: qsTr("Favorite"), icon: favorite ? "favorite-active" : "favorite-twotone", run: () => LibraryBridge.setFavorite(entry.path, !favorite) },
             { label: qsTr("Stream"), icon: "streaming-twotone" },
             { label: qsTr("Convert"), icon: "swap-twotone" },
             { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => PlayerBridge.enqueue(entry.path) },
@@ -312,9 +315,11 @@ LibraryScreen {
     EntryMenu {
         id: playlistMenu
 
+        readonly property bool favorite: LibraryBridge.revision >= 0 && entry.id !== undefined && LibraryBridge.isPlaylistFavorite(entry.id)
+
         readonly property var actions: [
             { label: qsTr("Play"), icon: "playback-twotone", run: () => view.playRequested(view.playlistPaths(entry.id)) },
-            { label: qsTr("Favorite"), icon: "favorite-twotone" },
+            { label: qsTr("Favorite"), icon: favorite ? "favorite-active" : "favorite-twotone", run: () => LibraryBridge.setPlaylistFavorite(entry.id, !favorite) },
             { label: qsTr("Shuffle"), icon: "shuffle-right-twotone", run: () => view.playRequested(view.shuffled(view.playlistPaths(entry.id))) },
             { label: qsTr("Export Playlist"), icon: "save-twotone", run: () => exportDialog.open() },
             { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => view.playlistPaths(entry.id).forEach(path => PlayerBridge.enqueue(path)) },

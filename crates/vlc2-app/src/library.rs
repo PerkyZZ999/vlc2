@@ -538,6 +538,29 @@ impl LibraryBridge {
         self.update(&path, |lib| lib.mark_watched(&path));
     }
 
+    /// Marks or unmarks `path` (a local file or a stream address) as a favorite.
+    #[qslot]
+    fn set_favorite(&mut self, path: String, on: bool) {
+        if !path.is_empty() {
+            self.change(|lib| lib.set_favorite(&path, on, now()));
+        }
+    }
+
+    #[qslot]
+    fn is_favorite(&mut self, path: String) -> bool {
+        self.library().and_then(|lib| lib.is_favorite(&path).ok()).unwrap_or(false)
+    }
+
+    #[qslot]
+    fn set_playlist_favorite(&mut self, id: i32, on: bool) {
+        self.change(|lib| lib.set_playlist_favorite(i64::from(id), on, now()));
+    }
+
+    #[qslot]
+    fn is_playlist_favorite(&mut self, id: i32) -> bool {
+        self.library().and_then(|lib| lib.is_playlist_favorite(i64::from(id)).ok()).unwrap_or(false)
+    }
+
     /// Where playback of `path` stopped last time, in seconds; 0 if unknown.
     #[qslot]
     fn resume_position(&mut self, path: String) -> f64 {
