@@ -287,3 +287,13 @@ Owner of all decisions: The maintainer.
 - **Decision:** the app object is a `QApplication` (Qt Widgets), so Qt.labs.platform's `SystemTrayIcon` can use its widget fallback; `qtbridge-runtime` 0.3.0 is vendored under `vendor/` with that one change (`QApp::new`) and patched in through `[patch.crates-io]`.
 - **Decision:** with "Show a system tray icon" on (the default) and a tray on the desktop (`SystemTrayIcon.available`), the icon (`vlc` theme icon) carries the desktop's native menu: Show/Hide, Play/Pause, Previous, Next, Quit; Play, Previous and Next are disabled with nothing loaded. A left click raises the window. "Start minimized to the tray" hides the window at start only while the icon is really there, so with no tray the window starts shown and no icon is made. Closing the window still quits.
 - **Reopen criteria:** qtbridge gains a way to choose the application class (drop the vendored copy), or the maintainer wants closing to hide to the tray.
+
+## D-051 — Spatial audio after VLC 3 (2026-10-22)
+- **Status:** decided (the maintainer, 2026-10-22: "do it like VLC 3, adapted to mpv")
+- **VLC 3:** the `spatialaudio` module renders binaural sound on headphones from an HRTF `.sofa` file (`hrtf-file`, bundled), or decodes for loudspeakers; the `headphone` channel mixer places virtual speakers in a room without a file.
+- **Decision:** "Spatial audio" on adds one filter to mpv's `af` lavfi chain, after the colouring effects (stereo modes, equalizer, karaoke, widening, chorus) and before the compressors. The modes (the Figma row shows "Headphone virtualization"; the list is ours):
+  - **Headphone virtualization:** `sofalizer` with an HRTF file, the first `.sofa` in `~/.local/share/vlc2/hrtf/` or else libmysofa's `/usr/share/libmysofa/`, when the system libavfilter (shared with mpv) has `sofalizer`; otherwise `bs2b=profile=cmoy`, the closest file-free stand-in for VLC 3's headphone mixer. Surround sources are downmixed by the filter graph first.
+  - **Crossfeed:** ffmpeg `crossfeed`, lighter.
+  - **Speakers (5.1 upmix):** `surround=chl_out=5.1`, VLC 3's loudspeaker side.
+- **Not used:** ffmpeg `headphone`, because it takes its HRIRs as extra input streams, which mpv's `af` cannot feed without bundling impulse files. This machine's ffmpeg has no `sofalizer` (no libmysofa), so here it is `bs2b`.
+- **Reopen criteria:** the maintainer wants a SOFA file bundled or picked in Settings (no Figma row today), or a different mode list.

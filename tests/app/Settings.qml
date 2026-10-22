@@ -13,6 +13,7 @@ App.Main {
     readonly property string music: @MUSIC@
     readonly property string output: @OUTPUT@
     readonly property bool restartCheck: @RESTART@
+    property bool spatialChecked: false
     readonly property string syslogIdentity: @SYSLOG@
     property int stage: 0
     property int ticks: 0
@@ -161,8 +162,12 @@ App.Main {
                     // The next launch opens the statistics overlay from the start.
                     SettingsBridge.setValue("general/diagnostics/collect-playback-statistics", "true")
                     SettingsBridge.setValue("interface/notifications-and-system-tray/start-minimized-to-the-tray", "true")
+                    // D-051: Spatial audio on, in its Figma default mode.
+                    SettingsBridge.setValue("audio/effects/spatial-audio", "true")
                     app.stage++
                 } else if (app.stage === 3) {
+                    check(/\b(bs2b|sofalizer)=/.test(PlayerBridge.audioFilters), "Headphone virtualization reaches mpv: " + PlayerBridge.audioFilters)
+                    SettingsBridge.setValue("audio/effects/spatial-audio-mode", JSON.stringify("Crossfeed"))
                     check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home " + [app.library.libraryOn, app.library.section, app.library.showHome])
                     check(app.addFileRows().every(row => !row.run), "Add File dims with the library off")
                     LibraryBridge.addFile("file://" + app.loose + "/Other.mkv")
@@ -171,6 +176,11 @@ App.Main {
                     app.capture("library-off")
                     app.stage++
                 } else if (app.stage === 4) {
+                    if (PlayerBridge.audioFilters.includes("crossfeed")) {
+                        SettingsBridge.setValue("audio/effects/spatial-audio", "false")
+                        app.spatialChecked = true
+                    }
+                    check(app.spatialChecked, "the Crossfeed mode reaches mpv: " + PlayerBridge.audioFilters)
                     app.view = "player"
                     SettingsBridge.setValue("interface/notifications-and-system-tray/show-a-popup-when-the-track-changew", JSON.stringify("Always"))
                     // run.py asks mpv for its filters over IPC while this file plays.

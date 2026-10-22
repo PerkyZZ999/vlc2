@@ -1,4 +1,5 @@
 use qtbridge::qobject;
+use std::path::PathBuf;
 use vlc2_settings::{Settings, Value};
 
 /// The Settings window's store, exposed to QML as the `SettingsBridge`
@@ -159,6 +160,39 @@ fn media_folder(videos: Option<&std::path::Path>, home: &std::path::Path) -> Str
     videos.unwrap_or(home).display().to_string()
 }
 
+/// The HRTF file for "Spatial audio" on headphones (D-051): the first `.sofa` in
+/// `vlc2/hrtf` under the data folder, else libmysofa's default; `None` when there is
+/// none or this libavfilter has no `sofalizer` (it then uses crossfeed).
+pub fn sofa_file() -> Option<PathBuf> {
+    let user = directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|dirs| dirs.data_dir().join("hrtf"));
+    let found = sofa_in(user.into_iter().chain([PathBuf::from("/usr/share/libmysofa")]))?;
+    has_sofalizer().then_some(found)
+}
+
+/// The first `.sofa` file, by name, in the first folder that has one.
+fn sofa_in(folders: impl IntoIterator<Item = PathBuf>) -> Option<PathBuf> {
+    folders.into_iter().find_map(|folder| {
+        let mut files: Vec<PathBuf> = std::fs::read_dir(folder)
+            .ok()?
+            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+            .filter(|path| path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("sofa")))
+            .collect();
+        files.sort();
+        files.into_iter().next()
+    })
+}
+
+/// Whether the system's libavfilter (shared with mpv) was built with libmysofa.
+fn has_sofalizer() -> bool {
+    static HAS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *HAS.get_or_init(|| {
+        std::process::Command::new("ffmpeg")
+            .args(["-hide_banner", "-h", "filter=sofalizer"])
+            .output()
+            .is_ok_and(|out| String::from_utf8_lossy(&out.stdout).contains("Filter sofalizer"))
+    })
+}
+
 #[cfg(test)]
 mod media_folder_tests {
     use super::media_folder;
@@ -172,5 +206,26 @@ mod media_folder_tests {
     #[test]
     fn without_a_videos_folder_it_is_home() {
         assert_eq!(media_folder(None, Path::new("/home/me")), "/home/me");
+    }
+}
+
+#[cfg(test)]
+mod sofa_tests {
+    use super::sofa_in;
+
+    #[test]
+    fn the_first_sofa_file_of_the_first_folder_that_has_one_wins() {
+        let dir = tempfile::tempdir().unwrap();
+        let (empty, user, system) = (dir.path().join("empty"), dir.path().join("user"), dir.path().join("system"));
+        for folder in [&empty, &user, &system] {
+            std::fs::create_dir_all(folder).unwrap();
+        }
+        std::fs::write(user.join("b.SOFA"), "").unwrap();
+        std::fs::write(user.join("a.sofa"), "").unwrap();
+        std::fs::write(user.join("c.wav"), "").unwrap();
+        std::fs::write(system.join("default.sofa"), "").unwrap();
+        assert_eq!(sofa_in([empty.clone(), user.clone(), system.clone()]), Some(user.join("a.sofa")));
+        assert_eq!(sofa_in([empty.clone(), system.clone()]), Some(system.join("default.sofa")));
+        assert_eq!(sofa_in([empty, dir.path().join("missing")]), None);
     }
 }

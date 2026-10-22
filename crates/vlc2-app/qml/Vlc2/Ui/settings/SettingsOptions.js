@@ -19,6 +19,8 @@ const options = {
     "audio/loudness/replay-gain": ["Off", "Track", "Album"],
     "audio/effects/equalizer-preset": ["None", "Flat", "Classical", "Club", "Dance", "Full base", "Full base & treble", "Full treble", "Headphones",
         "Large hall", "Live", "Party", "Pop", "Reggae", "Rock", "Ska", "Soft", "Soft rock", "Techno"],
+    // D-051: VLC 3's headphone virtualization and binaural modes, a crossfeed, and its speaker mode.
+    "audio/effects/spatial-audio-mode": ["Headphone virtualization", "Crossfeed", "Speakers (5.1 upmix)"],
     "audio/visualization/visualizer": ["Disabled", "Spectometer", "Scope", "Spectrum", "Waveform"],
     "general/diagnostics/log-details": ["Errors only", "Warnings", "Everything"],
     "general/diagnostics/log-format": ["Plain text", "JSON"],

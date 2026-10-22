@@ -856,6 +856,38 @@ impl StereoMode {
     }
 }
 
+/// "Spatial audio" (D-051), after VLC 3's `spatialaudio` and `headphone` modules.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Spatial {
+    /// Speakers around a listener on headphones: `sofalizer` with an HRTF file
+    /// (VLC 3's binaural mode) when there is one, else `bs2b` crossfeed with its
+    /// "cmoy" profile (closest to VLC 3's headphone channel mixer).
+    Headphones { sofa: Option<std::path::PathBuf> },
+    /// A light crossfeed only, for plain stereo on headphones.
+    Crossfeed,
+    /// Stereo spread to 5.1 for a speaker setup (`surround`).
+    Speakers,
+}
+
+impl Spatial {
+    fn filter(&self) -> String {
+        match self {
+            Self::Headphones { sofa: Some(path) } if usable_in_graph(path) => {
+                format!("sofalizer=sofa={}:type=freq:radius=1", path.display())
+            }
+            Self::Headphones { .. } => "bs2b=profile=cmoy".to_owned(),
+            Self::Crossfeed => "crossfeed".to_owned(),
+            Self::Speakers => "surround=chl_out=5.1".to_owned(),
+        }
+    }
+}
+
+/// Whether a path can sit in an mpv `lavfi=[...]` graph without escaping.
+fn usable_in_graph(path: &std::path::Path) -> bool {
+    path.to_str()
+        .is_some_and(|text| !text.is_empty() && !text.contains([',', ':', '[', ']', '\'', '\\', '=', ';', ' ']))
+}
+
 /// The audio effects of the settings, applied around the equalizer.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct AudioEffects {
@@ -873,6 +905,7 @@ pub struct AudioEffects {
     pub pitch: f64,
     /// Runs the equalizer twice, for twice its effect.
     pub two_pass: bool,
+    pub spatial: Option<Spatial>,
 }
 
 /// mpv's `af` value for the effects and the equalizer; empty when nothing changes the sound.
@@ -910,6 +943,9 @@ pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> S
     }
     if effects.chorus {
         chain.push("chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3".to_owned());
+    }
+    if let Some(spatial) = &effects.spatial {
+        chain.push(spatial.filter());
     }
     if effects.compressor {
         chain.push("acompressor".to_owned());
@@ -1492,6 +1528,7 @@ mod tests {
             chorus: true,
             pitch: 12.0,
             two_pass: false,
+            spatial: None,
         };
         assert_eq!(
             audio_filters(&all, None),
@@ -1513,6 +1550,50 @@ mod tests {
     }
 
     #[test]
+    fn spatial_audio_picks_the_filter_for_its_mode() {
+        let with = |spatial| audio_filters(&AudioEffects { spatial: Some(spatial), ..AudioEffects::default() }, None);
+        assert_eq!(with(Spatial::Headphones { sofa: None }), "lavfi=[bs2b=profile=cmoy]");
+        assert_eq!(
+            with(Spatial::Headphones { sofa: Some("/usr/share/libmysofa/default.sofa".into()) }),
+            "lavfi=[sofalizer=sofa=/usr/share/libmysofa/default.sofa:type=freq:radius=1]"
+        );
+        assert_eq!(
+            with(Spatial::Headphones { sofa: Some("/home/a b/x.sofa".into()) }),
+            "lavfi=[bs2b=profile=cmoy]",
+            "a path the graph cannot hold falls back to crossfeed"
+        );
+        assert_eq!(with(Spatial::Crossfeed), "lavfi=[crossfeed]");
+        assert_eq!(with(Spatial::Speakers), "lavfi=[surround=chl_out=5.1]");
+        let both = AudioEffects {
+            spatial: Some(Spatial::Crossfeed),
+            compressor: true,
+            chorus: true,
+            ..AudioEffects::default()
+        };
+        assert_eq!(
+            audio_filters(&both, None),
+            "lavfi=[chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,crossfeed,acompressor]",
+            "spatial sound comes after the colouring effects, before the compressors"
+        );
+    }
+
+    #[test]
+    fn mpv_plays_through_each_spatial_mode() {
+        for spatial in [Spatial::Headphones { sofa: None }, Spatial::Crossfeed, Spatial::Speakers] {
+            let (tx, rx) = unbounded();
+            let player = Player::new(&headless(), move |ev| {
+                let _ = tx.send(ev);
+            })
+            .unwrap();
+            let effects = AudioEffects { spatial: Some(spatial.clone()), ..AudioEffects::default() };
+            player.set_option("af", &audio_filters(&effects, None));
+            player.open("av://lavfi:sine=duration=1");
+            assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+            assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 0.2)), "{spatial:?} plays");
+        }
+    }
+
+    #[test]
     fn mpv_accepts_the_full_effects_chain() {
         let (tx, rx) = unbounded();
         let player = Player::new(&headless(), move |ev| {
@@ -1530,6 +1611,7 @@ mod tests {
             chorus: true,
             pitch: 2.0,
             two_pass: true,
+            spatial: None,
         };
         let equalizer = Equalizer { preamp: 2.0, bands: vec![(60.0, 3.0)] };
         player.set_option("af", &audio_filters(&all, Some(&equalizer)));

@@ -54,6 +54,8 @@ pub struct PlayerBridge {
     tracks: String,
     /// JSON array of `{ name, description, selected }`.
     audio_devices: String,
+    /// The `af` value last sent to mpv (D-051).
+    audio_filters: String,
     /// Audio without video (cover art at most): QML shows the music layout.
     music: bool,
     artist: String,
@@ -99,6 +101,7 @@ impl PlayerBridge {
     qproperty!("error", Member = error, Notify = media_changed);
     qproperty!("tracks", Member = tracks, Notify = tracks_changed);
     qproperty!("audioDevices", Member = audio_devices, Notify = tracks_changed);
+    qproperty!("audioFilters", Member = audio_filters, Notify = audio_changed);
     qproperty!("path", Member = path, Notify = media_changed);
     qproperty!("music", Member = music, Notify = media_changed);
     qproperty!("artist", Member = artist, Notify = media_changed);
@@ -325,7 +328,8 @@ impl PlayerBridge {
 
     /// Applies the audio effects and the equalizer. `effects` is a JSON object of
     /// `vlc2_core::AudioEffects`' fields in camelCase (missing ones are off or default; `stereoMode`
-    /// is "mono", "left", "right" or "reverse", anything else plain stereo); `equalizer`
+    /// is "mono", "left", "right" or "reverse", anything else plain stereo; `spatial` is
+    /// "headphones", "crossfeed", "speakers" or absent, D-051); `equalizer`
     /// is JSON `[preamp, [[frequency, gain], …]]` in Hz and dB, or empty when it is off.
     #[qslot]
     fn set_audio_filters(&mut self, effects: String, equalizer: String) {
@@ -349,13 +353,21 @@ impl PlayerBridge {
             chorus: on("chorus"),
             pitch: effects.get("pitch").and_then(serde_json::Value::as_f64).unwrap_or(0.0),
             two_pass: on("twoPass"),
+            spatial: match effects.get("spatial").and_then(serde_json::Value::as_str) {
+                Some("headphones") => Some(vlc2_core::Spatial::Headphones { sofa: crate::settings::sofa_file() }),
+                Some("crossfeed") => Some(vlc2_core::Spatial::Crossfeed),
+                Some("speakers") => Some(vlc2_core::Spatial::Speakers),
+                _ => None,
+            },
         };
         let equalizer = serde_json::from_str::<(f64, Vec<(f64, f64)>)>(&equalizer)
             .ok()
             .map(|(preamp, bands)| vlc2_core::Equalizer { preamp, bands });
+        self.audio_filters = vlc2_core::audio_filters(&effects, equalizer.as_ref());
         if let Some(p) = &self.player {
-            p.set_option("af", &vlc2_core::audio_filters(&effects, equalizer.as_ref()));
+            p.set_option("af", &self.audio_filters);
         }
+        self.audio_changed();
     }
 
     #[qslot]
