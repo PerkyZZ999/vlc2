@@ -60,15 +60,20 @@ def watch_filters(path):
 
 def launch_again(env, media):
     """"Only allow one VLC window": once the first window listens, a second launch hands over and exits."""
-    runtime = Path(env["XDG_RUNTIME_DIR"])
+    # The sealed session's runtime dir (tools/headless.sh): the first window's socket is there.
+    runtime = Path(env["VLC2_HEADLESS_RUNTIME"])
     before = set(runtime.glob("vlc2-*.sock"))
     deadline = time.monotonic() + 40
     while time.monotonic() < deadline and not set(runtime.glob("vlc2-*.sock")) - before:
         time.sleep(0.2)
     time.sleep(3)  # the first window finishes its earlier checks
     # No display: should the hand-over fail, the launch must not open a window on the desktop.
-    quiet = {key: value for key, value in env.items() if key not in ("DISPLAY", "WAYLAND_DISPLAY")}
-    quiet["QT_QPA_PLATFORM"] = "offscreen"
+    # It runs outside the sandbox, so it gets only the private bus and runtime dir, and no portals.
+    quiet = {key: value for key, value in env.items()
+             if key not in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "SESSION_MANAGER", "XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP",
+                            "KDE_FULL_SESSION", "DESKTOP_SESSION")}
+    quiet.update(QT_QPA_PLATFORM="offscreen", XDG_RUNTIME_DIR=str(runtime), DBUS_SESSION_BUS_ADDRESS=f"unix:path={runtime}/bus",
+                 QT_QPA_PLATFORMTHEME="vlc2-none", QT_NO_XDG_DESKTOP_PORTAL="1", GTK_USE_PORTAL="0", KDE_DEBUG="1")
     try:
         second = subprocess.run([str(ROOT / "target/debug/vlc2"), str(media)], env=quiet, capture_output=True, timeout=10)
         SECOND_LAUNCH.append(second.returncode)
@@ -156,7 +161,8 @@ print(json.dumps(streams))
             env = dict(os.environ, XDG_CONFIG_HOME=str(state / "config"),
                        XDG_DATA_HOME=str(state / "data"), XDG_CACHE_HOME=str(state / "cache"),
                        PATH=f"{bin_dir}:{os.environ['PATH']}", QT_FORCE_STDERR_LOGGING="1", VLC2_AO="null",
-                       NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+                       NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost",
+                       VLC2_HEADLESS_RUNTIME=str(state / "run"))
             for restart in [False, True]:
                 (ui / "Main.qml").write_text(template.replace("@RESTART@", str(restart).lower()))
                 second = None
