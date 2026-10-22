@@ -37,7 +37,7 @@ ApplicationWindow {
 
     readonly property string playError: PlayerBridge.error
     onPlayErrorChanged: if (playError !== "")
-        report(qsTr("Cannot play the file"), qsTr("“%1” could not be opened: %2").arg(PlayerBridge.title || PlayerBridge.path).arg(playError))
+        report(qsTr("Cannot play the file"), qsTr("“%1” could not be opened.").arg(PlayerBridge.title || PlayerBridge.path))
 
     // "Remember window size and position" (Wayland leaves the position to the compositor).
     readonly property bool remembersSize: !scene && effects.stored("interface/window/remember-window-size-and-position", true)

@@ -309,7 +309,7 @@ App.Main {
                 } else if (app.stage === 16) {
                     const box = confirmBox()
                     if (!box || !box.visible || box.width < 500) return
-                    check(box.confirmLabel === "" && box.message.includes("Missing.mkv"), "a playback error shows an OK dialog: " + box.message)
+                    check(box.confirmLabel === "" && box.message === "“Missing.mkv” could not be opened.", "a playback error shows an OK dialog: " + box.message)
                     app.capture(box, "error-dialog")
                     app.stage++
                 } else if (app.stage === 17) {

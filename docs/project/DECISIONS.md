@@ -280,7 +280,7 @@ Owner of all decisions: The maintainer.
 
 ## D-049 — Confirmation and error dialogs (2026-10-21)
 - **Status:** decided (the maintainer, 2026-10-21)
-- **Decision:** with "Show confirmation and error dialogs" on (off by default, as in Figma), Delete Playlist and Clear History Now ask first in a `DialogFrame` dialog with Cancel and the action; a file that cannot be played shows a dialog with OK only. With the row off, both actions run at once, and the player's own failure notice is the only error shown.
+- **Decision:** with "Show confirmation and error dialogs" on (off by default, as in Figma), Delete Playlist and Clear History Now ask first in a `DialogFrame` dialog with Cancel and the action; a file that cannot be played shows a dialog with OK only, reading "“<file>” could not be opened." (the maintainer, 2026-10-22: the player's own reason only repeated it). With the row off, both actions run at once, and the player's own failure notice is the only error shown.
 
 ## D-050 — System tray icon (2026-10-22)
 - **Status:** decided (the maintainer, 2026-10-22)
