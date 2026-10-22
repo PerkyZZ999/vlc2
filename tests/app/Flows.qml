@@ -14,6 +14,7 @@ App.Main {
     readonly property bool restartCheck: @RESTART@
     property int stage: 0
     property int ticks: 0
+    property bool vzOff: false
     property int started: 0
     property double canceledAt: 0
     property int captures: 0
@@ -321,7 +322,23 @@ App.Main {
                     deleteSpare()
                     check(!spare(), "with the row off, Delete deletes at once")
                     console.log("FLOWS PASS playback error dialog and the row off")
+                    // D-052: a visualizer turns an audio-only file into video.
+                    SettingsBridge.setValue("audio/visualization/visualizer", JSON.stringify("Scope"))
+                    app.view = "player"
+                    PlayerBridge.open("av://lavfi:sine=frequency=440:duration=60")
                     app.stage++
+                } else if (app.stage === 18) {
+                    if (PlayerBridge.videoWidth !== 1280 || PlayerBridge.position < 0.5) return
+                    check(!PlayerBridge.music, "the visualized file plays in the video layout")
+                    app.capture(app.player, "visualizer-scope")
+                    app.stage++
+                } else if (app.stage === 19) {
+                    if (app.captures) return
+                    if (!app.vzOff) { app.vzOff = true; SettingsBridge.setValue("audio/visualization/visualizer", JSON.stringify("Disabled")) }
+                    if (PlayerBridge.videoWidth !== 0 || !PlayerBridge.music) return
+                    console.log("FLOWS PASS visualizer draws audio-only files as video and Disabled restores music")
+                    PlayerBridge.setPaused(true)
+                    app.stage = 25
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.
                     const shelf = app.nodes(app.library).find(n => n.heading === "Favorites")

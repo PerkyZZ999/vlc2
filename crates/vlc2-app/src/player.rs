@@ -81,6 +81,10 @@ pub struct PlayerBridge {
     scrub_picture: String,
     /// The place of that picture, with its file.
     scrub_wanted: Option<(String, u32)>,
+    /// "Visualizer" and its size; `None` when "Disabled" (D-052).
+    visualizer: Option<(vlc2_core::Visualizer, u32, u32)>,
+    /// Whether mpv draws the visualizer now.
+    visualizing: bool,
     scrub: Option<crate::scrub::Worker>,
     /// Watches other apps' sound while "Pause when another app uses audio" is on.
     others: Option<crate::others::Watcher>,
@@ -370,6 +374,37 @@ impl PlayerBridge {
         self.audio_changed();
     }
 
+    /// "Visualizer" and "Visualization size" (D-052): `name` is "Spectometer" (Figma's
+    /// spelling), "Scope", "Spectrum" or "Waveform", anything else none; `size` is
+    /// "Small", "Large" or anything else for the window's default.
+    #[qslot]
+    fn set_visualizer(&mut self, name: String, size: String) {
+        let visualizer = match name.as_str() {
+            "Spectometer" | "Spectrometer" => Some(vlc2_core::Visualizer::Spectrometer),
+            "Scope" => Some(vlc2_core::Visualizer::Scope),
+            "Spectrum" => Some(vlc2_core::Visualizer::Spectrum),
+            "Waveform" => Some(vlc2_core::Visualizer::Waveform),
+            _ => None,
+        };
+        let (width, height) = match size.as_str() {
+            "Small" => (640, 360),
+            "Large" => (1920, 1080),
+            _ => (1280, 720),
+        };
+        let wanted = visualizer.map(|v| (v, width, height));
+        if wanted == self.visualizer {
+            return;
+        }
+        self.visualizer = wanted;
+        let music = self.music || self.visualizing;
+        self.visualizing = music && wanted.is_some();
+        self.apply_visualizer();
+        if self.music == self.visualizing {
+            self.music = !self.visualizing && music;
+            self.media_changed();
+        }
+    }
+
     #[qslot]
     fn play_queued(&mut self, index: i32) {
         if let (Some(p), Ok(index)) = (&self.player, usize::try_from(index)) {
@@ -635,6 +670,17 @@ impl PlayerBridge {
 }
 
 impl PlayerBridge {
+    /// Sends the visualizer graph to mpv, or clears it.
+    fn apply_visualizer(&self) {
+        let graph = match (self.visualizing, self.visualizer) {
+            (true, Some((visualizer, width, height))) => visualizer.graph(width, height),
+            _ => String::new(),
+        };
+        if let Some(p) = &self.player {
+            p.set_graph(&graph, self.position);
+        }
+    }
+
     fn show_scrub_picture(&mut self, url: String) {
         if self.scrub_picture != url {
             self.scrub_picture = url;
@@ -744,7 +790,20 @@ impl PlayerBridge {
             PlayerEvent::Media(media) => {
                 let new_file = media.path != self.path;
                 self.path = media.path;
-                self.music = media.music;
+                // A visualizer turns an audio-only file into video, as in VLC 3 (D-052).
+                // The graph's own picture makes the restarted file look like video, so the same file stays visualized.
+                let visualize = self.visualizer.is_some() && (media.music || (self.visualizing && !new_file));
+                if visualize != self.visualizing {
+                    self.visualizing = visualize;
+                    self.apply_visualizer();
+                }
+                self.music = media.music && !visualize;
+                // mpv sends no size when a graph's picture goes away, so music has none.
+                if self.music && self.video_width != 0 {
+                    self.video_width = 0;
+                    self.video_height = 0;
+                    self.video_size_changed();
+                }
                 self.artist = media.artist.unwrap_or_default();
                 if new_file {
                     self.scrub_wanted = None;

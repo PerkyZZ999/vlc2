@@ -308,6 +308,8 @@ QtObject {
         applyRepeat()
         applyCrop()
         applyAudioFilters()
+        // D-052: the visualizer of audio-only files.
+        PlayerBridge.setVisualizer(stored("audio/visualization/visualizer", "Disabled"), stored("audio/visualization/visualization-size", "Match window"))
         applyAudioDevice()
         const send = table => {
             for (const key in table) {

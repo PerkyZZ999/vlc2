@@ -297,3 +297,11 @@ Owner of all decisions: The maintainer.
   - **Speakers (5.1 upmix):** `surround=chl_out=5.1`, VLC 3's loudspeaker side.
 - **Not used:** ffmpeg `headphone`, because it takes its HRIRs as extra input streams, which mpv's `af` cannot feed without bundling impulse files. This machine's ffmpeg has no `sofalizer` (no libmysofa), so here it is `bs2b`.
 - **Reopen criteria:** the maintainer wants a SOFA file bundled or picked in Settings (no Figma row today), or a different mode list.
+
+## D-052 — Visualizer after VLC 3 (2026-10-22)
+- **Status:** decided (the maintainer, 2026-10-22: "do it like VLC 3, adapted to mpv")
+- **VLC 3:** the visualization replaces the video of an audio-only file (Spectrometer, Scope, Spectrum, VU meter, Goom, projectM).
+- **Decision:** the Figma row's choices (Disabled, Spectometer, Scope, Spectrum, Waveform) map to libavfilter through mpv's `lavfi-complex` (the first audio track is split: one branch to the speakers, the other drawn): Spectometer `showcqt` (VLC's spectrometer, as notes), Scope `showwaves` line (VLC's scope), Spectrum `showfreqs` bars on log scales (VLC's spectrum), Waveform `showwaves` filled, one channel above the other; VLC orange where the filter takes a colour. Goom and projectM have no libavfilter counterpart and are not offered (the row's list is Figma's).
+- **Decision:** only audio-only files are visualized (the `music` media flag): while a visualizer is on they play in the video layout, as in VLC 3; "Disabled" brings back the music layout. "Visualization size" (Small / Match window / Large) is the drawing's resolution, 640×360 / 1280×720 / 1920×1080; mpv always scales it to fill the player.
+- **Known limit:** mpv applies a changed `lavfi-complex` only when a file starts, so turning the visualizer on or off (and the first video after a visualized song) restarts the current file where it was; the restart takes a fraction of a second.
+- **Reopen criteria:** the maintainer wants the visualizer inside the music layout (needs a Figma frame; the playback panel's Audio Visualizer 2372:8639 is still held), or other modes.

@@ -209,6 +209,9 @@ enum Command {
     SeekTo(f64),
     SeekBy(f64),
     SetOption(String, String),
+    /// `lavfi-complex` for the playing file: mpv applies a changed graph only when a
+    /// file starts, so the current entry restarts where it was (D-052).
+    SetGraph(String, f64),
     FrameStep(bool),
     SetChapter(usize),
     CycleTrack(TrackKind),
@@ -346,6 +349,12 @@ impl Player {
         self.send(Command::SetOption(name.to_owned(), value.to_owned()));
     }
 
+    /// Sets `lavfi-complex` (a visualizer graph, or "" for none) and restarts the
+    /// playing file at `at` seconds so the graph takes effect.
+    pub fn set_graph(&self, graph: &str, at: f64) {
+        self.send(Command::SetGraph(graph.to_owned(), at));
+    }
+
     /// Shows or hides mpv's statistics overlay (its built-in `stats` script) over the picture.
     pub fn show_statistics(&self, on: bool) {
         self.send(Command::ShowStatistics(on));
@@ -480,6 +489,12 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Lo
             Command::SeekTo(seconds) => mpv.command("seek", &[&seconds.to_string(), "absolute"]),
             Command::SeekBy(seconds) => mpv.command("seek", &[&seconds.to_string(), "relative"]),
             Command::SetOption(name, value) => mpv.set_property(&name, value),
+            Command::SetGraph(graph, at) => {
+                // `start` is put back to "none" once the file has loaded again.
+                mpv.set_property("lavfi-complex", graph.as_str())
+                    .and_then(|()| mpv.set_property("start", format!("{at:.3}").as_str()))
+                    .and_then(|()| mpv.command("playlist-play-index", &["current"]))
+            }
             Command::SetChapter(index) => mpv.set_property("chapter", index as i64),
             Command::FrameStep(true) => mpv.command("frame-step", &[]),
             Command::FrameStep(false) => mpv.command("frame-back-step", &[]),
@@ -573,7 +588,11 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: 
                 on_event(PlayerEvent::Shutdown);
                 return;
             }
-            Ok(Event::FileLoaded) => Some(PlayerEvent::FileLoaded),
+            Ok(Event::FileLoaded) => {
+                // Only `set_graph` sets `start`, for its restart (D-052).
+                let _ = mpv.set_property("start", "none");
+                Some(PlayerEvent::FileLoaded)
+            }
             Ok(Event::EndFile(_)) => Some(PlayerEvent::EndFile { error: None }),
             // libmpv2 reports an end-file with an error code as `Err(Raw(code))`.
             Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => {
@@ -961,6 +980,35 @@ pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> S
         filters.push(format!("rubberband=pitch-scale={:.4}", 2f64.powf(effects.pitch / 12.0)));
     }
     filters.join(",")
+}
+
+/// "Visualizer" (D-052): VLC 3's visualizations redone with libavfilter, drawn
+/// as the video of audio-only files through mpv's `lavfi-complex`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Visualizer {
+    /// VLC 3's spectrometer: a constant-Q analyser (notes, not bands).
+    Spectrometer,
+    /// VLC 3's scope: the oscilloscope line of the sound.
+    Scope,
+    /// VLC 3's spectrum: frequency bars on log scales.
+    Spectrum,
+    /// The two channels' waveforms, filled, one above the other.
+    Waveform,
+}
+
+impl Visualizer {
+    /// The `lavfi-complex` graph at `width` x `height` pixels: the first audio
+    /// track goes on to the speakers and, split off, becomes the video.
+    pub fn graph(self, width: u32, height: u32) -> String {
+        let size = format!("s={width}x{height}");
+        let picture = match self {
+            Self::Spectrometer => format!("showcqt={size}:r=30"),
+            Self::Scope => format!("showwaves={size}:mode=line:rate=30:colors=0xff8800"),
+            Self::Spectrum => format!("showfreqs={size}:mode=bar:fscale=log:ascale=log:colors=0xff8800"),
+            Self::Waveform => format!("showwaves={size}:mode=cline:split_channels=1:rate=30:colors=0xff8800|0xffb060"),
+        };
+        format!("[aid1]asplit[ao][a];[a]{picture},format=yuv420p[vo]")
+    }
 }
 
 /// How the log file is written ("Log format").
@@ -1575,6 +1623,58 @@ mod tests {
             "lavfi=[chorus=0.5:0.9:50|60:0.4|0.32:0.25|0.4:2|1.3,crossfeed,acompressor]",
             "spatial sound comes after the colouring effects, before the compressors"
         );
+    }
+
+    #[test]
+    fn each_visualizer_draws_the_first_audio_track() {
+        assert_eq!(
+            Visualizer::Scope.graph(640, 360),
+            "[aid1]asplit[ao][a];[a]showwaves=s=640x360:mode=line:rate=30:colors=0xff8800,format=yuv420p[vo]"
+        );
+        for visualizer in [Visualizer::Spectrometer, Visualizer::Scope, Visualizer::Spectrum, Visualizer::Waveform] {
+            let graph = visualizer.graph(1280, 720);
+            assert!(
+                graph.starts_with("[aid1]asplit[ao][a];[a]") && graph.ends_with("[vo]") && graph.contains("s=1280x720"),
+                "{graph}"
+            );
+        }
+    }
+
+    #[test]
+    fn mpv_shows_each_visualizer_as_video() {
+        for visualizer in [Visualizer::Spectrometer, Visualizer::Scope, Visualizer::Spectrum, Visualizer::Waveform] {
+            let (tx, rx) = unbounded();
+            let player = Player::new(&headless(), move |ev| {
+                let _ = tx.send(ev);
+            })
+            .unwrap();
+            player.set_option("lavfi-complex", &visualizer.graph(320, 180));
+            player.open("av://lavfi:sine=duration=2");
+            assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+            assert!(
+                wait_for(&rx, |e| matches!(e, PlayerEvent::VideoSize { width: 320, height: 180, .. })),
+                "{visualizer:?} gives a 320x180 picture"
+            );
+        }
+    }
+
+    #[test]
+    fn a_visualizer_set_while_a_song_plays_takes_over_the_picture() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=duration=5");
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
+        player.set_graph(&Visualizer::Spectrum.graph(320, 180), 1.0);
+        assert!(
+            wait_for(&rx, |e| matches!(e, PlayerEvent::VideoSize { width: 320, height: 180, .. })),
+            "the graph applies at runtime"
+        );
+        player.set_graph("", 1.0);
+        assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded), "clearing it restarts the file");
+        assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if *t > 1.2)), "from where it was, with sound");
     }
 
     #[test]
