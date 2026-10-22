@@ -341,7 +341,8 @@ App.Main {
                     PlayerBridge.open(app.server + "/stream/Song.wav")
                     app.stage = 30
                 } else if (app.stage === 30) {
-                    if (PlayerBridge.path !== app.server + "/stream/Song.wav" || !PlayerBridge.music) return
+                    // The note follows the file a moment later.
+                    if (PlayerBridge.path !== app.server + "/stream/Song.wav" || !PlayerBridge.music || !PlayerBridge.waveformNote) return
                     check(PlayerBridge.waveformNote === "No waveform for streams", "a stream reports its missing waveform: " + PlayerBridge.waveformNote)
                     console.log("FLOWS PASS a stream says it has no waveform")
                     PlayerBridge.setPaused(true)
