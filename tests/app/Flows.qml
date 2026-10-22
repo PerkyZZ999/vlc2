@@ -345,6 +345,23 @@ App.Main {
                     check(PlayerBridge.waveformNote === "No waveform for streams", "a stream reports its missing waveform: " + PlayerBridge.waveformNote)
                     console.log("FLOWS PASS a stream says it has no waveform")
                     PlayerBridge.setPaused(true)
+                    // W-071: the first run's Browse opens the folder dialog, and its answer becomes the folder.
+                    app.nodes(app).find(n => n.title === "Welcome to VLC").visible = true
+                    app.stage = 31
+                } else if (app.stage === 31) {
+                    const welcome = app.nodes(app).find(n => n.title === "Welcome to VLC")
+                    const firstRun = app.nodes(welcome).find(n => typeof n.browseRequested === "function" && n.folder !== undefined)
+                    if (!firstRun) return
+                    firstRun.browseRequested()
+                    const dialog = app.nodes(firstRun).find(n => n.title === "Choose a media folder")
+                    check(dialog && dialog.visible, "Browse opens the media folder dialog")
+                    dialog.reject()
+                    firstRun.chooseFolder("")
+                    check(firstRun.folder !== "", "an empty answer keeps the folder")
+                    firstRun.chooseFolder("file:///tmp/a%20b")
+                    check(firstRun.folder === "/tmp/a b", "the chosen folder fills the first run: " + firstRun.folder)
+                    welcome.close()
+                    console.log("FLOWS PASS first run Browse picks a media folder")
                     app.stage = 25
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.

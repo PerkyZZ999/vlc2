@@ -18,6 +18,13 @@ Item {
     default property alias preview: stage.data
 
     signal browseRequested()
+
+    // The folder dialog's answer (a file:// URL) as the folder; an empty answer keeps the folder.
+    function chooseFolder(url) {
+        const path = decodeURIComponent(url.toString().replace(/^file:\/\//, ""))
+        if (path !== "")
+            folder = path
+    }
     signal themeChosen(int theme)
     signal accentChosen(int accent)
     signal finished()

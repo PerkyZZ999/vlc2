@@ -437,7 +437,7 @@ ApplicationWindow {
                     id: firstRunFolder
 
                     title: qsTr("Choose a media folder")
-                    onAccepted: firstRun.folder = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
+                    onAccepted: firstRun.chooseFolder(selectedFolder)
                 }
             }
         }
