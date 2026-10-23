@@ -175,9 +175,9 @@ print(json.dumps(streams))
                     second = threading.Thread(target=launch_again, args=(env, loose / "Other.mkv"))
                     second.start()
                 result = subprocess.run([
-                    str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "65", str(ROOT / "target/debug/vlc2"),
+                    str(ROOT / "tools/headless.sh"), "timeout", "--kill-after=5", "120", str(ROOT / "target/debug/vlc2"),
                     "--no-onboarding", "--add-folder", str(media), "--qml-dir", str(root),
-                ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=80)
+                ], cwd=ROOT, env=env, capture_output=True, text=True, timeout=140)
                 if second:
                     second.join()
                 if filters:
@@ -190,7 +190,7 @@ print(json.dumps(streams))
                 log = result.stdout + result.stderr
                 errors = ("Binding loop", "TypeError", "ReferenceError", "Unable to assign")
                 if result.returncode or "FLOWS COMPLETE" not in log or any(error in log for error in errors):
-                    raise SystemExit("App flow checks failed")
+                    raise SystemExit(f"App flow checks failed: {flows} ended with code {result.returncode}")
                 if flows == "Flows.qml" or restart:
                     # Log details: "Errors only" by default (Flows.qml never changes it); "Everything"
                     # once the first Settings.qml run chose it.

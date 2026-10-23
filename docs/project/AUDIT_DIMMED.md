@@ -212,6 +212,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - "Show window decorations" and "Play video inside main window" are dropped too (2026-10-21, D-046).
 - Log details: errors only, warnings, or everything, in both log formats (2026-10-20, D-038).
 - Deinterlacing method: Automatic, Bwdif, Yadif, Yadif (2x) (2026-10-20, D-039).
+- Audio Visualizer (playback panel): the Settings visualizer from the player, with Figma's icons in its list (2026-10-23, D-058).
 
 ## Not dimmed, but still open
 

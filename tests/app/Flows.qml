@@ -445,6 +445,31 @@ App.Main {
                     if (PlayerBridge.path !== "av://lavfi:testsrc=duration=30" || !tracks.some(t => t.kind === "audio" && t.external)) return
                     console.log("FLOWS PASS a capture's picture plays with its separate sound")
                     PlayerBridge.setPaused(true)
+                    app.stage = 37
+                } else if (app.stage === 37) {
+                    // D-058: the player's Audio Visualizer is D-052's setting, with Figma's icons.
+                    const panel = app.nodes(app).find(n => n.visualizerRequested !== undefined && n.visualizers !== undefined)
+                    check(panel, "the playback panel exists")
+                    check(panel.visualizer === "Disabled", "the panel shows the stored visualizer: " + panel.visualizer)
+                    const menu = app.nodes(app).find(n => n.icons !== undefined && n.icons.length === 5 && n.open !== undefined)
+                    check(menu && Array.from(menu.options).join("|") === "Disabled|Spectometer|Scope|Spectrum|Waveform"
+                          && menu.icons[0] === "" && menu.icons[2] === "scope-twotone", "the visualizer menu lists Figma's choices")
+                    menu.chosen("Scope")
+                    check(JSON.parse(SettingsBridge.value("audio/visualization/visualizer")) === "Scope" && panel.visualizer === "Scope",
+                          "choosing in the panel stores the setting: " + SettingsBridge.value("audio/visualization/visualizer"))
+                    menu.open()
+                    app.stage = 38
+                } else if (app.stage === 38) {
+                    const menu = app.nodes(app).find(n => n.icons !== undefined && n.icons.length === 5 && n.open !== undefined)
+                    if (!menu.opened) return
+                    app.capture(menu.contentItem.parent, "audio-visualizer")
+                    console.log("FLOWS PASS the player's Audio Visualizer stores the visualizer setting")
+                    app.stage = 39
+                } else if (app.stage === 39) {
+                    if (app.captures > 0) return
+                    const menu = app.nodes(app).find(n => n.icons !== undefined && n.icons.length === 5 && n.open !== undefined)
+                    menu.close()
+                    SettingsBridge.setValue("audio/visualization/visualizer", JSON.stringify("Disabled"))
                     app.stage = 25
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.

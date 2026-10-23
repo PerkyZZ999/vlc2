@@ -702,6 +702,8 @@ PlayerScreen {
         PlayerBridge.showStatistics(on)
     }
     playbackPanel.onSleepTimerRequested: choice => playbackPanel.sleepTimer = choice
+    playbackPanel.visualizer: setting("audio/visualization/visualizer", "Disabled")
+    playbackPanel.onVisualizerRequested: choice => SettingsBridge.setValue("audio/visualization/visualizer", JSON.stringify(choice))
 
     // Pauses playback when the sleep timer runs out.
     Timer {

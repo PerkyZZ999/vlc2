@@ -13,6 +13,9 @@ Item {
     property bool reverse: false
     property bool statistics: false
     property string sleepTimer: sleepTimers[0]
+    property string visualizer: visualizers[0]
+    // The values of "audio/visualization/visualizer", as Settings shows them.
+    readonly property list<string> visualizers: ["Disabled", "Spectometer", "Scope", "Spectrum", "Waveform"]
     readonly property var sleepTimers: [qsTr("Off"), qsTr("15 minutes"), qsTr("30 minutes"), qsTr("45 minutes"), qsTr("1 hour")]
     readonly property real slowest: 0.25
     readonly property real fastest: 2
@@ -22,6 +25,7 @@ Item {
     signal reverseRequested(bool on)
     signal statisticsRequested(bool on)
     signal sleepTimerRequested(string choice)
+    signal visualizerRequested(string choice)
 
     implicitWidth: 400
     implicitHeight: 946
@@ -53,6 +57,7 @@ Item {
 
         property string text
         property var options: []
+        property list<string> icons
         // What the choice is about, for screen readers; the shown value is its description.
         property string label
 
@@ -87,6 +92,7 @@ Item {
             width: choice.width
             rowHeight: 44
             options: choice.options
+            icons: choice.icons
             current: choice.text
             onChosen: option => choice.chosen(option)
         }
@@ -97,7 +103,7 @@ Item {
         Accessible.description: choice.text
     }
 
-    // The subtitle timeline and the visualizers are not built yet.
+    // The subtitle timeline is not built yet.
     Pending {
         Label { y: 78.5; text: qsTr("Show Subtitle Timeline on Seekbar") }
         Toggle { x: 312; y: 71; checked: false }
@@ -130,9 +136,15 @@ Item {
         onChosen: option => root.sleepTimerRequested(option)
     }
 
-    Pending {
-        Label { y: 310.5; text: qsTr("Audio Visualizer") }
-        Choice { y: 295; label: qsTr("Audio Visualizer"); text: qsTr("Disabled") }
+    // D-052's setting, from the player (2372:8639).
+    Label { y: 310.5; text: qsTr("Audio Visualizer") }
+    Choice {
+        y: 295
+        label: qsTr("Audio Visualizer")
+        text: root.visualizer
+        options: root.visualizers
+        icons: ["", "spectometer-twotone", "scope-twotone", "spectrum-twotone", "waveform-twotone"]
+        onChosen: option => root.visualizerRequested(option)
     }
 
     Label { y: 376.5; text: qsTr("Speed") }

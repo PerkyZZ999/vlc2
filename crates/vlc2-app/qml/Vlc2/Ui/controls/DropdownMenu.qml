@@ -10,6 +10,8 @@ Popup {
     id: root
 
     property var options: []
+    // An icon per option, by name ("" for none), drawn before its text (Audio Visualizer 2372:8639).
+    property list<string> icons
     property string current
     // Height of a row: the closed control's inner height.
     property real rowHeight: 32
@@ -69,7 +71,9 @@ Popup {
             id: row
 
             required property string modelData
+            required property int index
             readonly property bool current: modelData === root.current
+            readonly property string icon: root.icons[index] ?? ""
 
             x: 2
             width: ListView.view.width - 4
@@ -79,10 +83,16 @@ Popup {
 
             Behavior on color { ColorAnimation { duration: Theme.motionFast } }
 
-            UiText {
+            Icon {
                 x: 14
                 y: (parent.height - height) / 2
-                width: Math.min(implicitWidth, parent.width - 62)
+                visible: row.icon !== ""
+                name: row.icon
+            }
+            UiText {
+                x: row.icon !== "" ? 48 : 14
+                y: (parent.height - height) / 2
+                width: Math.min(implicitWidth, parent.width - x - 48)
                 text: row.modelData
                 color: Theme.fgA2
                 elide: Text.ElideRight

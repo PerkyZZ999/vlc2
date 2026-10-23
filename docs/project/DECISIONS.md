@@ -307,7 +307,7 @@ Owner of all decisions: The maintainer.
 - **Decision:** only audio-only files are visualized (the `music` media flag): while a visualizer is on they play in the video layout, as in VLC 3; "Disabled" brings back the music layout. "Visualization size" (Small / Match window / Large) is the drawing's resolution, 640×360 / 1280×720 / 1920×1080; mpv always scales it to fill the player.
 - **Revised (2026-10-22, with D-051):** the analysers have no external library but a distro can still disable a filter, so the graph is checked the same way: a missing analyser gives way to the next one the library has (the chosen one, then Spectrum `showfreqs`, Spectrometer `showcqt`, Scope `showwaves`); with none, or no `asplit`/`format`, there is no visualizer and the file stays in the music layout. Test: `a_visualizer_gives_way_to_one_the_library_has`.
 - **Known limit:** mpv applies a changed `lavfi-complex` only when a file starts, so turning the visualizer on or off (and the first video after a visualized song) restarts the current file where it was; the restart takes a fraction of a second.
-- **Reopen criteria:** the maintainer wants the visualizer inside the music layout (needs a Figma frame; the playback panel's Audio Visualizer 2372:8639 is still held), or other modes.
+- **Reopen criteria:** the maintainer wants the visualizer inside the music layout (needs a Figma frame), or other modes.
 
 ## D-053 — Pitch shift only where libavfilter can do it (2026-10-22)
 - **Status:** decided (the maintainer, 2026-10-22: "skip the pitch filter and show a short on-screen note")
@@ -338,3 +338,8 @@ Owner of all decisions: The maintainer.
 - **VLC 3:** "Open Media → Capture Device" in "Video camera" mode names a video device (`v4l2://`, `/dev/video0` by default) and an audio device (none by default), with advanced options (standard, size, frame rate).
 - **Decision:** Open Network Stream's layout with "Video Device" (each V4L2 device's first node in `/sys/class/video4linux`) and "Audio Device" (PipeWire `Audio/Source` nodes from `pw-dump`), each with "None". Defaults as VLC 3: the first camera, no sound. A camera plays as `av://v4l2:/dev/videoN`; its sound as `av://pulse:<node>` through PipeWire's Pulse server, added as an `audio-file` option for that file only (mpv `loadfile ... replace -1 <options>`, `Player::open_with`), so the next file has none. Sound alone plays by itself. No advanced options. Ctrl+C opens it as in VLC 3; a focused text field still copies.
 - **Reopen criteria:** size, frame rate or standard choices; TV tuners; devices appearing while the dialog is open.
+
+## D-058 — The playback panel's Audio Visualizer is D-052's setting (2026-10-23)
+- **Status:** decided (agent, within D-052; Figma 2372:8639 draws the dropdown)
+- **Decision:** the playback panel's Audio Visualizer row is the Settings row "audio/visualization/visualizer" shown in the player: the same five choices, and a choice there is stored and applied like one made in Settings. Its open list draws Figma's two-tone icon before each visualizer (none before Disabled, as Figma hides it); the shared `DropdownMenu` takes an optional icon per row for it.
+
