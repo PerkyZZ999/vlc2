@@ -28,6 +28,8 @@ enum Message {
     },
     /// Another app has played sound long enough (see `others`).
     OthersPlaying,
+    /// A request from the desktop's media controls (MPRIS).
+    Mpris(vlc2_mpris::Command),
     /// The cues of the subtitle track `source`; empty if they could not be read.
     Cues {
         source: CueSource,
@@ -116,6 +118,14 @@ pub struct PlayerBridge {
     cues_source: Option<CueSource>,
     /// JSON array of start, end, start, end… in seconds; empty while unknown or off.
     subtitle_cues: String,
+    /// The desktop's media controls; `None` without a session bus.
+    mpris: Option<vlc2_mpris::Mpris>,
+    /// Counts the files opened, for MPRIS track ids.
+    mpris_track: u64,
+    /// The playback speed last set (mpv `speed`).
+    speed: f64,
+    /// Index of the entry playing and the length of the play queue.
+    queue_place: (usize, usize),
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -163,6 +173,13 @@ impl PlayerBridge {
     fn scrub_picture_changed(&mut self);
     #[qsignal]
     fn cues_changed(&mut self);
+    /// The desktop's media controls ask to open `url`, to bring the window up, or to quit.
+    #[qsignal]
+    fn open_requested(&mut self, url: String);
+    #[qsignal]
+    fn raise_requested(&mut self);
+    #[qsignal]
+    fn quit_requested(&mut self);
 
     /// "Show Subtitle Timeline on Seekbar" (D-059): while on, `subtitleCues` follows the selected subtitle track.
     #[qslot]
@@ -359,6 +376,10 @@ impl PlayerBridge {
     /// Sets an mpv option by name; used to apply settings.
     #[qslot]
     fn set_option(&mut self, name: String, value: String) {
+        if name == "speed" {
+            self.speed = value.parse().unwrap_or(1.0);
+            self.publish();
+        }
         if let Some(p) = &self.player {
             p.set_option(&name, &value);
         }
@@ -723,6 +744,7 @@ impl PlayerBridge {
                         self.show_scrub_picture(file);
                     }
                 }
+                Message::Mpris(command) => self.obey(command),
                 Message::Cues { source, cues } => {
                     if self.cues_source.as_ref() == Some(&source) {
                         self.subtitle_cues =
@@ -772,6 +794,17 @@ impl PlayerBridge {
             }
         };
         self.hwdec = config.hwdec.clone();
+        self.speed = 1.0;
+        let (commands, invoker) = (tx.clone(), self.get_qml_method_invoker());
+        let on_command = move |command| {
+            if commands.send(Message::Mpris(command)).is_ok() {
+                invoker.invoke_method("pumpEvents");
+            }
+        };
+        match vlc2_mpris::Mpris::start(None, on_command) {
+            Ok(mpris) => self.mpris = Some(mpris),
+            Err(err) => tracing::info!("no MPRIS (desktop media controls): {err}"),
+        }
         match Player::new(&config, on_event) {
             Ok(player) => {
                 player.set_volume(settings.audio.volume);
@@ -836,10 +869,70 @@ impl PlayerBridge {
         });
     }
 
+    /// Does what the desktop's media controls ask.
+    fn obey(&mut self, command: vlc2_mpris::Command) {
+        use vlc2_mpris::Command;
+        match command {
+            Command::Play => self.set_paused(false),
+            Command::Pause => self.set_paused(true),
+            Command::PlayPause => self.toggle_pause(),
+            Command::Stop => self.stop(),
+            Command::Next => self.next(),
+            Command::Previous => self.previous(),
+            Command::Seek(offset) => self.seek_by(offset),
+            Command::SetPosition(seconds) => self.seek(seconds),
+            Command::Volume(level) => self.set_volume(level * 100.0),
+            Command::Rate(rate) => self.set_option("speed".into(), rate.to_string()),
+            Command::OpenUri(url) => self.open_requested(url),
+            Command::Raise => self.raise_requested(),
+            Command::Quit => self.quit_requested(),
+        }
+    }
+
+    /// Tells the desktop's media controls what plays.
+    fn publish(&self) {
+        let Some(mpris) = &self.mpris else {
+            return;
+        };
+        let status = if self.idle {
+            vlc2_mpris::Status::Stopped
+        } else if self.paused || self.ended {
+            vlc2_mpris::Status::Paused
+        } else {
+            vlc2_mpris::Status::Playing
+        };
+        let loaded = !self.idle;
+        let (index, count) = self.queue_place;
+        mpris.update(vlc2_mpris::State {
+            status,
+            track: self.mpris_track,
+            url: if loaded { self.path.clone() } else { String::new() },
+            title: if loaded { self.title.clone() } else { String::new() },
+            artist: if loaded { self.artist.clone() } else { String::new() },
+            length: if loaded { self.duration } else { 0.0 },
+            position: self.position,
+            volume: self.volume / 100.0,
+            rate: self.speed,
+            can_go_next: index + 1 < count,
+            can_go_previous: index > 0,
+        });
+    }
+
     fn apply(&mut self, event: PlayerEvent) {
         tracing::trace!(?event, "player event");
+        self.apply_event(event);
+        self.publish();
+    }
+
+    fn apply_event(&mut self, event: PlayerEvent) {
         match event {
             PlayerEvent::TimePos(t) => {
+                // A jump, not playback moving on: MPRIS announces seeks.
+                if (t - self.position).abs() > 1.5
+                    && let Some(mpris) = &self.mpris
+                {
+                    mpris.seeked(t);
+                }
                 self.position = t;
                 self.time_changed();
             }
@@ -914,6 +1007,7 @@ impl PlayerBridge {
                 }
                 self.artist = media.artist.unwrap_or_default();
                 if new_file {
+                    self.mpris_track += 1;
                     self.scrub_wanted = None;
                     self.show_scrub_picture(String::new());
                     self.waveform.clear();
@@ -938,6 +1032,7 @@ impl PlayerBridge {
                 self.chapters_changed();
             }
             PlayerEvent::Queue(entries) => {
+                self.queue_place = (entries.iter().position(|entry| entry.current).unwrap_or(0), entries.len());
                 self.queue = serde_json::Value::from_iter(entries.iter().map(|entry| {
                     let title = entry.path.rsplit('/').next().unwrap_or(&entry.path);
                     json!({ "path": entry.path, "title": title, "current": entry.current })

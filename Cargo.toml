@@ -6,7 +6,7 @@ exclude = ["spikes"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "GPL-3.0-or-later"
 publish = false
 
@@ -15,6 +15,7 @@ vlc2-core = { path = "crates/vlc2-core" }
 vlc2-settings = { path = "crates/vlc2-settings" }
 vlc2-library = { path = "crates/vlc2-library" }
 vlc2-video = { path = "crates/vlc2-video" }
+vlc2-mpris = { path = "crates/vlc2-mpris" }
 
 anyhow = "1.0.104"
 cc = "1.8.0"
@@ -37,6 +38,7 @@ toml = "1.1.8"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 walkdir = "2.5.0"
+zbus = { version = "6.1.0", default-features = false, features = ["default-rt", "service", "proxy"] }
 
 [profile.dev.package."*"]
 opt-level = 2

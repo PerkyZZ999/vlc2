@@ -6,4 +6,5 @@ tests/media/
 tests/corpus/out/
 tests/perf/out/
 tests/soak/out/
+tests/mpris/out/
 /dist

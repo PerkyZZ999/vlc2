@@ -4,13 +4,14 @@
 
 VLC v2 is a Rust desktop media player that implements the Figma `VLC Redesign (Community)` exactly. Read `docs/project/STATE.md` first: it holds the current phase (6 Implement, slice S9), open loops, the next action and the authority boundaries. Other project docs live in `docs/project/` (BRIEF, REQUIREMENTS, ARCHITECTURE, DECISIONS, ROADMAP, WORK_ITEMS, VALIDATION, AUDIT_DIMMED) and `docs/design/STATES.md`.
 
-Stack: Rust 2024 workspace (rust-version 1.88), libmpv via `libmpv2`, Qt 6 QML via `qtbridge`, SQLite via `rusqlite`, TOML settings, `tracing` logs. Linux only for MVP.
+Stack: Rust 2024 workspace (rust-version 1.89), libmpv via `libmpv2`, Qt 6 QML via `qtbridge`, SQLite via `rusqlite`, TOML settings, `tracing` logs. Linux only for MVP.
 
 | Crate | Role | Rules |
 |---|---|---|
 | `vlc2-core` | owns the `Mpv`, typed commands, `PlayerEvent` stream from an event thread | no Qt |
 | `vlc2-library` | scanner, SQLite DB, thumbnails, history/resume, playlists | no Qt |
 | `vlc2-settings` | settings, defaults, migrations, shortcut map | no Qt |
+| `vlc2-mpris` | MPRIS2 on the session bus (zbus): media keys, desktop media controls | no Qt |
 | `vlc2-video` | C++ `MpvVideoItem` (QQuickFramebufferObject), OpenGL backend (D-009) | the only C++ |
 | `vlc2-app` | `vlc2` binary, qtbridge QObjects, QML in `crates/vlc2-app/qml/Vlc2/Ui` | the only crate that touches qtbridge |
 | `tools/visual-diff` | screenshot vs Figma comparison | |
@@ -47,6 +48,7 @@ Stack: Rust 2024 workspace (rust-version 1.88), libmpv via `libmpv2`, Qt 6 QML v
 - `tests/corpus/run.sh [name-filter]`: plays generated good/broken media.
 - `tests/perf/run.sh [seconds] [name-filter]`: N-001 performance, optionally against VLC and plain mpv.
 - `tests/soak/run.sh [seconds] [pause]`: reopens the corpus's videos in one window, watching memory and crashes (run the corpus first).
+- `tests/mpris/run.sh`: drives the running app over MPRIS with `busctl` on the private session bus.
 - `tools/hwdec-check.sh [-t seconds] file...`: hardware decode stats.
 - GUI scripts run in a private KWin session through `tools/headless.sh`; never open windows on the maintainer's desktop. Outputs go to ignored `tests/*/out/`.
 - `tests/media/` is ignored local media.

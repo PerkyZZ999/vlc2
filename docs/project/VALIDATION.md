@@ -849,3 +849,8 @@
 - **Release build:** `cargo build --release -p vlc2-app` succeeds; the release binary plays the same footage with `vaapi` (QML embedded under `qrc:/qt/qml`, so it runs from anywhere on `PATH`).
 - Not covered: hours-long sessions; whether the slow RSS growth levels off.
 
+## MPRIS (2026-10-23, D-063)
+- `vlc2-mpris` tests (private dbus-daemon): requests reach the player (PlayPause, Seek, OpenUri, Raise, SetPosition only for the playing track and inside it, Volume, Rate clamped to 2), PropertiesChanged for status / metadata / next only, Position not announced, Seeked on a jump, file URLs, a second instance's name.
+- `tests/mpris/run.sh` against the running app, all 11 checks pass: on the bus, Playing, metadata URL and length, Pause, PlayPause, Seek +20 s, Volume 0.4, OpenUri, Stop, Quit.
+- Gates: `rust-tc quick` 142/142, app flows, qmllint pass. Not covered: real media keys and Plasma's widget on the maintainer's desktop (the tests never touch the real session bus).
+

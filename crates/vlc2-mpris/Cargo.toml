@@ -1,0 +1,16 @@
+[package]
+name = "vlc2-mpris"
+description = "MPRIS2 D-Bus interface of VLC v2: media keys and desktop media controls"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+crossbeam-channel.workspace = true
+tracing.workspace = true
+zbus.workspace = true
+
+[dev-dependencies]
+serde.workspace = true

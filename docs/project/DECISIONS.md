@@ -366,3 +366,10 @@ Owner of all decisions: The maintainer.
 - **Decision:** VA-API decoding keeps mapping frames straight into GL (CPU ~10 % at 4K60). The Intel driver crash on switching files while a video still decodes (about once in 70–140 such switches, VALIDATION.md "Soak") is accepted for now and reported upstream; copy-back (43–58 % CPU at 4K60, dropped frames) is not used. Draft report: `docs/upstream/mpv-vaapi-render-api-crash.md`.
 - **Reopen criteria:** the crash shows up in the maintainer's daily-use trial, a fixed mpv or driver release (re-run `tests/soak/run.sh`), or a workaround found in the render path.
 
+## D-063 — MPRIS2 for the desktop's media controls (2026-10-23)
+- **Status:** assumption (agent decision under D-020; The maintainer asked to fill VLC 3's gaps, docs/project/GAPS_VLC3.md)
+- **VLC 3:** its `dbus` control module serves MPRIS2, so media keys, Plasma's and GNOME's media controls, the lock screen and `playerctl` drive it.
+- **Decision:** a new Qt-free crate `vlc2-mpris` (zbus 6, its own runtime threads) serves `org.mpris.MediaPlayer2` and `.Player` at `/org/mpris/MediaPlayer2` under `org.mpris.MediaPlayer2.vlc2` (a second instance adds `.instance<pid>`). Identity "VLC", desktop entry `vlc2`. It reports status, track id per file, URL, title, artist, length, position, volume, rate (0.25–2) and whether there is a next / previous entry, and announces seeks; Play, Pause, PlayPause, Stop, Next, Previous, Seek, SetPosition, OpenUri, Volume, Rate, Raise and Quit act through the player as the app's own controls do. No track list interface (VLC 3 has none either). Without a session bus the app runs without it.
+- **Workspace:** zbus 6.1 needs Rust 1.89, so the workspace's `rust-version` is 1.89 (D-013).
+- **Tests:** `vlc2-mpris` unit tests on a private `dbus-daemon`; `tests/mpris/run.sh` drives the running app with `busctl`.
+

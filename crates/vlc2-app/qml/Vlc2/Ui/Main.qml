@@ -203,6 +203,14 @@ ApplicationWindow {
         }
     }
 
+    // The desktop's media controls (MPRIS): open a file, bring the window up, quit.
+    Connections {
+        target: PlayerBridge
+        function onOpenRequested(url) { appWindow.play([url]) }
+        function onRaiseRequested() { appWindow.raiseWindow() }
+        function onQuitRequested() { Qt.quit() }
+    }
+
     // Shows the player and plays `urls` there.
     function play(urls) {
         view = "player"
