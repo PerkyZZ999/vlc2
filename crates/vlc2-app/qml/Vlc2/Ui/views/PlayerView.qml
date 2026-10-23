@@ -137,6 +137,8 @@ PlayerScreen {
             pending = urls
             return
         }
+        // XSPF playlists (VLC's own) open as their entries; mpv reads the other kinds itself.
+        urls = urls.reduce((all, url) => all.concat(url.options ? [url] : JSON.parse(AppContext.expandPlaylist(url))), [])
         const adding = !PlayerBridge.idle && setting("library/opening-files/add-to-the-playlist-instead-of-replacing-it", false)
         // An entry may be `{url, options}`: mpv options for that file alone (a capture's sound).
         urls.forEach((url, i) => {
@@ -902,7 +904,9 @@ PlayerScreen {
 
         title: qsTr("Add a file to the library")
         fileMode: FileDialog.OpenFiles
-        nameFilters: [qsTr("Media files") + " (*.mkv *.mp4 *.webm *.avi *.mov *.m4v *.mp3 *.flac *.m4a *.ogg *.opus *.wav)", qsTr("All files (*)")]
+        nameFilters: [qsTr("Media files") + " (*.mkv *.mp4 *.webm *.avi *.mov *.m4v *.mpg *.mpeg *.ts *.m2ts *.vob *.flv *.wmv *.3gp *.ogv"
+                          + " *.mp3 *.flac *.m4a *.aac *.ogg *.oga *.opus *.wav *.wma *.aiff *.mka)",
+                      qsTr("Playlists (*.m3u *.m3u8 *.pls *.xspf *.cue)"), qsTr("All files (*)")]
         onAccepted: selectedFiles.forEach(file => LibraryBridge.addFile(file))
     }
 

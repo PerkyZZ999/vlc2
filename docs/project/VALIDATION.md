@@ -860,3 +860,6 @@
 ## VLC 3's player hotkeys (2026-10-23, D-065)
 - App flow: `]` twice gives 1.2x and `=` 1x on the playback panel; `K`, `J` and `G` move the audio and subtitle delay rows by 50 ms; `A` and `Z` step the aspect and zoom rows; `Shift+L` marks A, B, then ends the loop. `tst_steps` (option cycling, delay steps within ±10 s, speed within 0.25x–2x) fails on three seeded bugs. `vlc2-settings` tests read and rebind all 47 actions.
 
+## Playlist files (2026-10-23, D-066)
+- `xspf_lists_each_tracks_location_in_order` (URL, relative path with `&amp;`, a track without location, a stream; M3U and HTML text are not XSPF). `tests/cli/run.sh`: an XSPF with a relative and an absolute entry opens as two entries in its order; a PLS plays its first entry. All 11 CLI checks, app flows and `rust-tc doctor` pass.
+

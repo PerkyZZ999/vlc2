@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+roxmltree.workspace = true
 rusqlite.workspace = true
 thiserror.workspace = true
 walkdir.workspace = true

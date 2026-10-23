@@ -313,6 +313,36 @@ pub struct FolderSummary {
     pub duration: f64,
 }
 
+/// The entries of an XSPF playlist (VLC's own format, which mpv cannot read), in order:
+/// each track's first location, relative ones resolved against `folder`, the playlist's folder.
+/// `None` when the text is not XSPF.
+pub fn xspf(text: &str, folder: &Path) -> Option<Vec<String>> {
+    let document = roxmltree::Document::parse(text).ok()?;
+    let root = document.root_element();
+    if !root.has_tag_name("playlist") {
+        return None;
+    }
+    fn element<'a, 'input>(node: roxmltree::Node<'a, 'input>, name: &str) -> Option<roxmltree::Node<'a, 'input>> {
+        node.children().find(|child| child.is_element() && child.tag_name().name() == name)
+    }
+    let tracks = element(root, "trackList")?;
+    Some(
+        tracks
+            .children()
+            .filter(|node| node.is_element() && node.tag_name().name() == "track")
+            .filter_map(|track| element(track, "location")?.text().map(str::trim).map(str::to_owned))
+            .filter(|location| !location.is_empty())
+            .map(|location| {
+                if location.contains("://") || location.starts_with('/') {
+                    location
+                } else {
+                    folder.join(location).display().to_string()
+                }
+            })
+            .collect(),
+    )
+}
+
 /// An extended M3U playlist of `items` (UTF-8, for `.m3u8`): each entry's length and title, then its path or URL.
 pub fn m3u(items: &[MediaItem]) -> String {
     let mut text = String::from("#EXTM3U\n");
@@ -941,6 +971,26 @@ fn unix_seconds(time: SystemTime) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn xspf_lists_each_tracks_location_in_order() {
+        let text = r#"<?xml version="1.0" encoding="UTF-8"?>
+<playlist xmlns="http://xspf.org/ns/0/" xmlns:vlc="http://www.videolan.org/vlc/playlist/ns/0/" version="1">
+  <title>Playlist</title>
+  <trackList>
+    <track><location>file:///m/one%20song.flac</location><title>One</title><duration>182000</duration></track>
+    <track><location>Films/A &amp; B.mkv</location></track>
+    <track><title>no location</title></track>
+    <track><location>https://example.com/live.m3u8</location></track>
+  </trackList>
+</playlist>"#;
+        assert_eq!(
+            xspf(text, Path::new("/home/me")).unwrap(),
+            ["file:///m/one%20song.flac", "/home/me/Films/A & B.mkv", "https://example.com/live.m3u8"]
+        );
+        assert_eq!(xspf("#EXTM3U\n/m/one.flac\n", Path::new("/")), None);
+        assert_eq!(xspf("<html/>", Path::new("/")), None);
+    }
 
     #[test]
     fn m3u_lists_length_title_and_path() {
