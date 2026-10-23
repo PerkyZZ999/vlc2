@@ -369,7 +369,7 @@ Owner of all decisions: The maintainer.
 ## D-063 — MPRIS2 for the desktop's media controls (2026-10-23)
 - **Status:** assumption (agent decision under D-020; The maintainer asked to fill VLC 3's gaps, docs/project/GAPS_VLC3.md)
 - **VLC 3:** its `dbus` control module serves MPRIS2, so media keys, Plasma's and GNOME's media controls, the lock screen and `playerctl` drive it.
-- **Decision:** a new Qt-free crate `vlc2-mpris` (zbus 6, its own runtime threads) serves `org.mpris.MediaPlayer2` and `.Player` at `/org/mpris/MediaPlayer2` under `org.mpris.MediaPlayer2.vlc2` (a second instance adds `.instance<pid>`). Identity "VLC", desktop entry `vlc2`. It reports status, track id per file, URL, title, artist, length, position, volume, rate (0.25–2) and whether there is a next / previous entry, and announces seeks; Play, Pause, PlayPause, Stop, Next, Previous, Seek, SetPosition, OpenUri, Volume, Rate, Raise and Quit act through the player as the app's own controls do. No track list interface (VLC 3 has none either). Without a session bus the app runs without it.
+- **Decision:** a new Qt-free crate `vlc2-mpris` (module `mpris` of `vlc2-desktop` since D-067; zbus 6, its own runtime threads) serves `org.mpris.MediaPlayer2` and `.Player` at `/org/mpris/MediaPlayer2` under `org.mpris.MediaPlayer2.vlc2` (a second instance adds `.instance<pid>`). Identity "VLC", desktop entry `vlc2`. It reports status, track id per file, URL, title, artist, length, position, volume, rate (0.25–2) and whether there is a next / previous entry, and announces seeks; Play, Pause, PlayPause, Stop, Next, Previous, Seek, SetPosition, OpenUri, Volume, Rate, Raise and Quit act through the player as the app's own controls do. No track list interface (VLC 3 has none either). Without a session bus the app runs without it.
 - **Workspace:** zbus 6.1 needs Rust 1.89, so the workspace's `rust-version` is 1.89 (D-013).
 - **Tests:** `vlc2-mpris` unit tests on a private `dbus-daemon`; `tests/mpris/run.sh` drives the running app with `busctl`.
 
@@ -387,4 +387,10 @@ Owner of all decisions: The maintainer.
 - **Status:** assumption (agent decision under D-020; GAPS_VLC3.md)
 - **Evidence:** mpv 0.41 opens M3U, PLS and CUE but answers "Failed to recognize file format" for XSPF, VLC 3's own playlist format.
 - **Decision:** files opened anywhere (Open File, the command line, the file manager, drag and drop) that end in `.xspf` play as their tracks' locations, in order, relative ones resolved against the playlist's folder (`vlc2_library::xspf`, roxmltree); other playlists go to mpv as before. Open File gains a "Playlists" filter (`*.m3u *.m3u8 *.pls *.xspf *.cue`) and more media extensions; the desktop entry also claims `application/xspf+xml` and `application/x-cue`. Export Playlist still writes M3U.
+
+## D-067 — Keep the screen on and the computer awake through the desktop portal (2026-10-23)
+- **Status:** assumption (agent decision under D-020; found while comparing with VLC 3)
+- **Evidence:** "Stop the screensaver during playback" set mpv's `stop-screensaver`, which needs a window of mpv's; with the embedded video (`vo=libmpv`) it did nothing, and nothing kept the computer from suspending during music. VLC 3 inhibits both while it plays.
+- **Decision:** while that row is on (as Figma draws it), the app asks the desktop portal's Inhibit (`org.freedesktop.portal.Inhibit`, every desktop with xdg-desktop-portal) to keep the screen awake while a video plays and the computer from suspending while anything plays, and closes the request when playback pauses, stops or the row is turned off. Asked on a thread of its own (`vlc2_desktop::inhibit`), only when the wish changes. The D-Bus crate is now `vlc2-desktop` (modules `mpris` and `inhibit`).
+- **Reopen criteria:** a desktop without the Inhibit portal (then `org.freedesktop.ScreenSaver` / logind as fallbacks).
 

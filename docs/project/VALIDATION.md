@@ -863,3 +863,6 @@
 ## Playlist files (2026-10-23, D-066)
 - `xspf_lists_each_tracks_location_in_order` (URL, relative path with `&amp;`, a track without location, a stream; M3U and HTML text are not XSPF). `tests/cli/run.sh`: an XSPF with a relative and an absolute entry opens as two entries in its order; a PLS plays its first entry. All 11 CLI checks, app flows and `rust-tc doctor` pass.
 
+## Keeping the computer awake (2026-10-23, D-067)
+- `the_portal_is_asked_for_what_playback_needs_and_released` on a private bus with a fake portal: a video playing asks flags 12 (idle and suspend), a repeated wish asks nothing, music only (4) closes the first request first, stopping closes the second. `tests/mpris/run.sh` sees the running app ask the portal for 12 while a video plays (12/12 checks). Not covered: Plasma's own portal answering on the maintainer's desktop.
+

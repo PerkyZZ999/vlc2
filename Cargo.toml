@@ -15,7 +15,7 @@ vlc2-core = { path = "crates/vlc2-core" }
 vlc2-settings = { path = "crates/vlc2-settings" }
 vlc2-library = { path = "crates/vlc2-library" }
 vlc2-video = { path = "crates/vlc2-video" }
-vlc2-mpris = { path = "crates/vlc2-mpris" }
+vlc2-desktop = { path = "crates/vlc2-desktop" }
 
 anyhow = "1.0.104"
 cc = "1.8.0"

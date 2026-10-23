@@ -99,7 +99,11 @@ QtObject {
         "audio/output/speaker-setup": choice => ({ "audio-channels": choice === "Automatic" ? "auto-safe" : choice.toLowerCase() }),
         // mpv can only tell the desktop "music" (songs) or "movie" (everything else).
         "audio/visualization/media-role": choice => ({ "audio-set-media-role": choice === "Automatic" ? "yes" : "no" }),
-        "video/output/stop-the-screensaver-during-playback": on => ({ "stop-screensaver": on ? "yes" : "no" }),
+        // D-067: through the desktop portal, since mpv's own needs a window of mpv's.
+        "video/output/stop-the-screensaver-during-playback": on => {
+            PlayerBridge.setKeepAwake(on)
+            return {}
+        },
         "video/snapshots/monitor-pixel-aspect-ratio": text => ({ "monitorpixelaspect": root.aspect(text) || 1 }),
         // Time-shift: how far back a stream can be rewound, kept on disk in the chosen folder.
         "playback/files-discs/time-shift-buffer-folder": folder => ({ "cache-on-disk": folder ? "yes" : "no", "cache-dir": folder }),

@@ -29,7 +29,7 @@ enum Message {
     /// Another app has played sound long enough (see `others`).
     OthersPlaying,
     /// A request from the desktop's media controls (MPRIS).
-    Mpris(vlc2_mpris::Command),
+    Mpris(vlc2_desktop::mpris::Command),
     /// The cues of the subtitle track `source`; empty if they could not be read.
     Cues {
         source: CueSource,
@@ -119,13 +119,19 @@ pub struct PlayerBridge {
     /// JSON array of start, end, start, end… in seconds; empty while unknown or off.
     subtitle_cues: String,
     /// The desktop's media controls; `None` without a session bus.
-    mpris: Option<vlc2_mpris::Mpris>,
+    mpris: Option<vlc2_desktop::mpris::Mpris>,
     /// Counts the files opened, for MPRIS track ids.
     mpris_track: u64,
     /// The playback speed last set (mpv `speed`).
     speed: f64,
     /// Index of the entry playing and the length of the play queue.
     queue_place: (usize, usize),
+    /// Keeps the screen awake and the computer from sleeping while playing (D-067).
+    inhibitor: Option<vlc2_desktop::inhibit::Inhibitor>,
+    /// "Stop the screensaver during playback" is off (on as Figma draws it).
+    sleep_allowed: bool,
+    /// What the inhibitor was last asked for.
+    kept: vlc2_desktop::inhibit::Keep,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -180,6 +186,14 @@ impl PlayerBridge {
     fn raise_requested(&mut self);
     #[qsignal]
     fn quit_requested(&mut self);
+
+    /// "Stop the screensaver during playback" (D-067): keep the screen on while a video
+    /// plays, and the computer from sleeping while anything plays.
+    #[qslot]
+    fn set_keep_awake(&mut self, on: bool) {
+        self.sleep_allowed = !on;
+        self.publish();
+    }
 
     /// "Show Subtitle Timeline on Seekbar" (D-059): while on, `subtitleCues` follows the selected subtitle track.
     #[qslot]
@@ -809,9 +823,13 @@ impl PlayerBridge {
                 invoker.invoke_method("pumpEvents");
             }
         };
-        match vlc2_mpris::Mpris::start(None, on_command) {
+        match vlc2_desktop::mpris::Mpris::start(None, on_command) {
             Ok(mpris) => self.mpris = Some(mpris),
             Err(err) => tracing::info!("no MPRIS (desktop media controls): {err}"),
+        }
+        match vlc2_desktop::inhibit::Inhibitor::start(None) {
+            Ok(inhibitor) => self.inhibitor = Some(inhibitor),
+            Err(err) => tracing::info!("no sleep inhibition: {err}"),
         }
         match Player::new(&config, on_event) {
             Ok(player) => {
@@ -878,8 +896,8 @@ impl PlayerBridge {
     }
 
     /// Does what the desktop's media controls ask.
-    fn obey(&mut self, command: vlc2_mpris::Command) {
-        use vlc2_mpris::Command;
+    fn obey(&mut self, command: vlc2_desktop::mpris::Command) {
+        use vlc2_desktop::mpris::Command;
         match command {
             Command::Play => self.set_paused(false),
             Command::Pause => self.set_paused(true),
@@ -897,21 +915,32 @@ impl PlayerBridge {
         }
     }
 
-    /// Tells the desktop's media controls what plays.
-    fn publish(&self) {
+    /// Tells the desktop's media controls what plays, and keeps the computer awake while it does.
+    fn publish(&mut self) {
+        let playing = !self.idle && !self.paused && !self.ended;
+        let keep = vlc2_desktop::inhibit::Keep {
+            awake: playing && !self.sleep_allowed && !self.music && self.video_width > 0,
+            running: playing && !self.sleep_allowed,
+        };
+        if keep != self.kept
+            && let Some(inhibitor) = &self.inhibitor
+        {
+            self.kept = keep;
+            inhibitor.set(keep);
+        }
         let Some(mpris) = &self.mpris else {
             return;
         };
         let status = if self.idle {
-            vlc2_mpris::Status::Stopped
+            vlc2_desktop::mpris::Status::Stopped
         } else if self.paused || self.ended {
-            vlc2_mpris::Status::Paused
+            vlc2_desktop::mpris::Status::Paused
         } else {
-            vlc2_mpris::Status::Playing
+            vlc2_desktop::mpris::Status::Playing
         };
         let loaded = !self.idle;
         let (index, count) = self.queue_place;
-        mpris.update(vlc2_mpris::State {
+        mpris.update(vlc2_desktop::mpris::State {
             status,
             track: self.mpris_track,
             url: if loaded { self.path.clone() } else { String::new() },

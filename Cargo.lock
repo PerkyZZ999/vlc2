@@ -1529,8 +1529,8 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "vlc2-core",
+ "vlc2-desktop",
  "vlc2-library",
- "vlc2-mpris",
  "vlc2-settings",
  "vlc2-video",
 ]
@@ -1550,6 +1550,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "vlc2-desktop"
+version = "0.1.0"
+dependencies = [
+ "crossbeam-channel",
+ "serde",
+ "tracing",
+ "zbus",
+]
+
+[[package]]
 name = "vlc2-library"
 version = "0.1.0"
 dependencies = [
@@ -1558,16 +1568,6 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "walkdir",
-]
-
-[[package]]
-name = "vlc2-mpris"
-version = "0.1.0"
-dependencies = [
- "crossbeam-channel",
- "serde",
- "tracing",
- "zbus",
 ]
 
 [[package]]

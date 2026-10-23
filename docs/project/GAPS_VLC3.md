@@ -10,6 +10,7 @@ What VLC 3 (3.0.x, Linux, Qt interface) does that VLC v2 does not, after S9's wo
 | Command-line options (done, D-064) | `--fullscreen`, `--start-time`, `--stop-time`, `--play-and-exit`, `--loop`, `--repeat`, `--random`, `--no-audio`, `--no-video`, `--sub-file` | the same names on `vlc2`, mapped to mpv options for the files given |
 | Hotkeys (done, D-065, except `Ctrl+I`; VLC 3's `L` is the file browser here) | faster / slower / normal speed (`]` `[` `=`), audio delay (`K` `J`), subtitle delay (`H` `G`), aspect (`A`), crop (`C`), zoom (`Z`), deinterlace (`D`), A-B loop (`Shift+L`), very short / short / medium / long jumps (`Shift` / `Alt` / `Ctrl` + arrows), toggle subtitles, media information (`Ctrl+I`), go to time (`Ctrl+T`) | actions in `vlc2_settings::Shortcuts`, rebindable, with on-screen feedback, listed in the Keyboard Shortcuts dialog's sections |
 | Playlist files (done, D-066; XSPF read by the app) | opens `.m3u`, `.m3u8`, `.pls`, `.xspf`, `.cue` as playlists | file filters of Open File and the desktop entry's MIME types |
+| Keeping the screen on and the computer awake (done, D-067) | inhibits the screensaver and suspend while playing | mpv's `stop-screensaver` cannot work with the embedded video; the desktop portal's Inhibit instead |
 
 ## B. Needs a Figma design or the maintainer's choice (not built)
 

@@ -1,6 +1,6 @@
 [package]
-name = "vlc2-mpris"
-description = "MPRIS2 D-Bus interface of VLC v2: media keys and desktop media controls"
+name = "vlc2-desktop"
+description = "Desktop integration of VLC v2 over D-Bus: MPRIS2 and sleep inhibition"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

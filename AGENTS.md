@@ -11,7 +11,7 @@ Stack: Rust 2024 workspace (rust-version 1.89), libmpv via `libmpv2`, Qt 6 QML v
 | `vlc2-core` | owns the `Mpv`, typed commands, `PlayerEvent` stream from an event thread | no Qt |
 | `vlc2-library` | scanner, SQLite DB, thumbnails, history/resume, playlists | no Qt |
 | `vlc2-settings` | settings, defaults, migrations, shortcut map | no Qt |
-| `vlc2-mpris` | MPRIS2 on the session bus (zbus): media keys, desktop media controls | no Qt |
+| `vlc2-desktop` | D-Bus (zbus): MPRIS2 for media keys and desktop media controls, sleep and screen inhibition | no Qt |
 | `vlc2-video` | C++ `MpvVideoItem` (QQuickFramebufferObject), OpenGL backend (D-009) | the only C++ |
 | `vlc2-app` | `vlc2` binary, qtbridge QObjects, QML in `crates/vlc2-app/qml/Vlc2/Ui` | the only crate that touches qtbridge |
 | `tools/visual-diff` | screenshot vs Figma comparison | |
