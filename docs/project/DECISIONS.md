@@ -361,3 +361,8 @@ Owner of all decisions: The maintainer.
 - **Decision:** Figma's "waveform" Controls variant (2139:8124) for video has no switch outside "Player - customize" (L-001, post-MVP), so it is not offered before Customize Player. Music keeps its waveform bar.
 - **Reopen criteria:** the maintainer wants it sooner (a playback panel switch would be UI not in Figma).
 
+## D-062 — Zero-copy hardware decoding stays the default (2026-10-23)
+- **Status:** decided (the maintainer, 2026-10-23: "keep as recommended")
+- **Decision:** VA-API decoding keeps mapping frames straight into GL (CPU ~10 % at 4K60). The Intel driver crash on switching files while a video still decodes (about once in 70–140 such switches, VALIDATION.md "Soak") is accepted for now and reported upstream; copy-back (43–58 % CPU at 4K60, dropped frames) is not used. Draft report: `docs/upstream/mpv-vaapi-render-api-crash.md`.
+- **Reopen criteria:** the crash shows up in the maintainer's daily-use trial, a fixed mpv or driver release (re-run `tests/soak/run.sh`), or a workaround found in the render path.
+

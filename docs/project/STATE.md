@@ -27,7 +27,7 @@
 - None
 
 ## Questions for the maintainer
-- Hardware decoding on Intel (VALIDATION.md, Soak, 2026-10-23): keep zero-copy (VA-API into GL, CPU ~10 % at 4K60) with a driver crash about once per 70–140 file switches made while a video still plays, or copy-back (no crash in 380, CPU 43–58 % at 4K60 and a few dropped frames). Agent recommendation: keep zero-copy and report it upstream.
+- None open (D-062: zero-copy decoding stays; the upstream report draft waits for the maintainer to file it).
 
 ## Next action
 - The audit's S items are done. Since 2026-10-20 also: Show Statistics, the four system-log rows (D-034), the track-change popup (D-035) and single-window mode (D-036). Log details (D-038), Deinterlacing method (D-039) and album / track / disc sorting (D-040) are done. Thumbnails while scrubbing (D-042) too. Pause when another app uses audio (D-041) too. The maintainer decided (D-037): drops dimmed with reasons (done); confirmation dialogs reuse DialogFrame; the tray uses the desktop's menu; playlist tree and subtitle marks wait for Figma; a `.desktop` entry for "Apply to files opened from the file manager", and the large L items.
