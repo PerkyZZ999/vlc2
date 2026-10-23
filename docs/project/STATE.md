@@ -6,7 +6,7 @@
 - **Current phase:** 6 Implement, slice S9 (hardening)
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-10-22
+- **Last updated:** 2026-10-23
 
 ## Authority boundaries
 - Agent may decide: stack-local, reversible details consistent with the locks (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: Pause when another app uses audio, 2026-10-20
+- Latest validation entry: Fixture corpus and a startup stall in the sealed sessions, 2026-10-23
 
 ## Open loops
 - Q-3 license (D-010): decide before going public.
@@ -36,6 +36,7 @@
 - 2026-10-21 later: "Apply to files opened from the file manager" works as in VLC 3 (D-044). `tests/a11y/run.sh` reads the player over AT-SPI (N-004); it found and fixed two playback-panel dropdowns named by their value. Waiting on the maintainer: the first-run folder field is empty without a Videos folder (proposal: fall back to the home folder); an Orca listening pass on his desktop.
 - 2026-10-22: Favorites (D-048), confirmation and error dialogs (D-049), the tray on a QApplication (D-050), Spatial audio after VLC 3 (D-051) and the Visualizer (D-052), both choosing filters from the linked libavfilter; pitch shift only where libavfilter has rubberband (D-053); folder artwork for music (D-054). W-015: 198 of 322 SVGs and 100 of 325 2x PNGs; Figma's images endpoint is rate-limited again until about 2026-10-26 18:00.
 - 2026-10-22 later: after the 16:41 portal incident the GUI tests run sealed from the desktop (c666f48), the app honors VLC2_AO, and it ends without libc's exit handlers, which crashed a still-running render thread (D-055). The add-ons list says "None installed" (W-061). Next: Open Disc, Capture Device and the playback panel's Audio Visualizer dropdown.
+- 2026-10-23: the playback panel's Audio Visualizer (D-058) and Show Subtitle Timeline on Seekbar (D-059, Figma "sub timeline" 3744:12361) work, so the panel has no inert rows left. S9 sweep: visual 61/61, corpus 18/18 (twice), app flows, QML tests, qmllint, `rust-tc quick` 136/136 and `rust-tc doctor` pass. Found and fixed: a stall in mpv's PipeWire device probe when no PipeWire server runs (1 test launch in 30); the same may hit PulseAudio-only systems (VALIDATION.md). Figma's images endpoint is rate-limited until about 2026-10-26 18:00 (W-015); retry then, not earlier. What is left for the agent needs the maintainer: the video "waveform" control bar (W-030) has no switch in Figma outside Customize Player (L-001, post-MVP).
 - Then: The maintainer's light-theme review (W-072), pending slice demos and the one-week daily-use trial. L-001 to L-007 remain post-MVP; do not promote the larger items just because the audit lists them.
 - The 2026-10-18 continuation preserved and completed the inherited uncommitted quick-win batch. Acceptance evidence and tooling limitations are in VALIDATION.md; D-031 records the derived sheets and sort menu. Later the same day: seek bars and the volume meter move from the keyboard. On 2026-10-19: the speaker test plays through the configured output and filters without replacing media; keyboard seek / volume were exercised, and merely hovering the seek bar no longer seeks. On 2026-10-20: link downloads run asynchronously, preserve their names for playlist matching and survive Save; cancellation discards late results. Grid playback, both themes and preference persistence were exercised, and a startup preference binding loop was fixed (D-033).
 
