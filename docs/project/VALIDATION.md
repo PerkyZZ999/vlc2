@@ -843,3 +843,9 @@
 - **Cost of copy-back at 4K60 (60 s each, same session):** CPU 43–58 % against 9–10 % with zero-copy, GPU video 30–45 % against 12–25 %, and 7 dropped frames at the start of HEVC and 10 delayed on AV1 (zero-copy: 1 and 0).
 - **Open:** the maintainer to choose between zero-copy with this rare crash on rapid skipping, and copy-back's CPU cost (STATE.md).
 
+## Scrubbing, long playback and the release build (2026-10-23)
+- **Scrubbing:** 1910 random seeks, one every 150 ms for 5 minutes, on 2160p60 HEVC with zero-copy decoding: no crash, RSS 509–531 MB. (A first run was void: mpv cannot bind an IPC socket path longer than 108 bytes; the scripts now use the private runtime dir.)
+- **Long playback:** 30 minutes of `jellyfish_2160p60_h265.mp4` looping: RSS 759.6 MB at minute 1, 762.7 MB at 14, 766.5 MB at 30 (+7 MB in half an hour, debug build), no crash.
+- **Release build:** `cargo build --release -p vlc2-app` succeeds; the release binary plays the same footage with `vaapi` (QML embedded under `qrc:/qt/qml`, so it runs from anywhere on `PATH`).
+- Not covered: hours-long sessions; whether the slow RSS growth levels off.
+
