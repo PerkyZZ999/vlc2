@@ -381,7 +381,8 @@ Owner of all decisions: The maintainer.
 ## D-065 — VLC 3's other player hotkeys (2026-10-23)
 - **Status:** assumption (agent decision under D-020; GAPS_VLC3.md)
 - **Decision:** 19 more rebindable actions with VLC 3's default keys: very short / medium / long jumps (`Shift` / `Ctrl` / `Ctrl+Alt` + arrows, the Controls settings' skip amounts), faster / slower / normal speed (`]` `[` `=`, 0.1x steps within the playback panel's 0.25x–2x), audio delay up / down (`K` `J`) and subtitle delay up / down (`H` `G`, 50 ms each), cycle aspect ratio (`A`), crop (`C`) and zoom (`Z`), deinterlacing on / off (`D`), A-B loop (`Shift+L`: A, B, off; it ends with the file, as in VLC 3) and go to time (`Ctrl+T`, the current time's input). Each moves the matching row of the playback, video, audio or subtitle panel, so the panels show what the key did, and gives on-screen feedback. The Keyboard Shortcuts dialog lists them in its sections plus "Video" and "Subtitles". `Shortcuts` is now declared by one macro (struct, defaults, `ACTIONS`, `get`, `set`).
-- **Not taken:** VLC 3's `L` (loop) and `Ctrl+I` (media information): `L` is Figma's file browser key, and the information sheet is per library file.
+- **Also:** media information (`Ctrl+I`) opens Properties & Metadata for the file or stream playing.
+- **Not taken:** VLC 3's `L` (loop): `L` is Figma's file browser key.
 
 ## D-066 — Playlist files, XSPF included (2026-10-23)
 - **Status:** assumption (agent decision under D-020; GAPS_VLC3.md)

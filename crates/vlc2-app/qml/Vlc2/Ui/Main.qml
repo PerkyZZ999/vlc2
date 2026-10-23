@@ -318,6 +318,10 @@ ApplicationWindow {
                 onFolderInfoRequested: folder => libraryView.showFolderInfo(folder)
                 onTracksRequested: (kind, target, path) => appWindow.editTracks(kind, target, path)
                 onSettingsRequested: settingsDialog.show()
+                onPropertiesRequested: path => {
+                    LibraryBridge.requestProperties(path)
+                    propertiesDialog.show()
+                }
                 onOpenMediaRequested: openFiles.open()
                 onNewPlaylistRequested: {
                     playlistDialog.files = []
@@ -674,7 +678,8 @@ ApplicationWindow {
                         ["jump_medium_forward", qsTr("Medium jump forward")], ["jump_medium_backward", qsTr("Medium jump backward")],
                         ["jump_long_forward", qsTr("Long jump forward")], ["jump_long_backward", qsTr("Long jump backward")],
                         ["faster", qsTr("Faster")], ["slower", qsTr("Slower")], ["normal_speed", qsTr("Normal speed")],
-                        ["ab_loop", qsTr("A-B loop: mark A, mark B, off")], ["go_to_time", qsTr("Go to time")]]],
+                        ["ab_loop", qsTr("A-B loop: mark A, mark B, off")], ["go_to_time", qsTr("Go to time")],
+                        ["media_information", qsTr("Media information")]]],
                     [qsTr("Video"), [["cycle_aspect_ratio", qsTr("Cycle aspect ratio")], ["cycle_crop", qsTr("Cycle crop")],
                         ["cycle_zoom", qsTr("Cycle zoom")], ["toggle_deinterlace", qsTr("Deinterlacing on / off")]]],
                     [qsTr("Audio"), [["volume_up", qsTr("Volume up")], ["volume_down", qsTr("Volume down")], ["mute", qsTr("Mute")],

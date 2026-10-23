@@ -122,6 +122,8 @@ PlayerScreen {
     signal newPlaylistRequested()
     signal openMediaRequested()
     signal tracksRequested(string kind, string target, string path)
+    // Properties & Metadata of the file playing (VLC 3's Media Information).
+    signal propertiesRequested(string path)
 
     // Bars hidden in a window, as in fullscreen ("Hide UI").
     property bool hideUi: false
@@ -987,6 +989,7 @@ PlayerScreen {
     }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("ab_loop"); onActivated: view.stepAbLoop() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("go_to_time"); onActivated: view.controls.editTime() }
+    Shortcut { enabled: view.visible && !PlayerBridge.idle; sequence: Hotkeys.of("media_information"); onActivated: view.propertiesRequested(PlayerBridge.path) }
 
     function speedWithFeedback(speed) {
         view.playbackPanel.speedRequested(speed)

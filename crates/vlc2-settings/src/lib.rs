@@ -201,6 +201,7 @@ shortcuts! {
     toggle_deinterlace: "D",
     ab_loop: "Shift+L",
     go_to_time: "Ctrl+T",
+    media_information: "Ctrl+I",
 }
 
 impl Settings {
@@ -355,7 +356,7 @@ mod tests {
             assert!(shortcuts.set(action, "Ctrl+J"));
             assert_eq!(shortcuts.get(action), Some("Ctrl+J"));
         }
-        assert_eq!(Shortcuts::ACTIONS.len(), 47);
+        assert_eq!(Shortcuts::ACTIONS.len(), 48);
         assert!(!shortcuts.set("no_such_action", "A"));
         assert_eq!(shortcuts.get("no_such_action"), None);
     }

@@ -537,6 +537,10 @@ App.Main {
                     input.keySequence("H")
                     for (const [row, value] of [["video/defaults/aspect-ratio", "Default"], ["video/defaults/zoom", "1:1 Original"]])
                         rows.set(row, value)
+                    input.keySequence("Ctrl+I")
+                    const sheet = app.nodes(app).find(n => n.title === "Properties & Metadata" && n.modality !== undefined)
+                    check(sheet && sheet.visible, "Ctrl+I opens the playing file's properties")
+                    sheet.close()
                     console.log("FLOWS PASS VLC 3's player hotkeys")
                     app.stage = 25
                 } else if (app.stage === 20) {
