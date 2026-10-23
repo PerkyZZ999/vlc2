@@ -390,6 +390,12 @@ App.Main {
                     check(dialog.url === "bd:///dev/sr1", "a Blu-ray plays from the chosen drive: " + dialog.url)
                     bar.selected(2)
                     check(dialog.url === "cdda:///dev/sr1" && field.value === "Blu-ray Drive (/dev/sr1)", "an audio CD: " + dialog.url)
+                    // "Default optical drive" picks the drive Open Disc starts on; "-" or a missing drive, the first.
+                    check(dialog.preferred === "-" && dialog.pick(dialog.drives) === "/dev/sr0", "without a default, the first drive")
+                    SettingsBridge.setValue("playback/files-discs/default-optical-drive", JSON.stringify("Blu-ray Drive (/dev/sr1)"))
+                    check(dialog.preferred === "Blu-ray Drive (/dev/sr1)" && dialog.pick(dialog.drives) === "/dev/sr1", "the default drive comes first")
+                    check(dialog.pick([{ device: "/dev/sr2", name: "Other (/dev/sr2)" }]) === "/dev/sr2", "a missing default falls back to the first")
+                    SettingsBridge.setValue("playback/files-discs/default-optical-drive", JSON.stringify("-"))
                     bar.selected(0)
                     field.chosen("Optical Drive (/dev/sr0)")
                     app.capture(dialog, "open-disc")

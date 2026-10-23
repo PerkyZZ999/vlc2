@@ -214,6 +214,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Deinterlacing method: Automatic, Bwdif, Yadif, Yadif (2x) (2026-10-20, D-039).
 - Audio Visualizer (playback panel): the Settings visualizer from the player, with Figma's icons in its list (2026-10-23, D-058).
 - Show Subtitle Timeline on Seekbar: the selected track's cues on Figma's "sub timeline" bar, zoom and move buttons (2026-10-23, D-059).
+- Default optical drive: lists "-" and the drives udisks reports; Open Disc starts on it (2026-10-23). Preferred menu language stays dropped: mpv plays discs without their menus (D-056).
 
 ## Not dimmed, but still open
 

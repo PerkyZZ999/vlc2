@@ -26,6 +26,13 @@ TestCase {
         verify(!aspect.includes("21:9"))
     }
 
+    function test_optical_drive_choices_list_the_drives_after_none() {
+        const drives = () => JSON.stringify([{ device: "/dev/sr0", name: "Optical Drive (/dev/sr0)" }])
+        compare(SettingsOptions.choices("playback/files-discs/default-optical-drive", "[]", [], () => "", drives),
+                ["-", "Optical Drive (/dev/sr0)"])
+        compare(SettingsOptions.choices("playback/files-discs/default-optical-drive", "[]", [], () => "", () => "[]"), ["-"])
+    }
+
     function test_clock_format() {
         compare(Clock.format(0), "00:00:00")
         compare(Clock.format(59.9), "00:00:59")

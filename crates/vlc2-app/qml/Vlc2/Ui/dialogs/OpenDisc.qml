@@ -10,16 +10,22 @@ DialogFrame {
     readonly property list<string> types: [qsTr("DVD"), qsTr("Blu-ray"), qsTr("Audio CD")]
     property int kind: 0
     property list<var> drives
+    // "Default optical drive" (Settings, Playback), by name; "-" for the first one found.
+    property string preferred: "-"
     property string device: drives.length > 0 ? drives[0].device : ""
     readonly property string driveName: drives.find(d => d.device === device)?.name ?? ""
     readonly property string url: device !== "" ? AppContext.discUrl(kind, device) : ""
 
     signal accepted(string url)
 
+    // The preferred drive when it is there, otherwise the first.
+    function pick(found) {
+        return (found.find(d => d.name === preferred) ?? found[0])?.device ?? ""
+    }
+
     function refresh() {
         drives = JSON.parse(AppContext.discDrives())
-        if (!drives.some(d => d.device === device))
-            device = drives.length > 0 ? drives[0].device : ""
+        device = pick(drives)
     }
 
     implicitWidth: 1048

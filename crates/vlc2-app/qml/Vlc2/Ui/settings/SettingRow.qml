@@ -140,7 +140,8 @@ Item {
         DropdownField {
             accessibleName: root.row.label
             options: SettingsOptions.choices(root.row.key, PlayerBridge.audioDevices, Qt.application.screens.map(screen => screen.name),
-                key => SettingsBridge.revision >= 0 && SettingsBridge.value(key) !== "" ? JSON.parse(SettingsBridge.value(key)) : "")
+                key => SettingsBridge.revision >= 0 && SettingsBridge.value(key) !== "" ? JSON.parse(SettingsBridge.value(key)) : "",
+                () => AppContext.discDrives())
             value: root.current(root.control.value)
             onChosen: option => root.changed(option)
         }

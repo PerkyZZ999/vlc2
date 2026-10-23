@@ -446,6 +446,8 @@ ApplicationWindow {
             focus: true
             sourceComponent: OpenDisc {
                 focus: true
+                preferred: SettingsBridge.revision >= 0 && SettingsBridge.value("playback/files-discs/default-optical-drive") !== ""
+                    ? JSON.parse(SettingsBridge.value("playback/files-discs/default-optical-drive")) : "-"
                 onMoveRequested: discDialog.startSystemMove()
                 onCloseRequested: discDialog.close()
                 onAccepted: url => {

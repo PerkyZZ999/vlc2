@@ -82,8 +82,8 @@ function withRatios(list, text) {
 }
 
 // The list of a dropdown row; `audioDevices` is PlayerBridge.audioDevices (JSON), `screens` the screens' names,
-// `stored(key)` a row's stored value.
-function choices(key, audioDevices, screens, stored) {
+// `stored(key)` a row's stored value, `discDrives()` AppContext.discDrives (JSON, asked only for its row).
+function choices(key, audioDevices, screens, stored, discDrives) {
     if (customRatios[key])
         return withRatios(options[key], stored(customRatios[key]))
     if (key === "interface/window/open-fullscreen-on")
@@ -93,6 +93,8 @@ function choices(key, audioDevices, screens, stored) {
         const descriptions = JSON.parse(audioDevices || "[]").filter(device => device.name !== "auto").map(device => device.description)
         return ["System default"].concat(descriptions.filter((description, i) => descriptions.indexOf(description) === i))
     }
+    if (key === "playback/files-discs/default-optical-drive")
+        return ["-"].concat(JSON.parse(discDrives()).map(drive => drive.name))
     return options[key] ?? []
 }
 
