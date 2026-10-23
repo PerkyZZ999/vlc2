@@ -10,6 +10,7 @@
 
 mod captures;
 mod clip;
+mod cues;
 mod discs;
 mod lavfi;
 mod probe;
@@ -27,6 +28,7 @@ use libmpv2::{Format, Mpv};
 
 pub use captures::{CaptureDevice, audio_inputs, capture_devices, capture_open, video_inputs};
 pub use clip::{can_clip, clip};
+pub use cues::{Cue, has_cues, subtitle_cues};
 pub use discs::{DiscDrive, DiscKind, disc_drives, disc_url, optical_drives};
 pub use probe::{Probe, Stream, probe};
 pub use thumbnail::{frame, scrub_frame, thumbnail};
@@ -105,6 +107,10 @@ pub struct Track {
     pub external: bool,
     /// A still picture, such as the cover art of a music file.
     pub image: bool,
+    /// The file holding the track: the separate file of an external track, otherwise `None` (the media itself).
+    pub file: Option<String>,
+    /// FFmpeg's index of the stream in its file (mpv `ff-index`).
+    pub stream: Option<i64>,
 }
 
 /// What kind of file is playing, sent whenever the track list changes.
@@ -743,7 +749,8 @@ fn read_tracks(mpv: &Mpv) -> Vec<Track> {
             };
             let id = mpv.get_property::<i64>(&format!("track-list/{i}/id")).ok()?;
             let external = flag("external");
-            let file_name = text("external-filename").filter(|_| external).map(|path| base_name(&path).to_owned());
+            let file = text("external-filename").filter(|_| external);
+            let file_name = file.as_deref().map(|path| base_name(path).to_owned());
             let title = file_name
                 .or_else(|| text("title"))
                 .or_else(|| text("lang").map(|code| language_name(&code).to_owned()))
@@ -755,6 +762,8 @@ fn read_tracks(mpv: &Mpv) -> Vec<Track> {
                 selected: flag("selected"),
                 external,
                 image: flag("image") || flag("albumart"),
+                file,
+                stream: mpv.get_property::<i64>(&format!("track-list/{i}/ff-index")).ok(),
             })
         })
         .collect()
@@ -1554,7 +1563,16 @@ mod tests {
 
         player.add_subtitle(srt.to_str().unwrap());
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Tracks(tracks) if subtitles(tracks)
-            == [Track { id: 1, kind: TrackKind::Subtitle, title: "Episode_EN.srt".into(), selected: true, external: true, image: false }])));
+        == [Track {
+            id: 1,
+            kind: TrackKind::Subtitle,
+            title: "Episode_EN.srt".into(),
+            selected: true,
+            external: true,
+            image: false,
+            file: Some(srt.to_str().unwrap().into()),
+            stream: Some(0),
+        }])));
 
         player.select_track(TrackKind::Subtitle, None);
         assert!(wait_for(

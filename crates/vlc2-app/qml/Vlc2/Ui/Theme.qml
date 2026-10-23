@@ -41,6 +41,8 @@ QtObject {
     readonly property color bgAccentBright: accent > 0 ? tint() : dark ? "#371F06" : "#D8BA9A"
     readonly property color bgB1Transparent: dark ? "#0E0E0E" : "#E7E7E7"
     readonly property color bgB2: dark ? "#090909" : "#DEDEDE"
+    // Subtitle marks on the seek bar's subtitle timeline (3744:12361): white at 14 %; black at 14 % in light.
+    readonly property color cueMark: dark ? "#24FFFFFF" : "#24000000"
 
     readonly property color dividerBright: dark ? "#373737" : "#9B9B9B"
     readonly property color dividerDim: dark ? "#222222" : "#ACACAC"

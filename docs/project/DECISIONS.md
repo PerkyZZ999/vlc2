@@ -343,3 +343,10 @@ Owner of all decisions: The maintainer.
 - **Status:** decided (agent, within D-052; Figma 2372:8639 draws the dropdown)
 - **Decision:** the playback panel's Audio Visualizer row is the Settings row "audio/visualization/visualizer" shown in the player: the same five choices, and a choice there is stored and applied like one made in Settings. Its open list draws Figma's two-tone icon before each visualizer (none before Disabled, as Figma hides it); the shared `DropdownMenu` takes an optional icon per row for it.
 
+## D-059 — Subtitle timeline on the seek bar (2026-10-23)
+- **Status:** assumption (agent decision under D-020; Figma draws the bar once, 3744:12361, and the switch in the playback panel)
+- **Reading of Figma:** both time labels carry "*" (01:50* and 02:40*) with the handle in the middle, so the bar shows a stretch of the file, not all of it; at that scale the marks are 0.5–4.6 s long, the length of subtitles. "+" / "-" zoom and "<" / ">" move the stretch.
+- **Decision:** with "Show Subtitle Timeline on Seekbar" on (stored as `player/playback/subtitle-timeline`, off by default as drawn) and a selected subtitle track that has cues, the video control bar shows Figma's "sub timeline" bar: each cue a mark (white 14 %), the window's start and end in the time labels with "*". It opens on one minute and turns the page when the position leaves it; "+" halves the span (to 10 s), "-" doubles it until it is the whole file, where the labels show position and length again; "<" / ">" move half a span and stop the page turning until the next seek. Music keeps its waveform bar.
+- **Cues:** `vlc2_core::subtitle_cues` asks `ffprobe` (installed with ffmpeg, which recording already needs) for the track's packet times, by mpv's `ff-index`, in the media file or in the external subtitle file; on a worker thread, local files only. Packets without a duration (PGS) last until the next one, and tiny ones (≤ 64 bytes) only clear the screen.
+- **Reopen criteria:** the maintainer reads the frame differently (e.g. the whole file with marks), or streams need marks.
+

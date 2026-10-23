@@ -1,12 +1,17 @@
+pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Shapes
 import Vlc2.Ui
 import "Clock.js" as Clock
 import "SliderKeys.js" as SliderKeys
+import "SubTimeline.js" as SubTimeline
 
 // Seek bar of the Figma "Controls" bar (491:1780, "Frame 21"): the played part
 // ends in an 8 px handle. Dragging reports `seekRequested(0..1)`. With a
 // `duration`, hovering shows the time under the pointer (D-030); with
 // `previews` the bubble also shows `picture`, asked for by `previewWanted` (D-042).
+// With `timeline` it is Figma's "sub timeline" bar (3744:12361, D-059): subtitle
+// cues as marks, the part of the file from `from` to `to`, and zoom / move buttons.
 Item {
     id: root
 
@@ -20,9 +25,23 @@ Item {
     // File URL of the picture under the pointer; empty while it is being made.
     property string picture
     readonly property real shown: drag.active ? drag.fraction : Math.max(0, Math.min(1, value))
+    // The part of the file the bar shows, as fractions of it.
+    property real from: 0
+    property real to: 1
+    property bool timeline: false
+    // Start, end, start, end… in seconds of the subtitles.
+    property list<real> cues
+    readonly property real windowStart: from * duration
+    readonly property real windowSpan: (to - from) * duration
+    readonly property list<real> shownCues: timeline ? SubTimeline.shown(cues, windowStart, windowSpan) : []
+    // Where `shown` sits in the bar, 0..1 while it is in view.
+    readonly property real place: (shown - from) / (to - from)
 
     signal seekRequested(real fraction)
     signal previewWanted(real fraction)
+    // "+" (1) or "-" (-1), and ">" (1) or "<" (-1).
+    signal zoomRequested(int direction)
+    signal panRequested(int direction)
 
     implicitWidth: 400
     implicitHeight: 28
@@ -40,18 +59,37 @@ Item {
         height: root.height - 4
         radius: 4
         color: Theme.bgAccentBright
+        visible: root.place >= 0
+    }
+
+    Repeater {
+        model: root.shownCues.length / 2
+
+        Rectangle {
+            required property int index
+            readonly property real perSecond: (root.width - 4) / root.windowSpan
+            readonly property real startX: 2 + Math.max(0, (root.shownCues[2 * index] - root.windowStart) * perSecond)
+            readonly property real endX: Math.min(root.width - 2, 2 + (root.shownCues[2 * index + 1] - root.windowStart) * perSecond)
+
+            x: startX
+            y: 2
+            width: Math.max(1, endX - startX)
+            height: root.height - 4
+            radius: 1
+            color: Theme.cueMark
+        }
     }
 
     RoundRect {
         id: handle
 
-        x: 2 + root.shown * (root.width - 4 - width)
+        x: 2 + Math.max(0, Math.min(1, root.place)) * (root.width - 4 - width)
         y: 2
         width: 8
         height: root.height - 4
         radius: 4
         color: Theme.accentMain
-        visible: root.handleVisible
+        visible: root.handleVisible && root.place >= 0 && root.place <= 1
     }
 
     Rectangle {
@@ -112,7 +150,8 @@ Item {
         id: drag
 
         readonly property bool active: pressed
-        readonly property real fraction: Math.max(0, Math.min(1, (mouseX - 2 - handle.width / 2) / (root.width - 4 - handle.width)))
+        readonly property real fraction: root.from + (root.to - root.from)
+            * Math.max(0, Math.min(1, (mouseX - 2 - handle.width / 2) / (root.width - 4 - handle.width)))
 
         anchors.fill: parent
         hoverEnabled: true
@@ -123,6 +162,99 @@ Item {
             if (root.previews && root.duration > 0)
                 root.previewWanted(fraction)
         }
+    }
+
+    // A zoom or move button of the subtitle timeline: Accent/Dim with a dark outline and mark.
+    component EdgeButton: RoundRect {
+        id: edge
+
+        default property alias mark: face.data
+        property string name
+        property real faceWidth: 18
+
+        signal clicked()
+
+        y: 0
+        width: faceWidth + 4
+        height: root.height
+        radius: 6
+        color: Theme.bgB2
+        visible: root.timeline
+
+        RoundRect {
+            id: face
+
+            x: 2
+            y: 2
+            width: edge.faceWidth
+            height: edge.height - 4
+            radius: 4
+            color: Theme.accentDim
+        }
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: edge.clicked()
+        }
+        KeyTarget { onActivated: edge.clicked() }
+        Accessible.role: Accessible.Button
+        Accessible.name: edge.name
+    }
+    component Chevron: Shape {
+        id: chevron
+
+        property bool pointsRight: false
+
+        x: pointsRight ? 8 : 7
+        y: 6
+        width: 4
+        height: 12
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            strokeWidth: 2
+            strokeColor: Theme.bgB2
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            startX: chevron.pointsRight ? 0 : 4
+            startY: 0
+            PathLine { x: chevron.pointsRight ? 4 : 0; y: 6 }
+            PathLine { x: chevron.pointsRight ? 0 : 4; y: 12 }
+        }
+    }
+    // A 2 px stroke with round caps.
+    component Bar: Rectangle {
+        radius: 1
+        color: Theme.bgB2
+    }
+
+    EdgeButton {
+        x: 0
+        name: qsTr("Earlier")
+        onClicked: root.panRequested(-1)
+        Chevron {}
+    }
+    EdgeButton {
+        x: 20
+        name: qsTr("Zoom out")
+        onClicked: root.zoomRequested(-1)
+        faceWidth: 22
+        Bar { x: 5; y: 11; width: 12; height: 2 }
+    }
+    EdgeButton {
+        x: root.width - 44
+        name: qsTr("Zoom in")
+        onClicked: root.zoomRequested(1)
+        faceWidth: 22
+        Bar { x: 5; y: 11; width: 12; height: 2 }
+        Bar { x: 10; y: 6; width: 2; height: 12 }
+    }
+    EdgeButton {
+        x: root.width - 20
+        name: qsTr("Later")
+        onClicked: root.panRequested(1)
+        Chevron { pointsRight: true }
     }
 
     KeyTarget {

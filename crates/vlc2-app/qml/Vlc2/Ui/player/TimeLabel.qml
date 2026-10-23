@@ -12,6 +12,8 @@ Item {
     property real seconds: 0
     property real textY: 5.5
     property string prefix
+    // "*" while the subtitle timeline shows only part of the file (D-059).
+    property string suffix
     property bool hoverable: false
     property bool editing: false
 
@@ -49,7 +51,7 @@ Item {
         x: (root.width - width) / 2
         y: root.textY
         visible: !root.editing
-        text: root.prefix + Clock.format(root.seconds)
+        text: root.prefix + Clock.format(root.seconds) + root.suffix
         color: Theme.fgA2
         font.pixelSize: 15
     }

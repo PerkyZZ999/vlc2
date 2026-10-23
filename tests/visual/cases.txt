@@ -20,6 +20,8 @@ OpenNetworkStream figma/open-network-stream.png 000000 1.0 0.005
 # Track panels: crops of the Controls board 491:1780 (variants subtitles and audio).
 TracksSubtitles figma/tracks-subtitles.png 000000 1.0 0.005
 TracksAudio  figma/tracks-audio.png 000000  1.0   0.005
+# Controls 3744:12361 (D-059). Figma's played part stops 17 px short of the handle; ours meets it, as in every other bar.
+ControlsSubTimeline figma/controls-sub-timeline.png 000000 1.0 0.005 852,15,17,24
 PlayerMusic  figma/player-music.png 000000  1.0   0.005
 # Player - Music 4778:25123: the same with the library open on the songs.
 PlayerMusic@browser figma/player-music-browser.png 000000 1.0 0.005

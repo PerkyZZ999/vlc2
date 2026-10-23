@@ -62,6 +62,7 @@ Derived for everything else, from those greys:
 | well border, slider tick | | #BDBDBD, #BFB3A6 | visible on #DEDEDE |
 | shadows (dropdown, mini-player) | 35 %, 38 % black | 20 % black | lighter on light |
 | accent tint (presets other than orange) | accent 24 % over #090909 | accent 24 % over #DEDEDE | same rule over the light well |
+| cueMark (subtitle timeline marks) | 14 % white | 14 % black | the same contrast step over the light well |
 
 Not themed: the video area and thumbnails stay dark. The "add" marks of the New Playlist dialog (FG-B1 in Figma) are #C8C8C8 in light.
 
@@ -69,7 +70,10 @@ Not themed: the video area and thumbnails stay dark. The "add" marks of the New 
 Figma draws the search box only empty. With text in it the page shows every row whose label contains the text, grouped under the category's name as a heading (the page's own heading style), rows 8 px apart, groups 20 px; the title reads "Search Results" or "No Settings Found"; no category is highlighted. Picking a category clears the search.
 
 ## Playback panel (derived parts, D-012)
-Figma draws the panel with every switch off, the sleep timer on "Off" and the speed at 1x. Derived: the sleep timer's choices (Off, 15 / 30 / 45 minutes, 1 hour) and that it pauses playback; the speed snaps to 0.05 steps and shows as "1.5x"; rows without a feature behind them are at 40 % and inert, like inert menu rows.
+Figma draws the panel with every switch off, the sleep timer on "Off" and the speed at 1x. Derived: the sleep timer's choices (Off, 15 / 30 / 45 minutes, 1 hour) and that it pauses playback; the speed snaps to 0.05 steps and shows as "1.5x"; every row has a feature behind it since D-059.
+
+## Subtitle timeline (derived, D-059)
+Figma draws the "sub timeline" bar (3744:12361) once, zoomed in, both times marked "*". Derived: it shows while "Show Subtitle Timeline on Seekbar" is on and the selected subtitle track has cues; otherwise the plain seek bar. It opens on one minute around the playing position and turns the page when the position leaves it; "+" halves the span (down to 10 s), "-" doubles it up to the whole file, where the labels drop the "*" and show the position and the length again; "<" and ">" move by half a span until the next seek. Its buttons have no hover state, as in Figma.
 
 ## Player: a file that cannot be played (derived, D-012)
 Figma has no error state. In place of the picture, centred in the video frame: the `info` icon at 32 px in FG-A3, "This file cannot be played" in 16 px Medium FG-2, and under it "name: reason" (mpv's message) in 14 px FG-A3, elided in the middle. It goes away when another file opens.

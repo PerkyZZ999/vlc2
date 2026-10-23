@@ -12,6 +12,7 @@ Item {
     property real speed: 1
     property bool reverse: false
     property bool statistics: false
+    property bool subtitleTimeline: false
     property string sleepTimer: sleepTimers[0]
     property string visualizer: visualizers[0]
     // The values of "audio/visualization/visualizer", as Settings shows them.
@@ -24,6 +25,7 @@ Item {
     signal speedRequested(real speed)
     signal reverseRequested(bool on)
     signal statisticsRequested(bool on)
+    signal subtitleTimelineRequested(bool on)
     signal sleepTimerRequested(string choice)
     signal visualizerRequested(string choice)
 
@@ -46,11 +48,6 @@ Item {
         x: 24
         color: Theme.fgA3
         font.pixelSize: 14
-    }
-    // A row without a feature behind it yet.
-    component Pending: Item {
-        opacity: 0.4
-        enabled: false
     }
     component Choice: RoundRect {
         id: choice
@@ -103,10 +100,14 @@ Item {
         Accessible.description: choice.text
     }
 
-    // The subtitle timeline is not built yet.
-    Pending {
-        Label { y: 78.5; text: qsTr("Show Subtitle Timeline on Seekbar") }
-        Toggle { x: 312; y: 71; checked: false }
+    // D-059: the seek bar shows the subtitles' times (Controls "sub timeline").
+    Label { y: 78.5; text: qsTr("Show Subtitle Timeline on Seekbar") }
+    Toggle {
+        x: 312
+        y: 71
+        checked: root.subtitleTimeline
+        onToggled: root.subtitleTimelineRequested(checked)
+        Accessible.name: qsTr("Show Subtitle Timeline on Seekbar")
     }
 
     Label { y: 130.5; text: qsTr("Show Statistics") }

@@ -10,6 +10,7 @@ App.Main {
 
     readonly property string media: @MEDIA@
     readonly property string server: @URL@
+    readonly property string subtitled: @SUBTITLED@
     readonly property string output: @OUTPUT@
     readonly property bool restartCheck: @RESTART@
     property int stage: 0
@@ -470,6 +471,38 @@ App.Main {
                     const menu = app.nodes(app).find(n => n.icons !== undefined && n.icons.length === 5 && n.open !== undefined)
                     menu.close()
                     SettingsBridge.setValue("audio/visualization/visualizer", JSON.stringify("Disabled"))
+                    // D-059: the playback panel's subtitle timeline reads the subtitles' times.
+                    const panel = app.nodes(app).find(n => n.subtitleTimelineRequested !== undefined)
+                    check(panel && !panel.subtitleTimeline, "the subtitle timeline starts off")
+                    panel.subtitleTimelineRequested(true)
+                    check(panel.subtitleTimeline, "the switch stores the subtitle timeline")
+                    PlayerBridge.open(app.subtitled)
+                    app.stage = 40
+                } else if (app.stage === 40) {
+                    const tracks = JSON.parse(PlayerBridge.tracks || "[]")
+                    const subtitle = tracks.find(t => t.kind === "subtitle")
+                    if (PlayerBridge.path !== app.subtitled || !subtitle) return
+                    if (!subtitle.selected) PlayerBridge.selectTrack("subtitle", subtitle.id)
+                    if (!PlayerBridge.subtitleCues) return
+                    check(PlayerBridge.subtitleCues === "[1.0,2.5,4.0,5.0]", "the cues of the embedded subtitles: " + PlayerBridge.subtitleCues)
+                    const bar = app.nodes(app).find(n => n.timelineFollows !== undefined)
+                    check(bar.timeline && bar.zoomed && bar.span === 60 && bar.timelineStart === 0, "the bar shows the first minute")
+                    check(bar.seekBar.shownCues.length === 4, "both cues are marked: " + bar.seekBar.shownCues.length)
+                    bar.seekBar.zoomRequested(1)
+                    check(bar.span === 30, "+ halves the span: " + bar.span)
+                    bar.seekBar.panRequested(1)
+                    check(bar.timelineStart === 15 && !bar.timelineFollows, "> moves by half a span: " + bar.timelineStart)
+                    bar.seekBar.panRequested(-1)
+                    PlayerBridge.setPaused(true)
+                    app.capture(app.player, "subtitle-timeline")
+                    app.stage = 41
+                } else if (app.stage === 41) {
+                    if (app.captures > 0) return
+                    const panel = app.nodes(app).find(n => n.subtitleTimelineRequested !== undefined)
+                    panel.subtitleTimelineRequested(false)
+                    const bar = app.nodes(app).find(n => n.timelineFollows !== undefined)
+                    if (PlayerBridge.subtitleCues !== "" || bar.timeline) return
+                    console.log("FLOWS PASS the subtitle timeline marks the subtitles and zooms")
                     app.stage = 25
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.

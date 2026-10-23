@@ -312,6 +312,8 @@ QtObject {
         applyAudioFilters()
         // D-052: the visualizer of audio-only files.
         PlayerBridge.setVisualizer(stored("audio/visualization/visualizer", "Disabled"), stored("audio/visualization/visualization-size", "Match window"))
+        // D-059: the playback panel's "Show Subtitle Timeline on Seekbar".
+        PlayerBridge.setSubtitleTimeline(stored("player/playback/subtitle-timeline", false))
         applyAudioDevice()
         const send = table => {
             for (const key in table) {

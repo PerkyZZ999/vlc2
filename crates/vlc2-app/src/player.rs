@@ -28,6 +28,20 @@ enum Message {
     },
     /// Another app has played sound long enough (see `others`).
     OthersPlaying,
+    /// The cues of the subtitle track `source`; empty if they could not be read.
+    Cues {
+        source: CueSource,
+        cues: Vec<vlc2_core::Cue>,
+    },
+}
+
+/// Where a subtitle track's cues are read from for the subtitle timeline: the media
+/// playing, the file holding the track and its stream in that file.
+#[derive(Debug, Clone, PartialEq)]
+struct CueSource {
+    path: String,
+    file: String,
+    stream: i64,
 }
 
 /// The playback engine as the `PlayerBridge` QML singleton.
@@ -94,6 +108,14 @@ pub struct PlayerBridge {
     scrub: Option<crate::scrub::Worker>,
     /// Watches other apps' sound while "Pause when another app uses audio" is on.
     others: Option<crate::others::Watcher>,
+    /// "Show Subtitle Timeline on Seekbar" (D-059): read the selected subtitle track's cues.
+    subtitle_timeline: bool,
+    /// The selected subtitle track, when its cues can be read.
+    subtitle_source: Option<CueSource>,
+    /// The track `subtitle_cues` belong to, or are being read for.
+    cues_source: Option<CueSource>,
+    /// JSON array of start, end, start, end… in seconds; empty while unknown or off.
+    subtitle_cues: String,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -123,6 +145,7 @@ impl PlayerBridge {
     qproperty!("chapters", Member = chapters, Notify = chapters_changed);
     qproperty!("chapter", Member = chapter, Notify = chapters_changed);
     qproperty!("scrubPicture", Member = scrub_picture, Notify = scrub_picture_changed);
+    qproperty!("subtitleCues", Member = subtitle_cues, Notify = cues_changed);
 
     #[qsignal]
     fn queue_changed(&mut self);
@@ -138,6 +161,15 @@ impl PlayerBridge {
     fn speaker_test_changed(&mut self);
     #[qsignal]
     fn scrub_picture_changed(&mut self);
+    #[qsignal]
+    fn cues_changed(&mut self);
+
+    /// "Show Subtitle Timeline on Seekbar" (D-059): while on, `subtitleCues` follows the selected subtitle track.
+    #[qslot]
+    fn set_subtitle_timeline(&mut self, on: bool) {
+        self.subtitle_timeline = on;
+        self.refresh_cues();
+    }
 
     /// "Pause when another app uses audio" (D-041): while on, playback pauses once
     /// another app has played sound for 2 s; it never resumes by itself.
@@ -691,6 +723,13 @@ impl PlayerBridge {
                         self.show_scrub_picture(file);
                     }
                 }
+                Message::Cues { source, cues } => {
+                    if self.cues_source.as_ref() == Some(&source) {
+                        self.subtitle_cues =
+                            serde_json::Value::from_iter(cues.iter().flat_map(|cue| [cue.start, cue.end])).to_string();
+                        self.cues_changed();
+                    }
+                }
             }
         }
     }
@@ -770,6 +809,33 @@ impl PlayerBridge {
         });
     }
 
+    /// Reads the selected subtitle track's cues on a worker thread when the timeline
+    /// wants them and they are not read yet; clears them otherwise.
+    fn refresh_cues(&mut self) {
+        let wanted = self.subtitle_source.clone().filter(|_| self.subtitle_timeline);
+        if wanted == self.cues_source {
+            return;
+        }
+        self.cues_source = wanted.clone();
+        if !self.subtitle_cues.is_empty() {
+            self.subtitle_cues.clear();
+            self.cues_changed();
+        }
+        let (Some(source), Some((tx, _))) = (wanted, self.events.clone()) else {
+            return;
+        };
+        let invoker = self.get_qml_method_invoker();
+        std::thread::spawn(move || {
+            let cues = vlc2_core::subtitle_cues(&source.file, source.stream).unwrap_or_else(|err| {
+                tracing::warn!("no subtitle cues in {}: {err}", source.file);
+                Vec::new()
+            });
+            if tx.send(Message::Cues { source, cues }).is_ok() {
+                invoker.invoke_method("pumpEvents");
+            }
+        });
+    }
+
     fn apply(&mut self, event: PlayerEvent) {
         tracing::trace!(?event, "player event");
         match event {
@@ -821,6 +887,13 @@ impl PlayerBridge {
                 }))
                 .to_string();
                 self.tracks_changed();
+                self.subtitle_source =
+                    tracks.iter().find(|t| t.kind == TrackKind::Subtitle && t.selected).and_then(|t| {
+                        let file = t.file.clone().unwrap_or_else(|| self.path.clone());
+                        let source = CueSource { path: self.path.clone(), file, stream: t.stream? };
+                        vlc2_core::has_cues(&source.file).then_some(source)
+                    });
+                self.refresh_cues();
             }
             PlayerEvent::Media(media) => {
                 let new_file = media.path != self.path;

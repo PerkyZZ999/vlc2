@@ -1,9 +1,11 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Vlc2.Ui
+import "SubTimeline.js" as SubTimeline
 
 // Bottom bar of the Figma "Player" screens ("Controls" 491:1780). The "music"
-// variant adds ±15 s buttons, shows the waveform and drops the video buttons.
+// variant adds ±15 s buttons, shows the waveform and drops the video buttons;
+// the "sub timeline" variant shows a stretch of the file with its subtitles (D-059).
 Rectangle {
     id: root
 
@@ -28,6 +30,16 @@ Rectangle {
     property var peaks: []
     property string waveformNote: ""
     readonly property real seekX: music ? 330 : 254
+    // "Show Subtitle Timeline on Seekbar", and the subtitles' start, end, start, end… in seconds.
+    property bool subtitleTimeline: false
+    property list<real> cues
+    readonly property bool timeline: subtitleTimeline && cues.length > 0 && duration > 0 && !music
+    property real timelineSpan: SubTimeline.defaultSpan
+    property real timelineStart: 0
+    // Off after "<" or ">" until the next seek, so the window stays where it was moved.
+    property bool timelineFollows: true
+    readonly property real span: Math.min(timelineSpan, duration)
+    readonly property bool zoomed: timeline && span < duration
     readonly property real seekRight: music ? 344 : 428
 
     signal previousRequested()
@@ -41,6 +53,19 @@ Rectangle {
     signal subtitlesRequested()
     signal settingsRequested()
     signal playlistRequested()
+
+    function follow() {
+        if (timeline && timelineFollows)
+            timelineStart = SubTimeline.followed(timelineStart, span, position, duration)
+    }
+    function seekTo(seconds) {
+        timelineFollows = true
+        seekRequested(seconds)
+    }
+
+    onPositionChanged: follow()
+    onTimelineChanged: follow()
+    onSpanChanged: follow()
 
     implicitWidth: 1920
     implicitHeight: 54
@@ -99,11 +124,12 @@ Rectangle {
     TimeLabel {
         x: root.seekX - 84
         y: 13
-        seconds: root.position
+        seconds: root.zoomed ? root.timelineStart : root.position
+        suffix: root.zoomed ? "*" : ""
         hoverable: true
-        Accessible.name: qsTr("Current time")
+        Accessible.name: root.zoomed ? qsTr("Start of the timeline") : qsTr("Current time")
         onClicked: edit()
-        onEdited: seconds => root.seekRequested(Math.min(seconds, root.duration))
+        onEdited: seconds => root.seekTo(Math.min(seconds, root.duration))
     }
 
     SeekBar {
@@ -116,7 +142,16 @@ Rectangle {
         value: root.duration > 0 ? root.position / root.duration : 0
         duration: root.duration
         step: root.seekFraction
-        onSeekRequested: fraction => root.seekRequested(fraction * root.duration)
+        timeline: root.timeline
+        cues: root.cues
+        from: root.zoomed ? root.timelineStart / root.duration : 0
+        to: root.zoomed ? (root.timelineStart + root.span) / root.duration : 1
+        onSeekRequested: fraction => root.seekTo(fraction * root.duration)
+        onZoomRequested: direction => root.timelineSpan = SubTimeline.zoomed(root.span, direction, root.duration)
+        onPanRequested: direction => {
+            root.timelineFollows = false
+            root.timelineStart = SubTimeline.panned(root.timelineStart, root.span, direction, root.duration)
+        }
     }
 
     WaveformSeekBar {
@@ -135,9 +170,10 @@ Rectangle {
         x: root.width - root.seekRight + 8
         y: 13
         textY: 5
-        seconds: root.showRemaining ? root.duration - root.position : root.duration
-        prefix: root.showRemaining ? "-" : ""
-        Accessible.name: root.showRemaining ? qsTr("Remaining time") : qsTr("Duration")
+        seconds: root.zoomed ? root.timelineStart + root.span : root.showRemaining ? root.duration - root.position : root.duration
+        prefix: root.showRemaining && !root.zoomed ? "-" : ""
+        suffix: root.zoomed ? "*" : ""
+        Accessible.name: root.zoomed ? qsTr("End of the timeline") : root.showRemaining ? qsTr("Remaining time") : qsTr("Duration")
         onClicked: root.showRemaining = !root.showRemaining
     }
 

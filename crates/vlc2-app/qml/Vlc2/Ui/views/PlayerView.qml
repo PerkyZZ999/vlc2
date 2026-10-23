@@ -475,6 +475,8 @@ PlayerScreen {
     controls.volumeStep: view.volumeStep
     controls.peaks: JSON.parse(PlayerBridge.waveform || "[]")
     controls.waveformNote: PlayerBridge.waveformNote
+    controls.subtitleTimeline: setting("player/playback/subtitle-timeline", false)
+    controls.cues: JSON.parse(PlayerBridge.subtitleCues || "[]")
     controls.onSkipRequested: seconds => PlayerBridge.seekBy(seconds)
     controls.onPlayPauseRequested: PlayerBridge.togglePause()
     controls.onPreviousRequested: PlayerBridge.previous()
@@ -704,6 +706,8 @@ PlayerScreen {
     playbackPanel.onSleepTimerRequested: choice => playbackPanel.sleepTimer = choice
     playbackPanel.visualizer: setting("audio/visualization/visualizer", "Disabled")
     playbackPanel.onVisualizerRequested: choice => SettingsBridge.setValue("audio/visualization/visualizer", JSON.stringify(choice))
+    playbackPanel.subtitleTimeline: controls.subtitleTimeline
+    playbackPanel.onSubtitleTimelineRequested: on => SettingsBridge.setValue("player/playback/subtitle-timeline", JSON.stringify(on))
 
     // Pauses playback when the sleep timer runs out.
     Timer {

@@ -823,3 +823,9 @@
 
 - Checks with the fix and on the branch: fmt, clippy, cargo test 103/103, QML 37/37, app flows, all 60 visual scenes PASS. The branch's video orientation was not checked against a real frame: the visual scenes do not draw real video.
 - Not merged (D-043). Still open: the ~2x CPU versus mpv (main-thread scene sync), one stray AV1 drop, 1080p120 on the real screen. A test for the quiet save is only the perf counter log; the existing flows don't cover it.
+
+## Playback panel: Audio Visualizer and subtitle timeline (2026-10-23)
+- **Audio Visualizer (D-058):** app flow stages 37–39 choose "Scope" in the panel's list, check the stored setting and capture the open list (`flows-audio-visualizer.png`). The Flows.qml run had grown past its 65 s bound (exit 124 with every stage passed); the bound is 120 s now and a failure names its exit code.
+- **Subtitle timeline (D-059):** `cues` unit tests (text and bitmap packets, zero durations, local-only, a real MKV through ffprobe) fail on seeded bugs (no clearing-packet rule, no sort, zero durations kept); `tst_subtimeline` (zoom, paging, panning, shown cues) fails on four seeded bugs. Visual case `ControlsSubTimeline` against 3744:12361: PASS 0.338 % (Figma's played part stops 17 px before the handle; masked). App flow: turning the switch on with a two-minute MKV with two embedded cues gives `[1.0,2.5,4.0,5.0]`, the first minute with both marks, "+" to 30 s, ">" by 15 s; off clears the cues and the bar (`flows-subtitle-timeline.png`, light theme).
+- Not covered: PGS and external subtitle files in the running app (the parser handles them; the flow uses an embedded SRT).
+

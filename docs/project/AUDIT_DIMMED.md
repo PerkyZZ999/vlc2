@@ -213,6 +213,7 @@ The tables above are the original audit snapshot. These completed entries are no
 - Log details: errors only, warnings, or everything, in both log formats (2026-10-20, D-038).
 - Deinterlacing method: Automatic, Bwdif, Yadif, Yadif (2x) (2026-10-20, D-039).
 - Audio Visualizer (playback panel): the Settings visualizer from the player, with Figma's icons in its list (2026-10-23, D-058).
+- Show Subtitle Timeline on Seekbar: the selected track's cues on Figma's "sub timeline" bar, zoom and move buttons (2026-10-23, D-059).
 
 ## Not dimmed, but still open
 

@@ -117,6 +117,15 @@ def run(root):
                         str(music / f"{name}.mp3")], check=True)
     for name in ["Episode.local.srt", "Second.local.srt"]:
         (media / name).write_bytes(SUBTITLE)
+    # A two-minute film with two embedded subtitles, for the subtitle timeline (D-059).
+    subtitled = root / "subtitled"
+    subtitled.mkdir()
+    cues = subtitled / "cues.srt"
+    cues.write_text("1\n00:00:01,000 --> 00:00:02,500\nOne\n\n2\n00:00:04,000 --> 00:00:05,000\nTwo\n")
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "color=c=gray:s=320x180:r=10:d=120", "-i", str(cues),
+        "-map", "0", "-map", "1", "-c:v", "mpeg4", "-c:s", "srt", str(subtitled / "Subtitled.mkv"),
+    ], check=True)
     # Records the desktop notifications the app asks for, one argument list per line.
     bin_dir = root / "bin"
     bin_dir.mkdir()
@@ -152,6 +161,7 @@ print(json.dumps(streams))
             template = template.replace("@MEDIA@", json.dumps(str(media)))
             template = template.replace("@LOOSE@", json.dumps(str(loose)))
             template = template.replace("@MUSIC@", json.dumps(str(music)))
+            template = template.replace("@SUBTITLED@", json.dumps(str(subtitled / "Subtitled.mkv")))
             template = template.replace("@URL@", json.dumps(f"http://127.0.0.1:{server.server_port}"))
             template = template.replace("@OUTPUT@", json.dumps(str(output)))
             identity = f"vlc2-flows-{os.getpid()}"
