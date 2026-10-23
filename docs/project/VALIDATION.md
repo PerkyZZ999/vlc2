@@ -835,3 +835,11 @@
 - **Fix:** with a fixed output (`VLC2_AO`, i.e. the tests) the player does not observe the device list (`a_fixed_output_lists_no_devices`, fails without the fix); the corpus plays into `null` and reports the last position on a failure.
 - **After:** 60 launches under gdb, 0 stalls (before: 1 in 30); corpus 18/18 twice, each run 1 min 7 s (before 2.5–5 min).
 - **Real users (D-060):** plain mpv 0.41 with libpipewire 1.6.10 and no PipeWire server stalls in 15 of 100 device-list requests and 10 of 60 file opens; with `ao=pulse,alsa`, 0 of 60. The app now skips PipeWire when its socket does not answer: 60 launches with the default output, 0 stalls; the same build with the check forced on, 1 stall in 30. `pipewire` unit tests cover where the socket is looked for and that a stale socket file does not count.
+
+## Soak: hundreds of file opens in one window (2026-10-23)
+- **Harness:** `tests/soak/run.sh [seconds] [pause]` opens the corpus's seven video files in one running window, again and again, through "Only allow one VLC window", and samples memory, threads and open files.
+- **Memory:** plateaus at about 590 MB RSS (debug build) after 60 opens and stays there to 380; threads 28–44 and open files 45–48 do not grow.
+- **Crash:** with Figma-default zero-copy decoding (VA-API into GL), switching files every 1.5 s, i.e. while the previous file still decodes, crashed in 4 of 4 runs, after 30 to 140 opens: SIGSEGV on the Qt render thread inside Intel's driver (`iHD_drv_video.so` ← `vaSyncSurface` ← `mpv_render_context_render`). No crash in 190 opens 4 s apart (each file had ended), nor in 380 rapid opens with copy-back decoding (`VLC2_HWDEC=vaapi-copy`). Plain mpv 0.41 (`--vo=gpu --gpu-api=opengl` and `gpu-next`, same driver) survived 300 rapid loads. Fedora's crash reports show the same driver path from mpv's own renderer. Rendering only when mpv reports a new frame did not help (crash at 30 opens; reverted). CachyOS publishes no debug symbols for libmpv or the driver.
+- **Cost of copy-back at 4K60 (60 s each, same session):** CPU 43–58 % against 9–10 % with zero-copy, GPU video 30–45 % against 12–25 %, and 7 dropped frames at the start of HEVC and 10 delayed on AV1 (zero-copy: 1 and 0).
+- **Open:** the maintainer to choose between zero-copy with this rare crash on rapid skipping, and copy-back's CPU cost (STATE.md).
+
