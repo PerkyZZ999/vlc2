@@ -121,7 +121,14 @@ Rectangle {
         onClicked: root.nextRequested()
     }
 
+    // Go to time (Ctrl+T): the current time turns into its input.
+    function editTime() {
+        currentTime.edit()
+    }
+
     TimeLabel {
+        id: currentTime
+
         x: root.seekX - 84
         y: 13
         seconds: root.zoomed ? root.timelineStart : root.position

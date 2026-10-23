@@ -6,6 +6,7 @@ import vlc2_app
 import "../settings/Equalizer.js" as Equalizer
 import "../settings/SettingsOptions.js" as SettingsOptions
 import "../player/Clock.js" as Clock
+import "../player/Steps.js" as Steps
 import "../library/LibrarySections.js" as LibrarySections
 
 // The player screen bound to the playback engine, with its shortcuts.
@@ -951,6 +952,83 @@ PlayerScreen {
         onActivated: {
             view.feedback(PlayerBridge.muted ? qsTr("Sound on") : qsTr("Muted"))
             PlayerBridge.setMuted(!PlayerBridge.muted)
+        }
+    }
+
+    // VLC 3's other player hotkeys (D-065); the panels' rows change with them.
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_very_short_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/very-short-skip", 3)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_very_short_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/very-short-skip", 3)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_medium_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/medium-skip", 60)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_medium_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/medium-skip", 60)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_long_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/long-skip", 300)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_long_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/long-skip", 300)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("faster"); onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, 1)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("slower"); onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, -1)) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("normal_speed"); onActivated: view.speedWithFeedback(1) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("audio_delay_up"); onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", 0.05, qsTr("Audio delay %1 ms")) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("audio_delay_down"); onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", -0.05, qsTr("Audio delay %1 ms")) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("subtitle_delay_up"); onActivated: view.delayWithFeedback("subtitle/synchronization/subtitle-track-delay", 0.05, qsTr("Subtitle delay %1 ms")) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("subtitle_delay_down"); onActivated: view.delayWithFeedback("subtitle/synchronization/subtitle-track-delay", -0.05, qsTr("Subtitle delay %1 ms")) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_aspect_ratio"); onActivated: view.cycleRow("video/defaults/aspect-ratio", qsTr("Default"), qsTr("Aspect ratio: %1")) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_crop"); onActivated: view.cycleRow("video/defaults/crop", qsTr("Default"), qsTr("Crop: %1")) }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_zoom"); onActivated: view.cycleRow("video/defaults/zoom", qsTr("1:1 Original"), qsTr("Zoom: %1")) }
+    Shortcut {
+        enabled: view.visible
+        sequence: Hotkeys.of("toggle_deinterlace")
+        onActivated: {
+            const on = view.setting("video/deinterlacing/deinterlacing", "Automatic") === "Off"
+            SettingsBridge.setValue("video/deinterlacing/deinterlacing", JSON.stringify(on ? "On" : "Off"))
+            view.feedback(on ? qsTr("Deinterlacing on") : qsTr("Deinterlacing off"))
+        }
+    }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("ab_loop"); onActivated: view.stepAbLoop() }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("go_to_time"); onActivated: view.controls.editTime() }
+
+    function speedWithFeedback(speed) {
+        view.playbackPanel.speedRequested(speed)
+        feedback(qsTr("Speed %1x").arg(speed))
+    }
+
+    // Moves a delay row of the panels by `seconds`, as its slider would.
+    function delayWithFeedback(key, seconds, text) {
+        const position = Steps.delayPosition(settingsPanel.values[key] ?? 0.5, seconds)
+        settingsPanel.set(key, position)
+        feedback(text.arg(Math.round(Steps.delaySeconds(position) * 1000)))
+    }
+
+    // The next choice of a panel dropdown, as picking it there would.
+    function cycleRow(key, initial, text) {
+        const choice = Steps.nextOption(panelRows[key].options, settingsPanel.values[key] ?? initial)
+        settingsPanel.set(key, choice)
+        feedback(text.arg(choice))
+    }
+
+    // A-B loop: the first press marks A, the second B, the third ends the loop.
+    property int abMarks: 0
+    function stepAbLoop() {
+        const position = String(PlayerBridge.position)
+        if (abMarks === 0) {
+            PlayerBridge.setOption("ab-loop-a", position)
+            feedback(qsTr("Loop from %1").arg(Clock.format(PlayerBridge.position)))
+        } else if (abMarks === 1) {
+            PlayerBridge.setOption("ab-loop-b", position)
+            feedback(qsTr("Loop to %1").arg(Clock.format(PlayerBridge.position)))
+        } else {
+            PlayerBridge.setOption("ab-loop-a", "no")
+            PlayerBridge.setOption("ab-loop-b", "no")
+            feedback(qsTr("Loop off"))
+        }
+        abMarks = (abMarks + 1) % 3
+    }
+    // mpv keeps A and B for the next file; VLC 3 ends the loop with the file.
+    Connections {
+        target: PlayerBridge
+        function onFileLoaded() {
+            if (view.abMarks === 0)
+                return
+            PlayerBridge.setOption("ab-loop-a", "no")
+            PlayerBridge.setOption("ab-loop-b", "no")
+            view.abMarks = 0
         }
     }
 

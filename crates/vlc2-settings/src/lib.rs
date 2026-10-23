@@ -111,181 +111,96 @@ impl Default for Audio {
     }
 }
 
-/// Key sequences (Qt portable text, e.g. `Ctrl+Right`) per action. Defaults
-/// are those of the Figma onboarding page ("Shortcuts"), then the Figma
-/// "Keyboard Shortcuts" screen where the page is silent; the rest follow VLC.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Shortcuts {
-    pub toggle_fullscreen: String,
-    pub exit_fullscreen: String,
-    pub show_time: String,
-    pub show_controls: String,
-    pub play_pause: String,
-    pub stop: String,
-    pub next: String,
-    pub previous: String,
-    pub next_program: String,
-    pub seek_forward: String,
-    pub seek_backward: String,
-    pub volume_up: String,
-    pub volume_down: String,
-    pub mute: String,
-    pub open_network: String,
-    pub open_settings: String,
-    pub open_file: String,
-    pub open_folder: String,
-    pub hide_ui: String,
-    pub quit: String,
-    pub frame_forward: String,
-    pub frame_backward: String,
-    pub cycle_subtitles: String,
-    pub cycle_audio: String,
-    pub toggle_queue: String,
-    pub toggle_library: String,
-    pub snapshot: String,
-    pub record: String,
-}
-
-impl Default for Shortcuts {
-    fn default() -> Self {
-        Self {
-            toggle_fullscreen: "F".into(),
-            exit_fullscreen: "Esc".into(),
-            show_time: "T".into(),
-            show_controls: "I".into(),
-            play_pause: "Space".into(),
-            stop: "S".into(),
-            next: ">".into(),
-            previous: "<".into(),
-            next_program: "X".into(),
-            seek_forward: "Right".into(),
-            seek_backward: "Left".into(),
-            volume_up: "Up".into(),
-            volume_down: "Down".into(),
-            mute: "M".into(),
-            open_network: "Ctrl+N".into(),
-            open_settings: "Ctrl+P".into(),
-            open_file: "Ctrl+O".into(),
-            open_folder: "Ctrl+F".into(),
-            hide_ui: "Ctrl+\\".into(),
-            quit: "Ctrl+Q".into(),
-            frame_forward: ".".into(),
-            frame_backward: ",".into(),
-            cycle_subtitles: "V".into(),
-            cycle_audio: "B".into(),
-            toggle_queue: "Q".into(),
-            toggle_library: "L".into(),
-            snapshot: "Shift+S".into(),
-            record: "Shift+R".into(),
+/// Declares the shortcut actions once: the struct, its defaults, `ACTIONS`, `get` and `set`.
+macro_rules! shortcuts {
+    ($($action:ident: $keys:literal,)*) => {
+        /// Key sequences (Qt portable text, e.g. `Ctrl+Right`) per action. Defaults
+        /// are those of the Figma onboarding page ("Shortcuts"), then the Figma
+        /// "Keyboard Shortcuts" screen where the page is silent; the rest follow VLC 3.
+        #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+        #[serde(default)]
+        pub struct Shortcuts {
+            $(pub $action: String,)*
         }
-    }
+
+        impl Default for Shortcuts {
+            fn default() -> Self {
+                Self { $($action: $keys.into(),)* }
+            }
+        }
+
+        impl Shortcuts {
+            /// The actions, named like their fields.
+            pub const ACTIONS: &[&str] = &[$(stringify!($action),)*];
+
+            /// Key sequence for an action named like its field (`play_pause`).
+            pub fn get(&self, action: &str) -> Option<&str> {
+                match action {
+                    $(stringify!($action) => Some(&self.$action),)*
+                    _ => None,
+                }
+            }
+
+            /// Binds an action to a key sequence; `false` if there is no such action.
+            pub fn set(&mut self, action: &str, keys: &str) -> bool {
+                match action {
+                    $(stringify!($action) => self.$action = keys.to_owned(),)*
+                    _ => return false,
+                }
+                true
+            }
+        }
+    };
 }
 
-impl Shortcuts {
-    /// The actions, named like their fields.
-    pub const ACTIONS: &[&str] = &[
-        "toggle_fullscreen",
-        "exit_fullscreen",
-        "show_time",
-        "show_controls",
-        "play_pause",
-        "stop",
-        "next",
-        "previous",
-        "next_program",
-        "seek_forward",
-        "seek_backward",
-        "volume_up",
-        "volume_down",
-        "mute",
-        "open_network",
-        "open_settings",
-        "open_file",
-        "open_folder",
-        "hide_ui",
-        "quit",
-        "frame_forward",
-        "frame_backward",
-        "cycle_subtitles",
-        "cycle_audio",
-        "toggle_queue",
-        "toggle_library",
-        "snapshot",
-        "record",
-    ];
-
-    /// Key sequence for an action named like its field (`play_pause`).
-    pub fn get(&self, action: &str) -> Option<&str> {
-        Some(match action {
-            "toggle_fullscreen" => &self.toggle_fullscreen,
-            "exit_fullscreen" => &self.exit_fullscreen,
-            "show_time" => &self.show_time,
-            "show_controls" => &self.show_controls,
-            "play_pause" => &self.play_pause,
-            "stop" => &self.stop,
-            "next" => &self.next,
-            "previous" => &self.previous,
-            "next_program" => &self.next_program,
-            "seek_forward" => &self.seek_forward,
-            "seek_backward" => &self.seek_backward,
-            "volume_up" => &self.volume_up,
-            "volume_down" => &self.volume_down,
-            "mute" => &self.mute,
-            "open_network" => &self.open_network,
-            "open_settings" => &self.open_settings,
-            "open_file" => &self.open_file,
-            "open_folder" => &self.open_folder,
-            "hide_ui" => &self.hide_ui,
-            "quit" => &self.quit,
-            "frame_forward" => &self.frame_forward,
-            "frame_backward" => &self.frame_backward,
-            "cycle_subtitles" => &self.cycle_subtitles,
-            "cycle_audio" => &self.cycle_audio,
-            "toggle_queue" => &self.toggle_queue,
-            "toggle_library" => &self.toggle_library,
-            "snapshot" => &self.snapshot,
-            "record" => &self.record,
-            _ => return None,
-        })
-    }
-
-    /// Binds an action to a key sequence; `false` if there is no such action.
-    pub fn set(&mut self, action: &str, keys: &str) -> bool {
-        let slot = match action {
-            "toggle_fullscreen" => &mut self.toggle_fullscreen,
-            "exit_fullscreen" => &mut self.exit_fullscreen,
-            "show_time" => &mut self.show_time,
-            "show_controls" => &mut self.show_controls,
-            "play_pause" => &mut self.play_pause,
-            "stop" => &mut self.stop,
-            "next" => &mut self.next,
-            "previous" => &mut self.previous,
-            "next_program" => &mut self.next_program,
-            "seek_forward" => &mut self.seek_forward,
-            "seek_backward" => &mut self.seek_backward,
-            "volume_up" => &mut self.volume_up,
-            "volume_down" => &mut self.volume_down,
-            "mute" => &mut self.mute,
-            "open_network" => &mut self.open_network,
-            "open_settings" => &mut self.open_settings,
-            "open_file" => &mut self.open_file,
-            "open_folder" => &mut self.open_folder,
-            "hide_ui" => &mut self.hide_ui,
-            "quit" => &mut self.quit,
-            "frame_forward" => &mut self.frame_forward,
-            "frame_backward" => &mut self.frame_backward,
-            "cycle_subtitles" => &mut self.cycle_subtitles,
-            "cycle_audio" => &mut self.cycle_audio,
-            "toggle_queue" => &mut self.toggle_queue,
-            "toggle_library" => &mut self.toggle_library,
-            "snapshot" => &mut self.snapshot,
-            "record" => &mut self.record,
-            _ => return false,
-        };
-        *slot = keys.to_owned();
-        true
-    }
+shortcuts! {
+    toggle_fullscreen: "F",
+    exit_fullscreen: "Esc",
+    show_time: "T",
+    show_controls: "I",
+    play_pause: "Space",
+    stop: "S",
+    next: ">",
+    previous: "<",
+    next_program: "X",
+    seek_forward: "Right",
+    seek_backward: "Left",
+    volume_up: "Up",
+    volume_down: "Down",
+    mute: "M",
+    open_network: "Ctrl+N",
+    open_settings: "Ctrl+P",
+    open_file: "Ctrl+O",
+    open_folder: "Ctrl+F",
+    hide_ui: "Ctrl+\\",
+    quit: "Ctrl+Q",
+    frame_forward: ".",
+    frame_backward: ",",
+    cycle_subtitles: "V",
+    cycle_audio: "B",
+    toggle_queue: "Q",
+    toggle_library: "L",
+    snapshot: "Shift+S",
+    record: "Shift+R",
+    jump_very_short_forward: "Shift+Right",
+    jump_very_short_backward: "Shift+Left",
+    jump_medium_forward: "Ctrl+Right",
+    jump_medium_backward: "Ctrl+Left",
+    jump_long_forward: "Ctrl+Alt+Right",
+    jump_long_backward: "Ctrl+Alt+Left",
+    faster: "]",
+    slower: "[",
+    normal_speed: "=",
+    audio_delay_up: "K",
+    audio_delay_down: "J",
+    subtitle_delay_up: "H",
+    subtitle_delay_down: "G",
+    cycle_aspect_ratio: "A",
+    cycle_crop: "C",
+    cycle_zoom: "Z",
+    toggle_deinterlace: "D",
+    ab_loop: "Shift+L",
+    go_to_time: "Ctrl+T",
 }
 
 impl Settings {
@@ -440,7 +355,7 @@ mod tests {
             assert!(shortcuts.set(action, "Ctrl+J"));
             assert_eq!(shortcuts.get(action), Some("Ctrl+J"));
         }
-        assert_eq!(Shortcuts::ACTIONS.len(), 28);
+        assert_eq!(Shortcuts::ACTIONS.len(), 47);
         assert!(!shortcuts.set("no_such_action", "A"));
         assert_eq!(shortcuts.get("no_such_action"), None);
     }

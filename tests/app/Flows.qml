@@ -509,6 +509,35 @@ App.Main {
                     const bar = app.nodes(app).find(n => n.timelineFollows !== undefined)
                     if (PlayerBridge.subtitleCues !== "" || bar.timeline) return
                     console.log("FLOWS PASS the subtitle timeline marks the subtitles and zooms")
+                    // D-065: VLC 3's player hotkeys change the panels' rows.
+                    app.requestActivate()
+                    const view = app.nodes(app).find(n => n.stepAbLoop !== undefined)
+                    const speed = app.nodes(app).find(n => n.speedRequested !== undefined && n.slowest !== undefined)
+                    const rows = app.nodes(app).find(n => n.optionsOf !== undefined && n.values !== undefined)
+                    input.keySequence("]")
+                    input.keySequence("]")
+                    check(Math.abs(speed.speed - 1.2) < 1e-9, "] twice is 1.2x: " + speed.speed)
+                    input.keySequence("=")
+                    check(speed.speed === 1, "= is normal speed: " + speed.speed)
+                    input.keySequence("K")
+                    check(Math.abs(rows.values["audio/synchronization/audio-track-delay"] - 0.5025) < 1e-9, "K adds 50 ms of audio delay")
+                    input.keySequence("J")
+                    input.keySequence("G")
+                    check(rows.values["audio/synchronization/audio-track-delay"] === 0.5
+                          && Math.abs(rows.values["subtitle/synchronization/subtitle-track-delay"] - 0.4975) < 1e-9, "J and G take 50 ms off")
+                    input.keySequence("A")
+                    check(rows.values["video/defaults/aspect-ratio"] === "16:9", "A cycles the aspect ratio: " + rows.values["video/defaults/aspect-ratio"])
+                    input.keySequence("Z")
+                    check(rows.values["video/defaults/zoom"] === "2:1 Double", "Z cycles the zoom: " + rows.values["video/defaults/zoom"])
+                    input.keySequence("Shift+L")
+                    input.keySequence("Shift+L")
+                    check(view.abMarks === 2, "Shift+L marks A then B")
+                    input.keySequence("Shift+L")
+                    check(view.abMarks === 0, "a third Shift+L ends the loop")
+                    input.keySequence("H")
+                    for (const [row, value] of [["video/defaults/aspect-ratio", "Default"], ["video/defaults/zoom", "1:1 Original"]])
+                        rows.set(row, value)
+                    console.log("FLOWS PASS VLC 3's player hotkeys")
                     app.stage = 25
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.

@@ -857,3 +857,6 @@
 ## Command-line options (2026-10-23, D-064)
 - `tests/cli/run.sh`, all 8 checks pass in the running app: `--start-time 20` starts at 20 s, `--no-audio` (aid off), `--sub-file` with a comma in its name, the second file queued, `-L`, `-Z`, `-R`, `--play-and-exit` quits at the end. `args` unit tests cover the mapping. Not checked live: `--fullscreen` (it calls the same fullscreen as the F key).
 
+## VLC 3's player hotkeys (2026-10-23, D-065)
+- App flow: `]` twice gives 1.2x and `=` 1x on the playback panel; `K`, `J` and `G` move the audio and subtitle delay rows by 50 ms; `A` and `Z` step the aspect and zoom rows; `Shift+L` marks A, B, then ends the loop. `tst_steps` (option cycling, delay steps within ±10 s, speed within 0.25x–2x) fails on three seeded bugs. `vlc2-settings` tests read and rebind all 47 actions.
+
