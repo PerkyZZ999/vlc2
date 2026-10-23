@@ -350,3 +350,14 @@ Owner of all decisions: The maintainer.
 - **Cues:** `vlc2_core::subtitle_cues` asks `ffprobe` (installed with ffmpeg, which recording already needs) for the track's packet times, by mpv's `ff-index`, in the media file or in the external subtitle file; on a worker thread, local files only. Packets without a duration (PGS) last until the next one, and tiny ones (≤ 64 bytes) only clear the screen.
 - **Reopen criteria:** the maintainer reads the frame differently (e.g. the whole file with marks), or streams need marks.
 
+## D-060 — No PipeWire probe without a PipeWire server (2026-10-23)
+- **Status:** assumption (agent decision under D-020)
+- **Evidence:** in a session with libpipewire but no PipeWire server, plain mpv 0.41 (libpipewire 1.6.10) never answered in 15 of 100 device-list requests and 10 of 60 file opens with its default outputs; with `ao=pulse,alsa` 0 of 60. The core thread waits in `pw_thread_loop_stop` (VALIDATION.md, 2026-10-23). Systems with PulseAudio as the server and libpipewire installed (common on older Ubuntu and Debian) are in this case.
+- **Decision:** at start the player connects to the socket libpipewire would use (`PIPEWIRE_REMOTE`, `PIPEWIRE_RUNTIME_DIR` or `XDG_RUNTIME_DIR`, `pipewire-0`). If nothing answers, mpv's `ao` is `pulse,alsa,jack` and the device list is not observed, so "Output device" and the audio panel list no devices there; playback goes to the server's default. With `VLC2_AO` (the tests) the device list is not observed either.
+- **Reopen criteria:** an mpv or libpipewire release without the stall (re-run the bare-mpv loop), or a device list that does not go through mpv's PipeWire probe.
+
+## D-061 — The video "waveform" control bar waits for Customize Player (2026-10-23)
+- **Status:** assumption (agent decision under D-020; The maintainer was asked on 2026-10-23 and did not choose)
+- **Decision:** Figma's "waveform" Controls variant (2139:8124) for video has no switch outside "Player - customize" (L-001, post-MVP), so it is not offered before Customize Player. Music keeps its waveform bar.
+- **Reopen criteria:** the maintainer wants it sooner (a playback panel switch would be UI not in Figma).
+

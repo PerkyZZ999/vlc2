@@ -13,6 +13,7 @@ mod clip;
 mod cues;
 mod discs;
 mod lavfi;
+mod pipewire;
 mod probe;
 mod stereo_test;
 mod thumbnail;
@@ -259,6 +260,7 @@ impl Player {
     /// UI thread itself.
     pub fn new(config: &PlayerConfig, on_event: impl Fn(PlayerEvent) + Send + 'static) -> Result<Self> {
         ensure_c_numeric_locale();
+        let pipewire = pipewire::running();
         let mpv = Mpv::with_initializer(|init| {
             init.set_property("vo", config.video_output.as_str())?;
             init.set_property("hwdec", config.hwdec.as_str())?;
@@ -272,18 +274,22 @@ impl Player {
             init.set_property("hr-seek", "yes")?;
             if let Some(ao) = &config.audio_output {
                 init.set_property("ao", ao.as_str())?;
+            } else if !pipewire {
+                init.set_property("ao", "pulse,alsa,jack")?;
             }
             if let Some(path) = &config.ipc_server {
                 init.set_property("input-ipc-server", path.as_str())?;
             }
             Ok(())
         })?;
-        // A fixed output has no devices to choose. Listing them makes mpv probe every audio
-        // output, and with no PipeWire server its PipeWire probe sometimes never returns,
-        // stalling the player (seen in the sealed test sessions).
-        let fixed_output = config.audio_output.is_some();
+        // Listing devices makes mpv probe every audio output, PipeWire's included, whatever
+        // `ao` says (D-060). A fixed output has none to choose from anyway.
+        let list_devices = config.audio_output.is_none() && pipewire;
+        if !pipewire {
+            tracing::info!("no PipeWire server: playing through PulseAudio or ALSA, without a device list");
+        }
         for (name, format, id) in OBSERVED {
-            if fixed_output && name.starts_with("audio-device") {
+            if !list_devices && name.starts_with("audio-device") {
                 continue;
             }
             mpv.observe_property(name, *format, *id)?;
