@@ -278,7 +278,14 @@ impl Player {
             }
             Ok(())
         })?;
+        // A fixed output has no devices to choose. Listing them makes mpv probe every audio
+        // output, and with no PipeWire server its PipeWire probe sometimes never returns,
+        // stalling the player (seen in the sealed test sessions).
+        let fixed_output = config.audio_output.is_some();
         for (name, format, id) in OBSERVED {
+            if fixed_output && name.starts_with("audio-device") {
+                continue;
+            }
             mpv.observe_property(name, *format, *id)?;
         }
         let mpv = Arc::new(mpv);
@@ -1184,6 +1191,21 @@ mod tests {
             log_level: "all=no".into(),
             ipc_server: None,
         }
+    }
+
+    #[test]
+    fn a_fixed_output_lists_no_devices() {
+        let (tx, rx) = unbounded();
+        let player = Player::new(&headless(), move |ev| {
+            let _ = tx.send(ev);
+        })
+        .unwrap();
+        player.open("av://lavfi:sine=duration=30");
+        let deadline = Instant::now() + Duration::from_secs(3);
+        let events: Vec<_> =
+            std::iter::from_fn(|| rx.recv_timeout(deadline.checked_duration_since(Instant::now())?).ok()).collect();
+        assert!(events.contains(&PlayerEvent::FileLoaded), "{events:?}");
+        assert!(!events.iter().any(|e| matches!(e, PlayerEvent::AudioDevices(_))), "{events:?}");
     }
 
     fn wait_for(rx: &crossbeam_channel::Receiver<PlayerEvent>, pred: impl Fn(&PlayerEvent) -> bool) -> bool {

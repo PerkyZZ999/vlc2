@@ -51,13 +51,15 @@ for path in "$media"/* "$media/missing.mp4"; do
     [[ -n "${1:-}" && "$name" != *"$1"* ]] && continue
     rm -f "$out/mpv.sock"
     XDG_CONFIG_HOME="$out/home/config" XDG_DATA_HOME="$out/home/data" XDG_CACHE_HOME="$out/home/cache" \
-        VLC2_MPV_IPC="$out/mpv.sock" QT_FORCE_STDERR_LOGGING=1 "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
+        VLC2_MPV_IPC="$out/mpv.sock" VLC2_AO=null QT_FORCE_STDERR_LOGGING=1 "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
     pid=$!
     seen=none
+    last="no answer"
     for _ in $(seq 1 40); do
         sleep 0.25
         kill -0 "$pid" 2>/dev/null || { seen=crashed; break; }
         position="$(ask time-pos || true)"
+        last="${position:-no answer}"
         if [[ -n "$position" && "$position" != null ]] && awk "BEGIN { exit !($position > 0.3) }"; then
             seen=play
             break
@@ -77,7 +79,7 @@ for path in "$media"/* "$media/missing.mp4"; do
     if [[ "$seen" == "$wanted" ]]; then
         printf '%-28s ok (%s)\n' "$name" "$seen"
     else
-        printf '%-28s WRONG: %s, expected %s\n' "$name" "$seen" "$wanted"
+        printf '%-28s WRONG: %s, expected %s (last time-pos: %s)\n' "$name" "$seen" "$wanted" "$last"
         failed=1
     fi
 done

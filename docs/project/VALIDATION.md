@@ -829,3 +829,10 @@
 - **Subtitle timeline (D-059):** `cues` unit tests (text and bitmap packets, zero durations, local-only, a real MKV through ffprobe) fail on seeded bugs (no clearing-packet rule, no sort, zero durations kept); `tst_subtimeline` (zoom, paging, panning, shown cues) fails on four seeded bugs. Visual case `ControlsSubTimeline` against 3744:12361: PASS 0.338 % (Figma's played part stops 17 px before the handle; masked). App flow: turning the switch on with a two-minute MKV with two embedded cues gives `[1.0,2.5,4.0,5.0]`, the first minute with both marks, "+" to 30 s, ">" by 15 s; off clears the cues and the bar (`flows-subtitle-timeline.png`, light theme).
 - Not covered: PGS and external subtitle files in the running app (the parser handles them; the flow uses an embedded SRT).
 
+## Fixture corpus and a startup stall in the sealed sessions (2026-10-23)
+- **Symptom:** `tests/corpus/run.sh` failed 1–4 different files per run since the sessions were sealed (c666f48): audio-only files could not open a sound output (the corpus did not set `VLC2_AO=null`), and about 1 launch in 30 never answered on mpv's IPC socket.
+- **Cause (gdb, every thread):** mpv's core thread sat in `pw_thread_loop_stop` (mpv's PipeWire output, probing devices for the observed `audio-device-list`) while the PipeWire loop thread stayed in `epoll_wait`; every other mpv call, ours included, waited on the core. There is no PipeWire server in the sealed session.
+- **Fix:** with a fixed output (`VLC2_AO`, i.e. the tests) the player does not observe the device list (`a_fixed_output_lists_no_devices`, fails without the fix); the corpus plays into `null` and reports the last position on a failure.
+- **After:** 60 launches under gdb, 0 stalls (before: 1 in 30); corpus 18/18 twice, each run 1 min 7 s (before 2.5–5 min).
+- **Open risk:** the same mpv/PipeWire stall may hit real users whose system has libpipewire but no running PipeWire server (PulseAudio-only setups), since the app lists devices there. Not reproduced outside the sealed session; The maintainer's desktop runs PipeWire.
+
