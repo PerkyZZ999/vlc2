@@ -49,6 +49,7 @@ Stack: Rust 2024 workspace (rust-version 1.89), libmpv via `libmpv2`, Qt 6 QML v
 - `tests/perf/run.sh [seconds] [name-filter]`: N-001 performance, optionally against VLC and plain mpv.
 - `tests/soak/run.sh [seconds] [pause]`: reopens the corpus's videos in one window, watching memory and crashes (run the corpus first).
 - `tests/mpris/run.sh`: drives the running app over MPRIS with `busctl` on the private session bus.
+- `tests/cli/run.sh`: starts the app with VLC 3's command-line options and checks mpv's state.
 - `tools/hwdec-check.sh [-t seconds] file...`: hardware decode stats.
 - GUI scripts run in a private KWin session through `tools/headless.sh`; never open windows on the maintainer's desktop. Outputs go to ignored `tests/*/out/`.
 - `tests/media/` is ignored local media.

@@ -210,6 +210,7 @@ const OBSERVED: &[(&str, Format, u64)] = &[
 enum Command {
     Open(String),
     OpenWith(String, String),
+    EnqueueWith(String, String),
     Enqueue(String),
     PlayQueued(usize),
     RemoveQueued(usize),
@@ -331,6 +332,11 @@ impl Player {
     /// Adds a file to the end of the play queue; starts it if nothing is playing.
     pub fn enqueue(&self, url: &str) {
         self.send(Command::Enqueue(url.to_owned()));
+    }
+
+    /// Adds a file to the end of the play queue with mpv `options` for it alone.
+    pub fn enqueue_with(&self, url: &str, options: &str) {
+        self.send(Command::EnqueueWith(url.to_owned(), options.to_owned()));
     }
 
     /// Jumps to the queue entry at `index`.
@@ -504,6 +510,7 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Lo
                 mpv.set_property("pause", false).and_then(|()| mpv.command("loadfile", &[&url, "replace"]))
             }
             Command::Enqueue(url) => mpv.command("loadfile", &[&url, "append-play"]),
+            Command::EnqueueWith(url, options) => mpv.command("loadfile", &[&url, "append-play", "-1", &options]),
             // Options for this file only, such as a capture's separate sound.
             Command::OpenWith(url, options) => mpv
                 .set_property("pause", false)

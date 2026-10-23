@@ -854,3 +854,6 @@
 - `tests/mpris/run.sh` against the running app, all 11 checks pass: on the bus, Playing, metadata URL and length, Pause, PlayPause, Seek +20 s, Volume 0.4, OpenUri, Stop, Quit.
 - Gates: `rust-tc quick` 142/142, app flows, qmllint pass. Not covered: real media keys and Plasma's widget on the maintainer's desktop (the tests never touch the real session bus).
 
+## Command-line options (2026-10-23, D-064)
+- `tests/cli/run.sh`, all 8 checks pass in the running app: `--start-time 20` starts at 20 s, `--no-audio` (aid off), `--sub-file` with a comma in its name, the second file queued, `-L`, `-Z`, `-R`, `--play-and-exit` quits at the end. `args` unit tests cover the mapping. Not checked live: `--fullscreen` (it calls the same fullscreen as the F key).
+

@@ -16,7 +16,8 @@ PlayerScreen {
 
     // mpv accepts media only once the video item has its render context.
     property bool videoReady: false
-    property var pending: AppContext.startMedia()
+    // Files given on the command line, with the mpv options of `--start-time` and the like.
+    property var pending: AppContext.startMedia().map(url => AppContext.startOptions() !== "" ? { url: url, options: AppContext.startOptions() } : url)
     // Another place to show the video in (the mini-player); null keeps it in this screen.
     property Item videoHost: null
     // Percent per press of the volume shortcuts.
@@ -137,8 +138,17 @@ PlayerScreen {
         }
         const adding = !PlayerBridge.idle && setting("library/opening-files/add-to-the-playlist-instead-of-replacing-it", false)
         // An entry may be `{url, options}`: mpv options for that file alone (a capture's sound).
-        urls.forEach((url, i) => url.options ? PlayerBridge.openWith(url.url, url.options)
-                                 : i === 0 && !adding ? PlayerBridge.open(url) : PlayerBridge.enqueue(url))
+        urls.forEach((url, i) => {
+            const first = i === 0 && !adding
+            if (url.options && first)
+                PlayerBridge.openWith(url.url, url.options)
+            else if (url.options)
+                PlayerBridge.enqueueWith(url.url, url.options)
+            else if (first)
+                PlayerBridge.open(url)
+            else
+                PlayerBridge.enqueue(url)
+        })
         if (!adding && !setting("playback/startup/start-playing-as-soon-as-a-file-opens", true))
             PlayerBridge.setPaused(true)
     }
@@ -234,7 +244,8 @@ PlayerScreen {
     Connections {
         target: PlayerBridge
         function onStateChanged() {
-            if (PlayerBridge.ended && view.setting("playback/order/when-playback-finishes", "Stop") === "Quit")
+            // `--play-and-exit` asks the same for this run.
+            if (PlayerBridge.ended && (AppContext.playAndExit() || view.setting("playback/order/when-playback-finishes", "Stop") === "Quit"))
                 view.window.close()
         }
     }
@@ -759,6 +770,8 @@ PlayerScreen {
                 PlayerBridge.showStatistics(true)
             }
             view.play(view.pending)
+            if (AppContext.startFullscreen() && view.pending.length > 0)
+                view.toggleFullscreen()
         }
 
         TapHandler {

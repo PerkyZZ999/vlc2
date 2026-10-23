@@ -43,6 +43,31 @@ impl AppContext {
         args::get().media.clone()
     }
 
+    /// mpv options for the files given on the command line (`--start-time` and the like).
+    #[qslot]
+    fn start_options(&self) -> String {
+        args::get().file_options()
+    }
+
+    /// mpv options of `-L`, `-R` and `-Z`, as a JSON array of `[name, value]`.
+    #[qslot]
+    fn session_options(&self) -> String {
+        serde_json::Value::from_iter(args::get().session_options().into_iter().map(|(name, value)| [name, value]))
+            .to_string()
+    }
+
+    /// `--fullscreen` was given.
+    #[qslot]
+    fn start_fullscreen(&self) -> bool {
+        args::get().fullscreen
+    }
+
+    /// `--play-and-exit` was given.
+    #[qslot]
+    fn play_and_exit(&self) -> bool {
+        args::get().play_and_exit
+    }
+
     /// Folders given with `--add-folder`, as absolute paths.
     #[qslot]
     fn folders_to_add(&self) -> Vec<String> {

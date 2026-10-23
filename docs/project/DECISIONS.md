@@ -373,3 +373,8 @@ Owner of all decisions: The maintainer.
 - **Workspace:** zbus 6.1 needs Rust 1.89, so the workspace's `rust-version` is 1.89 (D-013).
 - **Tests:** `vlc2-mpris` unit tests on a private `dbus-daemon`; `tests/mpris/run.sh` drives the running app with `busctl`.
 
+## D-064 — VLC 3's command-line options (2026-10-23)
+- **Status:** assumption (agent decision under D-020; GAPS_VLC3.md)
+- **Decision:** `vlc2` takes VLC 3's names: `-f/--fullscreen`, `--start-time`, `--stop-time`, `--no-audio`, `--no-video` and `--sub-file` act on the files given (mpv options for those files alone: `start`, `end`, `aid=no`, `vid=no`, `sub-files`, the path quoted so commas survive); `-L/--loop`, `-R/--repeat` and `-Z/--random` set the session (`loop-playlist`, `loop-file`, `shuffle`) and win over the Repeat and Shuffle settings; `--play-and-exit` quits when the queue has played, like "When playback finishes: Quit".
+- **Tests:** `args` unit tests; `tests/cli/run.sh` starts the app with them and asks mpv.
+

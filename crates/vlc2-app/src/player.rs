@@ -366,6 +366,14 @@ impl PlayerBridge {
         }
     }
 
+    /// Queues `url` with mpv options for it alone, like `open_with`.
+    #[qslot]
+    fn enqueue_with(&mut self, url: String, options: String) {
+        if let Some(p) = &self.player {
+            p.enqueue_with(&url, &options);
+        }
+    }
+
     #[qslot]
     fn enqueue(&mut self, url: String) {
         if let Some(p) = &self.player {

@@ -326,6 +326,9 @@ QtObject {
             }
         }
         send(mpvOptions)
+        // -L, -R and -Z on the command line win over Repeat and Shuffle.
+        for (const [name, value] of JSON.parse(AppContext.sessionOptions()))
+            PlayerBridge.setOption(name, value)
         if (!started) {
             started = true
             send(startOptions)
