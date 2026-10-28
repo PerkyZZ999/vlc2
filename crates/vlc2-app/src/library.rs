@@ -344,10 +344,18 @@ impl LibraryBridge {
     }
 
     /// Saves a playlist with these entries (a JSON array of paths or URLs).
+    /// `image` is a `file://` URL or a path for its picture, or empty.
     #[qslot]
-    fn create_playlist(&mut self, name: String, paths: String) {
+    fn create_playlist(&mut self, name: String, paths: String, image: String) {
         let paths: Vec<String> = serde_json::from_str(&paths).unwrap_or_default();
-        self.change(|lib| lib.create_playlist(&name, &paths).map(drop));
+        let image = crate::paths::local_path(&image);
+        self.change(|lib| {
+            let id = lib.create_playlist(&name, &paths)?;
+            if !image.is_empty() {
+                lib.set_playlist_image(id, &image)?;
+            }
+            Ok(())
+        });
     }
 
     #[qslot]
@@ -365,6 +373,14 @@ impl LibraryBridge {
     fn remove_from_playlist(&mut self, id: i32, index: i32) {
         if let Ok(index) = usize::try_from(index) {
             self.change(|lib| lib.remove_from_playlist(id.into(), index));
+        }
+    }
+
+    /// Moves the entry at `from` to index `to` in the playlist's order.
+    #[qslot]
+    fn move_playlist_item(&mut self, id: i32, from: i32, to: i32) {
+        if let (Ok(from), Ok(to)) = (usize::try_from(from), usize::try_from(to)) {
+            self.change(|lib| lib.move_playlist_item(id.into(), from, to));
         }
     }
 
@@ -543,6 +559,11 @@ impl LibraryBridge {
     #[qslot]
     fn remove_bookmark(&mut self, id: i64) {
         self.change(|lib| lib.remove_bookmark(id));
+    }
+
+    #[qslot]
+    fn rename_bookmark(&mut self, id: i64, title: String) {
+        self.change(|lib| lib.rename_bookmark(id, &title));
     }
 
     #[qslot]
@@ -841,7 +862,15 @@ pub(crate) fn fnv1a(bytes: &[u8]) -> u64 {
 }
 
 fn playlist_json(list: &Playlist) -> serde_json::Value {
-    json!({ "kind": "playlist", "id": list.id, "title": list.name, "length": list.length, "streams": list.streams, "progress": 0 })
+    json!({
+        "kind": "playlist",
+        "id": list.id,
+        "title": list.name,
+        "length": list.length,
+        "streams": list.streams,
+        "progress": 0,
+        "thumbnail": list.image.as_ref().map(|path| format!("file://{path}")).unwrap_or_default(),
+    })
 }
 
 fn file_name(path: &str) -> &str {

@@ -77,6 +77,8 @@ const MIGRATIONS: &[&str] = &[
     // v10: Favorites (D-048): when a file or playlist was marked, NULL when it is not.
     "ALTER TABLE media ADD COLUMN favorited_at INTEGER;
      ALTER TABLE playlists ADD COLUMN favorited_at INTEGER;",
+    // v11: a picture chosen for a playlist in the new-playlist dialog.
+    "ALTER TABLE playlists ADD COLUMN image TEXT;",
 ];
 
 /// Library root that holds files added one at a time, outside the scanned folders.
@@ -300,6 +302,8 @@ pub struct Playlist {
     pub length: usize,
     /// Every entry is a network stream (a URL, not a local path); listed under Network.
     pub streams: bool,
+    /// Picture chosen for the playlist, a filesystem path; none when unset.
+    pub image: Option<String>,
 }
 
 /// What a library folder holds, sub-folders included.
@@ -734,6 +738,33 @@ impl Library {
         Ok(())
     }
 
+    /// Stores or clears the playlist's picture. `path` empty clears it.
+    pub fn set_playlist_image(&self, id: i64, path: &str) -> Result<()> {
+        let image = if path.is_empty() { None } else { Some(path) };
+        self.db.execute("UPDATE playlists SET image = ?2 WHERE id = ?1", params![id, image])?;
+        Ok(())
+    }
+
+    /// Moves the entry at `from` to `to` (both indexes in the playing order).
+    pub fn move_playlist_item(&mut self, id: i64, from: usize, to: usize) -> Result<()> {
+        let mut paths = self.strings("SELECT path FROM playlist_items WHERE playlist = ?1 ORDER BY position", [id])?;
+        if from >= paths.len() || to >= paths.len() || from == to {
+            return Ok(());
+        }
+        let path = paths.remove(from);
+        paths.insert(to, path);
+        let tx = self.db.transaction()?;
+        tx.execute("DELETE FROM playlist_items WHERE playlist = ?1", [id])?;
+        for (position, path) in paths.iter().enumerate() {
+            tx.execute(
+                "INSERT INTO playlist_items (playlist, position, path) VALUES (?1, ?2, ?3)",
+                params![id, position as i64, path],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     /// Takes the entry at `index` (in playing order) out of a playlist.
     pub fn remove_from_playlist(&self, id: i64, index: usize) -> Result<()> {
         self.db.execute(
@@ -761,8 +792,8 @@ impl Library {
 
     fn playlists_where(&self, clause: &str, params: impl rusqlite::Params) -> Result<Vec<Playlist>> {
         let mut query = self.db.prepare(&format!(
-            "SELECT id, name, length, local FROM (
-                SELECT id, name,
+            "SELECT id, name, length, local, image FROM (
+                SELECT id, name, image,
                     (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id) AS length,
                     (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id AND path LIKE '/%') AS local,
                     (SELECT coalesce(sum(media.play_count), 0) FROM playlist_items JOIN media ON media.path = playlist_items.path
@@ -772,7 +803,13 @@ impl Library {
         ))?;
         let rows = query.query_map(params, |row| {
             let (length, local) = (row.get::<_, i64>(2)? as usize, row.get::<_, i64>(3)?);
-            Ok(Playlist { id: row.get(0)?, name: row.get(1)?, length, streams: length > 0 && local == 0 })
+            Ok(Playlist {
+                id: row.get(0)?,
+                name: row.get(1)?,
+                length,
+                streams: length > 0 && local == 0,
+                image: row.get(4)?,
+            })
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
@@ -832,6 +869,15 @@ impl Library {
 
     pub fn remove_bookmark(&self, id: i64) -> Result<()> {
         self.db.execute("DELETE FROM bookmarks WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
+    pub fn rename_bookmark(&self, id: i64, title: &str) -> Result<()> {
+        let title = title.trim();
+        if title.is_empty() {
+            return Ok(());
+        }
+        self.db.execute("UPDATE bookmarks SET title = ?2 WHERE id = ?1", params![id, title])?;
         Ok(())
     }
 
@@ -1387,8 +1433,8 @@ mod tests {
         assert_eq!(
             listed,
             [
-                Playlist { id: abc, name: "Abc".into(), length: 1, streams: false },
-                Playlist { id: zed, name: "zed".into(), length: 3, streams: false }
+                Playlist { id: abc, name: "Abc".into(), length: 1, streams: false, image: None },
+                Playlist { id: zed, name: "zed".into(), length: 3, streams: false, image: None }
             ]
         );
         let items = lib.playlist_items(zed).unwrap();
@@ -1413,9 +1459,13 @@ mod tests {
         let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();
         assert_eq!(paths, ["/v/b.mkv", "/v/a.mkv", "/v/c.mkv"]);
         lib.rename_playlist(zed, "Best of").unwrap();
+        lib.move_playlist_item(zed, 2, 0).unwrap();
+        let paths: Vec<_> = lib.playlist_items(zed).unwrap().into_iter().map(|item| item.path).collect();
+        assert_eq!(paths, ["/v/c.mkv", "/v/b.mkv", "/v/a.mkv"]);
+        lib.set_playlist_image(zed, "/pictures/cover.png").unwrap();
         assert_eq!(
             lib.playlists().unwrap()[1],
-            Playlist { id: zed, name: "Best of".into(), length: 3, streams: false }
+            Playlist { id: zed, name: "Best of".into(), length: 3, streams: false, image: Some("/pictures/cover.png".into()) }
         );
 
         lib.delete_playlist(zed).unwrap();

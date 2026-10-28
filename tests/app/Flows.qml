@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import QtTest
 import Vlc2.Ui
 import vlc2_app
@@ -24,6 +25,7 @@ App.Main {
     property var library
     property var playlist
     property int attachmentCount: 0
+    property int queueBefore: -1
 
     function check(value, message) {
         if (!value) throw Error(message)
@@ -151,7 +153,7 @@ App.Main {
                         return
                     }
                     const files = [app.media + "/Episode.mkv", app.media + "/Second.mkv"]
-                    LibraryBridge.createPlaylist("Episodes", JSON.stringify(files))
+                    LibraryBridge.createPlaylist("Episodes", JSON.stringify(files), "")
                     app.playlist = JSON.parse(LibraryBridge.playlists()).find(p => p.title === "Episodes")
                     const menu = app.nodes(app.library).find(n => n.actions && n.actions.some(a => a.label === "Rename"))
                     menu.entry = app.playlist
@@ -285,7 +287,7 @@ App.Main {
                     // D-049: with the row on, Delete asks first; Cancel keeps the playlist.
                     if (app.captures) return
                     files().close()
-                    LibraryBridge.createPlaylist("Spare", JSON.stringify([app.media + "/Second.mkv"]))
+                    LibraryBridge.createPlaylist("Spare", JSON.stringify([app.media + "/Second.mkv"]), "")
                     SettingsBridge.setValue("general/startup/show-confirmation-and-error-dialogs", "true")
                     deleteSpare()
                     app.stage++
@@ -319,7 +321,7 @@ App.Main {
                     nodes(confirmBox()).find(n => n.text === "OK" && n.clicked).clicked()
                     check(!confirmBox() || !confirmBox().visible, "OK closes the error dialog")
                     SettingsBridge.setValue("general/startup/show-confirmation-and-error-dialogs", "false")
-                    LibraryBridge.createPlaylist("Spare", JSON.stringify([app.media + "/Second.mkv"]))
+                    LibraryBridge.createPlaylist("Spare", JSON.stringify([app.media + "/Second.mkv"]), "")
                     deleteSpare()
                     check(!spare(), "with the row off, Delete deletes at once")
                     console.log("FLOWS PASS playback error dialog and the row off")
@@ -542,7 +544,7 @@ App.Main {
                     check(sheet && sheet.visible, "Ctrl+I opens the playing file's properties")
                     sheet.close()
                     console.log("FLOWS PASS VLC 3's player hotkeys")
-                    app.stage = 25
+                    app.stage = 42
                 } else if (app.stage === 20) {
                     // D-048: the Home "Favorites" shelf lists the marked file and playlist.
                     const shelf = app.nodes(app.library).find(n => n.heading === "Favorites")
@@ -555,6 +557,59 @@ App.Main {
                     app.capture(app.library, "favorites-shelf")
                     console.log("FLOWS PASS Home Favorites shelf after restart")
                     app.stage = 21
+                } else if (app.stage === 42) {
+                    // The new-playlist file box: a drop and the dialog both call add(), which keeps order and drops duplicates.
+                    app.library.newPlaylistRequested([])
+                    app.stage = 43
+                } else if (app.stage === 43) {
+                    const sheet = app.nodes(app).find(n => typeof n.add === "function" && n.thumbnail !== undefined && n.files)
+                    if (!sheet) return
+                    const episode = "file://" + app.media + "/Episode.mkv"
+                    const second = "file://" + app.media + "/Second.mkv"
+                    const box = app.nodes(sheet).find(n => n.keys && Array.from(n.keys).includes("text/uri-list"))
+                    check(box, "the file box accepts a file drop")
+                    // A real file drop is a QQuickDragEvent, which the sealed session cannot make.
+                    // The box's drop handler is add(), so this is the path a drop and the dialog share.
+                    sheet.add([episode, episode, second])
+                    check(sheet.files.length === 2 && sheet.files[0].endsWith("/Episode.mkv") && sheet.files[1].endsWith("/Second.mkv"),
+                          "drop and the file dialog keep each file once, in order: " + sheet.files)
+                    const picker = app.nodes(sheet).find(n => n.title === "Add files to the playlist")
+                    check(picker && picker.fileMode === FileDialog.OpenFiles, "the file box opens a multi-file dialog")
+                    sheet.accepted("From the box", sheet.files)
+                    const made = JSON.parse(LibraryBridge.playlists()).find(p => p.title === "From the box")
+                    check(made, "Save creates the playlist")
+                    const stored = JSON.parse(LibraryBridge.playlist(made.id)).map(item => item.path)
+                    check(stored.length === 2 && stored[0].endsWith("/Episode.mkv") && stored[1].endsWith("/Second.mkv"),
+                          "the playlist keeps the box's files: " + stored)
+                    console.log("FLOWS PASS new-playlist drop, file dialog and save")
+                    // The queue's Add button is the same dialog the mini-player uses.
+                    const queues = app.nodes(app).filter(n => n.title === "Add to the queue")
+                    check(queues.length === 2 && queues.every(dialog => dialog.fileMode === FileDialog.OpenFiles),
+                          "the player and the mini-player each add to the queue through a file dialog")
+                    app.queueBefore = JSON.parse(PlayerBridge.queue || "[]").length
+                    PlayerBridge.enqueue(second)
+                    app.stage = 44
+                } else if (app.stage === 44) {
+                    const after = JSON.parse(PlayerBridge.queue || "[]")
+                    if (after.length !== app.queueBefore + 1) return
+                    check(after[after.length - 1].path.endsWith("/Second.mkv"), "the queue dialog's accept enqueues the file")
+                    console.log("FLOWS PASS the queue's add dialog enqueues")
+                    app.editTracks("subtitle", "file", app.media + "/Episode.mkv")
+                    app.stage = 45
+                } else if (app.stage === 45) {
+                    const window = app.nodes(app).find(n => n.title === "Add Subtitles" && n.modality !== undefined)
+                    if (!window || !window.visible) return
+                    const form = app.nodes(window).find(n => n.browseRequested !== undefined && n.location !== undefined)
+                    check(form, "Add Subtitles is open")
+                    const before = form.location
+                    form.browseRequested()
+                    const browse = app.nodes(window).find(n => n.title === "Folder with the subtitle files")
+                    check(browse && browse.visible, "the folder pill opens the browse dialog")
+                    browse.close()
+                    check(form.location === before, "closing the browse dialog keeps the folder")
+                    window.close()
+                    console.log("FLOWS PASS Add Subtitles browse dialog")
+                    app.stage = 25
                 } else {
                     if (app.captures) return
                     check(app.captureError === "", app.captureError)

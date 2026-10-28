@@ -82,6 +82,29 @@ impl SettingsBridge {
         }
     }
 
+    /// Renames the current profile.
+    #[qslot]
+    fn rename_profile(&mut self, name: String) {
+        if self.settings().rename_profile(&name) {
+            self.notify();
+        }
+    }
+
+    /// Drops the current profile and switches to another. The last profile stays.
+    #[qslot]
+    fn delete_profile(&mut self) {
+        if self.settings().delete_profile() {
+            self.notify();
+        }
+    }
+
+    /// Forgets one stored row.
+    #[qslot]
+    fn remove_value(&mut self, key: String) {
+        self.settings().remove_value(&key);
+        self.notify();
+    }
+
     /// Drops every stored row value: the settings pages show their defaults again.
     #[qslot]
     fn reset_values(&mut self) {

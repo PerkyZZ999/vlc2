@@ -34,6 +34,73 @@ Item {
         changed(key, value)
     }
 
+    // Which "Expand Settings" rows are open, by section slug.
+    property var openSections: ({})
+
+    function toggleSection(name) {
+        if (!name || !((PanelData.sections[kind] ?? {})[name]))
+            return
+        const next = Object.assign({}, openSections)
+        next[name] = !next[name]
+        openSections = next
+    }
+
+    // Closed rows as Figma draws them. An open section replaces its row with the
+    // component set ("Video - Essential" and the rest) and pushes what follows down.
+    readonly property var rows: {
+        const open = openSections
+        const current = values
+        const available = PanelData.sections[kind] ?? {}
+        const out = []
+        let shift = 0
+        for (const item of panel.items) {
+            const section = item.type === "expander" ? available[item.section] : null
+            if (section && open[item.section]) {
+                out.push({ type: "back", x: item.x, y: item.y + shift, w: item.w, h: section.height })
+                out.push(place({
+                    type: "expander", section: item.section, x: 0, y: 0, w: item.w, h: 48,
+                    text: section.collapse.text, chevron: section.collapse.chevron,
+                }, item.x, item.y + shift))
+                for (const child of section.items)
+                    out.push(withValue(place(child, item.x, item.y + shift), current))
+                shift += section.height - item.h
+            } else {
+                out.push(place(item, 0, shift))
+            }
+        }
+        return out
+    }
+
+    // The drawn value caption follows the live slider once the row has a value.
+    function withValue(item, current) {
+        if (!item.valueText || !item.key)
+            return item
+        const live = textOf(item.key, current[item.key])
+        if (live === undefined)
+            return item
+        item.valueText = Object.assign({}, item.valueText, { text: live })
+        return item
+    }
+
+    // Copies `item` (and nested boxes) `dx`/`dy` further down the panel.
+    function place(item, dx, dy) {
+        const copy = {}
+        for (const key in item) {
+            const value = item[key]
+            if (Array.isArray(value))
+                copy[key] = value.map(part => part && typeof part === "object" ? place(part, dx, dy) : part)
+            else if (value && typeof value === "object")
+                copy[key] = place(value, dx, dy)
+            else
+                copy[key] = value
+        }
+        if (typeof copy.x === "number")
+            copy.x += dx
+        if (typeof copy.y === "number")
+            copy.y += dy
+        return copy
+    }
+
     implicitWidth: 400
     implicitHeight: 946
 
@@ -52,13 +119,13 @@ Item {
         y: 51
         width: root.width
         height: root.footerY - y
-        contentHeight: root.panel.items.reduce((bottom, item) => Math.max(bottom, item.y + (item.h ?? 0)), 0) + 30
+        contentHeight: root.rows.reduce((bottom, item) => Math.max(bottom, item.y + (item.h ?? 0)), 0) + 30
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         PanelItems {
             panel: root
-            model: root.panel.items
+            model: root.rows
         }
     }
 

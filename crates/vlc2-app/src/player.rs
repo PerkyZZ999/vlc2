@@ -444,6 +444,11 @@ impl PlayerBridge {
             loudness_target: effects.get("loudnessTarget").and_then(serde_json::Value::as_f64),
             night_mode: on("nightMode"),
             compressor: on("compressor"),
+            compressor_params: effects
+                .get("compressorParams")
+                .and_then(serde_json::Value::as_str)
+                .filter(|text| !text.is_empty())
+                .map(str::to_owned),
             stereo_widening: on("stereoWidening"),
             karaoke: on("karaoke"),
             chorus: on("chorus"),

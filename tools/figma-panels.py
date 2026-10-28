@@ -5,12 +5,17 @@ Reads the "video settings", "audio settings" and "subtitle settings" variants
 of the `Controls` set in design/figma/file.json and writes
 crates/vlc2-app/qml/Vlc2/Ui/player/PanelData.js:
 
-  panels  { video | audio | subtitle: { height, items, footer } }
+  panels    { video | audio | subtitle: { height, items, footer } }
+  sections  { video | audio: { <expander's section>: { height, collapse, items } } }
 
 `items` scroll under the tabs (y from the top of the scrolling area), `footer`
 stays at the bottom of the panel (y from the panel's top). Each item is a
-text, divider, field, toggle, segments, slider, dropdown, expander or button,
+text, divider, field, toggle, segments, slider, dropdown, expander, link or button,
 placed as in Figma. Controls carry `key`: `panel/section/label`.
+
+`sections` are the opened "Expand Settings" rows that Figma draws as their own
+component sets ("Video - Essential", "Audio - Compressor Settings", ...): the
+items below the "Collapse Settings" header, placed from the section's top left.
 """
 
 import json
@@ -62,6 +67,8 @@ class Panel:
         self.items = []
         self.section = ""
         self.label = ""
+        # The value a "Frame 60" row shows at its right, for the slider under it.
+        self.pending_value = None
 
     def box(self, node: dict) -> dict:
         b = node["absoluteBoundingBox"]
@@ -73,7 +80,10 @@ class Panel:
         }
 
     def key(self) -> str:
-        key = "/".join(slug(part) for part in (self.name, self.section, self.label))
+        return self.key_for(self.label)
+
+    def key_for(self, label: str) -> str:
+        key = "/".join(slug(part) for part in (self.name, self.section, label))
         repeats = sum(1 for item in self.items if item.get("key", "").split("#")[0] == key and item["type"] != "slider")
         return f"{key}#{repeats + 1}" if repeats else key
 
@@ -95,8 +105,45 @@ class Panel:
             elif item["color"] == "fgA3" and item["size"] == 14 and item["x"] < 100:
                 self.label = node["characters"]
             self.items.append(item)
-        elif kind == "VECTOR" and node["absoluteBoundingBox"]["height"] == 0 and node["absoluteBoundingBox"]["width"] == 400:
-            self.items.append({"type": "divider", "y": self.box(node)["y"]})
+        elif kind == "VECTOR" and node["absoluteBoundingBox"]["height"] == 0 and node["absoluteBoundingBox"]["width"] >= 360:
+            at = self.box(node)
+            # A rule across the whole panel keeps the old full-width item, so the closed
+            # panel still matches its visual case. A shorter rule (inside an opened section) keeps its box.
+            item = {"type": "divider", "y": at["y"]}
+            if at["w"] < 390:
+                item["x"] = at["x"]
+                item["w"] = at["w"]
+            self.items.append(item)
+        elif name == "Frame 60" and [c["type"] for c in node["children"]] == ["TEXT", "TEXT"]:
+            label, value = node["children"]
+            self.walk(label)
+            self.pending_value = self.text(value)
+        elif (
+            kind == "FRAME"
+            and len(node.get("children", [])) == 2
+            and node["children"][0].get("name") == "Frame 60"
+            and named(node["children"][1], "Frame 21")
+        ):
+            # A labelled bar (equalizer bands, compressor): the name sits above the track.
+            # Before the bare track, which would otherwise swallow every ancestor of Frame 21.
+            self.label = texts(node["children"][0])[0]["characters"]
+            self.walk(node["children"][0])
+            self.bar(node["children"][1])
+        elif kind == "FRAME" and any(child.get("name") == "Frame 21" for child in node.get("children", [])):
+            self.bar(node)
+        elif kind == "FRAME" and fill(node) == "#090909" and [c["type"] for c in node["children"]] == ["TEXT", "TEXT"]:
+            label, value = node["children"]
+            self.label = label["characters"]
+            self.items.append({"type": "field", "key": self.key(), **self.box(node), "text": self.text(value), "label": self.text(label)})
+        elif kind == "FRAME" and any(c["type"] == "TEXT" and c["characters"].startswith("#") for c in node["children"]) \
+                and any(c["type"] == "RECTANGLE" for c in node["children"]):
+            value = next(c for c in node["children"] if c["type"] == "TEXT")
+            swatch = next(c for c in node["children"] if c["type"] == "RECTANGLE")
+            self.items.append({"type": "field", "key": self.key(), **self.box(node), "text": self.text(value),
+                               "swatch": {**self.box(swatch), "color": fill(swatch)}})
+        elif name == "Icon Wrapper" and any(self.icon_name(i).startswith("link") for i in self.icons(node)):
+            icon = self.icons(node)[0]
+            self.items.append({"type": "link", "key": self.key_for("link"), **self.box(node), "icon": {**self.box(icon), "name": self.icon_name(icon)}})
         elif name == "text_input":
             item = {"type": "field", "key": self.key(), **self.box(node), "text": self.text(texts(node)[0])}
             swatch = next((c for c in node["children"] if c["type"] == "RECTANGLE"), None)
@@ -112,7 +159,8 @@ class Panel:
         elif name == "wrapper" and named(node, "range"):
             self.slider(node)
         elif words == ["Expand Settings"] and abs(node["absoluteBoundingBox"]["width"] - 360) < 1:
-            self.items.append({"type": "expander", **self.box(node), "text": self.text(texts(node)[0]), "chevron": self.chevron(node)})
+            self.items.append({"type": "expander", **self.box(node), "text": self.text(texts(node)[0]), "chevron": self.chevron(node),
+                               "section": slug(self.label)})
         elif kind == "INSTANCE" and name == "Button":
             at = self.box(node)
             item = {"type": "button", "key": self.key(), **at, "text": self.text(texts(node)[0]), "filled": bool(fill(node))}
@@ -140,6 +188,24 @@ class Panel:
         icon = next(i for i in self.icons(node) if self.icon_name(i).startswith("chevron"))
         return {**self.box(icon), "name": self.icon_name(icon)}
 
+    def bar(self, node: dict) -> None:
+        """A slider drawn as a bar with a handle (the compressor's), with its value at the right of the row above."""
+        track = named(node, "Frame 21")
+        played, handle = track["children"]
+        at, handle_at = self.box(track), self.box(handle)
+        self.items.append({
+            "type": "slider",
+            "style": "bar",
+            "key": self.key().split("#")[0],
+            **at,
+            "value": round((handle_at["x"] - at["x"] - 2) / (at["w"] - 4 - handle_at["w"]), 4),
+            "centred": False,
+            "ticks": [],
+            "labels": [],
+            **({"valueText": self.pending_value} if self.pending_value else {}),
+        })
+        self.pending_value = None
+
     def slider(self, node: dict) -> None:
         track, thumb = named(node, "range"), named(node, "thumb")
         at, thumb_at = self.box(track), self.box(thumb)
@@ -155,12 +221,43 @@ class Panel:
             "ticks": [round(self.box(t)["x"] - at["x"], 3) for t in degrees["children"]] if degrees else [],
             "labels": [self.text(t) for t in texts(node)],
         }
+        if self.pending_value:
+            item["valueText"] = self.pending_value
+            self.pending_value = None
         self.items.append(item)
+
+
+def section_sets(file: dict) -> dict:
+    """The "Video - ..." and "Audio - ..." component sets by panel and section slug."""
+    found = {}
+    for page in file["document"]["children"]:
+        for node in page["children"]:
+            kind, _, title = node["name"].partition(" - ")
+            if node["type"] == "COMPONENT_SET" and kind in ("Video", "Audio"):
+                found[(kind.lower(), slug(title.removesuffix(" Settings")))] = node
+    return found
+
+
+def section(name: str, title: str, component_set: dict, components: dict) -> dict:
+    expanded = next(v for v in component_set["children"] if v["name"] == "Property 1=expanded")
+    header, *rows = expanded["children"]
+    walker = Panel(name, expanded["absoluteBoundingBox"], components)
+    walker.section = title
+    for row in rows:
+        walker.walk(row)
+    collapse = walker.text(texts(header)[0])
+    return {
+        "height": round(expanded["absoluteBoundingBox"]["height"], 3),
+        "collapse": {"text": collapse, "chevron": walker.chevron(header)},
+        "items": walker.items,
+    }
 
 
 def main() -> None:
     file = json.loads(FILE_JSON.read_text())
+    sets = section_sets(file)
     panels = {}
+    sections = {}
     for name, node_id in VARIANTS.items():
         variant = find(file["document"], node_id)
         panel = next(c for c in variant["children"] if c["absoluteBoundingBox"]["height"] > 100)
@@ -176,6 +273,10 @@ def main() -> None:
         keys = [item["key"] for item in body.items if "key" in item and item["type"] != "slider"]
         dupes = sorted({k for k in keys if keys.count(k) > 1})
         assert not dupes, f"duplicate keys in {name}: {dupes}"
+        for expander in (item for item in body.items if item["type"] == "expander"):
+            component_set = sets.get((name, expander["section"]))
+            if component_set:
+                sections.setdefault(name, {})[expander["section"]] = section(name, expander["section"], component_set, file["components"])
         panels[name] = {
             "height": round(top["height"], 3),
             "footerY": round(footer["absoluteBoundingBox"]["y"] - top["y"], 3),
@@ -184,13 +285,17 @@ def main() -> None:
         }
     OUT.write_text(
         "// Generated by tools/figma-panels.py from the Figma export; do not edit.\n.pragma library\n\n"
-        f"const panels = {json.dumps(panels, indent=1, ensure_ascii=False)}\n"
+        f"const panels = {json.dumps(panels, indent=1, ensure_ascii=False)}\n\n"
+        f"const sections = {json.dumps(sections, indent=1, ensure_ascii=False)}\n"
     )
     for name, panel in panels.items():
         kinds = {}
         for item in panel["items"] + panel["footer"]:
             kinds[item["type"]] = kinds.get(item["type"], 0) + 1
         print(name, kinds)
+    for name, found in sections.items():
+        for title, part in found.items():
+            print(name, title, part["height"], [item.get("key", item["type"]) for item in part["items"] if item["type"] != "text"])
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ Item {
     signal addRequested()
     signal removeRequested(var id)
     signal chosen(real position)
+    signal renameRequested(var id, string title)
 
     function stamp(seconds) {
         const part = (value, digits) => String(Math.floor(value)).padStart(digits, "0")
@@ -99,6 +100,7 @@ Item {
                     root.selected = row.index
                     root.chosen(row.modelData.position)
                 }
+                onDoubleTapped: root.renameRequested(row.modelData.id, row.modelData.title)
             }
             KeyTarget {
                 radius: 4

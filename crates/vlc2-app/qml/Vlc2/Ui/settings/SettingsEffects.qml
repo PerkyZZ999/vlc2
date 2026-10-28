@@ -3,6 +3,7 @@ import vlc2_app
 import "Equalizer.js" as Equalizer
 import "SettingsRows.js" as SettingsRows
 import "Proxy.js" as Proxy
+import "../player/Compressor.js" as Compressor
 
 // Makes stored settings act on playback: each key below maps its value to an
 // mpv option. Only rows the user changed are applied; untouched ones leave
@@ -17,6 +18,8 @@ QtObject {
         "video/picture/contrast": position => ({ "contrast": root.around("video/picture/contrast", position) }),
         "video/picture/saturation": position => ({ "saturation": root.around("video/picture/saturation", position) }),
         "video/picture/gamma": position => ({ "gamma": root.around("video/picture/gamma", position) }),
+        // The essential section's sharpen bar, neutral in the middle.
+        "video/effects/sharpen": position => ({ "sharpen": ((position - 0.5) * 1.5).toFixed(3) }),
         "audio/volume/maximum-volume": position => ({ "volume-max": Math.round(100 + position * 200) }),
         "audio/loudness/replay-gain": choice => ({ "replaygain": ({ Track: "track", Album: "album" })[choice] ?? "no" }),
         "video/deinterlacing/deinterlacing": () => root.deinterlace(),
@@ -242,16 +245,35 @@ QtObject {
         const choice = stored("video/framing/crop")
         if (choice !== undefined)
             PlayerBridge.cropTo(aspect(choice))
+        else if (root.switching)
+            PlayerBridge.cropTo(0)
     }
 
     // "Repeat" needs two mpv options.
     function applyRepeat() {
         const choice = stored("playback/order/repeat")
-        if (choice === undefined)
+        if (choice === undefined) {
+            if (root.switching) {
+                PlayerBridge.setOption("loop-file", "no")
+                PlayerBridge.setOption("loop-playlist", "no")
+            }
             return
+        }
         PlayerBridge.setOption("loop-file", choice === "One" ? "inf" : "no")
         PlayerBridge.setOption("loop-playlist", choice === "All" ? "inf" : "no")
     }
+
+    // A profile that never stored a row used to leave the previous profile's mpv option in place.
+    property bool switching: false
+    property string sentProfile: ""
+    property var sentOptions: ({})
+    readonly property var optionDefault: ({
+        "hr-seek": "no", "hue": "0", "brightness": "0", "contrast": "0", "saturation": "0", "gamma": "0", "sharpen": "0",
+        "volume-max": "130", "replaygain": "no", "video-aspect-override": "-1", "audio-delay": "0", "sub-visibility": "yes",
+        "sub-delay": "0", "sub-scale": "1", "sub-bold": "no", "sub-scale-by-window": "yes", "sub-outline-size": "1",
+        "sub-shadow-offset": "0", "sub-file-paths": "", "shuffle": "no", "framedrop": "no", "vid": "auto", "aid": "auto",
+        "sid": "auto", "video-zoom": "0", "video-crop": "", "video-unscaled": "no", "panscan": "0",
+    })
 
     readonly property list<string> bandLabels: Equalizer.labels()
 
@@ -270,6 +292,7 @@ QtObject {
 
     function applyAudioFilters() {
         const equalizer = stored("audio/effects/equalizer", false) ? JSON.stringify(Equalizer.gains(bandLabels, key => stored(key))) : ""
+        const compressorParams = Compressor.graph(band => stored("audio/compressor/" + band))
         const effects = {
             // Set from the player's audio panel.
             stereoMode: stored("audio/stereo-mode", "Stereo").toLowerCase(),
@@ -277,7 +300,8 @@ QtObject {
             // LUFS typed in a field; the core keeps its default outside -70 to -5.
             loudnessTarget: parseFloat(stored("audio/loudness/target-level", "")),
             nightMode: stored("audio/loudness/night-mode", false),
-            compressor: stored("audio/effects/compressor", false),
+            compressor: stored("audio/effects/compressor", false) || compressorParams !== "",
+            compressorParams,
             stereoWidening: stored("audio/effects/stereo-widening", false),
             karaoke: stored("audio/effects/karaoke", false),
             chorus: stored("audio/effects/chorus-flanger", false),
@@ -307,6 +331,8 @@ QtObject {
 
     // Sends every changed setting to mpv; call once the player exists and after each change.
     function apply() {
+        const profile = SettingsBridge.revision >= 0 ? SettingsBridge.profile() : root.sentProfile
+        root.switching = root.sentProfile !== "" && profile !== root.sentProfile
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
         LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
         LibraryBridge.setFolderArtwork(stored("library/metadata-artwork/fetch-titles-and-artwork", "From the file only") === "From the file and its folder")
@@ -319,17 +345,28 @@ QtObject {
         // D-059: the playback panel's "Show Subtitle Timeline on Seekbar".
         PlayerBridge.setSubtitleTimeline(stored("player/playback/subtitle-timeline", false))
         applyAudioDevice()
+        const next = {}
         const send = table => {
             for (const key in table) {
                 const value = stored(key)
                 if (value === undefined)
                     continue
                 const options = table[key](value)
-                for (const name in options)
+                for (const name in options) {
                     PlayerBridge.setOption(name, String(options[name]))
+                    next[name] = String(options[name])
+                }
             }
         }
         send(mpvOptions)
+        if (root.switching) {
+            for (const name in root.sentOptions)
+                if (next[name] === undefined && root.optionDefault[name] !== undefined)
+                    PlayerBridge.setOption(name, root.optionDefault[name])
+        }
+        root.sentOptions = next
+        root.sentProfile = profile
+        root.switching = false
         // -L, -R and -Z on the command line win over Repeat and Shuffle.
         for (const [name, value] of JSON.parse(AppContext.sessionOptions()))
             PlayerBridge.setOption(name, value)

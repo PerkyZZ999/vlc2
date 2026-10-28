@@ -863,6 +863,15 @@
 ## Playlist files (2026-10-23, D-066)
 - `xspf_lists_each_tracks_location_in_order` (URL, relative path with `&amp;`, a track without location, a stream; M3U and HTML text are not XSPF). `tests/cli/run.sh`: an XSPF with a relative and an absolute entry opens as two entries in its order; a PLS plays its first entry. All 11 CLI checks, app flows and `rust-tc doctor` pass.
 
+## Playlist box, queue add and subtitle browse (2026-10-28)
+- `python tests/app/run.py` passes, including the new stages: the new-playlist box keeps two files once each and Save stores them; both queue dialogs are multi-file and enqueue; Add Subtitles' folder pill opens the browse dialog and closing it leaves the folder. A repeated file in one drop used to be added twice; `add()` now drops it.
+- Not covered: a real file drag. The sealed session cannot build a `QQuickDragEvent`, and calling the drop signal with a stand-in is rejected.
+
+## Effect sections and the small leftovers (2026-10-28, D-068)
+- `tools/figma-panels.py` writes the seven opened sections into `PanelData.js`. Closed panels keep the full-width rules, so the existing visual cases still compare.
+- Unit tests: `playlists_keep_their_entries_in_order` (move an entry, store a picture), `profiles_keep_their_own_values` (rename and delete). `cargo check -p vlc2-app` and `tools/qmllint.sh` pass.
+- Not covered here: a running-app pass of the opened sections, the new-playlist picture picker, Move Up/Down, bookmark rename, and a stream appearing in Recent. The playlist box, queue add and subtitle browse are covered in the entry above. The Figma image export is still short (see STATE).
+
 ## Keeping the computer awake (2026-10-23, D-067)
 - `the_portal_is_asked_for_what_playback_needs_and_released` on a private bus with a fake portal: a video playing asks flags 12 (idle and suspend), a repeated wish asks nothing, music only (4) closes the first request first, stopping closes the second. `tests/mpris/run.sh` sees the running app ask the portal for 12 while a video plays (12/12 checks). Not covered: Plasma's own portal answering on the maintainer's desktop.
 

@@ -1,12 +1,12 @@
 # VLC v2 against VLC 3: gaps and progress
 
-Last updated: 2026-10-23. What VLC 3 (3.0.x, Linux, Qt interface) does that VLC v2 did not after S9, and where each gap stands. Kept up to date as gaps close; dimmed settings rows are tracked in AUDIT_DIMMED.md instead.
+Last updated: 2026-10-28. What VLC 3 (3.0.x, Linux, Qt interface) does that VLC v2 did not after S9, and where each gap stands. Kept up to date as gaps close; dimmed settings rows are tracked in AUDIT_DIMMED.md instead.
 
 ## Progress
 
 | | Gaps | Done | In progress | Waiting on a design or a decision |
 |---|---|---|---|---|
-| A. Fits the design as it is | 7 | 6 | 1 | – |
+| A. Fits the design as it is | 7 | 7 | 0 | – |
 | B. Needs Figma or the maintainer | 8 | – | – | 8 |
 
 ## A. Behaviour, or drawn in Figma already (built by the agent)
@@ -19,7 +19,7 @@ Last updated: 2026-10-23. What VLC 3 (3.0.x, Linux, Qt interface) does that VLC 
 | Playlist files | opens M3U, PLS, XSPF, CUE | mpv reads M3U, PLS, CUE; the app reads XSPF, which mpv cannot | Done (D-066) |
 | Screen and sleep | keeps the screen on and the computer awake while playing | through the desktop portal; mpv's own screensaver stop could not reach the embedded video | Done (D-067) |
 | Default optical drive | disc device setting | lists the drives; Open Disc starts on it | Done |
-| Video and audio effect sections | Effects and Filters: video adjust, sharpen, grain, crop; compressor, spatializer, stereo widener, equalizer | Figma draws seven expandable sections in the player panels: Video Essential, Crop, Colors; Audio Equalizer, Compressor, Spatializer, Stereo Widener | In progress |
+| Video and audio effect sections | Effects and Filters: video adjust, sharpen, grain, crop; compressor, spatializer, stereo widener, equalizer | The seven sections open (D-068). Essential, equalizer, compressor and edge crop apply. Colors, spatializer and stereo widener keep the slider for the session; they have no agreed filter mapping | Done (D-068) |
 
 ## B. Needs a Figma design or the maintainer's choice (not built)
 

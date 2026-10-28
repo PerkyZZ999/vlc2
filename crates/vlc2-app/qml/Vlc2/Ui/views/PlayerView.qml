@@ -7,6 +7,7 @@ import "../settings/Equalizer.js" as Equalizer
 import "../settings/SettingsOptions.js" as SettingsOptions
 import "../player/Clock.js" as Clock
 import "../player/Steps.js" as Steps
+import "../player/Compressor.js" as Compressor
 import "../library/LibrarySections.js" as LibrarySections
 
 // The player screen bound to the playback engine, with its shortcuts.
@@ -527,13 +528,14 @@ PlayerScreen {
     queuePanel.queue.repeating: queueRepeating
     queuePanel.bookmarks.bookmarks: LibraryBridge.revision >= 0 && PlayerBridge.path ? JSON.parse(LibraryBridge.bookmarks(PlayerBridge.path)) : []
     queuePanel.bookmarks.onAddRequested: LibraryBridge.addBookmark(PlayerBridge.path, PlayerBridge.position, qsTr("%1 %2").arg(PlayerBridge.title).arg(queuePanel.bookmarks.bookmarks.length + 1))
+    queuePanel.bookmarks.onRenameRequested: (id, title) => view.bookmarkRenameRequested(id, title)
     queuePanel.bookmarks.onRemoveRequested: id => LibraryBridge.removeBookmark(id)
     queuePanel.bookmarks.onChosen: position => PlayerBridge.seek(position)
     // What the panels' rows do, by key: `to` turns the row's value into mpv options,
     // `text` shows it in the row's field, `options` fill a dropdown, `next` is the value a tap moves to.
     // Rows with `stored` / `store` are settings of the settings window too: they show and change
     // the stored value, and `SettingsEffects` applies it.
-    readonly property var panelRows: ({
+    readonly property var panelRows: Object.assign({
         "audio/filters/2-pass": settingRow("audio/effects/two-pass"),
         "audio/filters/compressor": settingRow("audio/effects/compressor"),
         "audio/filters/spatializer": settingRow("audio/effects/spatial-audio"),
@@ -612,7 +614,45 @@ PlayerScreen {
             options: SettingsOptions.withRatios([qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.21:1", "2.35:1", "2.39:1"], setting("video/snapshots/custom-aspect-ratios", "")),
             to: v => ({ "video-aspect-override": v === qsTr("Default") ? "-1" : v }),
         },
-    })
+        "video/essential/hue": settingRow("video/picture/hue"),
+        "video/essential/brightness": settingRow("video/picture/brightness"),
+        "video/essential/contrast": settingRow("video/picture/contrast"),
+        "video/essential/saturation": settingRow("video/picture/saturation"),
+        "video/essential/gamma": settingRow("video/picture/gamma"),
+        "video/essential/sharpen-sigma": settingRow("video/effects/sharpen"),
+        "video/crop/top": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
+        "video/crop/bottom": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
+        "video/crop/left": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
+        "video/crop/right": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
+    }, sectionRows())
+
+    // Equalizer bands and the compressor bars of the opened audio sections.
+    function sectionRows() {
+        const rows = {}
+        for (const band of ["preamp", "60-hz", "170-hz", "310-hz", "600-hz", "1-khz", "3-khz", "6-khz", "12-khz", "14-khz", "16-khz"]) {
+            const storedKey = Equalizer.prefix + band
+            const row = settingRow(storedKey)
+            const write = row.store
+            row.store = value => {
+                write(value)
+                SettingsBridge.setValue("audio/effects/equalizer", JSON.stringify(true))
+            }
+            row.text = value => qsTr("%1 dB").arg(Equalizer.gain(value).toFixed(1))
+            rows["audio/equalizer/" + band] = row
+        }
+        for (const band in Compressor.anchors) {
+            const key = "audio/compressor/" + band
+            const row = settingRow(key)
+            const write = row.store
+            row.store = value => {
+                write(value)
+                SettingsBridge.setValue("audio/effects/compressor", JSON.stringify(true))
+            }
+            row.text = value => Compressor.text(band, value)
+            rows[key] = row
+        }
+        return rows
+    }
 
     // A panel row that is the settings row `key`, with `read` / `write` between the stored and the shown value.
     function settingRow(key, read = v => v, write = v => v) {
@@ -634,7 +674,61 @@ PlayerScreen {
         }
         return values
     }
-    settingsPanel.optionsOf: key => panelRows[key]?.options ?? []
+    signal presetSaveRequested(string kind)
+    signal bookmarkRenameRequested(var id, string title)
+
+    function presetBook(kind) {
+        const book = setting("player/presets/" + kind, null)
+        return book && typeof book === "object" ? book : {}
+    }
+
+    // `name` empty restores the panel's rows to their defaults.
+    function applyPreset(kind, name) {
+        const book = presetBook(kind)
+        const chosen = name ? book[name] : null
+        const keys = {}
+        for (const saved of Object.values(book))
+            for (const key in saved)
+                keys[key] = true
+        for (const key in keys) {
+            const value = chosen ? chosen[key] : undefined
+            if (value === undefined)
+                SettingsBridge.removeValue(key)
+            else if (panelRows[key]?.store)
+                panelRows[key].store(value)
+        }
+    }
+
+    function savePreset(kind, name) {
+        const book = presetBook(kind)
+        const values = {}
+        for (const key in panelRows) {
+            if (!key.startsWith(kind + "/"))
+                continue
+            const value = panelRows[key].stored?.() ?? panelChoices[key]
+            if (value !== undefined)
+                values[key] = value
+        }
+        book[name] = values
+        SettingsBridge.setValue("player/presets/" + kind, JSON.stringify(book))
+    }
+
+    function applyEdgeCrop() {
+        const edge = name => panelChoices["video/crop/" + name] || 0
+        const top = edge("top"), bottom = edge("bottom"), left = edge("left"), right = edge("right")
+        const width = PlayerBridge.videoWidth, height = PlayerBridge.videoHeight
+        if (top + bottom + left + right === 0 || width < 2 || height < 2) {
+            PlayerBridge.setOption("video-crop", "")
+            return
+        }
+        PlayerBridge.setOption("video-crop", Math.max(2, width - left - right) + ":" + Math.max(2, height - top - bottom) + ":" + left + ":" + top)
+    }
+
+    settingsPanel.optionsOf: key => {
+        if (!key.endsWith("/default-preset"))
+            return panelRows[key]?.options ?? []
+        return [qsTr("Default")].concat(Object.keys(presetBook(key.split("/")[0]))).concat([qsTr("Save preset…")])
+    }
     settingsPanel.enabledOf: key => key !== "audio/defaults/stereo-mode" || !PlayerBridge.speakerTesting
     Connections {
         target: PlayerBridge
@@ -667,6 +761,30 @@ PlayerScreen {
         return undefined
     }
     settingsPanel.onChanged: (key, value) => {
+        if (key.endsWith("/default-preset")) {
+            const kind = key.split("/")[0]
+            if (value === qsTr("Save preset…"))
+                view.presetSaveRequested(kind)
+            else
+                view.applyPreset(kind, value === qsTr("Default") ? "" : value)
+            return
+        }
+        if (key.startsWith("video/crop/") && !key.includes("link")) {
+            const linked = panelChoices["video/crop/link"] !== false
+            const updates = {}
+            updates[key] = value
+            if (linked && (key.endsWith("/top") || key.endsWith("/bottom"))) {
+                updates["video/crop/top"] = value
+                updates["video/crop/bottom"] = value
+            }
+            if (linked && (key.endsWith("/left") || key.endsWith("/right"))) {
+                updates["video/crop/left"] = value
+                updates["video/crop/right"] = value
+            }
+            panelChoices = Object.assign({}, panelChoices, updates)
+            view.applyEdgeCrop()
+            return
+        }
         if (panelRows[key]?.store) {
             panelRows[key].store(value)
             return

@@ -353,7 +353,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "essential"
    },
    {
     "type": "divider",
@@ -389,7 +390,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "crop"
    },
    {
     "type": "divider",
@@ -425,7 +427,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "colors"
    },
    {
     "type": "divider",
@@ -461,7 +464,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "geometry"
    },
    {
     "type": "divider",
@@ -497,7 +501,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "overlay"
    },
    {
     "type": "divider",
@@ -533,7 +538,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "advanced"
    }
   ],
   "footer": [
@@ -853,7 +859,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "equalizer"
    },
    {
     "type": "text",
@@ -916,7 +923,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "compressor"
    },
    {
     "type": "divider",
@@ -961,7 +969,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "spatializer"
    },
    {
     "type": "divider",
@@ -1006,7 +1015,8 @@ const panels = {
      "w": 24.0,
      "h": 24.0,
      "name": "chevron-right"
-    }
+    },
+    "section": "stereo-widener"
    },
    {
     "type": "divider",
@@ -1016,15 +1026,6 @@ const panels = {
     "type": "text",
     "text": "Adjust Pitch",
     "x": 24.0,
-    "y": 1149.0,
-    "size": 14.0,
-    "weight": 400,
-    "color": "fgA3"
-   },
-   {
-    "type": "text",
-    "text": "4.0 semitones",
-    "x": 283.0,
     "y": 1149.0,
     "size": 14.0,
     "weight": 400,
@@ -1044,7 +1045,16 @@ const panels = {
      180.0,
      357.805
     ],
-    "labels": []
+    "labels": [],
+    "valueText": {
+     "type": "text",
+     "text": "4.0 semitones",
+     "x": 283.0,
+     "y": 1149.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    }
    }
   ],
   "footer": [
@@ -1686,5 +1696,1838 @@ const panels = {
     }
    }
   ]
+ }
+}
+
+const sections = {
+ "video": {
+  "essential": {
+   "height": 666.0,
+   "collapse": {
+    "text": {
+     "type": "text",
+     "text": "Collapse Settings",
+     "x": 16.0,
+     "y": 15.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    "chevron": {
+     "x": 326.0,
+     "y": 12.0,
+     "w": 24.0,
+     "h": 24.0,
+     "name": "chevron-down"
+    }
+   },
+   "items": [
+    {
+     "type": "text",
+     "text": "Hue",
+     "x": 16.0,
+     "y": 58.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/hue",
+     "x": 16.0,
+     "y": 94.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [
+      2.0,
+      164.0,
+      326.0
+     ],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Brightness",
+     "x": 16.0,
+     "y": 134.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/brightness",
+     "x": 16.0,
+     "y": 170.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [
+      2.0,
+      164.0,
+      326.0
+     ],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Contrast",
+     "x": 16.0,
+     "y": 210.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/contrast",
+     "x": 16.0,
+     "y": 246.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [
+      2.0,
+      164.0,
+      326.0
+     ],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Saturation",
+     "x": 16.0,
+     "y": 286.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/saturation",
+     "x": 16.0,
+     "y": 322.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.3312,
+     "centred": false,
+     "ticks": [
+      2.0,
+      110.0,
+      218.0,
+      326.0
+     ],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Gamma",
+     "x": 16.0,
+     "y": 362.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/gamma",
+     "x": 16.0,
+     "y": 398.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.0938,
+     "centred": false,
+     "ticks": [
+      2.0,
+      34.4,
+      66.8,
+      99.2,
+      131.6,
+      164.0,
+      196.4,
+      228.8,
+      261.2,
+      293.6,
+      326.0
+     ],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Sharpen Sigma",
+     "x": 16.0,
+     "y": 438.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/sharpen-sigma",
+     "x": 16.0,
+     "y": 474.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.0063,
+     "centred": false,
+     "ticks": [
+      2.0,
+      83.0,
+      164.0,
+      245.0,
+      326.0
+     ],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Banding Removal Radius",
+     "x": 16.0,
+     "y": 514.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/banding-removal-radius",
+     "x": 16.0,
+     "y": 550.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.4281,
+     "centred": false,
+     "ticks": [
+      2.0,
+      48.286,
+      94.572,
+      140.857,
+      187.143,
+      233.428,
+      279.714,
+      326.0
+     ],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Film Grain Variance",
+     "x": 16.0,
+     "y": 590.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/essential/film-grain-variance",
+     "x": 16.0,
+     "y": 626.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.1969,
+     "centred": false,
+     "ticks": [
+      2.0,
+      34.4,
+      66.8,
+      99.2,
+      131.6,
+      164.0,
+      196.4,
+      228.8,
+      261.2,
+      293.6,
+      326.0
+     ],
+     "labels": []
+    }
+   ]
+  },
+  "crop": {
+   "height": 152.0,
+   "collapse": {
+    "text": {
+     "type": "text",
+     "text": "Collapse Settings",
+     "x": 16.0,
+     "y": 15.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    "chevron": {
+     "x": 326.0,
+     "y": 12.0,
+     "w": 24.0,
+     "h": 24.0,
+     "name": "chevron-down"
+    }
+   },
+   "items": [
+    {
+     "type": "field",
+     "key": "video/crop/top",
+     "x": 16.0,
+     "y": 54.0,
+     "w": 141.0,
+     "h": 33.0,
+     "text": {
+      "type": "text",
+      "text": "0 px",
+      "x": 88.0,
+      "y": 62.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA2"
+     },
+     "label": {
+      "type": "text",
+      "text": "Top",
+      "x": 28.0,
+      "y": 62.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "field",
+     "key": "video/crop/bottom",
+     "x": 165.0,
+     "y": 54.0,
+     "w": 141.0,
+     "h": 33.0,
+     "text": {
+      "type": "text",
+      "text": "0 px",
+      "x": 237.0,
+      "y": 62.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA2"
+     },
+     "label": {
+      "type": "text",
+      "text": "Bottom",
+      "x": 177.0,
+      "y": 62.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "link",
+     "key": "video/crop/link",
+     "x": 314.0,
+     "y": 54.5,
+     "w": 30.0,
+     "h": 32.0,
+     "icon": {
+      "x": 317.0,
+      "y": 58.5,
+      "w": 24.0,
+      "h": 24.0,
+      "name": "link"
+     }
+    },
+    {
+     "type": "field",
+     "key": "video/crop/left",
+     "x": 16.0,
+     "y": 103.0,
+     "w": 141.0,
+     "h": 33.0,
+     "text": {
+      "type": "text",
+      "text": "0 px",
+      "x": 88.0,
+      "y": 111.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA2"
+     },
+     "label": {
+      "type": "text",
+      "text": "Left",
+      "x": 28.0,
+      "y": 111.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "field",
+     "key": "video/crop/right",
+     "x": 165.0,
+     "y": 103.0,
+     "w": 141.0,
+     "h": 33.0,
+     "text": {
+      "type": "text",
+      "text": "0 px",
+      "x": 237.0,
+      "y": 111.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA2"
+     },
+     "label": {
+      "type": "text",
+      "text": "Right",
+      "x": 177.0,
+      "y": 111.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "link",
+     "key": "video/crop/link#2",
+     "x": 314.0,
+     "y": 103.5,
+     "w": 30.0,
+     "h": 32.0,
+     "icon": {
+      "x": 317.0,
+      "y": 107.5,
+      "w": 24.0,
+      "h": 24.0,
+      "name": "link"
+     }
+    }
+   ]
+  },
+  "colors": {
+   "height": 755.0,
+   "collapse": {
+    "text": {
+     "type": "text",
+     "text": "Collapse Settings",
+     "x": 16.0,
+     "y": 15.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    "chevron": {
+     "x": 326.0,
+     "y": 12.0,
+     "w": 24.0,
+     "h": 24.0,
+     "name": "chevron-down"
+    }
+   },
+   "items": [
+    {
+     "type": "text",
+     "text": "Color Extraction",
+     "x": 16.0,
+     "y": 61.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "video/colors/color-extraction",
+     "x": 152.0,
+     "y": 54.0,
+     "w": 116.0,
+     "h": 32.0,
+     "text": {
+      "type": "text",
+      "text": "#FF0000",
+      "x": 164.0,
+      "y": 61.5,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     },
+     "swatch": {
+      "x": 241.0,
+      "y": 59.0,
+      "w": 22.0,
+      "h": 22.0,
+      "color": "#FF0000"
+     }
+    },
+    {
+     "type": "toggle",
+     "key": "video/colors/color-extraction#2",
+     "x": 276.0,
+     "y": 54.0,
+     "w": 68.0,
+     "h": 32.0,
+     "on": false
+    },
+    {
+     "type": "divider",
+     "y": 106.0,
+     "x": 0.0,
+     "w": 360.0
+    },
+    {
+     "type": "text",
+     "text": "Color Threshold",
+     "x": 16.0,
+     "y": 133.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "video/colors/color-threshold",
+     "x": 152.0,
+     "y": 126.0,
+     "w": 116.0,
+     "h": 32.0,
+     "text": {
+      "type": "text",
+      "text": "#FF0000",
+      "x": 164.0,
+      "y": 133.5,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     },
+     "swatch": {
+      "x": 241.0,
+      "y": 131.0,
+      "w": 22.0,
+      "h": 22.0,
+      "color": "#FF0000"
+     }
+    },
+    {
+     "type": "toggle",
+     "key": "video/colors/color-threshold#2",
+     "x": 276.0,
+     "y": 126.0,
+     "w": 68.0,
+     "h": 32.0,
+     "on": false
+    },
+    {
+     "type": "text",
+     "text": "Saturation",
+     "x": 16.0,
+     "y": 174.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/colors/saturation",
+     "x": 16.0,
+     "y": 210.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.2,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "Similarity",
+     "x": 16.0,
+     "y": 250.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/colors/similarity",
+     "x": 16.0,
+     "y": 286.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.2,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "divider",
+     "y": 326.0,
+     "x": 0.0,
+     "w": 360.0
+    },
+    {
+     "type": "text",
+     "text": "Negate Colors",
+     "x": 16.0,
+     "y": 353.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "toggle",
+     "key": "video/colors/negate-colors",
+     "x": 276.0,
+     "y": 346.0,
+     "w": 68.0,
+     "h": 32.0,
+     "on": false
+    },
+    {
+     "type": "divider",
+     "y": 388.0,
+     "x": 0.0,
+     "w": 360.0
+    },
+    {
+     "type": "text",
+     "text": "Posterize",
+     "x": 16.0,
+     "y": 405.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "toggle",
+     "key": "video/colors/posterize",
+     "x": 276.0,
+     "y": 398.0,
+     "w": 68.0,
+     "h": 32.0,
+     "on": false
+    },
+    {
+     "type": "divider",
+     "y": 440.0,
+     "x": 0.0,
+     "w": 360.0
+    },
+    {
+     "type": "text",
+     "text": "Gradient",
+     "x": 16.0,
+     "y": 462.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "toggle",
+     "key": "video/colors/gradient",
+     "x": 276.0,
+     "y": 455.0,
+     "w": 68.0,
+     "h": 32.0,
+     "on": false
+    },
+    {
+     "type": "dropdown",
+     "key": "video/colors/gradient#2",
+     "x": 16.0,
+     "y": 502.0,
+     "w": 328.0,
+     "h": 48.0,
+     "text": {
+      "type": "text",
+      "text": "Gradient",
+      "x": 34.0,
+      "y": 517.5,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     },
+     "chip": true,
+     "chevron": {
+      "x": 306.0,
+      "y": 514.0,
+      "w": 24.0,
+      "h": 24.0,
+      "name": "chevron-down"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Color",
+     "x": 16.0,
+     "y": 572.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "toggle",
+     "key": "video/colors/color",
+     "x": 276.0,
+     "y": 565.0,
+     "w": 68.0,
+     "h": 32.0,
+     "on": false
+    },
+    {
+     "type": "text",
+     "text": "Cartoon",
+     "x": 16.0,
+     "y": 619.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "toggle",
+     "key": "video/colors/cartoon",
+     "x": 276.0,
+     "y": 612.0,
+     "w": 68.0,
+     "h": 32.0,
+     "on": false
+    },
+    {
+     "type": "divider",
+     "y": 659.0,
+     "x": 0.0,
+     "w": 360.0
+    },
+    {
+     "type": "text",
+     "text": "Sepia Intensity",
+     "x": 16.0,
+     "y": 679.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "video/colors/sepia-intensity",
+     "x": 16.0,
+     "y": 715.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.3312,
+     "centred": false,
+     "ticks": [
+      2.0,
+      110.0,
+      218.0,
+      326.0
+     ],
+     "labels": []
+    }
+   ]
+  }
+ },
+ "audio": {
+  "equalizer": {
+   "height": 1048.0,
+   "collapse": {
+    "text": {
+     "type": "text",
+     "text": "Collapse Settings",
+     "x": 16.0,
+     "y": 15.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    "chevron": {
+     "x": 326.0,
+     "y": 12.0,
+     "w": 24.0,
+     "h": 24.0,
+     "name": "chevron-down"
+    }
+   },
+   "items": [
+    {
+     "type": "text",
+     "text": "Preamp",
+     "x": 16.0,
+     "y": 67.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/preamp",
+     "x": 204.0,
+     "y": 58.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "12.0 dB",
+      "x": 218.0,
+      "y": 68.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/preamp",
+     "x": 16.0,
+     "y": 108.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.8323,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "60 Hz",
+     "x": 16.0,
+     "y": 157.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/60-hz",
+     "x": 204.0,
+     "y": 148.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 158.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/60-hz",
+     "x": 16.0,
+     "y": 198.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "170 Hz",
+     "x": 16.0,
+     "y": 247.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/170-hz",
+     "x": 204.0,
+     "y": 238.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 248.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/170-hz",
+     "x": 16.0,
+     "y": 288.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "310 Hz",
+     "x": 16.0,
+     "y": 337.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/310-hz",
+     "x": 204.0,
+     "y": 328.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 338.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/310-hz",
+     "x": 16.0,
+     "y": 378.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "600 Hz",
+     "x": 16.0,
+     "y": 427.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/600-hz",
+     "x": 204.0,
+     "y": 418.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 428.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/600-hz",
+     "x": 16.0,
+     "y": 468.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "1 KHz",
+     "x": 16.0,
+     "y": 517.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/1-khz",
+     "x": 204.0,
+     "y": 508.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 518.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/1-khz",
+     "x": 16.0,
+     "y": 558.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "3 KHz",
+     "x": 16.0,
+     "y": 607.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/3-khz",
+     "x": 204.0,
+     "y": 598.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 608.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/3-khz",
+     "x": 16.0,
+     "y": 648.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "6 KHz",
+     "x": 16.0,
+     "y": 697.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/6-khz",
+     "x": 204.0,
+     "y": 688.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 698.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/6-khz",
+     "x": 16.0,
+     "y": 738.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "12 KHz",
+     "x": 16.0,
+     "y": 787.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/12-khz",
+     "x": 204.0,
+     "y": 778.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 788.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/12-khz",
+     "x": 16.0,
+     "y": 828.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "14 KHz",
+     "x": 16.0,
+     "y": 877.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/14-khz",
+     "x": 204.0,
+     "y": 868.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 878.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/14-khz",
+     "x": 16.0,
+     "y": 918.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    },
+    {
+     "type": "text",
+     "text": "16 KHz",
+     "x": 16.0,
+     "y": 967.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "field",
+     "key": "audio/equalizer/16-khz",
+     "x": 204.0,
+     "y": 958.0,
+     "w": 140.0,
+     "h": 36.0,
+     "text": {
+      "type": "text",
+      "text": "0.0 dB",
+      "x": 218.0,
+      "y": 968.5,
+      "size": 12.0,
+      "weight": 400,
+      "color": "fgA2"
+     }
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/equalizer/16-khz",
+     "x": 16.0,
+     "y": 1008.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [],
+     "labels": []
+    }
+   ]
+  },
+  "compressor": {
+   "height": 590.0,
+   "collapse": {
+    "text": {
+     "type": "text",
+     "text": "Collapse Settings",
+     "x": 16.0,
+     "y": 15.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    "chevron": {
+     "x": 326.0,
+     "y": 12.0,
+     "w": 24.0,
+     "h": 24.0,
+     "name": "chevron-down"
+    }
+   },
+   "items": [
+    {
+     "type": "text",
+     "text": "FM5 / Peak",
+     "x": 16.0,
+     "y": 58.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/compressor/fm5-peak",
+     "x": 16.0,
+     "y": 94.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.1424,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "0.2",
+      "x": 323.0,
+      "y": 58.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Attack",
+     "x": 16.0,
+     "y": 134.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/compressor/attack",
+     "x": 16.0,
+     "y": 170.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.0696,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "25.0 ms",
+      "x": 291.0,
+      "y": 134.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Release",
+     "x": 16.0,
+     "y": 210.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/compressor/release",
+     "x": 16.0,
+     "y": 246.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.1519,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "100.0 ms",
+      "x": 284.0,
+      "y": 210.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Threshold",
+     "x": 16.0,
+     "y": 286.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/compressor/threshold",
+     "x": 16.0,
+     "y": 322.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.6297,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "-11.0 dB",
+      "x": 291.0,
+      "y": 286.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Ratio",
+     "x": 16.0,
+     "y": 362.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/compressor/ratio",
+     "x": 16.0,
+     "y": 398.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.3038,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "4.0 : 1",
+      "x": 305.0,
+      "y": 362.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Knee Radius",
+     "x": 16.0,
+     "y": 438.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/compressor/knee-radius",
+     "x": 16.0,
+     "y": 474.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.4873,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "5.0 dB",
+      "x": 301.0,
+      "y": 438.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Makeup Gain",
+     "x": 16.0,
+     "y": 514.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "style": "bar",
+     "key": "audio/compressor/makeup-gain",
+     "x": 16.0,
+     "y": 550.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.3228,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "7.0 dB",
+      "x": 303.0,
+      "y": 514.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    }
+   ]
+  },
+  "spatializer": {
+   "height": 438.0,
+   "collapse": {
+    "text": {
+     "type": "text",
+     "text": "Collapse Settings",
+     "x": 16.0,
+     "y": 15.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    "chevron": {
+     "x": 326.0,
+     "y": 12.0,
+     "w": 24.0,
+     "h": 24.0,
+     "name": "chevron-down"
+    }
+   },
+   "items": [
+    {
+     "type": "text",
+     "text": "Size",
+     "x": 16.0,
+     "y": 58.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/spatializer/size",
+     "x": 16.0,
+     "y": 94.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.7312,
+     "centred": false,
+     "ticks": [
+      2.0,
+      31.455,
+      60.909,
+      90.364,
+      119.818,
+      149.273,
+      178.727,
+      208.182,
+      237.636,
+      267.091,
+      296.545,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "8.0",
+      "x": 323.0,
+      "y": 58.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Width",
+     "x": 16.0,
+     "y": 134.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/spatializer/width",
+     "x": 16.0,
+     "y": 170.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.9938,
+     "centred": false,
+     "ticks": [
+      2.0,
+      34.4,
+      66.8,
+      99.2,
+      131.6,
+      164.0,
+      196.4,
+      228.8,
+      261.2,
+      293.6,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "10.0",
+      "x": 316.0,
+      "y": 134.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Wet",
+     "x": 16.0,
+     "y": 210.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/spatializer/wet",
+     "x": 16.0,
+     "y": 246.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.4,
+     "centred": false,
+     "ticks": [
+      2.0,
+      34.4,
+      66.8,
+      99.2,
+      131.6,
+      164.0,
+      196.4,
+      228.8,
+      261.2,
+      293.6,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "4.0",
+      "x": 323.0,
+      "y": 210.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Dry",
+     "x": 16.0,
+     "y": 286.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/spatializer/dry",
+     "x": 16.0,
+     "y": 322.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [
+      2.0,
+      34.4,
+      66.8,
+      99.2,
+      131.6,
+      164.0,
+      196.4,
+      228.8,
+      261.2,
+      293.6,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "5.0",
+      "x": 323.0,
+      "y": 286.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Damp",
+     "x": 16.0,
+     "y": 362.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/spatializer/damp",
+     "x": 16.0,
+     "y": 398.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.5,
+     "centred": false,
+     "ticks": [
+      2.0,
+      34.4,
+      66.8,
+      99.2,
+      131.6,
+      164.0,
+      196.4,
+      228.8,
+      261.2,
+      293.6,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "5.0",
+      "x": 323.0,
+      "y": 362.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    }
+   ]
+  },
+  "stereo-widener": {
+   "height": 362.0,
+   "collapse": {
+    "text": {
+     "type": "text",
+     "text": "Collapse Settings",
+     "x": 16.0,
+     "y": 15.5,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    "chevron": {
+     "x": 326.0,
+     "y": 12.0,
+     "w": 24.0,
+     "h": 24.0,
+     "name": "chevron-down"
+    }
+   },
+   "items": [
+    {
+     "type": "text",
+     "text": "Delay Time",
+     "x": 16.0,
+     "y": 58.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/stereo-widener/delay-time",
+     "x": 16.0,
+     "y": 94.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.2594,
+     "centred": false,
+     "ticks": [],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "20.0 ms",
+      "x": 291.0,
+      "y": 58.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Feedback Gain",
+     "x": 16.0,
+     "y": 134.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/stereo-widener/feedback-gain",
+     "x": 16.0,
+     "y": 170.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.2188,
+     "centred": false,
+     "ticks": [
+      2.0,
+      38.0,
+      74.0,
+      110.0,
+      146.0,
+      182.0,
+      218.0,
+      254.0,
+      290.0,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "0.2 %",
+      "x": 307.0,
+      "y": 134.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Crossfeed",
+     "x": 16.0,
+     "y": 210.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/stereo-widener/crossfeed",
+     "x": 16.0,
+     "y": 246.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.375,
+     "centred": false,
+     "ticks": [
+      2.0,
+      42.5,
+      83.0,
+      123.5,
+      164.0,
+      204.5,
+      245.0,
+      285.5,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "0.3 %",
+      "x": 307.0,
+      "y": 210.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    },
+    {
+     "type": "text",
+     "text": "Dry Mix",
+     "x": 16.0,
+     "y": 286.0,
+     "size": 14.0,
+     "weight": 400,
+     "color": "fgA3"
+    },
+    {
+     "type": "slider",
+     "key": "audio/stereo-widener/dry-mix",
+     "x": 16.0,
+     "y": 322.0,
+     "w": 328.0,
+     "h": 16.0,
+     "value": 0.8031,
+     "centred": false,
+     "ticks": [
+      2.0,
+      34.4,
+      66.8,
+      99.2,
+      131.6,
+      164.0,
+      196.4,
+      228.8,
+      261.2,
+      293.6,
+      326.0
+     ],
+     "labels": [],
+     "valueText": {
+      "type": "text",
+      "text": "0.8 %",
+      "x": 308.0,
+      "y": 286.0,
+      "size": 14.0,
+      "weight": 400,
+      "color": "fgA3"
+     }
+    }
+   ]
+  }
  }
 }

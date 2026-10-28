@@ -989,6 +989,9 @@ pub struct AudioEffects {
     pub loudness_target: Option<f64>,
     pub night_mode: bool,
     pub compressor: bool,
+    /// Full `acompressor=…` filter when the player's compressor section set its own numbers.
+    /// Absent keeps ffmpeg's defaults (`acompressor` with no arguments).
+    pub compressor_params: Option<String>,
     pub stereo_widening: bool,
     /// Removes what is centred in a stereo mix, usually the voice.
     pub karaoke: bool,
@@ -1045,7 +1048,7 @@ pub fn audio_filters_with(effects: &AudioEffects, equalizer: Option<&Equalizer>,
         chain.push(spatial.filter(has));
     }
     if effects.compressor {
-        chain.push("acompressor".to_owned());
+        chain.push(effects.compressor_params.clone().unwrap_or_else(|| "acompressor".to_owned()));
     }
     // Night mode: loud passages pressed down hard, the whole raised again.
     if effects.night_mode {
@@ -1718,6 +1721,7 @@ mod tests {
             loudness_target: None,
             night_mode: true,
             compressor: true,
+            compressor_params: None,
             stereo_widening: true,
             karaoke: true,
             chorus: true,
@@ -1927,6 +1931,7 @@ mod tests {
             loudness_target: None,
             night_mode: true,
             compressor: true,
+            compressor_params: None,
             stereo_widening: true,
             karaoke: true,
             chorus: true,

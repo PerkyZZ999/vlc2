@@ -149,12 +149,20 @@ ApplicationWindow {
         readonly property var names: SettingsBridge.revision >= 0 ? SettingsBridge.profileNames() : []
 
         options: names.map(name => ({ label: name, icon: name === appWindow.profile ? "check-active" : "" }))
-            .concat([{ label: qsTr("New"), icon: "add", spaceBefore: 1 }])
+            .concat([
+                { label: qsTr("New"), icon: "add", spaceBefore: 1 },
+                { label: qsTr("Rename"), icon: "edit" },
+                { label: qsTr("Delete"), icon: "remove", enabled: names.length > 1 },
+            ])
         onChosen: index => {
             if (index < names.length)
                 SettingsBridge.switchProfile(names[index])
-            else
+            else if (index === names.length)
                 nameDialog.ask(qsTr("New Profile"), qsTr("Profile Name"), "", name => SettingsBridge.newProfile(name))
+            else if (index === names.length + 1)
+                nameDialog.ask(qsTr("Rename Profile"), qsTr("Profile Name"), appWindow.profile, name => SettingsBridge.renameProfile(name))
+            else
+                SettingsBridge.deleteProfile()
         }
     }
 
@@ -299,6 +307,8 @@ ApplicationWindow {
                 snapshotFolder: effects.stored("video/snapshots/save-to", "") || SettingsBridge.picturesFolder()
                 snapshotFormat: ({ JPEG: "jpg", WebP: "webp" })[effects.stored("video/snapshots/format", "PNG")] ?? "png"
                 onVideoReadyChanged: effects.apply()
+                onPresetSaveRequested: kind => nameDialog.ask(qsTr("Save Preset"), qsTr("Preset Name"), "", name => playerView.savePreset(kind, name))
+                onBookmarkRenameRequested: (id, title) => nameDialog.ask(qsTr("Rename Bookmark"), qsTr("Bookmark Name"), title, name => LibraryBridge.renameBookmark(id, name))
 
                 // "Start videos in fullscreen": once per file.
                 Connections {
@@ -396,7 +406,7 @@ ApplicationWindow {
                 onCloseRequested: networkDialog.close()
                 onAccepted: (urls, playlistName) => {
                     if (playlistName !== "")
-                        LibraryBridge.createPlaylist(playlistName, JSON.stringify(urls))
+                        LibraryBridge.createPlaylist(playlistName, JSON.stringify(urls), "")
                     appWindow.play(urls)
                     networkDialog.close()
                 }
@@ -995,7 +1005,7 @@ ApplicationWindow {
                 onCloseRequested: playlistDialog.close()
                 onFilesRequested: playlistFiles.open()
                 onAccepted: (name, files) => {
-                    LibraryBridge.createPlaylist(name, JSON.stringify(files))
+                    LibraryBridge.createPlaylist(name, JSON.stringify(files), playlistForm.thumbnail)
                     playlistDialog.close()
                 }
                 Keys.onEscapePressed: playlistDialog.close()

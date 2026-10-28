@@ -298,7 +298,11 @@ LibraryScreen {
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.tracksRequested("subtitle", "file", entry.path) },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone", run: () => view.tracksRequested("audio", "file", entry.path) },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone", run: entry.path?.startsWith("/") ? () => view.propertiesRequested(entry.path) : undefined },
-        ].concat(view.playlist ? [{ label: qsTr("Remove from Playlist"), icon: "remove", run: () => LibraryBridge.removeFromPlaylist(view.playlist.id, fileMenu.index) }] : [])
+        ].concat(view.playlist ? [
+            { label: qsTr("Move Up"), icon: "chevron-up", run: fileMenu.index > 0 ? () => LibraryBridge.movePlaylistItem(view.playlist.id, fileMenu.index, fileMenu.index - 1) : undefined },
+            { label: qsTr("Move Down"), icon: "chevron-down", run: fileMenu.index >= 0 && fileMenu.index < view.entries.length - 1 ? () => LibraryBridge.movePlaylistItem(view.playlist.id, fileMenu.index, fileMenu.index + 1) : undefined },
+            { label: qsTr("Remove from Playlist"), icon: "remove", run: () => LibraryBridge.removeFromPlaylist(view.playlist.id, fileMenu.index) },
+        ] : [])
 
         options: actions.map(action => ({ label: action.label, icon: action.icon, enabled: !!action.run }))
         onChosen: index => actions[index].run()
@@ -482,9 +486,10 @@ LibraryScreen {
 
         function onMediaChanged() {
             const path = PlayerBridge.path
-            if (!path.startsWith("/"))
+            if (!path)
                 return
-            if (PlayerBridge.music)
+            // Streams are remembered too (W-053). Tags and the file's folder only exist for a local path.
+            if (path.startsWith("/") && PlayerBridge.music)
                 LibraryBridge.saveTags(path, PlayerBridge.title, PlayerBridge.artist)
             if (path === counted)
                 return

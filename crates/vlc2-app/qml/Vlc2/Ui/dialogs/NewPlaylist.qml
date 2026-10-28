@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Shapes
 import Vlc2.Ui
 
@@ -9,6 +10,8 @@ DialogFrame {
 
     // Paths or URLs, in the order they were added.
     property var files: []
+    // Picture for the playlist, a file URL, or empty.
+    property string thumbnail: ""
 
     signal accepted(string name, var files)
     signal filesRequested()
@@ -18,8 +21,13 @@ DialogFrame {
     }
 
     function add(urls) {
-        const paths = urls.map(url => decodeURIComponent(url.toString().replace(/^file:\/\//, "")))
-        files = files.concat(paths.filter(path => !files.includes(path)))
+        const next = files.slice()
+        for (const url of urls) {
+            const path = decodeURIComponent(url.toString().replace(/^file:\/\//, ""))
+            if (path !== "" && !next.includes(path))
+                next.push(path)
+        }
+        files = next
     }
 
     component Heading: UiText {
@@ -69,14 +77,30 @@ DialogFrame {
         onAccepted: saveButton.clicked()
     }
 
-    // Choosing a thumbnail is not built yet.
     Well {
         x: root.width - 132
         y: 29
         width: 112
         height: 112
 
-        AddMark { x: 41; y: 41; width: 30 }
+        Image {
+            anchors.fill: parent
+            anchors.margins: 2
+            visible: root.thumbnail !== ""
+            source: root.thumbnail
+            fillMode: Image.PreserveAspectCrop
+        }
+        AddMark { x: 41; y: 41; width: 30; visible: root.thumbnail === "" }
+        TapHandler { onTapped: thumbnailDialog.open() }
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Playlist thumbnail")
+    }
+    FileDialog {
+        id: thumbnailDialog
+
+        title: qsTr("Playlist thumbnail")
+        nameFilters: [qsTr("Pictures (*.png *.jpg *.jpeg *.webp)")]
+        onAccepted: root.thumbnail = selectedFile
     }
 
     Heading { y: 181; text: qsTr("Select Files") }

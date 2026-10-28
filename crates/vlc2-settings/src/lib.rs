@@ -238,6 +238,34 @@ impl Settings {
         true
     }
 
+    /// Renames the current profile. `false` when `name` is blank, unchanged, or already used.
+    pub fn rename_profile(&mut self, name: &str) -> bool {
+        let name = name.trim();
+        if name.is_empty() || name == self.profile || self.profile_names().iter().any(|known| known == name) {
+            return false;
+        }
+        self.profile = name.to_owned();
+        true
+    }
+
+    /// Drops the current profile and switches to another one. `false` when it is the only profile.
+    pub fn delete_profile(&mut self) -> bool {
+        let Some(other) = self.profile_names().into_iter().find(|name| name != &self.profile) else {
+            return false;
+        };
+        let removed = self.profile.clone();
+        if !self.switch_profile(&other) {
+            return false;
+        }
+        self.profiles.remove(&removed);
+        true
+    }
+
+    /// Forgets one stored row, so the next read is the default again.
+    pub fn remove_value(&mut self, key: &str) {
+        self.values.remove(key);
+    }
+
     /// `~/.config/vlc2/settings.toml` (or the platform equivalent).
     pub fn default_path() -> Option<PathBuf> {
         directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|d| d.config_dir().join("settings.toml"))
@@ -334,6 +362,13 @@ mod tests {
         assert_eq!(back.profile, "Music");
         assert_eq!(back.profile_names(), ["Late night", "Movies", "Music", "Shows", "Work"]);
         assert_eq!(back.profiles["Movies"].get("video/zoom"), Some(&Value::Number(0.5)));
+
+        assert!(s.rename_profile("Evening"));
+        assert_eq!(s.profile, "Evening");
+        assert!(!s.rename_profile("Movies"));
+        assert!(s.delete_profile());
+        assert_ne!(s.profile, "Evening");
+        assert!(!s.profile_names().iter().any(|name| name == "Evening"));
     }
 
     #[test]

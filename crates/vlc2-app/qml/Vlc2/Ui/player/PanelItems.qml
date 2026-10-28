@@ -39,7 +39,7 @@ Repeater {
         height: modelData.h ?? 0
         sourceComponent: ({
             text: caption, divider: divider, field: field, toggle: toggle, segments: segments, slider: slider,
-            dropdown: dropdown, expander: expander, button: button,
+            dropdown: dropdown, expander: expander, button: button, back: back, link: link,
         })[modelData.type]
 
         Component {
@@ -228,6 +228,11 @@ Repeater {
                         from: modelData
                     }
                 }
+                Caption {
+                    visible: !!slot.modelData.valueText
+                    origin: slot.modelData
+                    from: slot.modelData.valueText
+                }
             }
         }
         Component {
@@ -278,6 +283,26 @@ Repeater {
             }
         }
         Component {
+            id: back
+
+            RoundRect { radius: 6; color: Theme.bgB2 }
+        }
+        Component {
+            id: link
+
+            Item {
+                Icon {
+                    anchors.centerIn: parent
+                    name: slot.modelData.icon?.name ?? "link"
+                    color: (slot.value ?? true) ? Theme.accentMain : Theme.fgA3
+                }
+                TapHandler { onTapped: list.panel.set(slot.modelData.key, !(slot.value ?? true)) }
+                KeyTarget { onActivated: list.panel.set(slot.modelData.key, !(slot.value ?? true)) }
+                Accessible.role: Accessible.Button
+                Accessible.name: slot.value === false ? qsTr("Unlinked") : qsTr("Linked")
+            }
+        }
+        Component {
             id: expander
 
             RoundRect {
@@ -294,6 +319,10 @@ Repeater {
                     name: slot.modelData.chevron.name
                     color: Theme.fgA3
                 }
+                TapHandler { enabled: !!slot.modelData.section; onTapped: list.panel.toggleSection(slot.modelData.section) }
+                KeyTarget { enabled: !!slot.modelData.section; radius: 6; onActivated: list.panel.toggleSection(slot.modelData.section) }
+                Accessible.role: Accessible.Button
+                Accessible.name: slot.modelData.text.text
             }
         }
         Component {
