@@ -152,7 +152,7 @@ These categories render. Their remaining rows are inert on purpose.
 
 From `GAPS_VLC3.md` section B. Not in the MVP.
 
-- [ ] A second subtitle track at once. The track panel has no place for it.
+- [x] A second subtitle shows with the selected one (D-071). On the subtitle list, the dim check at the right of a row sets it. The accent check stays the selected track, so the Figma frame is unchanged at rest.
 - [ ] Video wall, puzzle, 360° navigation, teletext. No design.
 - [ ] OpenSubtitles. Same account gate as the Add Subtitles row above.
 

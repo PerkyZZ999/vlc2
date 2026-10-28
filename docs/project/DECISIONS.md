@@ -417,3 +417,8 @@ Owner of all decisions: The maintainer.
 - **Decision:** the three closed video rows open in the same collapse header, labels and controls as Essential and Crop. Geometry is the panel's Flip, Rotate, Zoom and Aspect ratio. Overlay asks for a short line of text and draws it with `drawtext` at the top, centre or bottom, using the bundled Inter face. Advanced is a noise-reduction bar (`hqdn3d`), off at the left. Wall, puzzle and a logo file are not offered.
 - **Reopen criteria:** Figma draws the opened sections, or the text filter blanks the picture on a machine whose FFmpeg has no `drawtext`.
 
+## D-071 — A second subtitle on the existing list (2026-10-28)
+- **Status:** assumption (agent decision under D-020; the track panel has no second list in Figma)
+- **Decision:** mpv `secondary-sid` shows one more subtitle with the selected one. On the subtitle rows, a dim check at the right sets or clears it. It is hidden until the pointer is on the row or a second subtitle is on, so the Figma frame (one accent check) still matches at rest. Choosing the subtitle that is already selected, or the second one again, clears it.
+- **Reopen criteria:** Figma adds a second subtitle list.
+

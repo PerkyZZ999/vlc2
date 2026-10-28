@@ -7,7 +7,7 @@ Last updated: 2026-10-28. What VLC 3 (3.0.x, Linux, Qt interface) does that VLC 
 | | Gaps | Done | In progress | Waiting on a design or a decision |
 |---|---|---|---|---|
 | A. Fits the design as it is | 7 | 7 | 0 | – |
-| B. Needs Figma or the maintainer | 8 | – | – | 8 |
+| B. Needs Figma or the maintainer | 8 | 1 | – | 7 |
 
 ## A. Behaviour, or drawn in Figma already (built by the agent)
 
@@ -25,8 +25,7 @@ Last updated: 2026-10-28. What VLC 3 (3.0.x, Linux, Qt interface) does that VLC 
 
 | Gap | VLC 3 | Why it waits |
 |---|---|---|
-| Video Geometry, Overlay and Advanced sections | transform, wall, puzzle, logo, marquee | Figma draws their "Expand Settings" rows but not the opened sections |
-| Secondary subtitles | a second subtitle track at once | no place in the track panel |
+| Video Geometry, Overlay and Advanced sections | transform, wall, puzzle, logo, marquee | Geometry, a text overlay and noise reduction open (D-070). Wall, puzzle and a logo file still have no design |
 | Network browsing | UPnP / DLNA, SMB, SAP, internet radio and podcast directories | L-004, post-MVP |
 | Convert / Save, Stream, Chromecast | transcoding, streaming out, casting | no Figma frames (AUDIT_DIMMED) |
 | OpenSubtitles, online covers, Last.fm | online services | need an API key or account |

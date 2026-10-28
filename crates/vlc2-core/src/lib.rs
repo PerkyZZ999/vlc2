@@ -104,6 +104,8 @@ pub struct Track {
     /// the language, or "Track N".
     pub title: String,
     pub selected: bool,
+    /// Shown together with the selected subtitle (`secondary-sid`). Never set for video or audio.
+    pub secondary: bool,
     /// Loaded from a separate file (e.g. an `.srt`).
     pub external: bool,
     /// A still picture, such as the cover art of a music file.
@@ -205,6 +207,7 @@ const OBSERVED: &[(&str, Format, u64)] = &[
     ("eof-reached", Format::Flag, 15),
     ("dwidth", Format::Int64, 16),
     ("dheight", Format::Int64, 17),
+    ("secondary-sid", Format::Int64, 18),
 ];
 
 enum Command {
@@ -233,6 +236,8 @@ enum Command {
     SetVolume(f64),
     SetMuted(bool),
     SelectTrack(TrackKind, Option<i64>),
+    /// A second subtitle, shown with the selected one. `None` clears it.
+    SecondarySubtitle(Option<i64>),
     AddSubtitle(String),
     AddAudio(String),
     SetAudioDevice(String),
@@ -441,6 +446,11 @@ impl Player {
         self.send(Command::SelectTrack(kind, id));
     }
 
+    /// Shows `id` as the second subtitle, or clears it. The selected subtitle stays.
+    pub fn select_secondary_subtitle(&self, id: Option<i64>) {
+        self.send(Command::SecondarySubtitle(id));
+    }
+
     /// Loads a subtitle file and selects it.
     pub fn add_subtitle(&self, path: &str) {
         self.send(Command::AddSubtitle(path.to_owned()));
@@ -546,6 +556,17 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Lo
             Command::SelectTrack(kind, id) => {
                 mpv.set_property(kind.selector(), id.map_or_else(|| "no".to_owned(), |id| id.to_string()))
             }
+            Command::SecondarySubtitle(id) => {
+                let current = mpv.get_property::<i64>("secondary-sid").ok();
+                let primary = mpv.get_property::<i64>("sid").ok();
+                // Choosing it again, or the subtitle already showing, clears the second one.
+                let value = match id {
+                    Some(id) if current == Some(id) || primary == Some(id) => "no".to_owned(),
+                    Some(id) => id.to_string(),
+                    None => "no".to_owned(),
+                };
+                mpv.set_property("secondary-sid", value.as_str())
+            }
             Command::AddAudio(path) => match loaded_track(mpv, &path) {
                 Some(_) => Ok(()),
                 None => mpv.command("audio-add", &[&path, "auto"]),
@@ -640,7 +661,7 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: 
             Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => {
                 Some(PlayerEvent::EndFile { error: Some(playback_error_message(code).to_owned()) })
             }
-            Ok(Event::PropertyChange { name: "track-list", .. }) => {
+            Ok(Event::PropertyChange { name: "track-list" | "secondary-sid", .. }) => {
                 let tracks = read_tracks(mpv);
                 let media = read_media(mpv, &tracks);
                 on_event(PlayerEvent::Tracks(tracks));
@@ -757,6 +778,7 @@ fn property_event(name: &str, change: PropertyData<'_>) -> Option<PlayerEvent> {
 
 fn read_tracks(mpv: &Mpv) -> Vec<Track> {
     let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
+    let secondary = mpv.get_property::<i64>("secondary-sid").ok();
     (0..count)
         .filter_map(|i| {
             let text = |key: &str| mpv.get_property::<String>(&format!("track-list/{i}/{key}")).ok();
@@ -780,6 +802,7 @@ fn read_tracks(mpv: &Mpv) -> Vec<Track> {
                 kind,
                 title,
                 selected: flag("selected"),
+                secondary: kind == TrackKind::Subtitle && secondary == Some(id),
                 external,
                 image: flag("image") || flag("albumart"),
                 file,
@@ -1606,6 +1629,7 @@ mod tests {
             kind: TrackKind::Subtitle,
             title: "Episode_EN.srt".into(),
             selected: true,
+            secondary: false,
             external: true,
             image: false,
             file: Some(srt.to_str().unwrap().into()),

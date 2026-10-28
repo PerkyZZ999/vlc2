@@ -22,6 +22,8 @@ Item {
 
     signal tabRequested(string kind)
     signal trackSelected(string kind, int id)
+    // A subtitle shown together with the selected one. A negative id clears it.
+    signal secondarySelected(int id)
     signal audioDeviceSelected(string name)
     signal addSubtitleRequested()
     signal editSubtitlesRequested()
@@ -38,8 +40,13 @@ Item {
 
         property string label
         property bool selected: false
+        // A second subtitle, marked with the dim check. Hidden until the pointer is there or it is on,
+        // so the Figma frame (one accent check) is unchanged at rest.
+        property bool secondable: false
+        property bool secondary: false
 
         signal clicked()
+        signal secondaryClicked()
 
         width: 360
         height: 32
@@ -50,10 +57,21 @@ Item {
             pressed: rowTap.pressed
         }
         Icon { x: 4; y: 4; name: "check-active"; visible: row.selected }
+        Icon {
+            x: 332
+            y: 4
+            visible: row.secondable && (row.secondary || rowHover.hovered)
+            name: "check-selected"
+            color: row.secondary ? Theme.fgA2 : Theme.fgA4
+            HoverHandler { id: secondHover }
+            TapHandler { onTapped: row.secondaryClicked() }
+            Accessible.role: Accessible.Button
+            Accessible.name: qsTr("Second subtitle")
+        }
         UiText {
             x: 42
             y: 7.5
-            width: 318
+            width: row.secondable ? 280 : 318
             text: row.label
             color: rowHover.hovered ? Theme.lift(Theme.fgA1) : Theme.fgA1
             elide: Text.ElideRight
@@ -65,6 +83,7 @@ Item {
         TapHandler {
             id: rowTap
 
+            enabled: !secondHover.hovered
             onTapped: row.clicked()
         }
         KeyTarget { radius: 4; walking: true; onActivated: row.clicked() }
@@ -172,7 +191,10 @@ Item {
 
             label: modelData.title
             selected: modelData.selected
+            secondable: root.tab === "subtitle" && modelData.id >= 0
+            secondary: !!modelData.secondary
             onClicked: root.trackSelected(root.tab, modelData.id)
+            onSecondaryClicked: root.secondarySelected(modelData.secondary ? -1 : modelData.id)
         }
     }
 
@@ -221,7 +243,10 @@ Item {
 
             label: root.tab === "audio" ? modelData.description : modelData.title
             selected: modelData.selected
+            secondable: root.tab === "subtitle" && modelData.id >= 0
+            secondary: !!modelData.secondary
             onClicked: root.tab === "audio" ? root.audioDeviceSelected(modelData.name) : root.trackSelected(root.tab, modelData.id)
+            onSecondaryClicked: root.secondarySelected(modelData.secondary ? -1 : modelData.id)
         }
     }
 

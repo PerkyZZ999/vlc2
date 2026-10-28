@@ -663,6 +663,14 @@ impl PlayerBridge {
         }
     }
 
+    /// Shows `id` as the second subtitle, or clears it when it is already the second one. A negative id clears it.
+    #[qslot]
+    fn set_secondary_subtitle(&mut self, id: i64) {
+        if let Some(p) = &self.player {
+            p.select_secondary_subtitle((id >= 0).then_some(id));
+        }
+    }
+
     /// Selects a track by `kind` ("video", "audio", "subtitle"); a negative id turns that kind off.
     #[qslot]
     fn select_track(&mut self, kind: String, id: i64) {
@@ -1029,7 +1037,7 @@ impl PlayerBridge {
                     TrackKind::Subtitle => "subtitle",
                 };
                 self.tracks = serde_json::Value::from_iter(tracks.iter().map(|t| {
-                    json!({ "id": t.id, "kind": kind(t.kind), "title": t.title, "selected": t.selected, "external": t.external })
+                    json!({ "id": t.id, "kind": kind(t.kind), "title": t.title, "selected": t.selected, "secondary": t.secondary, "external": t.external })
                 }))
                 .to_string();
                 self.tracks_changed();

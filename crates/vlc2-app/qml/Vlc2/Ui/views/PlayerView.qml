@@ -545,6 +545,7 @@ PlayerScreen {
     tracksPanel.tracks: JSON.parse(PlayerBridge.tracks || "[]")
     tracksPanel.audioDevices: JSON.parse(PlayerBridge.audioDevices || "[]")
     tracksPanel.onTrackSelected: (kind, id) => PlayerBridge.selectTrack(kind, id)
+    tracksPanel.onSecondarySelected: id => PlayerBridge.setSecondarySubtitle(id)
     tracksPanel.onAudioDeviceSelected: name => PlayerBridge.setAudioDevice(name)
     tracksPanel.onAddSubtitleRequested: subtitleDialog.open()
     tracksPanel.onEditSubtitlesRequested: if (PlayerBridge.path.startsWith("/")) view.tracksRequested("subtitle", "file", PlayerBridge.path)
