@@ -35,4 +35,4 @@ Last updated: 2026-10-28. What VLC 3 (3.0.x, Linux, Qt interface) does that VLC 
 
 ## C. Present in another shape (no gap)
 
-Equalizer and presets in Settings, audio effects, spatial audio, visualizations, snapshots, recording, bookmarks, chapters, sleep timer, resume, open disc / capture / network, subtitle download from a link, single window, tray, notifications, statistics, A-B loop, subtitle timeline.
+Equalizer and presets in Settings, audio effects, spatial audio, visualizations, snapshots, recording, bookmarks, chapters, sleep timer, resume, open disc / capture / network, subtitle download from a link, single window, tray, notifications, statistics, A-B loop, subtitle timeline, a second subtitle (D-071).
