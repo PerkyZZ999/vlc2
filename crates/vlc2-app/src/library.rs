@@ -288,6 +288,16 @@ impl LibraryBridge {
         }
     }
 
+    /// JSON array of every favorite: marked files, last marked first, then marked playlists.
+    #[qslot]
+    fn favorite_items(&mut self) -> String {
+        let (media, lists) = match self.library() {
+            Some(lib) => (lib.favorites(500).unwrap_or_default(), lib.favorite_playlists(500).unwrap_or_default()),
+            None => Default::default(),
+        };
+        serde_json::Value::from_iter(media.iter().map(|item| self.media_json(item)).chain(lists.iter().map(playlist_json))).to_string()
+    }
+
     /// JSON array (as `folder`) of what was played, most recent first.
     #[qslot]
     fn recent(&mut self) -> String {

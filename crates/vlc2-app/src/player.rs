@@ -93,6 +93,9 @@ pub struct PlayerBridge {
     /// The flip filter of the video panel and the chosen deinterlacer; both end up in `vf`.
     flip: String,
     deinterlacer: String,
+    /// On-screen text and noise reduction from the Overlay and Advanced sections (D-070).
+    marquee: String,
+    denoise: String,
     /// JSON array of `{ title, time }`.
     chapters: String,
     /// Index of the chapter being played, -1 for none.
@@ -602,6 +605,14 @@ impl PlayerBridge {
         }
     }
 
+    /// Overlay text and Advanced noise reduction. `font` is the bundled face drawtext should use.
+    #[qslot]
+    fn set_video_extras(&mut self, text: String, place: String, denoise: f64, font: String) {
+        self.marquee = if vlc2_core::has_filter("drawtext") { marquee_graph(&text, &place, &font) } else { String::new() };
+        self.denoise = if vlc2_core::has_filter("hqdn3d") { denoise_graph(denoise) } else { String::new() };
+        self.apply_video_filters();
+    }
+
     /// Mirrors the picture: "hflip", "vflip" or "" for none. The filter works on
     /// frames in system memory, so hardware decoding copies its frames back while it is on.
     #[qslot]
@@ -623,7 +634,7 @@ impl PlayerBridge {
 
     /// Filters need the frames in memory, so hardware decoding copies them back while any is on.
     fn apply_video_filters(&self) {
-        let chain = video_filters(&self.deinterlacer, &self.flip);
+        let chain = video_filters(&[&self.deinterlacer, &self.flip, &self.marquee, &self.denoise]);
         if let Some(p) = &self.player {
             p.set_option("hwdec", if chain.is_empty() { &self.hwdec } else { "auto-copy" });
             p.set_option("vf", &chain);
@@ -1133,9 +1144,37 @@ fn deinterlacing(mode: &str, method: &str) -> (&'static str, String) {
     ("no", filter)
 }
 
-/// Deinterlacing first, so the flip sees whole frames.
-fn video_filters(deinterlacer: &str, flip: &str) -> String {
-    [deinterlacer, flip].into_iter().filter(|filter| !filter.is_empty()).collect::<Vec<_>>().join(",")
+/// Deinterlacing first, so the flip sees whole frames, then overlay text and noise reduction.
+fn video_filters(parts: &[&str]) -> String {
+    parts.iter().copied().filter(|filter| !filter.is_empty()).collect::<Vec<_>>().join(",")
+}
+
+/// `drawtext` for a short line. Empty when the text or the font path cannot sit in a lavfi graph.
+fn marquee_graph(text: &str, place: &str, font: &str) -> String {
+    let clean: String = text
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '.' | '!' | '?' | '-'))
+        .take(80)
+        .collect();
+    let clean = clean.trim();
+    if clean.is_empty() || font.is_empty() || font.chars().any(char::is_whitespace) {
+        return String::new();
+    }
+    let y = match place {
+        "Top" => "16",
+        "Center" => "(h-th)/2",
+        _ => "h-th-16",
+    };
+    format!("lavfi=[drawtext=fontfile='{font}':text='{clean}':fontsize=28:fontcolor=white:x=(w-tw)/2:y={y}]")
+}
+
+/// `hqdn3d` from a slider 0..1. Zero leaves the picture alone.
+fn denoise_graph(amount: f64) -> String {
+    if amount < 0.02 {
+        return String::new();
+    }
+    let n = (amount * 4.0).clamp(0.1, 4.0);
+    format!("lavfi=[hqdn3d={n:.2}:{n:.2}:{n:.2}:{n:.2}]")
 }
 
 /// `notify-send` arguments: the title (or the file name), then the artist when there is one.
@@ -1170,9 +1209,25 @@ mod tests {
 
     #[test]
     fn the_flip_follows_the_deinterlacer() {
-        assert_eq!(video_filters("", ""), "");
-        assert_eq!(video_filters("", "hflip"), "hflip");
-        assert_eq!(video_filters("lavfi-yadif=deint=all", "vflip"), "lavfi-yadif=deint=all,vflip");
+        assert_eq!(video_filters(&["", ""]), "");
+        assert_eq!(video_filters(&["", "hflip"]), "hflip");
+        assert_eq!(video_filters(&["lavfi-yadif=deint=all", "vflip"]), "lavfi-yadif=deint=all,vflip");
+    }
+
+    #[test]
+    fn overlay_text_and_noise_reduction_join_the_chain() {
+        assert_eq!(marquee_graph("", "Bottom", "/usr/share/fonts/Inter.ttf"), "");
+        assert_eq!(marquee_graph("Hi", "Bottom", "/tmp/my font.ttf"), "");
+        assert_eq!(
+            marquee_graph("Hi: there", "Top", "/usr/share/fonts/Inter.ttf"),
+            "lavfi=[drawtext=fontfile='/usr/share/fonts/Inter.ttf':text='Hi there':fontsize=28:fontcolor=white:x=(w-tw)/2:y=16]"
+        );
+        assert_eq!(denoise_graph(0.0), "");
+        assert_eq!(denoise_graph(0.5), "lavfi=[hqdn3d=2.00:2.00:2.00:2.00]");
+        assert_eq!(
+            video_filters(&["", "hflip", &marquee_graph("Hi", "Bottom", "/f.ttf"), &denoise_graph(0.25)]),
+            "hflip,lavfi=[drawtext=fontfile='/f.ttf':text='Hi':fontsize=28:fontcolor=white:x=(w-tw)/2:y=h-th-16],lavfi=[hqdn3d=1.00:1.00:1.00:1.00]"
+        );
     }
 
     #[test]

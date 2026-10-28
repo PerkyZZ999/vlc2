@@ -61,7 +61,7 @@ Small, no new screen. Safe to do during S9 or just after the trial. Each one is 
 - [x] The new-playlist file box and the queue's Add dialog have a running-app check (`tests/app/Flows.qml`). A drop and the file dialog both call `add()`, which keeps order and drops a repeated file. The sealed session cannot make a real file drag (`QQuickDragEvent`).
 - [x] The player and the mini-player each expose "Add to the queue", and accepting it enqueues the file (the same flow).
 - [x] Streams are written into Recent (D-068), the same privacy rules as local files.
-- [ ] The Home "Favorites" heading opens nothing. There is no Favorites section in Figma (D-048). Needs a frame, or an explicit "leave it" from you.
+- [x] The Home Favorites heading opens a Favorites browser in the library's own grid and list (D-069).
 - [x] Bookmark rename (D-068). A double-click on a bookmark asks for a new name in the existing name dialog.
 
 ### Subtitles and shortcuts
@@ -83,8 +83,8 @@ Small, no new screen. Safe to do during S9 or just after the trial. Each one is 
 
 ### Designs that are deliberately not built
 
-- [ ] Collapsed library sidebar. Figma has no frame (W-041). Do not invent one.
-- [ ] Playlist shown as a tree. You asked to wait for a Figma frame (D-037).
+- [x] Collapsed library sidebar (D-069). It becomes the same 50 px icon rail as the library beside the player. The chevron is hidden at rest while expanded, so the Figma frame still matches.
+- [x] Playlist tree (D-069). Inside an open playlist, View Options gains Tree: entries group under the library's folder rows.
 - [ ] Video "waveform" control bar (Controls variant `2139:8124`). No switch exists outside Customize Player, so it waits for `L-001` (D-061). Music keeps its waveform.
 
 ## 3. Public release
@@ -114,7 +114,7 @@ Nine frames: `2107:5604`, `2160:6137`, `2160:6564`, `2160:7005`, `2160:7437`, `2
 
 ### L-002 — video sections Figma does not open
 
-- [ ] Geometry, Overlay and Advanced. Figma draws their "Expand Settings" rows and not the opened sections (transform, wall, puzzle, logo, marquee). Blocked on a design.
+- [x] Geometry, Overlay and Advanced open in the same layout as the other sections (D-070). Geometry is Flip, Rotate, Zoom and Aspect ratio. Overlay is a line of text. Advanced is noise reduction. Wall, puzzle and a logo file stay out: Figma does not draw them and they have no agreed filter.
 
 ### L-003 — audio sections
 

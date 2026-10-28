@@ -340,6 +340,8 @@ QtObject {
         applyRepeat()
         applyCrop()
         applyAudioFilters()
+        PlayerBridge.setVideoExtras(stored("video/overlay/text", ""), stored("video/overlay/position", "Bottom"),
+            Number(stored("video/advanced/denoise", 0)) || 0, AppContext.fontUrl("Inter-Regular.ttf").replace("file://", ""))
         // D-052: the visualizer of audio-only files.
         PlayerBridge.setVisualizer(stored("audio/visualization/visualizer", "Disabled"), stored("audio/visualization/visualization-size", "Match window"))
         // D-059: the playback panel's "Show Subtitle Timeline on Seekbar".

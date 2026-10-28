@@ -1,6 +1,7 @@
 import QtQuick
 import Vlc2.Ui
 import "PanelData.js" as PanelData
+import "DerivedSections.js" as DerivedSections
 
 // The video, audio and subtitle settings panels of the control bar (Figma
 // "Controls", variants 498:2937, 536:1059, 763:1958), drawn from what
@@ -37,8 +38,12 @@ Item {
     // Which "Expand Settings" rows are open, by section slug.
     property var openSections: ({})
 
+    function sectionData(name) {
+        return (PanelData.sections[kind] ?? {})[name] ?? (DerivedSections[kind] ?? {})[name]
+    }
+
     function toggleSection(name) {
-        if (!name || !((PanelData.sections[kind] ?? {})[name]))
+        if (!name || !sectionData(name))
             return
         const next = Object.assign({}, openSections)
         next[name] = !next[name]
@@ -50,7 +55,7 @@ Item {
     readonly property var rows: {
         const open = openSections
         const current = values
-        const available = PanelData.sections[kind] ?? {}
+        const available = Object.assign({}, PanelData.sections[kind] ?? {}, DerivedSections[kind] ?? {})
         const out = []
         let shift = 0
         for (const item of panel.items) {

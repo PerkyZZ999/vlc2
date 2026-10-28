@@ -308,6 +308,7 @@ ApplicationWindow {
                 snapshotFormat: ({ JPEG: "jpg", WebP: "webp" })[effects.stored("video/snapshots/format", "PNG")] ?? "png"
                 onVideoReadyChanged: effects.apply()
                 onPresetSaveRequested: kind => nameDialog.ask(qsTr("Save Preset"), qsTr("Preset Name"), "", name => playerView.savePreset(kind, name))
+                onOverlayTextRequested: text => nameDialog.ask(qsTr("On-screen text"), qsTr("Text"), text, name => SettingsBridge.setValue("video/overlay/text", JSON.stringify(name)))
                 onBookmarkRenameRequested: (id, title) => nameDialog.ask(qsTr("Rename Bookmark"), qsTr("Bookmark Name"), title, name => LibraryBridge.renameBookmark(id, name))
 
                 // "Start videos in fullscreen": once per file.

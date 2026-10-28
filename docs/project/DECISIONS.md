@@ -405,3 +405,15 @@ Owner of all decisions: The maintainer.
 - **Decision:** Inside a playlist, the file menu gains Move Up and Move Down. The new-playlist thumbnail well opens a picture picker; the path is `playlists.image` (library v11). A double-click on a bookmark renames it. Streams are written into Recent the same way local files are.
 - **Reopen criteria:** the maintainer wants a filter for Colors, Spatializer or Stereo Widener, or the profile menu to match a new Figma frame.
 
+## D-069 — Screens that have no Figma frame (2026-10-28)
+- **Status:** decided (the maintainer, 2026-10-28: build the screens that have no frame, and keep them consistent with the others)
+- **Decision:** the library sidebar collapses to the 50 px icon rail already used beside the player. The chevron sits at the bottom and is hidden at rest while the sidebar is expanded, so the Figma sidebar still matches. The choice is `library/view/sidebar-collapsed`.
+- **Decision:** the Home Favorites heading opens a Favorites browser, the same grid and list as Videos, listing marked files then marked playlists. The compact Home beside the player gains the same heading when there is anything marked.
+- **Decision:** inside an open playlist, View Options gains Tree. Entries group under their folder, drawn as the library's folder rows; a click hides or shows that folder's files. Streams stay ungrouped. The choice is `library/view/playlist-tree`, shared by both libraries.
+- **Reopen criteria:** Figma adds a frame for any of these. That frame replaces this.
+
+## D-070 — Geometry, Overlay and Advanced open without a frame (2026-10-28)
+- **Status:** decided (the maintainer, 2026-10-28: keep going, and keep new screens consistent with the ones that exist)
+- **Decision:** the three closed video rows open in the same collapse header, labels and controls as Essential and Crop. Geometry is the panel's Flip, Rotate, Zoom and Aspect ratio. Overlay asks for a short line of text and draws it with `drawtext` at the top, centre or bottom, using the bundled Inter face. Advanced is a noise-reduction bar (`hqdn3d`), off at the left. Wall, puzzle and a logo file are not offered.
+- **Reopen criteria:** Figma draws the opened sections, or the text filter blanks the picture on a machine whose FFmpeg has no `drawtext`.
+

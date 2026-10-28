@@ -19,10 +19,16 @@ Rectangle {
 
     signal selected(string section)
     signal addRequested()
+    // Icon rail, the same width and icons as the library beside the player. No Figma frame:
+    // labels hide, the panel narrows, and a chevron at the bottom brings the labels back.
+    property bool collapsed: false
+    signal collapseRequested()
 
-    implicitWidth: 217
+    implicitWidth: collapsed ? 50 : 217
     implicitHeight: 1040
     color: Theme.bgB1Transparent
+
+    HoverHandler { id: sideHover }
 
     RoundRect {
         x: 8
@@ -54,9 +60,9 @@ Rectangle {
             // In Figma the Videos icon sits in a 32 px wrapper, the others in 30 px ones.
             readonly property real wrapper: modelData.section === "videos" ? 32 : 30
 
-            x: 24
+            x: root.collapsed ? 9 : 24
             y: 60 - 40 + index * 46
-            width: root.width - 48
+            width: root.collapsed ? 32 : root.width - 48
             height: 32
 
             RoundRect {
@@ -74,6 +80,7 @@ Rectangle {
                 name: IconData.icons[item.modelData.icon + item.iconState] ? item.modelData.icon + item.iconState : item.modelData.icon
             }
             UiText {
+                visible: !root.collapsed
                 x: item.wrapper + 8
                 y: 7.5
                 text: item.modelData.label
@@ -92,5 +99,21 @@ Rectangle {
             Accessible.role: Accessible.Button
             Accessible.name: item.modelData.label
         }
+    }
+
+    Icon {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 16
+        name: root.collapsed ? "chevron-right" : "chevron-left"
+        // Hidden at rest while expanded, so the Figma sidebar still matches. Always shown once collapsed.
+        opacity: root.collapsed || sideHover.hovered ? 1 : 0
+        color: collapseHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
+
+        Behavior on opacity { NumberAnimation { duration: Theme.motionFast } }
+        HoverHandler { id: collapseHover }
+        TapHandler { onTapped: root.collapseRequested() }
+        Accessible.role: Accessible.Button
+        Accessible.name: root.collapsed ? qsTr("Expand sidebar") : qsTr("Collapse sidebar")
     }
 }

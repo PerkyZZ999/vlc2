@@ -84,5 +84,11 @@ The search icon turns accent and a 230 x 32 search box (BG-A5, 6 px corners, the
 ## Library beside the player: grid (derived, D-012)
 Figma draws only the list. Grid View uses the library's cards in two columns of 160 px, with 17 px between them, in the same 337 px list. Home headings stay full width above their cards. The choice is kept, and the view button's icon follows it. List View is the one Figma draws.
 
+## Screens with no Figma frame (D-069)
+The library sidebar collapses to the same 50 px icon rail as the library beside the player. A chevron at the bottom does it; while the sidebar is expanded the chevron stays hidden until the pointer is over the sidebar, so the Figma frame is unchanged at rest. Favorites, opened from the Home heading, is the folder browser with the title Favorites and the marked files and playlists. A playlist's Tree row in View Options groups its entries under their folder, using the library's folder rows; a click on the folder hides or shows its files.
+
+## Geometry, Overlay and Advanced (D-070)
+Figma draws the closed "Expand Settings" rows and not the opened sections. Opened, they use the same collapse header, labels and controls as Essential and Crop. Geometry repeats Flip, Rotate, Zoom and Aspect ratio. Overlay is a line of text (a tap asks for the words) and Top, Center or Bottom. Advanced is a noise-reduction bar, off at the left.
+
 ## Keyboard focus (D-012)
 `KeyTarget` adds Tab focus to controls built from shapes; while focused they show the D-012 ring: 1 px Accent/Main, 2 px outside the control, corners 2 px rounder than the control's. Clicking does not give focus, so the ring only appears from the keyboard. Return, Enter and Space do what a click does. The seek bars (the player's, the music waveform and the mini-player's) and the volume meter take Tab too. Left and Right move a seek bar by the short skip; Up and Down still change the volume. All four arrows move the volume meter by the volume step. While muted the wedge stays empty, and the arrows change the level underneath.

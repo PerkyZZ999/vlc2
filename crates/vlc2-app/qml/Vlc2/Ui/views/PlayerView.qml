@@ -309,6 +309,27 @@ PlayerScreen {
     // Name of a `SortOrder` of the index.
     property string browseSort: "title"
     readonly property bool browseGrid: setting("library/browser/grid", false)
+    readonly property bool playlistTree: setting("library/view/playlist-tree", false)
+    property var browseCollapsed: ({})
+
+    function treeOf(items) {
+        const closed = browseCollapsed
+        const groups = new Map()
+        for (const item of items) {
+            const folder = item.path.includes("://") ? "" : item.path.substring(0, item.path.lastIndexOf("/"))
+            if (!groups.has(folder))
+                groups.set(folder, [])
+            groups.get(folder).push(item)
+        }
+        const out = []
+        for (const [folder, files] of groups) {
+            if (folder !== "")
+                out.push({ kind: "folder", path: folder, title: LibrarySections.title(folder), header: true })
+            if (folder === "" || !closed[folder])
+                files.forEach(file => out.push(file))
+        }
+        return out
+    }
     readonly property string browseKind: browseSection === "videos" ? "video" : browseSection === "music" ? "audio" : ""
     readonly property string browseRoot: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => browseFolder === r || browseFolder.startsWith(r + "/")) ?? "") : ""
     readonly property var browseEntries: {
@@ -319,14 +340,18 @@ PlayerScreen {
         const name = path => LibrarySections.title(path)
         if (browseLists) {
             const streams = browseSection === "network"
-            return browsePlaylist ? JSON.parse(LibraryBridge.playlist(browsePlaylist.id))
-                : [{ kind: "add", title: streams ? qsTr("Add Network Stream") : qsTr("Create playlist") }]
+            if (!browsePlaylist)
+                return [{ kind: "add", title: streams ? qsTr("Add Network Stream") : qsTr("Create playlist") }]
                     .concat(JSON.parse(LibraryBridge.playlists()).filter(list => list.streams === streams))
+            const items = JSON.parse(LibraryBridge.playlist(browsePlaylist.id))
+            return playlistTree ? treeOf(items) : items
         }
         if (browser.searching && browser.searchText !== "")
             return JSON.parse(LibraryBridge.search(browser.searchText, browseSort)).filter(entry => browseKind === "" || entry.kind === browseKind)
         if (browseSection === "recent")
             return JSON.parse(LibraryBridge.recent())
+        if (browseSection === "favorites")
+            return JSON.parse(LibraryBridge.favoriteItems())
         if (browseHome)
             return homeEntries(browseHome)
         const rows = browseFolder === ""
@@ -341,13 +366,14 @@ PlayerScreen {
     readonly property var homeShelves: [
         { shelf: "watching", title: qsTr("Continue Watching") },
         { shelf: "listening", title: qsTr("Listen Again") },
+        { shelf: "favorites", title: qsTr("Favorites") },
         { shelf: "folders", title: qsTr("Frequently Visited Folders") },
         { shelf: "playlists", title: qsTr("Frequently Visited Playlists") },
         { shelf: "artists", title: qsTr("Frequently Listened Artists") },
         { shelf: "streams", title: qsTr("Latest Streams") },
     ]
     // Where a heading's chevron leads.
-    readonly property var homeSections: ({ watching: "recent", listening: "music", folders: "videos", playlists: "playlists", artists: "music", streams: "network" })
+    readonly property var homeSections: ({ watching: "recent", listening: "music", folders: "videos", playlists: "playlists", artists: "music", streams: "network", favorites: "favorites" })
     readonly property var browseHome: LibraryBridge.revision >= 0 && browserOpen && browseSection === "home" && browseFolder === ""
         ? JSON.parse(LibraryBridge.home()) : null
 
@@ -373,9 +399,9 @@ PlayerScreen {
     }
 
     browser.section: browseSection
-    browser.atRoot: browseLists ? !browsePlaylist : browseFolder === ""
+    browser.atRoot: browseSection === "favorites" || (browseLists ? !browsePlaylist : browseFolder === "")
     browser.crumbs: {
-        const title = ({ home: qsTr("Home"), videos: qsTr("Videos"), music: qsTr("Music"), network: qsTr("Network"), playlists: qsTr("Playlists"), recent: qsTr("Recent") })[browseSection]
+        const title = ({ home: qsTr("Home"), videos: qsTr("Videos"), music: qsTr("Music"), network: qsTr("Network"), playlists: qsTr("Playlists"), recent: qsTr("Recent"), favorites: qsTr("Favorites") })[browseSection]
         if (browseLists)
             return browsePlaylist ? [title, browsePlaylist.title] : [title]
         if (browseFolder === "")
@@ -417,7 +443,11 @@ PlayerScreen {
     browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : browseSection === "network" ? view.networkStreamRequested() : libraryOn ? addFolder.open() : undefined
     browser.onRowActivated: index => {
         const entry = browseEntries[index]
-        if (entry.kind === "heading")
+        if (entry.header) {
+            const next = Object.assign({}, browseCollapsed)
+            next[entry.path] = !next[entry.path]
+            browseCollapsed = next
+        } else if (entry.kind === "heading")
             showSection(homeSections[entry.shelf])
         else if (entry.kind === "folder")
             browseTo(entry.path)
@@ -471,8 +501,10 @@ PlayerScreen {
         options: [
             { label: qsTr("Grid View"), icon: "grid", checked: view.browseGrid },
             { label: qsTr("List View"), icon: "list", checked: !view.browseGrid },
-        ]
-        onChosen: index => SettingsBridge.setValue("library/browser/grid", JSON.stringify(index === 0))
+        ].concat(view.browsePlaylist ? [{ label: qsTr("Tree"), icon: "folder", checked: view.playlistTree }] : [])
+        onChosen: index => index === 2
+            ? SettingsBridge.setValue("library/view/playlist-tree", JSON.stringify(!view.playlistTree))
+            : SettingsBridge.setValue("library/browser/grid", JSON.stringify(index === 0))
     }
 
     FolderDialog {
@@ -620,6 +652,12 @@ PlayerScreen {
         "video/essential/saturation": settingRow("video/picture/saturation"),
         "video/essential/gamma": settingRow("video/picture/gamma"),
         "video/essential/sharpen-sigma": settingRow("video/effects/sharpen"),
+        "video/overlay/text": Object.assign(settingRow("video/overlay/text"), { text: v => v || qsTr("None") }),
+        "video/overlay/position": Object.assign(settingRow("video/overlay/position"), {
+            options: [qsTr("Bottom"), qsTr("Center"), qsTr("Top")],
+            start: qsTr("Bottom"),
+        }),
+        "video/advanced/denoise": Object.assign(settingRow("video/advanced/denoise"), { start: 0 }),
         "video/crop/top": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
         "video/crop/bottom": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
         "video/crop/left": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
@@ -675,6 +713,7 @@ PlayerScreen {
         return values
     }
     signal presetSaveRequested(string kind)
+    signal overlayTextRequested(string text)
     signal bookmarkRenameRequested(var id, string title)
 
     function presetBook(kind) {
@@ -817,6 +856,8 @@ PlayerScreen {
         // The track and language fields name the playing track; a tap moves to the next one.
         else if (section === "defaults" && (field === kind + "-track" || field === kind + "-language"))
             view.cycleTrack(kind)
+        else if (key === "video/overlay/text")
+            view.overlayTextRequested(setting("video/overlay/text", ""))
         else if (panelRows[key]?.color) {
             panelColorDialog.key = key
             panelColorDialog.selectedColor = settingsPanel.textOf(key, settingsPanel.values[key]) ?? "#FFFFFF"
