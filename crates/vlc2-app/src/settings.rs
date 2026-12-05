@@ -194,4 +194,12 @@ mod media_folder_tests {
     fn without_a_videos_folder_it_is_home() {
         assert_eq!(media_folder(None, Path::new("/home/me")), "/home/me");
     }
+
+    #[test]
+    fn the_shortcuts_dialog_lists_every_action() {
+        let table = include_str!("../qml/Vlc2/Ui/dialogs/ShortcutSections.js");
+        for action in vlc2_settings::Shortcuts::ACTIONS {
+            assert!(table.contains(&format!("[\"{action}\", ")), "{action} is not in ShortcutSections.js");
+        }
+    }
 }
