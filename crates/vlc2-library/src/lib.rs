@@ -500,12 +500,7 @@ impl Library {
                 .query_row("SELECT indexed FROM media WHERE path = ?1", [file.path().to_string_lossy()], |r| r.get(0))
                 .optional()?;
             added += usize::from(!matches!(known, Some(1 | 2)));
-            let modified = file.metadata().ok().and_then(|data| data.modified().ok()).and_then(unix_seconds);
-            tx.execute(
-                "INSERT INTO media (path, kind, folder, indexed, modified) VALUES (?1, ?2, ?3, 1, ?4)
-                 ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1, modified = ?4",
-                params![file.path().to_string_lossy(), kind.as_str(), folder, modified],
-            )?;
+            index_file(&tx, file.path(), kind, &folder)?;
         }
         let removed = tx.execute("DELETE FROM media WHERE indexed = 2", [])?;
         tx.commit()?;
@@ -527,12 +522,7 @@ impl Library {
         if placed.as_deref().is_some_and(|folder| folder != LOOSE_ROOT) {
             return Ok(true);
         }
-        let modified = path.metadata().ok().and_then(|data| data.modified().ok()).and_then(unix_seconds);
-        tx.execute(
-            "INSERT INTO media (path, kind, folder, indexed, modified) VALUES (?1, ?2, ?3, 1, ?4)
-             ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1, modified = ?4",
-            params![text, kind.as_str(), LOOSE_ROOT, modified],
-        )?;
+        index_file(&tx, path, kind, LOOSE_ROOT)?;
         tx.execute("INSERT OR IGNORE INTO roots (path) VALUES (?1)", [LOOSE_ROOT])?;
         tx.commit()?;
         Ok(true)
@@ -699,12 +689,7 @@ impl Library {
         let tx = self.db.transaction()?;
         tx.execute("INSERT INTO playlists (name) VALUES (?1)", [name])?;
         let id = tx.last_insert_rowid();
-        for (position, path) in paths.iter().enumerate() {
-            tx.execute(
-                "INSERT INTO playlist_items (playlist, position, path) VALUES (?1, ?2, ?3)",
-                params![id, position as i64, path],
-            )?;
-        }
+        write_list(&tx, "playlist_items", "playlist", &id, paths)?;
         tx.commit()?;
         Ok(id)
     }
@@ -741,13 +726,7 @@ impl Library {
         let path = paths.remove(from);
         paths.insert(to, path);
         let tx = self.db.transaction()?;
-        tx.execute("DELETE FROM playlist_items WHERE playlist = ?1", [id])?;
-        for (position, path) in paths.iter().enumerate() {
-            tx.execute(
-                "INSERT INTO playlist_items (playlist, position, path) VALUES (?1, ?2, ?3)",
-                params![id, position as i64, path],
-            )?;
-        }
+        write_list(&tx, "playlist_items", "playlist", &id, &paths)?;
         tx.commit()?;
         Ok(())
     }
@@ -824,15 +803,8 @@ impl Library {
 
     /// Replaces the files of `kind` attached to `media` (in order).
     pub fn attach(&mut self, kind: Attachment, media: &str, files: &[String]) -> Result<()> {
-        let table = kind.table();
         let tx = self.db.transaction()?;
-        tx.execute(&format!("DELETE FROM {table} WHERE media = ?1"), [media])?;
-        for (position, path) in files.iter().enumerate() {
-            tx.execute(
-                &format!("INSERT INTO {table} (media, position, path) VALUES (?1, ?2, ?3)"),
-                params![media, position as i64, path],
-            )?;
-        }
+        write_list(&tx, kind.table(), "media", &media, files)?;
         tx.commit()?;
         Ok(())
     }
@@ -991,6 +963,34 @@ impl Library {
         let mut query = self.db.prepare(sql)?;
         Ok(query.query_map(params, |row| row.get(0))?.collect::<rusqlite::Result<_>>()?)
     }
+}
+
+/// Puts the media file `path` in the index under `folder`, with its kind and modification time.
+fn index_file(tx: &rusqlite::Transaction<'_>, path: &Path, kind: MediaKind, folder: &str) -> rusqlite::Result<()> {
+    let modified = path.metadata().ok().and_then(|data| data.modified().ok()).and_then(unix_seconds);
+    tx.execute(
+        "INSERT INTO media (path, kind, folder, indexed, modified) VALUES (?1, ?2, ?3, 1, ?4)
+         ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1, modified = ?4",
+        params![path.to_string_lossy(), kind.as_str(), folder, modified],
+    )?;
+    Ok(())
+}
+
+/// Replaces the paths that `owner` holds in the ordered list `table` (`owner_column`, `position`, `path`).
+fn write_list(
+    tx: &rusqlite::Transaction<'_>,
+    table: &str,
+    owner_column: &str,
+    owner: &dyn rusqlite::ToSql,
+    paths: &[String],
+) -> rusqlite::Result<()> {
+    tx.execute(&format!("DELETE FROM {table} WHERE {owner_column} = ?1"), [owner])?;
+    let mut insert =
+        tx.prepare(&format!("INSERT INTO {table} ({owner_column}, position, path) VALUES (?1, ?2, ?3)"))?;
+    for (position, path) in paths.iter().enumerate() {
+        insert.execute(params![owner, position as i64, path])?;
+    }
+    Ok(())
 }
 
 fn unix_seconds(time: SystemTime) -> Option<i64> {
