@@ -67,7 +67,7 @@ VLC2/
 - **Untrusted input:** FFmpeg/mpv parse media files and URLs. libass parses subtitle files. The project has no custom parsers in C/C++.
 - **Data sensitivity:** watch history and library paths. The data stays local, in `~/.local/share/vlc2/library.db`. Settings are in `~/.config/vlc2/settings.toml`.
 - **Retention/deletion:** "Clear history" (Privacy settings, Later) deletes the history rows. To reset all data, remove the XDG dirs.
-- **External calls:** only streams that the user requests. The update lookup (`check_updates`) stays off until a release channel exists.
+- **External calls:** only streams that the user requests. There is no update lookup until a release channel exists.
 
 ## Failure modes
 | Failure | Detection | Response / recovery |

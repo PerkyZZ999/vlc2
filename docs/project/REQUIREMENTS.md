@@ -129,7 +129,7 @@ DESIGN_INVENTORY.md lists the Figma node IDs.
   - Cold start to an interactive window in under 1.5 s.
   - CPU and GPU use at or below VLC 3.x on the same files, measured side by side.
 - **N-002 Reliability:** no crash across the fixture corpus or a one-week daily-use trial.
-- **N-003 Privacy:** no network access except streams that the user requests and the opt-in update lookup (`check_updates`).
+- **N-003 Privacy:** no network access except streams that the user requests and a future opt-in update lookup.
 - **N-004 Accessibility:** every control is keyboard-reachable and has an accessible name.
 - **N-005 Platform:** Linux x86_64, KDE Plasma Wayland and X11.
 - **N-006 Licensing:** the dependency set stays GPL-compatible.

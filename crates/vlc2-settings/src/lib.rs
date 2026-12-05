@@ -20,14 +20,9 @@ pub enum Error {
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-/// Current on-disk format version; bump with a migration in [`Settings::load`].
-pub const VERSION: u32 = 1;
-
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
-    pub version: u32,
-    pub general: General,
     pub playback: Playback,
     pub audio: Audio,
     pub shortcuts: Shortcuts,
@@ -54,8 +49,6 @@ pub enum Value {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            version: VERSION,
-            general: General::default(),
             playback: Playback::default(),
             audio: Audio::default(),
             shortcuts: Shortcuts::default(),
@@ -70,30 +63,14 @@ impl Default for Settings {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
-pub struct General {
-    pub language: String,
-    pub show_dialogs: bool,
-    pub check_updates: bool,
-    pub save_log: bool,
-}
-
-impl Default for General {
-    fn default() -> Self {
-        Self { language: "en".into(), show_dialogs: false, check_updates: false, save_log: false }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
 pub struct Playback {
     /// mpv `hwdec` value.
     pub hwdec: String,
-    pub resume: bool,
 }
 
 impl Default for Playback {
     fn default() -> Self {
-        Self { hwdec: "auto-safe".into(), resume: true }
+        Self { hwdec: "auto-safe".into() }
     }
 }
 
@@ -282,10 +259,7 @@ impl Settings {
             }
         };
         match toml::from_str::<Settings>(&text) {
-            Ok(mut settings) => {
-                settings.version = VERSION;
-                Ok(settings)
-            }
+            Ok(settings) => Ok(settings),
             Err(err) => {
                 tracing::warn!("invalid settings at {}: {err}; using defaults", path.display());
                 let backup = path.with_extension("toml.bak");
@@ -322,7 +296,6 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("cfg/settings.toml");
         let mut s = Settings::default();
-        s.general.save_log = true;
         s.audio.volume = 55.0;
         s.values.insert("general/theme".into(), Value::Number(1.0));
         s.values.insert("general/save-a-log".into(), Value::Bool(true));
@@ -400,11 +373,11 @@ mod tests {
     fn partial_file_fills_defaults() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.toml");
-        // `accent` is a key of older files: unknown keys are ignored.
-        fs::write(&path, "[general]\nsave_log = true\naccent = \"pink\"\n").unwrap();
+        // `[general]` and `version` are keys of older files: unknown keys are ignored.
+        fs::write(&path, "version = 1\n[general]\nsave_log = true\n[audio]\nmuted = true\n").unwrap();
         let s = Settings::load(&path).unwrap();
-        assert!(s.general.save_log);
-        assert_eq!(s.general.language, "en");
+        assert!(s.audio.muted);
+        assert_eq!(s.audio.volume, Audio::default().volume);
         assert_eq!(s.playback, Playback::default());
     }
 
