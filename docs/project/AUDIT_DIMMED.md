@@ -47,7 +47,7 @@ The recommended order is:
 | Add File | folder menu | file dialog; adds single files outside the library folders (needs a "loose files" root) | S |
 | Add Subtitle Tracks / Add Audio Tracks | playlist menu | the same 4-step flow with a playlist as the target | M |
 | Favorite | file and playlist menus | `favorite` column (migration v9), a heart on cards, a Favorites shelf on Home | M |
-| Album A-Z / Z-A, Track Number, Disc Number (8 rows) | sort menu | done 2026-10-20 (D-040) | M |
+| Album A-Z / Z-A, Track Number, Disc Number (8 rows) | sort menu | read album / track / disc tags at scan time (probe), index them, sort | M |
 | Open Disc (Ctrl + D) | app menu | `dvd://` / `bluray://` through mpv (needs libdvdnav / libbluray in mpv), drive picker | M |
 | Open Capture Device (Ctrl + C) | app menu | `av://v4l2:/dev/videoN`, device list from `/dev/video*` and PipeWire | M |
 | Show Statistics | playback panel | mpv's built-in stats overlay (`stats/display-stats-toggle`), or a QML box from mpv properties | M |
@@ -117,8 +117,8 @@ NOTE: The Figma label reads "track changew", a typo in the design.
 | Row | What it takes | Size |
 |---|---|---|
 | Time-shift buffer folder, size | mpv `cache-dir`, `demuxer-max-back-bytes` | S |
-| Show thumbnail while scrubbing | done 2026-10-20 (D-042) | M |
-| Pause when another app uses audio | done 2026-10-20 (D-041) | M |
+| Show thumbnail while scrubbing | frames from the core's thumbnail code, cached per file, shown in the seek-bar bubble | M |
+| Pause when another app uses audio | PipeWire / Pulse `media.role` with role corking | M |
 | Default optical drive | with Open Disc | M |
 | Preferred menu language | with Open Disc | Drop until Open Disc |
 
@@ -137,7 +137,7 @@ NOTE: The Figma label reads "track changew", a typo in the design.
 | Row | What it takes | Size |
 |---|---|---|
 | Target level | the `I=` of the loudnorm filter already in the chain | S |
-| Media role | the mpv `audio-set-media-role` (music for songs, movie for other media) | S, done |
+| Media role | the mpv `audio-set-media-role` (music for songs, movie for other media) | S |
 | Spatial audio, Spatial audio mode | `sofalizer` (needs a SOFA file) or ffmpeg `headphone` | M |
 | Visualizer, Visualization size | `lavfi-complex` (showwaves / showcqt) for audio-only files, or the Figma Audio Visualizer | M |
 | Detect Dolby Surround | no mpv equivalent | Drop |
@@ -218,6 +218,9 @@ The tables in sections 1 to 4 are the original audit snapshot of 2026-10-18. The
 - D-046 also drops "Show window decorations" and "Play video inside main window" (2026-10-21).
 - Log details: errors only, warnings, or everything, in both log formats (2026-10-20, D-038).
 - Deinterlacing method: Automatic, Bwdif, Yadif, Yadif (2x) (2026-10-20, D-039).
+- Album A-Z / Z-A, Track Number, Disc Number (8 rows): the library sorts by the album, track and disc tags read after a scan (2026-10-20, D-040).
+- Pause when another app uses audio (2026-10-20, D-041).
+- Show thumbnail while scrubbing (2026-10-20, D-042).
 - Audio Visualizer (playback panel): the Settings visualizer from the player, with the Figma icons in its list (2026-10-23, D-058).
 - Show Subtitle Timeline on Seekbar: the cues of the selected track on the Figma "sub timeline" bar, with zoom and move buttons (2026-10-23, D-059).
 - Default optical drive: the row lists "-" and the drives that udisks reports. Open Disc starts on the selected drive (2026-10-23). Preferred menu language stays dropped, because mpv plays discs without their menus (D-056).

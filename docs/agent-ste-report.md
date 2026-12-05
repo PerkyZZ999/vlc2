@@ -45,21 +45,21 @@ These wordings needed an interpretation. Check them if the original meaning was 
 - `DECISIONS.md` D-065 and `WORK_ITEMS.md`: Figma's `file browser` key L is now the `toggle_library` action (Figma's `Show / Hide File Browser`).
 - `AUDIT_DIMMED.md`: "most L items need an account" now names the 3 that do (OpenSubtitles, online titles, Last.fm). `several days` is now "more than 2 days".
 
-## Proposed for deletion, not deleted
+## Deleted after the rewrite
 
-Each item is kept. Later entries supersede them.
+The maintainer approved every proposed deletion on 2026-12-05. Later entries supersede the removed text.
 
-| Document | Content | Reason |
+| Document | Removed | Reason |
 | --- | --- | --- |
 | `VALIDATION.md` | "Crop, not built (2026-10-16)" | "Crop (2026-10-17)" builds it |
-| `VALIDATION.md` | "Slice S9: 5-minute 4K60 runs (2026-10-14)" | The correction entry of the same day voids its figures |
-| `VALIDATION.md` | W-015 waits in the S0, "Chapters tab" and panel entries | The 2026-12-05 entries record the export as done |
-| `VALIDATION.md` | "the queue button does nothing yet (W-051)", "No unit tests yet" | Later entries may have closed them |
-| `DECISIONS.md` | D-048 Unit C3: Favorites "opens nothing yet" | D-069 opens a Favorites browser |
-| `DECISIONS.md` | D-063 names the crate `vlc2-mpris` | D-067 folded it into `vlc2-desktop`; the entry says so |
-| `WORK_ITEMS.md` | W-020 to W-026 "not yet" notes; W-083 "Left: renaming and deleting profiles" | `VALIDATION.md` (D-068) records rename and delete tests |
-| `DESIGN_INVENTORY.md` | The empty Slice column | Phase 5 was to fill it in |
-| `AUDIT_DIMMED.md` | The dated audit snapshot | Rows marked done also appear in "Done since the audit" |
+| `VALIDATION.md` | "Slice S9: 5-minute 4K60 runs (2026-10-14)" | The correction entry of the same day voids its figures. The correction now says that the entry is removed |
+| `VALIDATION.md` | W-015 waits in the S0, "Chapters tab", "Bookmarks tab", "Playback panel" and settings panel entries, and the "export is still short" line | The 2026-12-05 entries record the export and the 6 panel visual cases |
+| `VALIDATION.md` | "The queue button does nothing yet (W-051)" | W-051 is done. "No unit tests yet" no longer occurs |
+| `DECISIONS.md` | D-048 Unit C3: Favorites "opens nothing yet" | Now points to the Favorites browser of D-069 |
+| `DECISIONS.md` | The crate name `vlc2-mpris` in D-063 | The entry names the module `mpris` of `vlc2-desktop` (D-067) |
+| `WORK_ITEMS.md` | "Not yet" notes in W-020, W-021, W-022, W-025; W-083 "Left: renaming and deleting profiles" | Checked in the code. Kept, because still true: next program (`X`) has no action (W-020), no drop test (W-024), no dialog shadow (W-025), untested file dialog (W-022) |
+| `DESIGN_INVENTORY.md` | The empty Slice column | Phase 5 never filled it in |
+| `AUDIT_DIMMED.md` | "done" marks in the snapshot tables (D-040, D-041, D-042, media role) | The tables again show the original audit text of 2026-10-18. D-040 to D-042 joined "Done since the audit" |
 
 ## Accepted warnings
 
@@ -88,6 +88,6 @@ Each item is kept. Later entries supersede them.
 
 ## Follow-up
 
-1. The maintainer decides on the "Proposed for deletion" rows.
-2. Done: `docs/agent-ste` is merged into `master`.
+1. Done: `docs/agent-ste` is merged into `master`.
+2. Done: the deletions above (2026-12-05).
 3. Run the linter before each docs commit: `python3 .agents/skills/agent-ste/scripts/agent_ste_lint.py --glossary docs/terminology.md README.md AGENTS.md tests/app/README.md docs/*.md docs/design docs/upstream docs/project/*.md`.

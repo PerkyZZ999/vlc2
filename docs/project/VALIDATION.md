@@ -89,7 +89,7 @@
     - The 4K clip is test-videos.co.uk's Jellyfish 1080p HEVC, upscaled with ffmpeg. The site has no 4K.
   - GUI tests now run in a private KWin session (`kwin_wayland --virtual`, `tools/headless.sh`). The results match the desktop (toggles 0 px, vaapi).
 - **Waiver:** none
-- **Follow-up:** 4K60 start-up drops against N-001 (W-010). Run the Figma export again after the rate limit lifts.
+- **Follow-up:** 4K60 start-up drops against N-001 (W-010).
 
 ### 2026-10-12 — Slice S1: player shell plays a file
 - **Phase:** 6 (slice S1)
@@ -281,7 +281,6 @@
   - Stop, seek and double-click on the mini-player.
   - Music (cover art) in the mini-player.
   - The hover variant has no visual case, because its Figma frame sits on a fractional pixel.
-  - The queue button does nothing yet (W-051).
 
 ## Slice S5, part 2: queue (2026-10-13)
 - `tests/visual/run.sh`: 17 visual cases pass. New: `MiniPlayerQueue` against Variant2 of 970:3091, 0.362 %.
@@ -549,7 +548,7 @@
   - Positions in the panel: number at 24, title at 68, time right-aligned at 380.
   - A click on Summer moved mpv to chapter 2 at 6.97 s.
   - The chapter that plays has the brighter title.
-- Not covered: a pixel comparison with the Figma variant (its Figma reference waits for the export rate limit, W-015). The hover and current-row looks are derived (Figma shows neither).
+- Not covered: the hover and current-row looks are derived (Figma shows neither).
 - Core tests: `seek_moves_position` and `queue_lists_jumps_moves_and_removes` each timed out once, both times in the first run after a rebuild. 14 later runs passed. Noted in STATE.md.
 
 ## Bookmarks tab (2026-10-14)
@@ -559,10 +558,10 @@
   - Both rows appeared under "2 Bookmarks", at Figma's positions.
   - A click on the first moved mpv to 4.004 s.
   - "-" then left only the second in the database.
-- Not covered: a pixel comparison with the Figma variant (W-015). Bookmarks for streams. The selected-row look is derived.
+- Not covered: bookmarks for streams. The selected-row look is derived.
 
 ## Playback panel (2026-10-14)
-- 54 visual cases pass. Clippy clean. The panel has no visual case yet (W-015).
+- 54 visual cases pass. Clippy clean.
 - Isolated kwin-mcp session:
   - The gear button opened the panel, laid out as in Figma.
   - A drag of the speed thumb to the 1.5 mark showed "1.5x", and mpv reported `speed = 1.5`.
@@ -575,7 +574,7 @@
 
 ## Video / audio / subtitle settings panels (2026-10-14)
 - 46 unit tests and 54 visual cases pass. Clippy clean.
-- The 3 panels have a scene (`SettingsPanel@video|audio|subtitle`), but no Figma references yet (W-015). The agent compared their renders by eye with the Figma node data (positions, texts, selected segment, slider thumbs).
+- The 3 panels have a scene (`SettingsPanel@video|audio|subtitle`). The agent compared their renders by eye with the Figma node data (positions, texts, selected segment, slider thumbs).
 - Isolated kwin-mcp session on a clip with 2 audio and 2 subtitle tracks:
   - Gear, then the Subtitles tab, showed the panel over the video with its footer pinned.
   - A drag of the delay thumb to three quarters set mpv's `sub-delay` to 5.0.
@@ -681,23 +680,6 @@
   - The sort icon opened 6 orders, with Title A-Z ticked.
 - Found on the way: the box did not take the keyboard until the app focused it explicitly on open. Typed letters went to the player's shortcuts, and "m" muted.
 
-## Slice S9: 5-minute 4K60 runs (2026-10-14)
-`tests/perf/run.sh 300 2160`: release build, machine otherwise idle. The agent stopped a first attempt, because the agent compiled during it.
-
-| clip (2160p60) | decoder | dropped in 5 min (after the 2 s settle) | delayed | decoder drops | CPU | VLC 3.0.24, last pass |
-|---|---|---|---|---|---|---|
-| AV1 (synthetic) | vaapi | 0 (counter read 1 at start, 0 at the end) | 0 | 0 | 16 % | 290 shown, 1058 lost |
-| H.264 (synthetic) | vaapi | 1 | 0 | 0 | 15 % | 850 shown, 950 lost |
-| HEVC (synthetic) | vaapi | 1 | 0 | 0 | 15 % | 852 shown, 949 lost |
-| VP9 (synthetic) | vaapi | 0 | 0 | 0 | 15 % | 802 shown, 895 lost |
-| jellyfish HEVC (real) | vaapi | 0 | 0 | 0 | 16 % | 163 shown, 186 lost |
-
-- N-001 asks for zero dropped frames over 5 minutes.
-  - Met for AV1, VP9 and the real HEVC clip.
-  - The H.264 and HEVC synthetic clips dropped one frame each in 18 000.
-  - Not yet explained. With no decoder drops, the drop is at the display. Next: look at `--video-sync` and the render loop's timing.
-- VLC in the same private KWin session loses more than half its frames at 4K60, so VLC2 does better here. VLC's counters restart with each loop, and VLC may do better on a real desktop.
-
 ## Accessibility, first pass (2026-10-14)
 - Static audit: the agent looked at every QML file with more click handlers than accessible names, and added names and roles (see W-091).
 - 57 visual cases pass unchanged, because focus rings show only with keyboard focus. 47 unit tests. Clippy clean.
@@ -714,9 +696,9 @@
 
 ## Correction: the perf harness under-counted drops (2026-10-14)
 - mpv restarts `frame-drop-count` (and the other counters) each time a looping clip starts over. The harness read the counter once at the end.
-  - So the 5-minute figures above covered only the last pass of the 30 s clip.
+  - So the first 5-minute runs of that day covered only the last pass of the 30 s clip. That entry is removed.
   - The "counter went from 1 to 0" was a loop restart.
-  - The "1 drop in 18 000" results are void.
+  - Their "1 drop in 18 000" results were void.
 - `tests/perf/run.sh` now polls the counters 4 times a second and adds them up across loops.
   - `VLC2_PERF_PLAYER=mpv` plays the same clips in plain mpv as a baseline.
   - `VLC2_PERF_OPTIONS` sets mpv options.
@@ -1020,10 +1002,6 @@
 - Private kwin-mcp session with the 4 rows set in settings.toml. Over IPC: `audio-resample-filter-size` 32, `deband` yes with 2 passes, `video-sync` display-resample, `index` recreate. The file played.
 - In the settings window, Video post-processing showed Medium and its list (Off, Low, Medium ticked, High). Off set `deband` to no.
 - 60 visual cases and the workspace tests pass.
-
-## Crop, not built (2026-10-16)
-- mpv 0.41 reads `video-crop=16:9` as an offset (+16+9), not as an aspect ratio, and refuses "2.35:1".
-- A crop to an aspect ratio must be computed from the picture size of each file (`video-crop=WxH+X+Y`). So the crop rows of the settings and the panel stay without a list on this date.
 
 ## Crop (2026-10-17)
 - New core tests:
@@ -1609,7 +1587,6 @@
 - `cargo check -p vlc2-app` and `tools/qmllint.sh` pass.
 - Not covered here: a running-app pass of the opened sections, the new-playlist picture picker, Move Up/Down, bookmark rename, and a stream that appears in Recent.
 - The entry above covers the playlist box, queue add and subtitle browse.
-- The Figma image export is still short (see STATE).
 
 ## Keeping the computer awake (2026-10-23, D-067)
 - `the_portal_is_asked_for_what_playback_needs_and_released`, on a private bus with a fake portal:

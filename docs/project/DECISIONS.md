@@ -282,7 +282,7 @@ Owner of all decisions: The maintainer.
 - **Status:** decided (the maintainer, 2026-10-21)
 - **Decision:** "Favorite" in the file and playlist menus marks or unmarks an item. While the item is marked, the row shows Figma's filled `favorite-active` icon. Storage: `favorited_at` on `media` and `playlists` (migration v10), with the last marked item at the top. The library keys a file by its path, so rescans keep the mark and a removed file drops out. Clearing the history keeps favorites. Home gets a "Favorites" shelf in the existing shelf layout (not in Figma; The maintainer, 2026-10-21).
   - Unit C2 implementation: `LibraryBridge.setFavorite/isFavorite/setPlaylistFavorite/isPlaylistFavorite`. Menu rows re-read the mark on each library revision.
-  - Unit C3: Home "Favorites" shelf after Listen Again, in the Listen Again layout: marked media (last marked first), then marked playlists, up to 12 entries. The shelf's heading opens nothing yet (no Favorites section in Figma).
+  - Unit C3: Home "Favorites" shelf after Listen Again, in the Listen Again layout: marked media (last marked first), then marked playlists, up to 12 entries. Since D-069 the shelf's heading opens a Favorites browser.
 
 ## D-049 — Confirmation and error dialogs (2026-10-21)
 - **Status:** decided (the maintainer, 2026-10-21)
@@ -393,9 +393,9 @@ Owner of all decisions: The maintainer.
 ## D-063 — MPRIS2 for the desktop's media controls (2026-10-23)
 - **Status:** assumption (agent decision under D-020; The maintainer asked to fill VLC 3's gaps, docs/project/GAPS_VLC3.md)
 - **VLC 3:** its `dbus` control module serves MPRIS2 (Media Player Remote Interfacing Specification). Media keys, Plasma's and GNOME's media controls, the lock screen and `playerctl` drive VLC 3 through that module.
-- **Decision:** a new Qt-free crate `vlc2-mpris` serves `org.mpris.MediaPlayer2` and `.Player` at `/org/mpris/MediaPlayer2` under `org.mpris.MediaPlayer2.vlc2`. Since D-067 the crate is the module `mpris` of `vlc2-desktop`; it uses zbus 6 and its own runtime threads. A second instance adds `.instance<pid>`. Identity "VLC", desktop entry `vlc2`. The service reports status, track id per file, URL, title, artist, length, position, volume and rate (0.25 to 2). The service also reports whether a next or previous entry exists, and announces seeks. Play, Pause, PlayPause, Stop, Next, Previous, Seek, SetPosition, OpenUri, Volume, Rate, Raise and Quit act through the player, as the app's own controls do. The service has no track list interface (VLC 3 has none either). Without a session bus, the app runs without MPRIS.
+- **Decision:** the Qt-free module `mpris` of `vlc2-desktop` (D-067) serves `org.mpris.MediaPlayer2` and `.Player` at `/org/mpris/MediaPlayer2` under `org.mpris.MediaPlayer2.vlc2`; it uses zbus 6 and its own runtime threads. A second instance adds `.instance<pid>`. Identity "VLC", desktop entry `vlc2`. The service reports status, track id per file, URL, title, artist, length, position, volume and rate (0.25 to 2). The service also reports whether a next or previous entry exists, and announces seeks. Play, Pause, PlayPause, Stop, Next, Previous, Seek, SetPosition, OpenUri, Volume, Rate, Raise and Quit act through the player, as the app's own controls do. The service has no track list interface (VLC 3 has none either). Without a session bus, the app runs without MPRIS.
 - **Workspace:** zbus 6.1 needs Rust 1.89, so the workspace's `rust-version` is 1.89 (D-013).
-- **Tests:** `vlc2-mpris` unit tests on a private `dbus-daemon`; `tests/mpris/run.sh` drives the running app with `busctl`.
+- **Tests:** `vlc2-desktop` unit tests on a private `dbus-daemon`; `tests/mpris/run.sh` drives the running app with `busctl`.
 
 ## D-064 — VLC 3's command-line options (2026-10-23)
 - **Status:** assumption (agent decision under D-020; GAPS_VLC3.md)
