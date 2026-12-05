@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use crate::{Error, Result};
+use crate::{Result, run_tool};
 
 /// Whether the `ffmpeg` program that `clip` needs is installed.
 pub fn can_clip() -> bool {
@@ -20,7 +20,8 @@ pub fn can_clip() -> bool {
 /// before `from`. Blocks until done, so call it from a worker thread.
 pub fn clip(source: &Path, from: f64, to: f64, target: &Path) -> Result<()> {
     let (from, to) = (from.min(to).max(0.0), from.max(to));
-    let output = Command::new("ffmpeg")
+    let mut ffmpeg = Command::new("ffmpeg");
+    ffmpeg
         .args(["-nostdin", "-loglevel", "error", "-y", "-ss", &format!("{from:.3}"), "-i"])
         .arg(source)
         .args([
@@ -38,14 +39,10 @@ pub fn clip(source: &Path, from: f64, to: f64, target: &Path) -> Result<()> {
             "matroska",
         ])
         .arg(target)
-        .stdin(Stdio::null())
-        .output()?;
-    if output.status.success() {
-        Ok(())
-    } else {
+        .stdin(Stdio::null());
+    run_tool(&mut ffmpeg).map(drop).inspect_err(|_| {
         let _ = std::fs::remove_file(target);
-        Err(Error::Clip(String::from_utf8_lossy(&output.stderr).trim().to_owned()))
-    }
+    })
 }
 
 #[cfg(test)]

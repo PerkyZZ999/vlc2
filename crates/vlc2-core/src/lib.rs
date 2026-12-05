@@ -43,8 +43,9 @@ pub enum Error {
     Mpv(#[from] libmpv2::Error),
     #[error("file: {0}")]
     Io(#[from] std::io::Error),
-    #[error("ffmpeg: {0}")]
-    Clip(String),
+    /// An external tool (`ffmpeg`, `ffprobe`) failed, with its error output.
+    #[error("{0}: {1}")]
+    Tool(String, String),
     #[error("speaker test: {0}")]
     AudioTest(String),
 }
@@ -1227,6 +1228,21 @@ fn local_source(url: &str, generated: bool) -> bool {
         Some((scheme, _)) => scheme.eq_ignore_ascii_case("file") || (generated && scheme.eq_ignore_ascii_case("av")),
         None => !url.is_empty(),
     }
+}
+
+/// Runs an external tool and returns its output; a failure exit becomes [`Error::Tool`].
+fn run_tool(command: &mut std::process::Command) -> Result<std::process::Output> {
+    let output = command.output()?;
+    if output.status.success() {
+        return Ok(output);
+    }
+    let program = command.get_program().to_string_lossy().into_owned();
+    Err(Error::Tool(program, String::from_utf8_lossy(&output.stderr).trim().to_owned()))
+}
+
+/// The JSON an external tool prints; `None` when it is missing or fails.
+fn tool_json(command: &mut std::process::Command) -> Option<serde_json::Value> {
+    serde_json::from_slice(&run_tool(command).ok()?.stdout).ok()
 }
 
 /// libmpv refuses to initialize unless `LC_NUMERIC` is "C". Qt sets the

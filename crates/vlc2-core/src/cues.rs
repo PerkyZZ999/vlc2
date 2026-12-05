@@ -2,7 +2,7 @@
 
 use std::process::Command;
 
-use crate::{Error, Result};
+use crate::{Result, run_tool};
 
 /// Bitmap subtitle packets this small (PGS) only clear the screen.
 const CLEARING_PACKET: u64 = 64;
@@ -22,14 +22,12 @@ pub fn has_cues(url: &str) -> bool {
 /// Reads the cues of stream `stream` (FFmpeg's stream index, mpv's `ff-index`) of the
 /// local file `file` with ffprobe. Reads the whole file, so call it from a worker thread.
 pub fn subtitle_cues(file: &str, stream: i64) -> Result<Vec<Cue>> {
-    let out = Command::new("ffprobe")
-        .args(["-v", "error", "-select_streams", &stream.to_string()])
-        .args(["-show_entries", "packet=pts_time,duration_time,size", "-of", "csv=p=0"])
-        .arg(file)
-        .output()?;
-    if !out.status.success() {
-        return Err(Error::Clip(String::from_utf8_lossy(&out.stderr).trim().to_owned()));
-    }
+    let out = run_tool(
+        Command::new("ffprobe")
+            .args(["-v", "error", "-select_streams", &stream.to_string()])
+            .args(["-show_entries", "packet=pts_time,duration_time,size", "-of", "csv=p=0"])
+            .arg(file),
+    )?;
     Ok(parse_cues(&String::from_utf8_lossy(&out.stdout)))
 }
 

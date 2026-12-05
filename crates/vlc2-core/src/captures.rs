@@ -57,13 +57,8 @@ pub fn audio_inputs(dump: &Value) -> Vec<CaptureDevice> {
 /// The cameras and audio sources on this machine now.
 pub fn capture_devices() -> (Vec<CaptureDevice>, Vec<CaptureDevice>) {
     let video = video_inputs(Path::new("/sys/class/video4linux"));
-    let dump = std::process::Command::new("pw-dump").output();
-    let audio = match dump {
-        Ok(out) if out.status.success() => {
-            serde_json::from_slice(&out.stdout).map(|v| audio_inputs(&v)).unwrap_or_default()
-        }
-        _ => Vec::new(),
-    };
+    let audio =
+        crate::tool_json(&mut std::process::Command::new("pw-dump")).map(|v| audio_inputs(&v)).unwrap_or_default();
     (video, audio)
 }
 

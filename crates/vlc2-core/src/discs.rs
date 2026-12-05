@@ -58,16 +58,13 @@ pub fn optical_drives(managed: &Value) -> Vec<DiscDrive> {
 
 /// The optical drives udisks reports now; none when it cannot be asked.
 pub fn disc_drives() -> Vec<DiscDrive> {
-    let asked = std::process::Command::new("busctl")
-        .args(["--system", "--json=short", "call", "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2"])
-        .args(["org.freedesktop.DBus.ObjectManager", "GetManagedObjects"])
-        .output();
-    match asked {
-        Ok(out) if out.status.success() => {
-            serde_json::from_slice(&out.stdout).map(|v| optical_drives(&v)).unwrap_or_default()
-        }
-        _ => Vec::new(),
-    }
+    crate::tool_json(
+        std::process::Command::new("busctl")
+            .args(["--system", "--json=short", "call", "org.freedesktop.UDisks2", "/org/freedesktop/UDisks2"])
+            .args(["org.freedesktop.DBus.ObjectManager", "GetManagedObjects"]),
+    )
+    .map(|v| optical_drives(&v))
+    .unwrap_or_default()
 }
 
 #[cfg(test)]
