@@ -2,41 +2,55 @@
 
 - **Name:** VLC v2 (working name, see D-011)
 - **Artifact root:** docs/project/
-- **Workflow profile:** product. Rationale: a long-lived app with a public release planned; no regulated data.
-- **Current phase:** 6 Implement, slice S9 (hardening)
+- **Workflow profile:** product. Rationale: a long-lived app with a planned public release, and no regulated data.
+- **Current phase:** phase 6 Implement, slice S9 (hardening)
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
 - **Last updated:** 2026-12-05 (audit after D-071; code formatted, docs aligned)
 
 ## Authority boundaries
-- Agent may decide: stack-local, reversible details consistent with the locks (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
-- Human confirmation required: MVP boundary, D-001/D-004/D-005/D-010/D-011, any UI not in Figma, the GitHub publish, and any release.
+- The agent may decide: stack-local, reversible details that agree with the locked decisions (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
+- The maintainer must confirm: the MVP boundary, D-001/D-004/D-005/D-010/D-011, any UI not in Figma, the GitHub publish, and any release.
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: Fixture corpus and a startup stall in the sealed sessions, 2026-10-23
+- Latest validation entry: "Fixture corpus and a startup stall in the sealed sessions", 2026-10-23
 
 ## Open loops
-- Q-3 license (D-010): decide before going public.
-- Dimmed and inert options: historical audit in AUDIT_DIMMED.md (88 entries); three quick-win batches are implemented. The remaining small items come first; 12 proposed drops still wait for the maintainer. Audit counts describe the original snapshot, not the remaining total.
-- S1 to S4 demos to the maintainer pending.
-- Core-test history: the flaky queue test was fixed on 2026-10-16 by waiting for mpv to load the first file before jumping (VALIDATION.md). A separate end-of-file timeout occurred once under excessive synthetic CPU load. The current workspace run (`rust-tc quick`, 105 tests) passes; do not treat the old audio-teardown hypothesis as a confirmed cause.
+- Q-3 license (D-010): decide before the project goes public.
+- Dimmed and inert options: AUDIT_DIMMED.md holds the historical audit (88 entries). The project implemented 3 quick-win batches. The remaining small items come first. 12 proposed drops still wait for the maintainer. The audit counts describe the original snapshot, not the remaining total.
+- The S1 to S4 demos to the maintainer are pending.
+- Core-test history: on 2026-10-16, the flaky queue test got a fix. The test now waits for mpv to load the first file before the jump (VALIDATION.md). Under excessive synthetic CPU load, a different timeout at the end of the file occurred 1 time. The current workspace run (`rust-tc quick`, 105 tests) passes. Do not treat the old audio-teardown hypothesis as a confirmed cause.
 
 ## Blockers
 - None
 
 ## Questions for the maintainer
-- None open (D-062: zero-copy decoding stays; the upstream report draft waits for the maintainer to file it).
+- None open. D-062: zero-copy decoding stays. The draft of the upstream report waits for the maintainer to file it.
 
 ## Next action
-Earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDATION.md; this section keeps only what is open.
-- 2026-12-05 audit: clippy clean, 147 Rust tests pass, `cargo fmt` applied to three spots from the 2026-10-28 commits. The GUI, visual, QML, corpus and a11y suites were last run in the 2026-10-23 sweep (visual 61/61, corpus 18/18, app flows, QML tests, qmllint, `rust-tc doctor`); re-run them before the trial.
-- Since that sweep (2026-10-28): the effect sections, presets and leftovers (D-068), Favorites, the collapsed sidebar and playlist tree (D-069), Geometry / Overlay / Advanced (D-070), a second subtitle (D-071, agent assumption: a hover-only check not in Figma, waiting for the maintainer's OK).
-- Figma export (W-015) done 2026-12-05: 425 of 425 2x PNGs and 320 of 322 SVGs; Figma has no SVG render for the last two (`no-render.json`). The six panels that had no case are visual cases since 2026-12-05 (67 of 67 pass). Rows that stay drawn and inert (Render, subtitle duration factor and offset) are left as they are.
-- The maintainer: light-theme review (W-072), S1 to S4 demos, N-001 on the real 120 Hz screen (`tests/perf/run.sh 300 1080p120-h264` and `1080p120-av1`; the CPU gap to mpv is accepted, D-043), the one-week daily-use trial (N-002), an Orca pass (W-091), media keys and screen inhibition on his Plasma session (D-063, D-067), one X11 pass (N-005), the R-001 manual overlay, filing the upstream VA-API report (D-062), and confirming D-071.
-- qmllint fails on the committed tree since the 2026-10-28 commits: `prefer-typed-properties` 147 against a baseline of 121, and 6 `unqualified` in `settings/SettingsWindow.qml`. Fix them; do not raise the baseline.
-- D-072 (RUNE in place of Qt) is rejected: the Phase 0 spike (`spikes/rune-mpv`) did not meet its gate, and Qt stays (RUNE_EVALUATION.md, Phase 0 result). The docs rewrite (agent-ste) is in progress.
-- Then phase 7 (license, rename, packaging, publish), all the maintainer's decisions. L-001 to L-007 remain post-MVP; do not promote the larger items just because the audit lists them.
+The earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDATION.md. This section keeps only the open items.
+- 2026-12-05 audit: clippy is clean, 147 Rust tests pass, and `cargo fmt` changed 3 spots from the 2026-10-28 commits. The last run of the GUI, visual, QML, corpus and a11y suites was the 2026-10-23 sweep. That sweep covered visual 61/61, corpus 18/18, app flows, QML tests, qmllint and `rust-tc doctor`. Run these suites again before the trial.
+- Added since that sweep (2026-10-28):
+  - The effect sections, presets and leftovers (D-068).
+  - Favorites, the collapsed sidebar and the playlist tree (D-069).
+  - Geometry / Overlay / Advanced (D-070).
+  - A second subtitle (D-071). Agent assumption: a hover-only checkmark that is not in Figma. D-071 waits for the OK of the maintainer.
+- Figma export (W-015) done 2026-12-05: 425 of 425 2x PNGs and 320 of 322 SVGs. Figma has no SVG render for the last 2 (`no-render.json`). Since 2026-12-05, the 6 panels that had no visual case have one (67 of 67 pass). The rows Render, subtitle duration factor and offset stay drawn and inert. Leave these rows as they are.
+- Open items for the maintainer:
+  - The light-theme review (W-072).
+  - The S1 to S4 demos.
+  - N-001 on the real 120 Hz screen (`tests/perf/run.sh 300 1080p120-h264` and `1080p120-av1`). D-043 accepts the CPU gap to mpv.
+  - The one-week daily-use trial (N-002).
+  - An Orca pass (W-091).
+  - Media keys and screen inhibition on his Plasma desktop (D-063, D-067).
+  - One X11 pass (N-005).
+  - The R-001 manual overlay.
+  - The upstream VA-API report (D-062): The maintainer files it.
+  - The confirmation of D-071.
+- Since the 2026-10-28 commits, qmllint fails on the committed tree: `prefer-typed-properties` 147 against a qmllint baseline of 121, and 6 `unqualified` in `settings/SettingsWindow.qml`. Fix the findings. Do not raise the qmllint baseline.
+- The maintainer rejected D-072 (RUNE in place of Qt). The Phase 0 spike (`spikes/rune-mpv`) did not meet its gate, so Qt stays (RUNE_EVALUATION.md, Phase 0 result). The docs rewrite (agent-ste) is in progress.
+- After that: phase 7 (license, rename, packaging, publish). The maintainer makes all phase 7 decisions. L-001 to L-007 remain post-MVP. Do not promote the larger items only because the audit lists them.
 
 ## Slices
 See ROADMAP.md (S0–S9).
