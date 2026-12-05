@@ -1524,6 +1524,7 @@ dependencies = [
  "directories",
  "libc",
  "qtbridge",
+ "serde",
  "serde_json",
  "tempfile",
  "tracing",

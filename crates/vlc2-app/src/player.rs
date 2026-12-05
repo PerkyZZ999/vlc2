@@ -412,37 +412,7 @@ impl PlayerBridge {
     /// is JSON `[preamp, [[frequency, gain], …]]` in Hz and dB, or empty when it is off.
     #[qslot]
     fn set_audio_filters(&mut self, effects: String, equalizer: String) {
-        let effects = serde_json::from_str::<serde_json::Value>(&effects).unwrap_or_default();
-        let on = |name: &str| effects.get(name).and_then(serde_json::Value::as_bool).unwrap_or(false);
-        let stereo_mode = vlc2_core::StereoMode::from_name(
-            effects.get("stereoMode").and_then(serde_json::Value::as_str).unwrap_or_default(),
-        );
-        let effects = vlc2_core::AudioEffects {
-            stereo_mode,
-            normalize: on("normalize"),
-            loudness_target: effects.get("loudnessTarget").and_then(serde_json::Value::as_f64),
-            night_mode: on("nightMode"),
-            compressor: on("compressor"),
-            compressor_params: effects
-                .get("compressorParams")
-                .and_then(serde_json::Value::as_str)
-                .filter(|text| !text.is_empty())
-                .map(str::to_owned),
-            stereo_widening: on("stereoWidening"),
-            karaoke: on("karaoke"),
-            chorus: on("chorus"),
-            pitch: effects.get("pitch").and_then(serde_json::Value::as_f64).unwrap_or(0.0),
-            two_pass: on("twoPass"),
-            spatial: match effects.get("spatial").and_then(serde_json::Value::as_str) {
-                Some("headphones") => Some(vlc2_core::Spatial::Headphones {
-                    sofa: crate::settings::hrtf_file("sofa"),
-                    hrir: crate::settings::hrtf_file("wav"),
-                }),
-                Some("crossfeed") => Some(vlc2_core::Spatial::Crossfeed),
-                Some("speakers") => Some(vlc2_core::Spatial::Speakers),
-                _ => None,
-            },
-        };
+        let effects = serde_json::from_str::<EffectsJson>(&effects).unwrap_or_default().effects();
         let equalizer = serde_json::from_str::<(f64, Vec<(f64, f64)>)>(&equalizer)
             .ok()
             .map(|(preamp, bands)| vlc2_core::Equalizer { preamp, bands });
@@ -1079,6 +1049,51 @@ fn numbered_file(folder: &std::path::Path, prefix: &str, extension: &str, after:
     (folder.join(format!("{prefix}{:05}{suffix}", last + 1)), last + 1)
 }
 
+/// The audio effects as the Settings window sends them (see `setAudioFilters`).
+#[derive(Debug, Default, serde::Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+struct EffectsJson {
+    stereo_mode: Option<String>,
+    normalize: bool,
+    loudness_target: Option<f64>,
+    night_mode: bool,
+    compressor: bool,
+    compressor_params: Option<String>,
+    stereo_widening: bool,
+    karaoke: bool,
+    chorus: bool,
+    pitch: Option<f64>,
+    two_pass: bool,
+    spatial: Option<String>,
+}
+
+impl EffectsJson {
+    fn effects(self) -> vlc2_core::AudioEffects {
+        vlc2_core::AudioEffects {
+            stereo_mode: vlc2_core::StereoMode::from_name(self.stereo_mode.as_deref().unwrap_or_default()),
+            normalize: self.normalize,
+            loudness_target: self.loudness_target,
+            night_mode: self.night_mode,
+            compressor: self.compressor,
+            compressor_params: self.compressor_params.filter(|text| !text.is_empty()),
+            stereo_widening: self.stereo_widening,
+            karaoke: self.karaoke,
+            chorus: self.chorus,
+            pitch: self.pitch.unwrap_or(0.0),
+            two_pass: self.two_pass,
+            spatial: match self.spatial.as_deref() {
+                Some("headphones") => Some(vlc2_core::Spatial::Headphones {
+                    sofa: crate::settings::hrtf_file("sofa"),
+                    hrir: crate::settings::hrtf_file("wav"),
+                }),
+                Some("crossfeed") => Some(vlc2_core::Spatial::Crossfeed),
+                Some("speakers") => Some(vlc2_core::Spatial::Speakers),
+                _ => None,
+            },
+        }
+    }
+}
+
 /// `notify-send` arguments: the title (or the file name), then the artist when there is one.
 fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
     let name = if title.is_empty() { path.rsplit('/').next().unwrap_or(path) } else { title };
@@ -1093,6 +1108,17 @@ fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn effects_json_reads_the_settings_windows_fields() {
+        let json = r#"{"stereoMode":"left","normalize":true,"loudnessTarget":null,"compressorParams":"","pitch":2,"spatial":"crossfeed"}"#;
+        let effects = serde_json::from_str::<EffectsJson>(json).unwrap().effects();
+        assert_eq!(effects.stereo_mode, vlc2_core::StereoMode::Left);
+        assert!(effects.normalize && !effects.karaoke);
+        assert_eq!((effects.loudness_target, effects.compressor_params, effects.pitch), (None, None, 2.0));
+        assert_eq!(effects.spatial, Some(vlc2_core::Spatial::Crossfeed));
+        assert_eq!(EffectsJson::default().effects(), vlc2_core::AudioEffects::default());
+    }
 
     #[test]
     fn the_notification_names_the_title_or_the_file() {
