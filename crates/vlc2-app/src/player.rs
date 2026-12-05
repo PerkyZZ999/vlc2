@@ -133,8 +133,6 @@ pub struct PlayerBridge {
     inhibitor: Option<vlc2_desktop::inhibit::Inhibitor>,
     /// "Stop the screensaver during playback" is off (on as Figma draws it).
     sleep_allowed: bool,
-    /// What the inhibitor was last asked for.
-    kept: vlc2_desktop::inhibit::Keep,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -947,10 +945,8 @@ impl PlayerBridge {
             awake: playing && !self.sleep_allowed && !self.music && self.video_width > 0,
             running: playing && !self.sleep_allowed,
         };
-        if keep != self.kept
-            && let Some(inhibitor) = &self.inhibitor
-        {
-            self.kept = keep;
+        // The inhibitor acts only when the wish changes.
+        if let Some(inhibitor) = &self.inhibitor {
             inhibitor.set(keep);
         }
         let Some(mpris) = &self.mpris else {
