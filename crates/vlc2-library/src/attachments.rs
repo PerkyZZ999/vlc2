@@ -50,6 +50,26 @@ impl Library {
     pub fn attached(&self, kind: Attachment, media: &str) -> Result<Vec<String>> {
         self.strings(&format!("SELECT path FROM {} WHERE media = ?1 ORDER BY position", kind.table()), [media])
     }
+
+    /// Adds `file` to the attachments of `kind` of each of `videos` that lacks it; with
+    /// `by_name`, only of the videos it matches by name (see [`matching_files`](crate::matching_files)).
+    /// Returns how many videos have it now.
+    pub fn attach_to_each(&mut self, kind: Attachment, file: &str, videos: &[String], by_name: bool) -> Result<usize> {
+        let file = file.to_owned();
+        let mut attached = 0;
+        for video in videos {
+            if by_name && crate::matching_files(video, std::slice::from_ref(&file)).is_empty() {
+                continue;
+            }
+            let mut files = self.attached(kind, video)?;
+            if !files.contains(&file) {
+                files.push(file.clone());
+                self.attach(kind, video, &files)?;
+            }
+            attached += 1;
+        }
+        Ok(attached)
+    }
 }
 
 /// A marked position in a media file.

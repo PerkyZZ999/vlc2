@@ -658,7 +658,13 @@ impl LibraryBridge {
         }
         let result = download.file.and_then(|file| {
             let lib = self.library_mut().ok_or("The media library is unavailable.")?;
-            let attached = attach_download(lib, &download.target, &download.videos, download.kind, &file)?;
+            let by_name = download.target != "file";
+            let attached = lib
+                .attach_to_each(download.kind, &file, &download.videos, by_name)
+                .map_err(|error| error.to_string())?;
+            if attached == 0 {
+                return Err("No video matches that file name.".to_owned());
+            }
             self.revision += 1;
             self.changed();
             Ok(json!({ "attached": attached, "title": file_name(&file), "file": file }))
@@ -766,29 +772,6 @@ fn link_file_name(url: &str, kind: Attachment) -> Result<String, String> {
         });
     }
     Ok(name)
-}
-
-fn attach_download(
-    lib: &mut Library,
-    target: &str,
-    videos: &[String],
-    kind: Attachment,
-    file: &str,
-) -> Result<usize, String> {
-    let file = file.to_owned();
-    let mut attached = 0;
-    for video in videos {
-        if target != "file" && matching_files(video, std::slice::from_ref(&file)).is_empty() {
-            continue;
-        }
-        let mut files = lib.attached(kind, video).map_err(|error| error.to_string())?;
-        if !files.contains(&file) {
-            files.push(file.clone());
-            lib.attach(kind, video, &files).map_err(|error| error.to_string())?;
-        }
-        attached += 1;
-    }
-    if attached == 0 { Err("No video matches that file name.".into()) } else { Ok(attached) }
 }
 
 /// Downloads `url` into the cache and returns the saved path.
@@ -928,20 +911,6 @@ mod tests {
             "no partial files remain"
         );
         server.join().unwrap();
-    }
-
-    #[test]
-    fn a_download_matches_only_its_video_and_keeps_other_tracks() {
-        let mut lib = Library::open_in_memory().unwrap();
-        let videos: Vec<String> = vec!["/Shows/Episode.mkv".into(), "/Shows/Second.mkv".into()];
-        lib.attach(Attachment::Subtitle, &videos[0], &["/subs/Episode.local.srt".into()]).unwrap();
-        let file = "/cache/subtitles/hash/Episode.en.srt";
-        assert_eq!(attach_download(&mut lib, "playlist", &videos, Attachment::Subtitle, file).unwrap(), 1);
-        assert_eq!(lib.attached(Attachment::Subtitle, &videos[0]).unwrap(), ["/subs/Episode.local.srt", file]);
-        assert!(lib.attached(Attachment::Subtitle, &videos[1]).unwrap().is_empty());
-        attach_download(&mut lib, "playlist", &videos, Attachment::Subtitle, file).unwrap();
-        assert_eq!(lib.attached(Attachment::Subtitle, &videos[0]).unwrap().len(), 2, "retry does not duplicate it");
-        assert!(attach_download(&mut lib, "folder", &videos, Attachment::Subtitle, "/cache/Unrelated.srt").is_err());
     }
 
     #[test]

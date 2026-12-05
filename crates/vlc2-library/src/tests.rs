@@ -538,6 +538,21 @@ fn files_match_videos_by_name() {
 }
 
 #[test]
+fn a_file_attached_to_each_video_matches_only_its_video_and_keeps_other_tracks() {
+    let mut lib = Library::open_in_memory().unwrap();
+    let videos: Vec<String> = vec!["/Shows/Episode.mkv".into(), "/Shows/Second.mkv".into()];
+    lib.attach(Attachment::Subtitle, &videos[0], &["/subs/Episode.local.srt".into()]).unwrap();
+    let file = "/cache/subtitles/hash/Episode.en.srt";
+    assert_eq!(lib.attach_to_each(Attachment::Subtitle, file, &videos, true).unwrap(), 1);
+    assert_eq!(lib.attached(Attachment::Subtitle, &videos[0]).unwrap(), ["/subs/Episode.local.srt", file]);
+    assert!(lib.attached(Attachment::Subtitle, &videos[1]).unwrap().is_empty());
+    lib.attach_to_each(Attachment::Subtitle, file, &videos, true).unwrap();
+    assert_eq!(lib.attached(Attachment::Subtitle, &videos[0]).unwrap().len(), 2, "retry does not duplicate it");
+    assert_eq!(lib.attach_to_each(Attachment::Subtitle, "/cache/Unrelated.srt", &videos, true).unwrap(), 0);
+    assert_eq!(lib.attach_to_each(Attachment::Subtitle, "/cache/Unrelated.srt", &videos[1..], false).unwrap(), 1);
+}
+
+#[test]
 fn attached_files_are_replaced_as_a_set_per_kind() {
     let mut lib = Library::open_in_memory().unwrap();
     let (sub, audio) = (Attachment::Subtitle, Attachment::Audio);
