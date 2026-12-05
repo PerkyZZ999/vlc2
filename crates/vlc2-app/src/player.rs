@@ -472,7 +472,7 @@ impl PlayerBridge {
             .map(|(preamp, bands)| vlc2_core::Equalizer { preamp, bands });
         self.audio_filters = vlc2_core::audio_filters(&effects, equalizer.as_ref());
         // Said once per pitch asked for, not on every other effect change.
-        let unavailable = vlc2_core::pitch_unavailable(&effects, &vlc2_core::has_filter).then_some(effects.pitch);
+        let unavailable = vlc2_core::pitch_unavailable(&effects).then_some(effects.pitch);
         if unavailable.is_some() && unavailable != self.pitch_noted {
             self.show_text("Pitch shift unavailable: this FFmpeg has no rubberband".to_owned(), 3000);
         }

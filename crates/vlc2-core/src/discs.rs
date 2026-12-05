@@ -28,7 +28,7 @@ pub fn disc_url(kind: DiscKind, device: &str) -> String {
 }
 
 /// The optical drives in udisks' `GetManagedObjects` answer, as `busctl --json=short` prints it.
-pub fn optical_drives(managed: &Value) -> Vec<DiscDrive> {
+pub(crate) fn optical_drives(managed: &Value) -> Vec<DiscDrive> {
     let Some(objects) = managed["data"][0].as_object() else {
         return Vec::new();
     };

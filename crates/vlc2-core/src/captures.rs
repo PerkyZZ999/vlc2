@@ -14,7 +14,7 @@ pub struct CaptureDevice {
 
 /// The V4L2 cameras under `root` (`/sys/class/video4linux`): each device's first node only,
 /// since the others carry its metadata.
-pub fn video_inputs(root: &Path) -> Vec<CaptureDevice> {
+pub(crate) fn video_inputs(root: &Path) -> Vec<CaptureDevice> {
     let Ok(entries) = std::fs::read_dir(root) else {
         return Vec::new();
     };
@@ -37,7 +37,7 @@ pub fn video_inputs(root: &Path) -> Vec<CaptureDevice> {
 }
 
 /// The microphones and other audio sources in a `pw-dump` answer, by node name.
-pub fn audio_inputs(dump: &Value) -> Vec<CaptureDevice> {
+pub(crate) fn audio_inputs(dump: &Value) -> Vec<CaptureDevice> {
     let Some(objects) = dump.as_array() else {
         return Vec::new();
     };

@@ -29,10 +29,10 @@ use std::thread::JoinHandle;
 use libmpv2::events::{Event, PropertyData};
 use libmpv2::{Format, Mpv};
 
-pub use captures::{CaptureDevice, audio_inputs, capture_devices, capture_open, video_inputs};
+pub use captures::{CaptureDevice, capture_devices, capture_open};
 pub use clip::{can_clip, clip};
 pub use cues::{Cue, has_cues, subtitle_cues};
-pub use discs::{DiscDrive, DiscKind, disc_drives, disc_url, optical_drives};
+pub use discs::{DiscDrive, DiscKind, disc_drives, disc_url};
 pub use probe::{Probe, Stream, probe};
 pub use thumbnail::{frame, scrub_frame, thumbnail};
 pub use waveform::{has_waveform, waveform};
@@ -659,7 +659,7 @@ fn apply_crop(mpv: &Mpv, aspect: f64) -> libmpv2::Result<()> {
 
 /// Pixels of a `width` x `height` picture (pixel aspect `par`) to keep so that it shows with
 /// `aspect`, centred; `None` when it already does.
-pub fn crop_size(width: f64, height: f64, par: f64, aspect: f64) -> Option<(u32, u32)> {
+fn crop_size(width: f64, height: f64, par: f64, aspect: f64) -> Option<(u32, u32)> {
     let shown = width * par / height;
     if width <= 0.0 || height <= 0.0 || aspect <= 0.0 || (shown - aspect).abs() < 0.005 {
         return None;
@@ -1035,7 +1035,7 @@ pub fn audio_filters(effects: &AudioEffects, equalizer: Option<&Equalizer>) -> S
 }
 
 /// [`audio_filters`] with the filters `has` says the library provides.
-pub fn audio_filters_with(effects: &AudioEffects, equalizer: Option<&Equalizer>, has: &dyn Fn(&str) -> bool) -> String {
+fn audio_filters_with(effects: &AudioEffects, equalizer: Option<&Equalizer>, has: &dyn Fn(&str) -> bool) -> String {
     let mut filters = Vec::new();
     if effects.normalize {
         filters.push(match effects.loudness_target.filter(|lufs| (-70.0..=-5.0).contains(lufs)) {
@@ -1092,7 +1092,12 @@ pub fn audio_filters_with(effects: &AudioEffects, equalizer: Option<&Equalizer>,
 }
 
 /// Whether `effects` asks for a pitch shift this libavfilter cannot do.
-pub fn pitch_unavailable(effects: &AudioEffects, has: &dyn Fn(&str) -> bool) -> bool {
+pub fn pitch_unavailable(effects: &AudioEffects) -> bool {
+    pitch_unavailable_with(effects, &has_filter)
+}
+
+/// [`pitch_unavailable`] with the filters `has` says the library provides.
+fn pitch_unavailable_with(effects: &AudioEffects, has: &dyn Fn(&str) -> bool) -> bool {
     effects.pitch != 0.0 && !has("rubberband")
 }
 
@@ -1120,7 +1125,7 @@ impl Visualizer {
 
     /// [`Visualizer::graph`] with the filters `has` says the library provides: a
     /// missing analyser gives way to the next one, the oscilloscope last.
-    pub fn graph_with(self, width: u32, height: u32, has: &dyn Fn(&str) -> bool) -> Option<String> {
+    fn graph_with(self, width: u32, height: u32, has: &dyn Fn(&str) -> bool) -> Option<String> {
         let size = format!("s={width}x{height}");
         let picture = |visualizer| match visualizer {
             Self::Spectrometer => ("showcqt", format!("showcqt={size}:r=30")),
@@ -1247,7 +1252,7 @@ fn tool_json(command: &mut std::process::Command) -> Option<serde_json::Value> {
 
 /// libmpv refuses to initialize unless `LC_NUMERIC` is "C". Qt sets the
 /// process locale from the environment, so reset it before creating mpv.
-pub fn ensure_c_numeric_locale() {
+fn ensure_c_numeric_locale() {
     // SAFETY: called on the UI thread before mpv starts; the argument is a valid C string.
     unsafe {
         libc::setlocale(libc::LC_NUMERIC, c"C".as_ptr());
@@ -1799,8 +1804,8 @@ mod tests {
         let down = AudioEffects { pitch: -12.0, ..AudioEffects::default() };
         assert_eq!(audio_filters_with(&down, None, &|_| true), "lavfi=[rubberband=pitch=0.5000]");
         assert_eq!(audio_filters_with(&down, None, &|f| f != "rubberband"), "", "no rubberband: the pitch is skipped");
-        assert!(pitch_unavailable(&down, &|f| f != "rubberband") && !pitch_unavailable(&down, &|_| true));
-        assert!(!pitch_unavailable(&AudioEffects::default(), &|_| false), "no pitch, nothing to say");
+        assert!(pitch_unavailable_with(&down, &|f| f != "rubberband") && !pitch_unavailable_with(&down, &|_| true));
+        assert!(!pitch_unavailable_with(&AudioEffects::default(), &|_| false), "no pitch, nothing to say");
 
         // The stereo mode comes first, so the effects work on what the speakers will get.
         let swapped = AudioEffects { stereo_mode: StereoMode::Reverse, compressor: true, ..AudioEffects::default() };
