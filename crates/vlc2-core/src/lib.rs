@@ -200,26 +200,46 @@ pub enum PlayerEvent {
     Shutdown,
 }
 
-/// Observed properties, keyed by reply id.
-const OBSERVED: &[(&str, Format, u64)] = &[
-    ("time-pos", Format::Double, 1),
-    ("duration", Format::Double, 2),
-    ("pause", Format::Flag, 3),
-    ("volume", Format::Double, 4),
-    ("mute", Format::Flag, 5),
-    ("media-title", Format::String, 6),
-    ("idle-active", Format::Flag, 7),
-    ("track-list", Format::String, 8),
-    ("audio-device-list", Format::String, 9),
-    ("audio-device", Format::String, 10),
-    ("playlist", Format::String, 11),
-    ("playlist-pos", Format::Int64, 12),
-    ("chapter-list", Format::String, 13),
-    ("chapter", Format::Int64, 14),
-    ("eof-reached", Format::Flag, 15),
-    ("dwidth", Format::Int64, 16),
-    ("dheight", Format::Int64, 17),
-    ("secondary-sid", Format::Int64, 18),
+/// What a change of an observed property is reported as.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Watch {
+    TimePos,
+    Duration,
+    Pause,
+    Volume,
+    Mute,
+    Title,
+    Idle,
+    Ended,
+    /// The track list, read again with the second subtitle.
+    Tracks,
+    AudioDevices,
+    VideoSize,
+    Chapters,
+    Chapter,
+    Queue,
+}
+
+/// Observed properties; each is observed with its index as reply id.
+const OBSERVED: &[(&str, Format, Watch)] = &[
+    ("time-pos", Format::Double, Watch::TimePos),
+    ("duration", Format::Double, Watch::Duration),
+    ("pause", Format::Flag, Watch::Pause),
+    ("volume", Format::Double, Watch::Volume),
+    ("mute", Format::Flag, Watch::Mute),
+    ("media-title", Format::String, Watch::Title),
+    ("idle-active", Format::Flag, Watch::Idle),
+    ("track-list", Format::String, Watch::Tracks),
+    ("audio-device-list", Format::String, Watch::AudioDevices),
+    ("audio-device", Format::String, Watch::AudioDevices),
+    ("playlist", Format::String, Watch::Queue),
+    ("playlist-pos", Format::Int64, Watch::Queue),
+    ("chapter-list", Format::String, Watch::Chapters),
+    ("chapter", Format::Int64, Watch::Chapter),
+    ("eof-reached", Format::Flag, Watch::Ended),
+    ("dwidth", Format::Int64, Watch::VideoSize),
+    ("dheight", Format::Int64, Watch::VideoSize),
+    ("secondary-sid", Format::Int64, Watch::Tracks),
 ];
 
 enum Command {
@@ -306,11 +326,10 @@ impl Player {
         if !pipewire {
             tracing::info!("no PipeWire server: playing through PulseAudio or ALSA, without a device list");
         }
-        for (name, format, id) in OBSERVED {
-            if !list_devices && name.starts_with("audio-device") {
-                continue;
+        for (id, (name, format, watch)) in (0u64..).zip(OBSERVED) {
+            if list_devices || *watch != Watch::AudioDevices {
+                mpv.observe_property(name, *format, id)?;
             }
-            mpv.observe_property(name, *format, *id)?;
         }
         let mpv = Arc::new(mpv);
         let (commands, queue) = mpsc::channel();
@@ -673,34 +692,9 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: 
             Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => {
                 Some(PlayerEvent::EndFile { error: Some(playback_error_message(code).to_owned()) })
             }
-            Ok(Event::PropertyChange { name: "track-list" | "secondary-sid", .. }) => {
-                let tracks = read_tracks(mpv);
-                let media = read_media(mpv, &tracks);
-                on_event(PlayerEvent::Tracks(tracks));
-                media.map(PlayerEvent::Media)
-            }
-            Ok(Event::PropertyChange { name: "audio-device-list" | "audio-device", .. }) => {
-                Some(PlayerEvent::AudioDevices(read_audio_devices(mpv)))
-            }
-            Ok(Event::PropertyChange { name: "dwidth" | "dheight", .. }) => {
-                // A new picture (another file) is cropped like the last one.
-                if let Some(aspect) = *crop.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
-                    && let Err(err) = apply_crop(mpv, aspect)
-                {
-                    tracing::warn!("cannot crop: {err}");
-                }
-                let size = |name| mpv.get_property::<i64>(name).ok().and_then(|v| u32::try_from(v).ok()).unwrap_or(0);
-                Some(PlayerEvent::VideoSize { width: size("dwidth"), height: size("dheight") })
-            }
-            Ok(Event::PropertyChange { name: "chapter-list", .. }) => Some(PlayerEvent::Chapters(read_chapters(mpv))),
-            Ok(Event::PropertyChange { name: "chapter", .. }) => Some(PlayerEvent::Chapter(
-                mpv.get_property::<i64>("chapter").ok().and_then(|index| usize::try_from(index).ok()),
-            )),
-            Ok(Event::PropertyChange { name: "playlist" | "playlist-pos", .. }) => {
-                Some(PlayerEvent::Queue(read_queue(mpv)))
-            }
-            Ok(Event::PropertyChange { name, change, .. }) => {
-                property_event(name, change).filter(|event| position.passes(event, std::time::Instant::now()))
+            Ok(Event::PropertyChange { change, reply_userdata, .. }) => {
+                let watch = usize::try_from(reply_userdata).ok().and_then(|id| OBSERVED.get(id)).map(|(_, _, w)| *w);
+                watch.and_then(|watch| watch_event(mpv, watch, change, crop, &mut position, on_event))
             }
             Ok(Event::LogMessage { prefix, level, text, .. }) => {
                 if let Some((file, format)) =
@@ -774,18 +768,50 @@ impl Position {
     }
 }
 
-fn property_event(name: &str, change: PropertyData<'_>) -> Option<PlayerEvent> {
-    Some(match (name, change) {
-        ("time-pos", PropertyData::Double(v)) => PlayerEvent::TimePos(v),
-        ("duration", PropertyData::Double(v)) => PlayerEvent::Duration(v),
-        ("pause", PropertyData::Flag(v)) => PlayerEvent::Paused(v),
-        ("volume", PropertyData::Double(v)) => PlayerEvent::Volume(v),
-        ("mute", PropertyData::Flag(v)) => PlayerEvent::Muted(v),
-        ("media-title", PropertyData::Str(v)) => PlayerEvent::Title(v.to_owned()),
-        ("idle-active", PropertyData::Flag(v)) => PlayerEvent::Idle(v),
-        ("eof-reached", PropertyData::Flag(v)) => PlayerEvent::Ended(v),
+/// The event for a change of an observed property, if any.
+fn watch_event(
+    mpv: &Mpv,
+    watch: Watch,
+    change: PropertyData<'_>,
+    crop: &Crop,
+    position: &mut Position,
+    on_event: &dyn Fn(PlayerEvent),
+) -> Option<PlayerEvent> {
+    let event = match (watch, change) {
+        (Watch::TimePos, PropertyData::Double(v)) => PlayerEvent::TimePos(v),
+        (Watch::Duration, PropertyData::Double(v)) => PlayerEvent::Duration(v),
+        (Watch::Pause, PropertyData::Flag(v)) => PlayerEvent::Paused(v),
+        (Watch::Volume, PropertyData::Double(v)) => PlayerEvent::Volume(v),
+        (Watch::Mute, PropertyData::Flag(v)) => PlayerEvent::Muted(v),
+        (Watch::Title, PropertyData::Str(v)) => PlayerEvent::Title(v.to_owned()),
+        (Watch::Idle, PropertyData::Flag(v)) => PlayerEvent::Idle(v),
+        (Watch::Ended, PropertyData::Flag(v)) => PlayerEvent::Ended(v),
+        (Watch::Tracks, _) => {
+            let tracks = read_tracks(mpv);
+            let media = read_media(mpv, &tracks);
+            on_event(PlayerEvent::Tracks(tracks));
+            return media.map(PlayerEvent::Media);
+        }
+        (Watch::AudioDevices, _) => PlayerEvent::AudioDevices(read_audio_devices(mpv)),
+        (Watch::VideoSize, _) => {
+            // A new picture (another file) is cropped like the last one.
+            if let Some(aspect) = *crop.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+                && let Err(err) = apply_crop(mpv, aspect)
+            {
+                tracing::warn!("cannot crop: {err}");
+            }
+            let size = |name| mpv.get_property::<i64>(name).ok().and_then(|v| u32::try_from(v).ok()).unwrap_or(0);
+            PlayerEvent::VideoSize { width: size("dwidth"), height: size("dheight") }
+        }
+        (Watch::Chapters, _) => PlayerEvent::Chapters(read_chapters(mpv)),
+        (Watch::Chapter, _) => {
+            PlayerEvent::Chapter(mpv.get_property::<i64>("chapter").ok().and_then(|index| usize::try_from(index).ok()))
+        }
+        (Watch::Queue, _) => PlayerEvent::Queue(read_queue(mpv)),
+        // A property that is unavailable (no file) reports no value.
         _ => return None,
-    })
+    };
+    Some(event).filter(|event| position.passes(event, std::time::Instant::now()))
 }
 
 fn read_tracks(mpv: &Mpv) -> Vec<Track> {
