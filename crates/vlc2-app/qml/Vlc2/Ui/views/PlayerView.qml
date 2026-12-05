@@ -992,8 +992,8 @@ PlayerScreen {
         onDropped: drop => view.play(drop.urls)
     }
 
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("open_network"); onActivated: view.networkStreamRequested() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_fullscreen"); onActivated: view.toggleFullscreen() }
+    PlayerKey { action: "open_network"; onActivated: view.networkStreamRequested() }
+    PlayerKey { action: "toggle_fullscreen"; onActivated: view.toggleFullscreen() }
     Shortcut {
         sequence: Hotkeys.of("exit_fullscreen")
         enabled: view.immersive || view.panel !== ""
@@ -1006,8 +1006,16 @@ PlayerScreen {
                 view.window.showNormal()
         }
     }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("hide_ui"); onActivated: view.hideUi = !view.hideUi }
+    PlayerKey { action: "hide_ui"; onActivated: view.hideUi = !view.hideUi }
     Shortcut { sequence: Hotkeys.of("quit"); onActivated: Qt.quit() }
+
+    // A player shortcut: the key the settings give `action`, while the player shows.
+    component PlayerKey: Shortcut {
+        required property string action
+
+        enabled: view.visible
+        sequence: Hotkeys.of(action)
+    }
 
     // Not in Figma: the queue's sort orders (its header's sort button).
     QueueSortMenu {
@@ -1079,24 +1087,23 @@ PlayerScreen {
         onAccepted: PlayerBridge.addSubtitle(selectedFile)
     }
     Shortcut { enabled: view.visible; sequences: [Hotkeys.of("show_time"), Hotkeys.of("show_controls")]; onActivated: view.wake() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("play_pause"); onActivated: PlayerBridge.togglePause() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("stop"); onActivated: PlayerBridge.stop() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("next"); onActivated: PlayerBridge.next() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("previous"); onActivated: PlayerBridge.previous() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("frame_forward"); onActivated: PlayerBridge.frameStep(true) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("frame_backward"); onActivated: PlayerBridge.frameStep(false) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_subtitles"); onActivated: view.cycleTrack("subtitle") }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_audio"); onActivated: view.cycleTrack("audio") }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_queue"); onActivated: view.togglePanel("queue") }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("snapshot"); onActivated: view.snapshot() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("record"); onActivated: view.toggleRecording() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/short-skip", 10)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/short-skip", 10)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_up"); onActivated: view.volumeWithFeedback(PlayerBridge.volume + view.volumeStep) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("volume_down"); onActivated: view.volumeWithFeedback(PlayerBridge.volume - view.volumeStep) }
-    Shortcut {
-        enabled: view.visible
-        sequence: Hotkeys.of("mute")
+    PlayerKey { action: "play_pause"; onActivated: PlayerBridge.togglePause() }
+    PlayerKey { action: "stop"; onActivated: PlayerBridge.stop() }
+    PlayerKey { action: "next"; onActivated: PlayerBridge.next() }
+    PlayerKey { action: "previous"; onActivated: PlayerBridge.previous() }
+    PlayerKey { action: "frame_forward"; onActivated: PlayerBridge.frameStep(true) }
+    PlayerKey { action: "frame_backward"; onActivated: PlayerBridge.frameStep(false) }
+    PlayerKey { action: "cycle_subtitles"; onActivated: view.cycleTrack("subtitle") }
+    PlayerKey { action: "cycle_audio"; onActivated: view.cycleTrack("audio") }
+    PlayerKey { action: "toggle_queue"; onActivated: view.togglePanel("queue") }
+    PlayerKey { action: "snapshot"; onActivated: view.snapshot() }
+    PlayerKey { action: "record"; onActivated: view.toggleRecording() }
+    PlayerKey { action: "seek_forward"; onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/short-skip", 10)) }
+    PlayerKey { action: "seek_backward"; onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/short-skip", 10)) }
+    PlayerKey { action: "volume_up"; onActivated: view.volumeWithFeedback(PlayerBridge.volume + view.volumeStep) }
+    PlayerKey { action: "volume_down"; onActivated: view.volumeWithFeedback(PlayerBridge.volume - view.volumeStep) }
+    PlayerKey {
+        action: "mute"
         onActivated: {
             view.feedback(PlayerBridge.muted ? qsTr("Sound on") : qsTr("Muted"))
             PlayerBridge.setMuted(!PlayerBridge.muted)
@@ -1104,33 +1111,32 @@ PlayerScreen {
     }
 
     // VLC 3's other player hotkeys (D-065); the panels' rows change with them.
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_very_short_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/very-short-skip", 3)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_very_short_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/very-short-skip", 3)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_medium_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/medium-skip", 60)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_medium_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/medium-skip", 60)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_long_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/long-skip", 300)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("jump_long_backward"); onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/long-skip", 300)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("faster"); onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, 1)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("slower"); onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, -1)) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("normal_speed"); onActivated: view.speedWithFeedback(1) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("audio_delay_up"); onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", 0.05, qsTr("Audio delay %1 ms")) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("audio_delay_down"); onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", -0.05, qsTr("Audio delay %1 ms")) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("subtitle_delay_up"); onActivated: view.delayWithFeedback("subtitle/synchronization/subtitle-track-delay", 0.05, qsTr("Subtitle delay %1 ms")) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("subtitle_delay_down"); onActivated: view.delayWithFeedback("subtitle/synchronization/subtitle-track-delay", -0.05, qsTr("Subtitle delay %1 ms")) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_aspect_ratio"); onActivated: view.cycleRow("video/defaults/aspect-ratio", qsTr("Default"), qsTr("Aspect ratio: %1")) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_crop"); onActivated: view.cycleRow("video/defaults/crop", qsTr("Default"), qsTr("Crop: %1")) }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_zoom"); onActivated: view.cycleRow("video/defaults/zoom", qsTr("1:1 Original"), qsTr("Zoom: %1")) }
-    Shortcut {
-        enabled: view.visible
-        sequence: Hotkeys.of("toggle_deinterlace")
+    PlayerKey { action: "jump_very_short_forward"; onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/very-short-skip", 3)) }
+    PlayerKey { action: "jump_very_short_backward"; onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/very-short-skip", 3)) }
+    PlayerKey { action: "jump_medium_forward"; onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/medium-skip", 60)) }
+    PlayerKey { action: "jump_medium_backward"; onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/medium-skip", 60)) }
+    PlayerKey { action: "jump_long_forward"; onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/long-skip", 300)) }
+    PlayerKey { action: "jump_long_backward"; onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/long-skip", 300)) }
+    PlayerKey { action: "faster"; onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, 1)) }
+    PlayerKey { action: "slower"; onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, -1)) }
+    PlayerKey { action: "normal_speed"; onActivated: view.speedWithFeedback(1) }
+    PlayerKey { action: "audio_delay_up"; onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", 0.05, qsTr("Audio delay %1 ms")) }
+    PlayerKey { action: "audio_delay_down"; onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", -0.05, qsTr("Audio delay %1 ms")) }
+    PlayerKey { action: "subtitle_delay_up"; onActivated: view.delayWithFeedback("subtitle/synchronization/subtitle-track-delay", 0.05, qsTr("Subtitle delay %1 ms")) }
+    PlayerKey { action: "subtitle_delay_down"; onActivated: view.delayWithFeedback("subtitle/synchronization/subtitle-track-delay", -0.05, qsTr("Subtitle delay %1 ms")) }
+    PlayerKey { action: "cycle_aspect_ratio"; onActivated: view.cycleRow("video/defaults/aspect-ratio", qsTr("Default"), qsTr("Aspect ratio: %1")) }
+    PlayerKey { action: "cycle_crop"; onActivated: view.cycleRow("video/defaults/crop", qsTr("Default"), qsTr("Crop: %1")) }
+    PlayerKey { action: "cycle_zoom"; onActivated: view.cycleRow("video/defaults/zoom", qsTr("1:1 Original"), qsTr("Zoom: %1")) }
+    PlayerKey {
+        action: "toggle_deinterlace"
         onActivated: {
             const on = view.setting("video/deinterlacing/deinterlacing", "Automatic") === "Off"
             SettingsBridge.setValue("video/deinterlacing/deinterlacing", JSON.stringify(on ? "On" : "Off"))
             view.feedback(on ? qsTr("Deinterlacing on") : qsTr("Deinterlacing off"))
         }
     }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("ab_loop"); onActivated: view.stepAbLoop() }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("go_to_time"); onActivated: view.controls.editTime() }
+    PlayerKey { action: "ab_loop"; onActivated: view.stepAbLoop() }
+    PlayerKey { action: "go_to_time"; onActivated: view.controls.editTime() }
     Shortcut { enabled: view.visible && !PlayerBridge.idle; sequence: Hotkeys.of("media_information"); onActivated: view.propertiesRequested(PlayerBridge.path) }
 
     function speedWithFeedback(speed) {

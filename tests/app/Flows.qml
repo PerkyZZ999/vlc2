@@ -245,13 +245,17 @@ App.Main {
                 } else if (app.stage === 9) {
                     if (PlayerBridge.path !== app.media + "/Second.mkv") return
                     PlayerBridge.setPaused(true)
+                    // A player shortcut (`PlayerKey`): M mutes.
+                    input.keyClick(Qt.Key_M)
                     SettingsBridge.setValue("general/appearance/theme", "1")
                     app.stage++
                 } else if (app.stage === 10) {
+                    if (!PlayerBridge.muted) return
+                    PlayerBridge.setMuted(false)
                     check(!Theme.dark, "light theme applied")
                     app.capture(app.player.browser, "grid-light")
                     check(JSON.parse(SettingsBridge.value("library/browser/grid")), "grid preference saved")
-                    console.log("FLOWS PASS grid geometry, keyboard playback, dark/light rendering and saved preference")
+                    console.log("FLOWS PASS grid geometry, keyboard playback, the mute shortcut, dark/light rendering and saved preference")
                     app.stage++
                 } else if (app.stage === 11) {
                     // D-048: the Favorite rows of the file and playlist menus mark and unmark.
