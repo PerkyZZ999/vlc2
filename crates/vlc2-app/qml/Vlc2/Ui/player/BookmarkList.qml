@@ -88,7 +88,7 @@ Item {
             UiText {
                 id: position
 
-                x: parent.width - width
+                x: parent.width - width - 4 // Figma ends the time 4 px inside the row
                 y: 7.5
                 text: root.stamp(row.modelData.position)
                 color: Theme.fgA3

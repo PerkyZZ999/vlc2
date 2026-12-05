@@ -17,12 +17,13 @@ Repeater {
         // The item this caption belongs to: `from` is then placed inside it.
         property var origin: null
 
-        x: from.x - (origin?.x ?? 0)
-        y: from.y - (origin?.y ?? 0)
-        text: from.text
-        color: Theme[from.color]
-        font.pixelSize: from.size
-        font.weight: from.weight >= 500 ? Font.Medium : Font.Normal
+        // `from` is undefined for a slider without a value caption; the hidden caption still binds.
+        x: (from?.x ?? 0) - (origin?.x ?? 0)
+        y: (from?.y ?? 0) - (origin?.y ?? 0)
+        text: from?.text ?? ""
+        color: Theme[from?.color ?? "fgA3"]
+        font.pixelSize: from?.size ?? 14
+        font.weight: (from?.weight ?? 400) >= 500 ? Font.Medium : Font.Normal
     }
 
     Loader {
@@ -80,6 +81,8 @@ Repeater {
 
                 radius: 6
                 color: Theme.bgB2
+                borderWidth: 2
+                borderColor: Theme.bgA4
 
                 Caption {
                     origin: slot.modelData
@@ -95,6 +98,8 @@ Repeater {
                     radius: 2
                     // A colour field's swatch shows the colour its text names.
                     color: /^#[0-9A-F]{6}$/i.test(box.shown) ? box.shown : slot.modelData.swatch?.color ?? "transparent"
+                    borderWidth: 1.5
+                    borderColor: Qt.alpha("white", 0.21) // Figma's swatch ring: white at 21 %
                 }
                 TapHandler { onTapped: list.panel.pressed(slot.modelData.key) }
                 KeyTarget { onActivated: list.panel.pressed(slot.modelData.key) }

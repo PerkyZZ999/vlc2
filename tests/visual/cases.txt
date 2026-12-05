@@ -96,3 +96,11 @@ PlayerMenu   figma/player-menu.png  000000    1.0   0.005
 # Queue panel of the player: cropped from the Controls board 491:1780 (variant queue). The total
 # length is masked for the same reason as in MiniPlayerQueue.
 QueuePanel   figma/queue-panel.png  000000    1.0   0.005  88,74,60,22
+# Queue panel tabs, cropped from the Controls board 491:1780 like QueuePanel: bookmarks 6320:13763, chapters 6321:14024.
+QueuePanel@bookmarks figma/bookmarks-panel.png 000000 1.0 0.005
+QueuePanel@chapters figma/chapters-panel.png 000000 1.0 0.005
+# Playback panel 2238:9432 and the video / audio / subtitle settings panels 498:2937, 536:1059, 763:1958, same crops.
+PlaybackPanel figma/playback-panel.png 000000 1.0 0.005
+SettingsPanel@video figma/settings-panel-video.png 000000 1.0 0.005
+SettingsPanel@audio figma/settings-panel-audio.png 000000 1.0 0.005
+SettingsPanel@subtitle figma/settings-panel-subtitle.png 000000 1.0 0.005

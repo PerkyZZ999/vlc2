@@ -879,3 +879,9 @@
 - `tools/figma-export.py` with the cached `file.json`: one SVG call for the 26 missing components and four 2x PNG calls for the 325 missing renders, no 429. Result: 425 of 425 1x PNGs, 425 of 425 2x PNGs, 320 of 322 SVGs, 88 image fills.
 - Figma returns no SVG for `494:2400` (icon "check") and `2107:6596` (icon "0"); the script records such nodes in `design/figma/no-render.json` and does not ask again without `--refresh`.
 - The script no longer calls the image-fills list (all fills are on disk and belong to the cached tree) or the Enterprise-only variables endpoint unless `--refresh` is given, so a re-run spends only render calls for what is missing.
+
+## Panel visual cases, 2026-12-05
+- The six panels had no reference because their components (`Controls` variants, 1920x54) leave the panel outside their bounds, so neither the 1x nor the 2x render of the variant holds it. The references are 400x946 crops of the 1x `Controls` board 491:1780, the method of `QueuePanel` (the crop of 463:831 reproduced `queue-panel.png` byte for byte).
+- New cases: `QueuePanel@bookmarks` 0.405 %, `QueuePanel@chapters` 0.413 %, `PlaybackPanel` 0.434 %, `SettingsPanel@video` 0.283 %, `SettingsPanel@audio` 0.298 %, `SettingsPanel@subtitle` 0.387 %. The scene `QueuePanel` takes its tab from the variant; `PlaybackPanel` is a new scene.
+- Found and fixed: chapter and bookmark times ended at the row's right edge (380); Figma ends them 4 px inside (376). Panel fields had no border; Figma draws a 2 px inside stroke in `#191919` (`Theme.bgA4`). Colour swatches had no ring; Figma draws 1.5 px white at 21 %. Hidden slider value captions read an undefined source and printed 42 TypeErrors in the subtitle and audio scenes.
+- `tests/visual/run.sh`: 67 of 67 pass. `tests/qml/run.sh`: 58 pass. `python tests/app/run.py`: flows complete. `tools/qmllint.sh` fails with the same counts on the committed tree without these changes (see STATE.md).

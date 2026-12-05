@@ -32,8 +32,10 @@
 Earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDATION.md; this section keeps only what is open.
 - 2026-12-05 audit: clippy clean, 147 Rust tests pass, `cargo fmt` applied to three spots from the 2026-10-28 commits. The GUI, visual, QML, corpus and a11y suites were last run in the 2026-10-23 sweep (visual 61/61, corpus 18/18, app flows, QML tests, qmllint, `rust-tc doctor`); re-run them before the trial.
 - Since that sweep (2026-10-28): the effect sections, presets and leftovers (D-068), Favorites, the collapsed sidebar and playlist tree (D-069), Geometry / Overlay / Advanced (D-070), a second subtitle (D-071, agent assumption: a hover-only check not in Figma, waiting for the maintainer's OK).
-- Figma export (W-015) done 2026-12-05: 425 of 425 2x PNGs and 320 of 322 SVGs; Figma has no SVG render for the last two (`no-render.json`). Agent next: visual cases for the screens that waited on these references (chapters, bookmarks, the playback panel, the three settings panels). Rows that stay drawn and inert (Render, subtitle duration factor and offset) are left as they are.
+- Figma export (W-015) done 2026-12-05: 425 of 425 2x PNGs and 320 of 322 SVGs; Figma has no SVG render for the last two (`no-render.json`). The six panels that had no case are visual cases since 2026-12-05 (67 of 67 pass). Rows that stay drawn and inert (Render, subtitle duration factor and offset) are left as they are.
 - The maintainer: light-theme review (W-072), S1 to S4 demos, N-001 on the real 120 Hz screen (`tests/perf/run.sh 300 1080p120-h264` and `1080p120-av1`; the CPU gap to mpv is accepted, D-043), the one-week daily-use trial (N-002), an Orca pass (W-091), media keys and screen inhibition on his Plasma session (D-063, D-067), one X11 pass (N-005), the R-001 manual overlay, filing the upstream VA-API report (D-062), and confirming D-071.
+- qmllint fails on the committed tree since the 2026-10-28 commits: `prefer-typed-properties` 147 against a baseline of 121, and 6 `unqualified` in `settings/SettingsWindow.qml`. Fix them; do not raise the baseline.
+- D-072 (RUNE in place of Qt) waits for the maintainer: see RUNE_EVALUATION.md.
 - Then phase 7 (license, rename, packaging, publish), all the maintainer's decisions. L-001 to L-007 remain post-MVP; do not promote the larger items just because the audit lists them.
 
 ## Slices
