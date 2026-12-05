@@ -1,0 +1,133 @@
+# RUNE as the UI stack: evaluation and migration plan
+
+- **Status:** proposal (D-072). The maintainer decides.
+- **Date:** 2026-12-05
+- **RUNE revision read:** `anomalyco/rune` `dev` at `ab1a2a6` (2026-12-06 03:22 +1000)
+- **Scope:** replace Qt 6 QML, `qtbridge` and the C++ `MpvVideoItem` with RUNE. The Rust crates without Qt stay.
+
+## Verdict
+
+**No-go for a migration now. A time-boxed video spike is the only next step.**
+
+RUNE draws with wgpu, and on Linux it enables only the Vulkan backend (`crates/rune/Cargo.toml`, the `wgpu` `vulkan` feature for every target that is not Windows, Apple or wasm). libmpv's render API draws only with OpenGL or in software. So the video needs a bridge that VLC2 builds itself: mpv draws with OpenGL into shared GPU buffers (dmabufs), and RUNE imports them through Vulkan.
+
+RUNE imports one dmabuf layout only: `DRM_FORMAT_ARGB8888` with `DRM_FORMAT_MOD_LINEAR` (`crates/rune-media/src/native_surface/linux.rs`, lines 53–95). It copies each frame once on the GPU before it draws it. Nobody has tested that path with mpv. Video playback in RUNE's own `Player` does not work on Linux.
+
+RUNE is also 6 weeks old (repository created 2026-10-22). It has no tags, no releases and no crates.io crate, and it takes no outside pull requests.
+
+The migration reopens D-002 and D-009. D-002's reopen criteria are not met: Qt Bridge has not broken the project, and no needed Qt API is unreachable. Only the maintainer can reopen it.
+
+## What RUNE does well
+
+- **Headless rendering:** `--snap`, `--tree`, `--script` and `Runtime` tests render the same pipeline on a software Vulkan driver without a display. This is stronger than the Qt offscreen path that `tests/visual` uses today.
+- **Drawing primitives:** inside strokes (`el/visuals/paint.rs`), shadows, gradients, SVG through resvg, opacity, bundled fonts (`AppSpec::fonts`), letter spacing (`TextStyle.tracking`) and three eliding modes.
+- **Windows:** frameless windows with resize edges and drag, maximize, fullscreen, more than one top-level window, single instance, start hidden.
+- **Platform services:** a StatusNotifierItem tray, xdg-desktop-portal file pickers, Wayland file drops (issue #171, closed 2026-12-02), and AccessKit, which reaches Orca through AT-SPI.
+- **Input:** focus, Tab order, focus rings, key chords and the wheel.
+- **License:** MIT, compatible with GPL-3.0-or-later.
+
+## Requirement check
+
+| Requirement | RUNE | Evidence | Workaround and cost |
+| --- | --- | --- | --- |
+| libmpv video, zero-copy VA-API, 4K60 and 1080p120 | Partial | `native_surface/linux.rs`; issue #23 ("no GL backend") open | Build an mpv render thread with a headless OpenGL context and 3 linear ARGB8888 dmabufs. Each frame costs one more GPU copy, about 33 MB at 4K. CPU cost is not measured. |
+| One video in the player and the mini-player | Yes | A `NativeSurface` draws in any element and any window | None |
+| Video under blurred panels | Partial | `MAX_BACKDROP_BLURS = 4` (`render/backdrop_blur.rs:13`) | `PlayerScreen.qml` has 7 blurred regions plus the menu backdrop. RUNE draws a fifth blur as its fill only, with no error. The screens must keep 4 or fewer blurs visible at once. |
+| OpenGL fallback (VMs, old GPUs) | No | Vulkan only on Linux | None. Machines without Vulkan cannot run the app. |
+| Pixel match with Figma (ΔE00 2.3, 0.5 %) | Unknown | RUNE rasterises text with parley, not FreeType | All visual cases must be calibrated again. |
+| Popup menus with submenus | Partial | No native popups on Linux; menus stay inside the window (issue #1369 open) | Same as the QML popups today |
+| Tray menu | Partial | Flat menus only (issue #3835 open) | The D-050 tray menu is already flat. |
+| Colour dialog | No | Only rune-kit's in-app `ColorPicker` | A new look, which is UI not in Figma. The maintainer confirms it. |
+| Large lists | Yes | `virtual_rows` (vertical), `ImageCache` | The library grid becomes rows of cards. |
+| Fractional HiDPI on KWin | Unknown | winit 0.30 | Test in the spike |
+| Orca | Unknown | AccessKit AT-SPI adapter is vendored | Test in the spike |
+
+## Hard edge cases, most severe first
+
+1. **The video bridge.** VLC2 must write the OpenGL-to-dmabuf producer, the fences and the frame pacing, in about 500–1,000 lines of unsafe Rust. Direct sampling, YUV and 10-bit formats, and tiled layouts need changes inside RUNE. RUNE takes no pull requests, so these changes need a fork. The D-062 VA-API crash needs a new soak run on the new path.
+2. **No OpenGL backend.** Linux without Vulkan cannot run the app.
+3. **Pixel parity.** The renderer changes, so the 67 visual cases need new calibration. The 4-blur limit fails without an error.
+4. **Maturity.** No releases. About 100 commits in the last week. 21 "breaking" entries in RUNE's `CHANGELOG.md`. Two people write nearly all commits. VLC2 must pin a `dev` revision and copy 6 `[patch.crates-io]` entries. This conflicts with D-013 (latest released versions).
+5. **Toolchain and dependencies.** RUNE needs Rust 1.99.1 (`rust-toolchain.toml`); VLC2 declares `rust-version` 1.89. RUNE pulls `zbus` 5.19; `vlc2-desktop` uses `zbus` 6.1, so the build links both. The process runs OpenGL for mpv and Vulkan for RUNE.
+
+## Migration plan
+
+Each phase ends with its gate. A failed gate stops the migration, and the Qt build stays.
+
+### Phase 0: video spike (time box: 1 week)
+
+Build a standalone crate outside the workspace, in `spikes/rune-mpv/`:
+
+1. Start a libmpv render thread with a headless OpenGL context.
+2. Render each frame into 3 linear ARGB8888 dmabufs and hand them to RUNE with `push_dmabuf` into a `NativeSurface`.
+3. Draw one `backdrop_blur` panel over the video.
+4. Show the same surface in a mini-player element, and swap between the two.
+5. Render the `ToggleOn` scene with `--snap` and compare it with `tools/visual-diff`.
+
+**Gate (Arc B580, KDE Wayland and X11, VA-API decoding):**
+
+- 5-minute runs of 4K60 HEVC, 4K60 AV1 and 1080p120 H.264: `frame-drop-count` = 0 and `vo-delayed-frame-count` = 0.
+- Process CPU stays within 2 points of the Qt build (about 10 % of one core).
+- No black frame under the blurred panel or during the player and mini-player swap.
+- The `ToggleOn` snapshot passes `visual-diff` at ΔE00 2.3 and 0.5 %.
+- Orca reads one focused button, and fractional scaling at 125 % draws sharp text.
+
+### Phase 1: decision (the maintainer)
+
+- Reopen D-002 and D-009 with the spike evidence. D-004 (minimum Qt version) ends.
+- Accept a pinned RUNE revision as an exception to D-013, and raise `rust-version` to 1.99.1.
+- Accept Vulkan as a requirement, and record it in REQUIREMENTS.md.
+- Confirm a look for the colour dialog, or keep colour wells without a dialog.
+
+### Phase 2: foundation
+
+1. Add a `vlc2-ui` crate for RUNE views. `vlc2-core`, `vlc2-library`, `vlc2-settings` and `vlc2-desktop` do not change.
+2. Replace the 4 `qtbridge` objects (`player`, `library`, `settings`, `context`, about 2,700 lines) with one application state and its handlers. Drain `PlayerEvent` from a channel in `poll`. Use `Live` / `LiveText` for position and time, so views do not run again on each tick.
+3. Port the theme tokens (`Theme.qml`), the nine accents, light and dark, and the bundled fonts.
+4. Move `tests/visual/run.sh` to `--snap`, and `tests/qml` to `Runtime` tests.
+
+**Gate:** the player screen (`Player`, Figma 247:445) passes its visual case and plays a file with the Phase 0 video path.
+
+### Phase 3: screens, in slice order
+
+Port the 101 QML files (about 12,700 lines) to RUNE views, one slice per commit, each with its visual cases:
+
+1. Player shell, control bar, time and volume (S1, S2).
+2. Track, queue, chapter, bookmark, playback and settings panels (S2, S8).
+3. Music mode (S3).
+4. Library, Home, folder browser, mini-player and queue (S4, S5).
+5. Settings window (S6).
+6. Theming and onboarding (S7).
+7. Dialogs, menus, Add Subtitles and Keyboard Shortcuts (S8).
+
+**Gate per slice:** its visual cases pass at the current thresholds, and `python tests/app/run.py` passes the flows that touch it.
+
+### Phase 4: platform
+
+Tray, single instance, file pickers, file drops, MPRIS (no change), screen inhibition (no change), keyboard reach and accessibility names.
+
+**Gate:** `tests/a11y/run.sh`, `tests/mpris/run.sh` and `tests/cli/run.sh` pass.
+
+### Phase 5: remove Qt
+
+Remove `qtbridge`, `vendor/qtbridge-runtime`, the C++ in `crates/vlc2-video`, the QML tree, `tools/qmllint.sh`, `tools/qmllint-types.py` and `tests/qmllint-baseline.txt`. Update AGENTS.md, ARCHITECTURE.md and README.md.
+
+### Phase 6: parity sweep
+
+Run the full visual suite, the corpus, the soak runner, N-001 on the 120 Hz screen and the one-week daily-use trial again.
+
+## If the spike fails
+
+Keep Qt. Look at RUNE again when all 3 of these are true:
+
+1. RUNE has a tagged release.
+2. RUNE imports YUV or tiled dmabufs, or has an OpenGL interop path (issue #23 closed).
+3. RUNE's own video `Player` works on Linux.
+
+## Not verified
+
+- Orca behaviour on KWin.
+- The GPU cost of linear (untiled) buffers at 4K on the Arc B580.
+- How mpv's VA-API path behaves with a headless OpenGL context.
+- RUNE's fractional scaling on KWin.
+- Whether the D-014 font trap (system Inter 4 used in place of the bundled Inter 3.19) returns through fontconfig.
