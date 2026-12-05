@@ -8,6 +8,10 @@ use serde_json::json;
 use vlc2_library::{Attachment, Entry, Library, MediaItem, MediaKind, Playlist, SortOrder, matching_files};
 
 use crate::notifier::Notifier;
+use links::{LinkDownload, cache_link};
+
+mod links;
+mod thumbnails;
 
 /// What the worker threads hand to the Qt thread.
 enum Message {
@@ -18,14 +22,6 @@ enum Message {
     /// The thumbnail worker finished some pictures.
     Thumbnails,
     Link(LinkDownload),
-}
-
-struct LinkDownload {
-    request: u64,
-    target: String,
-    videos: Vec<String>,
-    kind: Attachment,
-    file: Result<String, String>,
 }
 
 /// The media library as the `LibraryBridge` QML singleton.
@@ -602,49 +598,6 @@ impl LibraryBridge {
         })
     }
 
-    /// URL of the cached thumbnail of `path`; if there is none yet, asks the worker for it.
-    /// With `folder`, a file without a picture of its own takes its folder's.
-    fn thumbnail_url(&mut self, path: &str, folder: bool) -> Option<String> {
-        let target = thumbnail_path(Path::new(path), folder)?;
-        if target.exists() {
-            return Some(crate::paths::file_url(&target));
-        }
-        if self.requested.insert(target.display().to_string()) {
-            let _ = self.thumbnail_worker().send((path.to_owned(), target, folder));
-        }
-        None
-    }
-
-    fn thumbnail_worker(&mut self) -> &Sender<(String, PathBuf, bool)> {
-        let notifier = self.notifier();
-        self.thumbnails.get_or_insert_with(|| {
-            let (tx, rx) = unbounded::<(String, PathBuf, bool)>();
-            std::thread::spawn(move || {
-                for (done, (path, target, folder)) in rx.iter().enumerate() {
-                    if let Some(dir) = target.parent() {
-                        let _ = std::fs::create_dir_all(dir);
-                    }
-                    let own = vlc2_core::thumbnail(&path, &target, THUMBNAIL_WIDTH);
-                    if let Err(err) = &own {
-                        tracing::warn!("no thumbnail for {path}: {err}");
-                    }
-                    if folder
-                        && !matches!(own, Ok(true))
-                        && let Some(art) = vlc2_library::folder_artwork(Path::new(&path))
-                        && let Err(err) = vlc2_core::thumbnail(&art.display().to_string(), &target, THUMBNAIL_WIDTH)
-                    {
-                        tracing::warn!("no folder picture for {path}: {err}");
-                    }
-                    // Refresh the view in batches, and when the queue runs dry.
-                    if rx.is_empty() || done % 8 == 7 {
-                        notifier.send(Message::Thumbnails);
-                    }
-                }
-            });
-            tx
-        })
-    }
-
     /// A way back to the Qt thread for a worker.
     fn notifier(&mut self) -> Notifier<Message> {
         let tx = self.mailbox.get_or_insert_with(unbounded).0.clone();
@@ -725,17 +678,6 @@ fn database_path() -> Option<PathBuf> {
     crate::paths::dirs().map(|dirs| dirs.data_dir().join("library.db"))
 }
 
-/// Twice the 316 px card width of the Figma grid, for sharp pictures.
-const THUMBNAIL_WIDTH: u32 = 632;
-
-/// Cache file for the thumbnail of `media`, after its path, size and modification time;
-/// with `folder` (D-054) apart, so switching the setting shows the matching picture.
-/// `None` if the file cannot be read.
-fn thumbnail_path(media: &Path, folder: bool) -> Option<PathBuf> {
-    let key = crate::paths::file_key(media, if folder { "\0folder" } else { "" })?;
-    Some(crate::paths::dirs()?.cache_dir().join("thumbnails").join(format!("{key:016x}.jpg")))
-}
-
 /// Reads the album, track and disc tags of songs not read yet, for the album / track / disc orders.
 /// Runs on the scan worker, which then reports the scan finished.
 fn read_music_tags(lib: &Library) {
@@ -751,79 +693,6 @@ fn read_music_tags(lib: &Library) {
     if !songs.is_empty() {
         tracing::info!("read the tags of {} songs", songs.len());
     }
-}
-
-/// The file name an http(s) link would be saved as, or why it is not a file of `kind`.
-fn link_file_name(url: &str, kind: Attachment) -> Result<String, String> {
-    let Some((scheme, _)) = url.split_once("://") else {
-        return Err("Enter an http or https link.".into());
-    };
-    if (scheme != "http" && scheme != "https") || url.chars().any(char::is_control) {
-        return Err("Enter an http or https link.".into());
-    }
-    let bare = url.split(['?', '#']).next().unwrap_or(url);
-    let name = bare.rsplit('/').next().filter(|name| !name.is_empty()).unwrap_or("");
-    let name = crate::paths::local_path(&format!("file://{name}"));
-    if name.contains(['/', '\\']) || name.chars().any(char::is_control) || !kind.accepts(Path::new(&name)) {
-        return Err(if kind == Attachment::Subtitle {
-            "That link is not a subtitle file.".into()
-        } else {
-            "That link is not an audio file.".into()
-        });
-    }
-    Ok(name)
-}
-
-/// Downloads `url` into the cache and returns the saved path.
-fn cache_link(url: &str, kind: Attachment) -> Result<String, String> {
-    let dirs = crate::paths::dirs().ok_or("No cache folder.")?;
-    let dir = dirs.cache_dir().join(if kind == Attachment::Subtitle { "subtitles" } else { "audio" });
-    cache_link_into(url, kind, &dir)
-}
-
-fn cache_link_into(url: &str, kind: Attachment, dir: &Path) -> Result<String, String> {
-    let name = link_file_name(url, kind)?;
-    let dir = dir.join(format!("{:016x}", crate::paths::fnv1a(url.as_bytes())));
-    std::fs::create_dir_all(&dir).map_err(|err| err.to_string())?;
-    let dest = dir.join(name);
-    static NEXT_PART: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let serial = NEXT_PART.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let part = dir.join(format!(".download-{}-{serial}.part", std::process::id()));
-    let output = std::process::Command::new("curl")
-        .args([
-            "--fail",
-            "--silent",
-            "--show-error",
-            "--location",
-            "--proto",
-            "=http,https",
-            "--proto-redir",
-            "=http,https",
-            "--max-time",
-            "30",
-            "--max-filesize",
-            "20000000",
-            "--output",
-        ])
-        .arg(&part)
-        .arg(url)
-        .output()
-        .map_err(|_| "Could not run curl.".to_string())?;
-    if !output.status.success() {
-        let _ = std::fs::remove_file(&part);
-        let err = String::from_utf8_lossy(&output.stderr);
-        let err = err.trim();
-        return Err(if err.is_empty() { "Could not download that link.".into() } else { err.to_owned() });
-    }
-    if part.metadata().map(|meta| meta.len() == 0).unwrap_or(true) {
-        let _ = std::fs::remove_file(&part);
-        return Err("The download was empty.".into());
-    }
-    if let Err(error) = std::fs::rename(&part, &dest) {
-        let _ = std::fs::remove_file(&part);
-        return Err(error.to_string());
-    }
-    Ok(dest.display().to_string())
 }
 
 fn attachable_files(folder: &str, kind: Attachment) -> Vec<String> {
@@ -860,71 +729,4 @@ fn file_name(path: &str) -> &str {
 
 fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_secs() as i64)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_subtitle_link_must_be_http_and_a_subtitle_name() {
-        assert!(link_file_name("file:///etc/passwd", Attachment::Subtitle).is_err());
-        assert!(link_file_name("https://example.com/movie.mp4", Attachment::Subtitle).is_err());
-        assert!(link_file_name("https://example.com/no-name", Attachment::Subtitle).is_err());
-        assert_eq!(
-            link_file_name("https://cdn.example/Show.en.srt?dl=1", Attachment::Subtitle).unwrap(),
-            "Show.en.srt"
-        );
-        assert!(link_file_name("https://cdn.example/track.m4a", Attachment::Audio).is_ok());
-        assert_eq!(
-            link_file_name("https://cdn.example/Show%20One.en.srt?dl=1#part", Attachment::Subtitle).unwrap(),
-            "Show One.en.srt"
-        );
-        assert!(link_file_name("https://cdn.example/a%2Fmovie.srt", Attachment::Subtitle).is_err());
-        assert!(link_file_name("https://cdn.example/a%00.srt", Attachment::Subtitle).is_err());
-    }
-
-    #[test]
-    fn a_subtitle_link_is_saved_in_the_cache() {
-        let body = b"1\n00:00:00,000 --> 00:00:01,000\nHi\n";
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let port = listener.local_addr().unwrap().port();
-        let server = std::thread::spawn(move || {
-            for status in ["200 OK", "500 Internal Server Error"] {
-                let (mut sock, _) = listener.accept().unwrap();
-                std::io::Read::read(&mut sock, &mut [0; 2048]).unwrap();
-                let head = format!("HTTP/1.0 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
-                std::io::Write::write_all(&mut sock, head.as_bytes()).unwrap();
-                std::io::Write::write_all(&mut sock, body).unwrap();
-            }
-        });
-        let dir = tempfile::tempdir().unwrap();
-        let url = format!("http://127.0.0.1:{port}/Episode.srt");
-        let saved = cache_link_into(&url, Attachment::Subtitle, dir.path()).unwrap();
-        assert_eq!(file_name(&saved), "Episode.srt", "matching needs the original file name");
-        assert_eq!(std::fs::read(&saved).unwrap(), body);
-        assert!(cache_link_into(&url, Attachment::Subtitle, dir.path()).is_err());
-        assert_eq!(std::fs::read(&saved).unwrap(), body, "failed retry preserves the existing download");
-        assert_eq!(
-            std::fs::read_dir(Path::new(&saved).parent().unwrap()).unwrap().count(),
-            1,
-            "no partial files remain"
-        );
-        server.join().unwrap();
-    }
-
-    #[test]
-    fn thumbnail_name_follows_the_file() {
-        let dir = tempfile::tempdir().unwrap();
-        let (a, b) = (dir.path().join("a.mkv"), dir.path().join("b.mkv"));
-        std::fs::write(&a, b"one").unwrap();
-        std::fs::write(&b, b"one").unwrap();
-        let first = thumbnail_path(&a, false).unwrap();
-        assert_eq!(thumbnail_path(&a, false).unwrap(), first);
-        assert_ne!(thumbnail_path(&b, false).unwrap(), first);
-        std::fs::write(&a, b"longer").unwrap();
-        assert_ne!(thumbnail_path(&a, false).unwrap(), first);
-        assert!(thumbnail_path(&dir.path().join("missing.mkv"), false).is_none());
-        assert_ne!(thumbnail_path(&a, true).unwrap(), thumbnail_path(&a, false).unwrap(), "folder art is cached apart");
-    }
 }
