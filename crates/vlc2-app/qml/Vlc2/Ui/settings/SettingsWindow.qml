@@ -250,8 +250,7 @@ Item {
         height: root.height - y
         items: root.found ?? root.pageData.items
         valueOf: row => {
-            const stored = root.live && SettingsBridge.revision >= 0 ? SettingsBridge.value(row.key) : ""
-            return stored === "" ? undefined : JSON.parse(stored)
+            return root.live ? Stored.value(row.key, undefined) : undefined
         }
         onEqualizerToggled: root.equalizerOpen = !root.equalizerOpen
         onPressed: row => {

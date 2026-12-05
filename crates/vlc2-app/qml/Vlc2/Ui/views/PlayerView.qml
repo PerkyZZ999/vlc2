@@ -153,8 +153,7 @@ PlayerScreen {
 
     // A value of the settings file, or `fallback` while the row was never changed.
     function setting(key, fallback) {
-        const text = SettingsBridge.revision >= 0 ? SettingsBridge.value(key) : ""
-        return text === "" ? fallback : JSON.parse(text)
+        return Stored.value(key, fallback)
     }
 
     // What the mouse rows of the Controls settings can do on the video.

@@ -1,6 +1,7 @@
 module Vlc2.Ui
 singleton Theme 1.0 Theme.qml
 singleton Hotkeys 1.0 Hotkeys.qml
+singleton Stored 1.0 Stored.qml
 Main 1.0 Main.qml
 RoundRect 1.0 primitives/RoundRect.qml
 Backdrop 1.0 primitives/Backdrop.qml

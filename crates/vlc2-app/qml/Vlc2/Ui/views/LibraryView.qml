@@ -118,8 +118,7 @@ LibraryScreen {
 
     // A value of the settings file, read once.
     function stored(key, fallback) {
-        const text = SettingsBridge.value(key)
-        return text === "" ? fallback : JSON.parse(text)
+        return Stored.once(key, fallback)
     }
 
     // The Privacy rows: no history at all, or none for paths holding one of the comma-separated words.
@@ -204,7 +203,7 @@ LibraryScreen {
         playRequested(media.slice(media.indexOf(entry)).map(e => e.path))
     }
 
-    topBar.title: SettingsBridge.revision >= 0 && SettingsBridge.value("interface/window/show-the-file-name-in-the-title-bar") !== "false" && PlayerBridge.title
+    topBar.title: Stored.value("interface/window/show-the-file-name-in-the-title-bar", true) && PlayerBridge.title
         || qsTr("VLC Media Player")
     topBar.fullscreen: view.Window.window.visibility === Window.FullScreen
     topBar.onMoveRequested: view.Window.window.startSystemMove()
@@ -470,8 +469,7 @@ LibraryScreen {
     miniPlayer.artist: PlayerBridge.artist
     miniPlayer.progress: PlayerBridge.duration > 0 ? PlayerBridge.position / PlayerBridge.duration : 0
     miniPlayer.seekStep: {
-        const text = SettingsBridge.revision >= 0 ? SettingsBridge.value("controls/skip-amounts/short-skip") : ""
-        const seconds = parseFloat(text === "" ? "10" : JSON.parse(text)) || 10
+        const seconds = parseFloat(Stored.value("controls/skip-amounts/short-skip", "10")) || 10
         return PlayerBridge.duration > 0 ? seconds / PlayerBridge.duration : 0.05
     }
     miniPlayer.playing: !PlayerBridge.paused

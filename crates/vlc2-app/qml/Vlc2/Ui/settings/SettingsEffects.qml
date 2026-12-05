@@ -231,8 +231,7 @@ QtObject {
 
     // A stored value, or `fallback` if the row was never changed.
     function stored(key, fallback) {
-        const text = SettingsBridge.revision >= 0 ? SettingsBridge.value(key) : ""
-        return text === "" ? fallback : JSON.parse(text)
+        return Stored.value(key, fallback)
     }
 
     // Width / height of a ratio like "16:9" or "2.35:1"; 0 for anything else ("None").
