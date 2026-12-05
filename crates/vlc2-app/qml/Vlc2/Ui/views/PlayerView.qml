@@ -96,26 +96,6 @@ PlayerScreen {
             PlayerBridge.setOption("stream-record", recording)
     }
 
-    Connections {
-        target: PlayerBridge
-        function onTimeChanged() {
-            if (view.recording !== "" && PlayerBridge.path === view.recordedPath)
-                view.recordedUntil = PlayerBridge.position
-        }
-        // A recording ends with its file.
-        function onMediaChanged() {
-            if (view.recording !== "" && PlayerBridge.path !== view.recordedPath)
-                view.toggleRecording()
-        }
-        function onSnapshotChanged() {
-            if (PlayerBridge.snapshot !== "")
-                view.snapshotSaved(PlayerBridge.snapshot)
-            else if (view.pendingSnapshot !== "")
-                view.grabSnapshot(view.pendingSnapshot)
-            view.pendingSnapshot = ""
-        }
-    }
-
     signal libraryRequested()
     signal folderInfoRequested(string folder)
     signal networkStreamRequested()
@@ -221,6 +201,12 @@ PlayerScreen {
     Connections {
         target: PlayerBridge
         function onFileLoaded() {
+            // mpv keeps A and B for the next file; VLC 3 ends the loop with the file.
+            if (view.abMarks !== 0) {
+                PlayerBridge.setOption("ab-loop-a", "no")
+                PlayerBridge.setOption("ab-loop-b", "no")
+                view.abMarks = 0
+            }
             if (!PlayerBridge.music && view.setting("subtitles/on-screen-messages/show-filename-when-a-video-starts", true))
                 PlayerBridge.showText(PlayerBridge.title || PlayerBridge.path.split("/").pop(), 1000)
             // "Bring VLC to the front when playback starts" (Interface settings); the desktop may only flash the task.
@@ -243,22 +229,30 @@ PlayerScreen {
             view.feedback((kind === "audio" ? qsTr("Audio: %1") : qsTr("Subtitles: %1")).arg(name))
             view.trackFeedback = ""
         }
-    }
-
-    // "When playback finishes" (Playback settings): Quit closes the app once the last file of the queue ends.
-    Connections {
-        target: PlayerBridge
+        function onTimeChanged() {
+            if (view.recording !== "" && PlayerBridge.path === view.recordedPath)
+                view.recordedUntil = PlayerBridge.position
+        }
+        // A recording ends with its file.
+        function onMediaChanged() {
+            if (view.recording !== "" && PlayerBridge.path !== view.recordedPath)
+                view.toggleRecording()
+        }
+        function onSnapshotChanged() {
+            if (PlayerBridge.snapshot !== "")
+                view.snapshotSaved(PlayerBridge.snapshot)
+            else if (view.pendingSnapshot !== "")
+                view.grabSnapshot(view.pendingSnapshot)
+            view.pendingSnapshot = ""
+        }
+        // "When playback finishes" (Playback settings): Quit closes the app once the last file of the queue ends.
         function onStateChanged() {
             // `--play-and-exit` asks the same for this run.
             if (PlayerBridge.ended && (AppContext.playAndExit() || view.setting("playback/order/when-playback-finishes", "Stop") === "Quit"))
                 view.window.close()
         }
-    }
-
-    // "Resize window to fit video" (Interface settings): the window takes the picture's size
-    // plus the bars, scaled down to fit the screen, never below the window's minimum.
-    Connections {
-        target: PlayerBridge
+        // "Resize window to fit video" (Interface settings): the window takes the picture's size
+        // plus the bars, scaled down to fit the screen, never below the window's minimum.
         function onVideoSizeChanged() {
             const width = PlayerBridge.videoWidth, height = PlayerBridge.videoHeight
             if (width === 0 || height === 0 || PlayerBridge.music || view.window.visibility !== Window.Windowed
@@ -269,6 +263,10 @@ PlayerScreen {
                 (screen.desktopAvailableHeight * 0.9 - view.chrome.height) / height)
             view.window.width = Math.max(view.window.minimumWidth, Math.round(width * scale + view.chrome.width))
             view.window.height = Math.max(view.window.minimumHeight, Math.round(height * scale + view.chrome.height))
+        }
+        function onSpeakerTestFinished(error) {
+            if (error !== "")
+                PlayerBridge.showText(qsTr("Speaker test failed: %1").arg(error), 5000)
         }
     }
 
@@ -774,13 +772,6 @@ PlayerScreen {
         return [qsTr("Default")].concat(Object.keys(presetBook(key.split("/")[0]))).concat([qsTr("Save preset…")])
     }
     settingsPanel.enabledOf: key => key !== "audio/defaults/stereo-mode" || !PlayerBridge.speakerTesting
-    Connections {
-        target: PlayerBridge
-        function onSpeakerTestFinished(error) {
-            if (error !== "")
-                PlayerBridge.showText(qsTr("Speaker test failed: %1").arg(error), 5000)
-        }
-    }
     // Fields show their row's value; the track fields name the selected track.
     settingsPanel.textOf: (key, value) => {
         const show = panelRows[key]?.text
@@ -1190,17 +1181,6 @@ PlayerScreen {
             feedback(qsTr("Loop off"))
         }
         abMarks = (abMarks + 1) % 3
-    }
-    // mpv keeps A and B for the next file; VLC 3 ends the loop with the file.
-    Connections {
-        target: PlayerBridge
-        function onFileLoaded() {
-            if (view.abMarks === 0)
-                return
-            PlayerBridge.setOption("ab-loop-a", "no")
-            PlayerBridge.setOption("ab-loop-b", "no")
-            view.abMarks = 0
-        }
     }
 
     function seekWithFeedback(seconds) {
