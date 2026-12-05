@@ -25,6 +25,7 @@ mod stereo_test;
 #[cfg(test)]
 mod test_support;
 mod thumbnail;
+mod video_filters;
 mod visualizer;
 mod waveform;
 
@@ -39,6 +40,7 @@ pub use player::{Player, PlayerConfig};
 pub use probe::{Probe, Stream, probe};
 pub use state::{AudioDevice, Chapter, Media, PlayerEvent, QueueEntry, Track};
 pub use thumbnail::{frame, scrub_frame, thumbnail};
+pub use video_filters::{VideoFilters, deinterlacing};
 pub use visualizer::Visualizer;
 pub use waveform::{has_waveform, waveform};
 

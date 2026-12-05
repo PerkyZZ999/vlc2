@@ -92,12 +92,8 @@ pub struct PlayerBridge {
     queue: String,
     /// The configured hardware decoding mode.
     hwdec: String,
-    /// The flip filter of the video panel and the chosen deinterlacer; both end up in `vf`.
-    flip: String,
-    deinterlacer: String,
-    /// On-screen text and noise reduction from the Overlay and Advanced sections (D-070).
-    marquee: String,
-    denoise: String,
+    /// The video panel's filters, all in `vf`.
+    video_filters: vlc2_core::VideoFilters,
     /// JSON array of `{ title, time }`.
     chapters: String,
     /// Index of the chapter being played, -1 for none.
@@ -597,9 +593,7 @@ impl PlayerBridge {
     /// Overlay text and Advanced noise reduction. `font` is the bundled face drawtext should use.
     #[qslot]
     fn set_video_extras(&mut self, text: String, place: String, denoise: f64, font: String) {
-        self.marquee =
-            if vlc2_core::has_filter("drawtext") { marquee_graph(&text, &place, &font) } else { String::new() };
-        self.denoise = if vlc2_core::has_filter("hqdn3d") { denoise_graph(denoise) } else { String::new() };
+        self.video_filters.set_extras(&text, &place, denoise, &font);
         self.apply_video_filters();
     }
 
@@ -607,27 +601,25 @@ impl PlayerBridge {
     /// frames in system memory, so hardware decoding copies its frames back while it is on.
     #[qslot]
     fn set_flip(&mut self, filter: String) {
-        self.flip = filter;
+        self.video_filters.flip = filter;
         self.apply_video_filters();
     }
 
     /// "Deinterlacing" (`mode`: Automatic, On, Off) and its "Method" (Automatic is mpv's own choice).
     #[qslot]
     fn set_deinterlace(&mut self, mode: String, method: String) {
-        let (option, filter) = deinterlacing(&mode, &method);
-        self.deinterlacer = filter;
+        let (option, filter) = vlc2_core::deinterlacing(&mode, &method);
+        self.video_filters.deinterlacer = filter;
         if let Some(p) = &self.player {
             p.set_option("deinterlace", option);
         }
         self.apply_video_filters();
     }
 
-    /// Filters need the frames in memory, so hardware decoding copies them back while any is on.
     fn apply_video_filters(&self) {
-        let chain = video_filters(&[&self.deinterlacer, &self.flip, &self.marquee, &self.denoise]);
         if let Some(p) = &self.player {
-            p.set_option("hwdec", if chain.is_empty() { &self.hwdec } else { "auto-copy" });
-            p.set_option("vf", &chain);
+            p.set_option("hwdec", self.video_filters.hwdec(&self.hwdec));
+            p.set_option("vf", &self.video_filters.chain());
         }
     }
 
@@ -1112,55 +1104,6 @@ fn numbered_file(folder: &std::path::Path, prefix: &str, extension: &str, after:
     (folder.join(format!("{prefix}{:05}{suffix}", last + 1)), last + 1)
 }
 
-/// mpv's `deinterlace` option and a `vf` filter for a mode and method. A chosen method replaces
-/// mpv's automatic filter; with mode Automatic it only touches frames marked interlaced.
-fn deinterlacing(mode: &str, method: &str) -> (&'static str, String) {
-    if mode == "Off" {
-        return ("no", String::new());
-    }
-    let deint = if mode == "On" { "all" } else { "interlaced" };
-    let filter = match method {
-        "Bwdif" => format!("lavfi-bwdif=mode=send_field:deint={deint}"),
-        "Yadif" => format!("lavfi-yadif=mode=send_frame:deint={deint}"),
-        "Yadif (2x)" => format!("lavfi-yadif=mode=send_field:deint={deint}"),
-        _ => return (if mode == "On" { "yes" } else { "auto" }, String::new()),
-    };
-    ("no", filter)
-}
-
-/// Deinterlacing first, so the flip sees whole frames, then overlay text and noise reduction.
-fn video_filters(parts: &[&str]) -> String {
-    parts.iter().copied().filter(|filter| !filter.is_empty()).collect::<Vec<_>>().join(",")
-}
-
-/// `drawtext` for a short line. Empty when the text or the font path cannot sit in a lavfi graph.
-fn marquee_graph(text: &str, place: &str, font: &str) -> String {
-    let clean: String = text
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, ' ' | '.' | '!' | '?' | '-'))
-        .take(80)
-        .collect();
-    let clean = clean.trim();
-    if clean.is_empty() || font.is_empty() || font.chars().any(char::is_whitespace) {
-        return String::new();
-    }
-    let y = match place {
-        "Top" => "16",
-        "Center" => "(h-th)/2",
-        _ => "h-th-16",
-    };
-    format!("lavfi=[drawtext=fontfile='{font}':text='{clean}':fontsize=28:fontcolor=white:x=(w-tw)/2:y={y}]")
-}
-
-/// `hqdn3d` from a slider 0..1. Zero leaves the picture alone.
-fn denoise_graph(amount: f64) -> String {
-    if amount < 0.02 {
-        return String::new();
-    }
-    let n = (amount * 4.0).clamp(0.1, 4.0);
-    format!("lavfi=[hqdn3d={n:.2}:{n:.2}:{n:.2}:{n:.2}]")
-}
-
 /// `notify-send` arguments: the title (or the file name), then the artist when there is one.
 fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
     let name = if title.is_empty() { path.rsplit('/').next().unwrap_or(path) } else { title };
@@ -1175,39 +1118,6 @@ fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_deinterlacing_method_replaces_mpvs_choice() {
-        assert_eq!(deinterlacing("Automatic", "Automatic"), ("auto", String::new()));
-        assert_eq!(deinterlacing("On", "Automatic"), ("yes", String::new()));
-        assert_eq!(deinterlacing("Off", "Yadif"), ("no", String::new()));
-        assert_eq!(deinterlacing("Automatic", "Yadif"), ("no", "lavfi-yadif=mode=send_frame:deint=interlaced".into()));
-        assert_eq!(deinterlacing("On", "Yadif (2x)"), ("no", "lavfi-yadif=mode=send_field:deint=all".into()));
-        assert_eq!(deinterlacing("On", "Bwdif").1, "lavfi-bwdif=mode=send_field:deint=all");
-    }
-
-    #[test]
-    fn the_flip_follows_the_deinterlacer() {
-        assert_eq!(video_filters(&["", ""]), "");
-        assert_eq!(video_filters(&["", "hflip"]), "hflip");
-        assert_eq!(video_filters(&["lavfi-yadif=deint=all", "vflip"]), "lavfi-yadif=deint=all,vflip");
-    }
-
-    #[test]
-    fn overlay_text_and_noise_reduction_join_the_chain() {
-        assert_eq!(marquee_graph("", "Bottom", "/usr/share/fonts/Inter.ttf"), "");
-        assert_eq!(marquee_graph("Hi", "Bottom", "/tmp/my font.ttf"), "");
-        assert_eq!(
-            marquee_graph("Hi: there", "Top", "/usr/share/fonts/Inter.ttf"),
-            "lavfi=[drawtext=fontfile='/usr/share/fonts/Inter.ttf':text='Hi there':fontsize=28:fontcolor=white:x=(w-tw)/2:y=16]"
-        );
-        assert_eq!(denoise_graph(0.0), "");
-        assert_eq!(denoise_graph(0.5), "lavfi=[hqdn3d=2.00:2.00:2.00:2.00]");
-        assert_eq!(
-            video_filters(&["", "hflip", &marquee_graph("Hi", "Bottom", "/f.ttf"), &denoise_graph(0.25)]),
-            "hflip,lavfi=[drawtext=fontfile='/f.ttf':text='Hi':fontsize=28:fontcolor=white:x=(w-tw)/2:y=h-th-16],lavfi=[hqdn3d=1.00:1.00:1.00:1.00]"
-        );
-    }
 
     #[test]
     fn the_notification_names_the_title_or_the_file() {
