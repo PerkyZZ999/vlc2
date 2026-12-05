@@ -17,7 +17,7 @@ Item {
     property string visualizer: visualizers[0]
     // The values of "audio/visualization/visualizer", as Settings shows them.
     readonly property list<string> visualizers: ["Disabled", "Spectometer", "Scope", "Spectrum", "Waveform"]
-    readonly property var sleepTimers: [qsTr("Off"), qsTr("15 minutes"), qsTr("30 minutes"), qsTr("45 minutes"), qsTr("1 hour")]
+    readonly property list<string> sleepTimers: [qsTr("Off"), qsTr("15 minutes"), qsTr("30 minutes"), qsTr("45 minutes"), qsTr("1 hour")]
     readonly property real slowest: 0.25
     readonly property real fastest: 2
 

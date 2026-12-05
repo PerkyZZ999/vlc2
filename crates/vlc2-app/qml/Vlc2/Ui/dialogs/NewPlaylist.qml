@@ -9,7 +9,7 @@ DialogFrame {
     id: root
 
     // Paths or URLs, in the order they were added.
-    property var files: []
+    property list<string> files
     // Picture for the playlist, a file URL, or empty.
     property string thumbnail: ""
 

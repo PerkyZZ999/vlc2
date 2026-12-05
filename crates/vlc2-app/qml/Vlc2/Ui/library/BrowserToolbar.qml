@@ -8,7 +8,7 @@ Item {
     id: root
 
     // Folder names from the library root to the current folder.
-    property var crumbs: []
+    property list<string> crumbs
     property int itemCount: 0
     property bool canGoBack: false
     property bool canGoForward: false

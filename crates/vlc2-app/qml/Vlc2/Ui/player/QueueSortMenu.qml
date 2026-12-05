@@ -10,7 +10,7 @@ OptionMenu {
 
     signal moveRequested(int from, int to)
 
-    readonly property var labels: [qsTr("Title A-Z"), qsTr("Title Z-A"), qsTr("Shortest First"), qsTr("By Folder")]
+    readonly property list<string> labels: [qsTr("Title A-Z"), qsTr("Title Z-A"), qsTr("Shortest First"), qsTr("By Folder")]
 
     options: labels.map(label => ({ label }))
     onChosen: index => {

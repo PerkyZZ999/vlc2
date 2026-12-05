@@ -6,7 +6,7 @@ import Vlc2.Ui
 DialogFrame {
     id: root
 
-    readonly property var urls: urlField.text.split(/\s+/).filter(url => url !== "")
+    readonly property list<string> urls: urlField.text.split(/\s+/).filter(url => url !== "")
 
     signal accepted(var urls, string playlistName)
 

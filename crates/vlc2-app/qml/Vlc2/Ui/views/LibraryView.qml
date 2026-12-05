@@ -11,13 +11,12 @@ import "../library/LibrarySections.js" as LibrarySections
 LibraryScreen {
     id: view
 
-    readonly property Window window: Window.window
     // Sidebar section. "videos" and "music" browse the folders for that kind of media, "network" for both.
     // Home comes first once there is something on it.
     property string section: "videos"
     // Playlist entries grouped by folder. No Figma frame: folder rows are the library's own.
     readonly property bool tree: {
-        SettingsBridge.revision
+        SettingsBridge.revision // qmllint disable confusing-expression-statement
         return stored("library/view/playlist-tree", false)
     }
     property var collapsedGroups: ({})
@@ -59,7 +58,7 @@ LibraryScreen {
         { order: "disc-desc", label: qsTr("Disc Number Descending") },
     ]
     readonly property var entries: {
-        LibraryBridge.revision
+        LibraryBridge.revision // qmllint disable confusing-expression-statement
         let found
         if (toolbar.searchText !== "")
             found = JSON.parse(LibraryBridge.search(toolbar.searchText, sortOrder))
@@ -205,17 +204,17 @@ LibraryScreen {
 
     topBar.title: SettingsBridge.revision >= 0 && SettingsBridge.value("interface/window/show-the-file-name-in-the-title-bar") !== "false" && PlayerBridge.title
         || qsTr("VLC Media Player")
-    topBar.fullscreen: window.visibility === Window.FullScreen
-    topBar.onMoveRequested: window.startSystemMove()
-    topBar.onMinimizeRequested: window.showMinimized()
-    topBar.onMaximizeRequested: window.visibility === Window.Maximized ? window.showNormal() : window.showMaximized()
-    topBar.onFullscreenRequested: window.visibility === Window.FullScreen ? window.showNormal() : window.showFullScreen()
-    topBar.onCloseRequested: window.close()
+    topBar.fullscreen: view.Window.window.visibility === Window.FullScreen
+    topBar.onMoveRequested: view.Window.window.startSystemMove()
+    topBar.onMinimizeRequested: view.Window.window.showMinimized()
+    topBar.onMaximizeRequested: view.Window.window.visibility === Window.Maximized ? view.Window.window.showNormal() : view.Window.window.showMaximized()
+    topBar.onFullscreenRequested: view.Window.window.visibility === Window.FullScreen ? view.Window.window.showNormal() : view.Window.window.showFullScreen()
+    topBar.onCloseRequested: view.Window.window.close()
     topBar.onMenuRequested: view.menuRequested()
 
     // "Use the media library" (on until the switch is turned off).
     readonly property bool libraryOn: {
-        SettingsBridge.revision
+        SettingsBridge.revision // qmllint disable confusing-expression-statement
         return stored("library/metadata-artwork/use-the-media-library", true)
     }
     onLibraryOnChanged: if (!libraryOn && (section === "home" || section === "favorites")) section = "videos"
@@ -278,7 +277,8 @@ LibraryScreen {
     }
 
     items: showHome ? shelves.watching.concat(shelves.listening, shelves.favorites, shelves.folders) : entries
-    Component.onCompleted: {
+    // The opening section is set once: a binding would also move the user when the shelves fill or empty later.
+    Component.onCompleted: { // qmllint disable Plugin.BestPractices.imperative-completed-assignment
         AppContext.foldersToAdd().forEach(path => LibraryBridge.addFolder(path))
         if (libraryOn && shelves.watching.length + shelves.listening.length + shelves.favorites.length + shelves.folders.length > 0)
             section = "home"

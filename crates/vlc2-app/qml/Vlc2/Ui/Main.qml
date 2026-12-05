@@ -146,7 +146,7 @@ ApplicationWindow {
     OptionMenu {
         id: profileMenu
 
-        readonly property var names: SettingsBridge.revision >= 0 ? SettingsBridge.profileNames() : []
+        readonly property list<string> names: SettingsBridge.revision >= 0 ? SettingsBridge.profileNames() : []
 
         options: names.map(name => ({ label: name, icon: name === appWindow.profile ? "check-active" : "" }))
             .concat([
@@ -981,7 +981,7 @@ ApplicationWindow {
         onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         // Files the dialog starts with.
-        property var files: []
+        property list<string> files
 
         width: 713
         height: 589

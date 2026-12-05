@@ -14,7 +14,7 @@ Item {
     property bool open: true
     property var bands: []
     // Tick positions down a track, as Figma places them.
-    property var ticks: []
+    property list<real> ticks
 
     // Stored level of a band, or undefined for Figma's.
     property var levelOf: label => undefined

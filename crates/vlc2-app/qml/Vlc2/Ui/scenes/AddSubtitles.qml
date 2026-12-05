@@ -5,7 +5,7 @@ import vlc2_app
 // Figma "Add Subtitles to Playlist/Folder": `@folder` 1911:7545, `@file` 1919:8707, `@online` 1919:9278.
 AddSubtitles {
     readonly property string variant: AppContext.sceneVariant()
-    readonly property var episodes: Array.from({ length: 15 }, (_, i) => "The_Wand_S01E" + String(i + 1).padStart(2, "0"))
+    readonly property list<string> episodes: Array.from({ length: 15 }, (_, i) => "The_Wand_S01E" + String(i + 1).padStart(2, "0"))
 
     target: variant === "folder" ? "folder" : "file"
     origin: variant === "online" ? "opensubtitles" : "computer"

@@ -25,7 +25,7 @@ Item {
     // In a folder below the section's top (the icon is then filled grey, not accent).
     property bool atRoot: true
     // The path shown in the header: one entry is a plain title, more are crumbs.
-    property var crumbs: []
+    property list<string> crumbs
     property bool canGoBack: false
     property bool canGoForward: false
     property bool sorted: false

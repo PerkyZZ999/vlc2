@@ -11,7 +11,7 @@ QtObject {
     property bool dark: true
     // Index into `accents`, the presets of General settings (Figma 3046:9873).
     property int accent: 0
-    readonly property var accents: ["#D37918", "#E15032", "#C49E23", "#19A234", "#18AAD3", "#185DD3", "#8E42FF", "#F052B3", "#AFAFAF"]
+    readonly property list<string> accents: ["#D37918", "#E15032", "#C49E23", "#19A234", "#18AAD3", "#185DD3", "#8E42FF", "#F052B3", "#AFAFAF"]
 
     // Companions of the presets other than orange. The onboarding frames
     // (1902:4020 …) fill the played part of the seek bar with the accent at
