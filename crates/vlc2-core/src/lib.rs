@@ -13,6 +13,7 @@ mod clip;
 mod cues;
 mod discs;
 mod lavfi;
+mod list;
 mod oneshot;
 mod pipewire;
 mod probe;
@@ -85,6 +86,16 @@ pub enum TrackKind {
 }
 
 impl TrackKind {
+    /// The kind of an mpv `track-list` entry from its `type`.
+    fn from_mpv(kind: &str) -> Option<Self> {
+        match kind {
+            "video" => Some(Self::Video),
+            "audio" => Some(Self::Audio),
+            "sub" => Some(Self::Subtitle),
+            _ => None,
+        }
+    }
+
     /// mpv property that selects the track of this kind.
     fn selector(self) -> &'static str {
         match self {
@@ -778,71 +789,52 @@ fn property_event(name: &str, change: PropertyData<'_>) -> Option<PlayerEvent> {
 }
 
 fn read_tracks(mpv: &Mpv) -> Vec<Track> {
-    let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
     let secondary = mpv.get_property::<i64>("secondary-sid").ok();
-    (0..count)
-        .filter_map(|i| {
-            let text = |key: &str| mpv.get_property::<String>(&format!("track-list/{i}/{key}")).ok();
-            let flag = |key: &str| mpv.get_property::<bool>(&format!("track-list/{i}/{key}")).unwrap_or(false);
-            let kind = match text("type")?.as_str() {
-                "video" => TrackKind::Video,
-                "audio" => TrackKind::Audio,
-                "sub" => TrackKind::Subtitle,
-                _ => return None,
-            };
-            let id = mpv.get_property::<i64>(&format!("track-list/{i}/id")).ok()?;
-            let external = flag("external");
-            let file = text("external-filename").filter(|_| external);
-            let file_name = file.as_deref().map(|path| base_name(path).to_owned());
-            let title = file_name
-                .or_else(|| text("title"))
-                .or_else(|| text("lang").map(|code| language_name(&code).to_owned()))
-                .unwrap_or_else(|| format!("Track {id}"));
-            Some(Track {
-                id,
-                kind,
-                title,
-                selected: flag("selected"),
-                secondary: kind == TrackKind::Subtitle && secondary == Some(id),
-                external,
-                image: flag("image") || flag("albumart"),
-                file,
-                stream: mpv.get_property::<i64>(&format!("track-list/{i}/ff-index")).ok(),
-            })
+    list::read(mpv, "track-list", |track| {
+        let kind = TrackKind::from_mpv(&track.text("type")?)?;
+        let id = track.int("id")?;
+        let external = track.flag("external");
+        let file = track.text("external-filename").filter(|_| external);
+        let file_name = file.as_deref().map(|path| base_name(path).to_owned());
+        let title = file_name
+            .or_else(|| track.text("title"))
+            .or_else(|| track.text("lang").map(|code| language_name(&code).to_owned()))
+            .unwrap_or_else(|| format!("Track {id}"));
+        Some(Track {
+            id,
+            kind,
+            title,
+            selected: track.flag("selected"),
+            secondary: kind == TrackKind::Subtitle && secondary == Some(id),
+            external,
+            image: track.flag("image") || track.flag("albumart"),
+            file,
+            stream: track.int("ff-index"),
         })
-        .collect()
+    })
 }
 
 /// Track id of the file `path` if it is loaded already (mpv finds subtitle files
 /// named like the video by itself); adding it again would list it twice.
 fn loaded_track(mpv: &Mpv, path: &str) -> Option<i64> {
-    let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
-    (0..count).find_map(|i| {
-        let file = mpv.get_property::<String>(&format!("track-list/{i}/external-filename")).ok()?;
-        (file == path).then(|| mpv.get_property::<i64>(&format!("track-list/{i}/id")).ok()).flatten()
+    list::read(mpv, "track-list", |track| {
+        track.int("id").filter(|_| track.text("external-filename").as_deref() == Some(path))
     })
+    .into_iter()
+    .next()
 }
 
 fn read_queue(mpv: &Mpv) -> Vec<QueueEntry> {
-    let count = mpv.get_property::<i64>("playlist/count").unwrap_or(0);
     let current = mpv.get_property::<i64>("playlist-pos").unwrap_or(-1);
-    (0..count)
-        .filter_map(|i| {
-            let path = mpv.get_property::<String>(&format!("playlist/{i}/filename")).ok()?;
-            Some(QueueEntry { path, current: i == current })
-        })
-        .collect()
+    list::read(mpv, "playlist", |entry| {
+        Some(QueueEntry { path: entry.text("filename")?, current: entry.index == current })
+    })
 }
 
 fn read_chapters(mpv: &Mpv) -> Vec<Chapter> {
-    let count = mpv.get_property::<i64>("chapter-list/count").unwrap_or(0);
-    (0..count)
-        .filter_map(|i| {
-            let time = mpv.get_property::<f64>(&format!("chapter-list/{i}/time")).ok()?;
-            let title = mpv.get_property::<String>(&format!("chapter-list/{i}/title")).unwrap_or_default();
-            Some(Chapter { title, time })
-        })
-        .collect()
+    list::read(mpv, "chapter-list", |chapter| {
+        Some(Chapter { time: chapter.float("time")?, title: chapter.text("title").unwrap_or_default() })
+    })
 }
 
 fn read_media(mpv: &Mpv, tracks: &[Track]) -> Option<Media> {
@@ -855,18 +847,14 @@ fn read_media(mpv: &Mpv, tracks: &[Track]) -> Option<Media> {
 
 fn read_audio_devices(mpv: &Mpv) -> Vec<AudioDevice> {
     let current = mpv.get_property::<String>("audio-device").unwrap_or_default();
-    let count = mpv.get_property::<i64>("audio-device-list/count").unwrap_or(0);
-    (0..count)
-        .filter_map(|i| {
-            let text = |key: &str| mpv.get_property::<String>(&format!("audio-device-list/{i}/{key}")).ok();
-            let name = text("name")?;
-            Some(AudioDevice {
-                description: text("description").unwrap_or_else(|| name.clone()),
-                selected: name == current,
-                name,
-            })
+    list::read(mpv, "audio-device-list", |device| {
+        let name = device.text("name")?;
+        Some(AudioDevice {
+            description: device.text("description").unwrap_or_else(|| name.clone()),
+            selected: name == current,
+            name,
         })
-        .collect()
+    })
 }
 
 fn base_name(path: &str) -> &str {

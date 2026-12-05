@@ -4,7 +4,7 @@
 use libmpv2::events::Event;
 
 use crate::oneshot::private_mpv;
-use crate::{Result, TrackKind};
+use crate::{Result, TrackKind, list};
 
 /// One stream of a file.
 #[derive(Debug, Clone, PartialEq)]
@@ -54,36 +54,26 @@ pub fn probe(url: &str) -> Result<Option<Probe>> {
         }
     }
     let text = |name: &str| mpv.get_property::<String>(name).ok().filter(|v| !v.is_empty());
-    let int = |name: &str| mpv.get_property::<i64>(name).ok().filter(|v| *v > 0);
-    let count = mpv.get_property::<i64>("track-list/count").unwrap_or(0);
-    let streams = (0..count)
-        .filter_map(|i| {
-            let field = |name: &str| format!("track-list/{i}/{name}");
-            let kind = match text(&field("type"))?.as_str() {
-                "video" => TrackKind::Video,
-                "audio" => TrackKind::Audio,
-                "sub" => TrackKind::Subtitle,
-                _ => return None,
-            };
-            Some(Stream {
-                kind,
-                codec: text(&field("codec")).unwrap_or_default(),
-                language: text(&field("lang")),
-                title: text(&field("title")),
-                width: int(&field("demux-w")),
-                height: int(&field("demux-h")),
-                fps: mpv.get_property::<f64>(&field("demux-fps")).ok().filter(|v| *v > 0.0),
-                channels: int(&field("demux-channel-count")),
-                sample_rate: int(&field("demux-samplerate")),
-            })
+    let streams = list::read(&mpv, "track-list", |track| {
+        let text = |key: &str| track.text(key).filter(|v| !v.is_empty());
+        let int = |key: &str| track.int(key).filter(|v| *v > 0);
+        Some(Stream {
+            kind: TrackKind::from_mpv(&text("type")?)?,
+            codec: text("codec").unwrap_or_default(),
+            language: text("lang"),
+            title: text("title"),
+            width: int("demux-w"),
+            height: int("demux-h"),
+            fps: track.float("demux-fps").filter(|v| *v > 0.0),
+            channels: int("demux-channel-count"),
+            sample_rate: int("demux-samplerate"),
         })
-        .collect();
+    });
     // Tag keys differ in case between formats ("ALBUM", "album", "Album").
-    let tags: Vec<(String, String)> = (0..mpv.get_property::<i64>("metadata/list/count").unwrap_or(0))
-        .filter_map(|i| {
-            Some((text(&format!("metadata/list/{i}/key"))?.to_lowercase(), text(&format!("metadata/list/{i}/value"))?))
-        })
-        .collect();
+    let tags = list::read(&mpv, "metadata/list", |tag| {
+        let text = |key: &str| tag.text(key).filter(|v| !v.is_empty());
+        Some((text("key")?.to_lowercase(), text("value")?))
+    });
     let tag = |key: &str| tags.iter().find(|(name, _)| name == key).map(|(_, value)| value.clone());
     let number = |key: &str| tag(key).and_then(|value| leading_number(&value));
     Ok(Some(Probe {
