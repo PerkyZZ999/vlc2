@@ -1,6 +1,6 @@
 # Documentation plan
 
-Status: approved by the maintainer, 2026-12-05
+Status: done, 2026-12-05 (approved by the maintainer; result in `docs/agent-ste-report.md`)
 Branch: `docs/agent-ste`
 Date: 2026-12-05
 
