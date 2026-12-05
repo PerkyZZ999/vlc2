@@ -255,7 +255,7 @@ ApplicationWindow {
             if (info.error)
                 nameDialog.note = info.error
             else {
-                const form = subtitlesLoader.item as SubtitlesForm
+                const form = subtitlesDialog.item as SubtitlesForm
                 if (form)
                     form.ticks = Object.assign({}, form.ticks, { [info.file]: true })
                 nameDialog.close()
@@ -363,36 +363,23 @@ ApplicationWindow {
 
     ResizeBorder { enabled: !appWindow.scene }
 
-    Window {
+    DialogWindow {
         id: networkDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1048
         height: 631
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("Open Network Stream")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: networkDialog.visible
+        onLoaded: (item as OpenNetworkStream).focusUrl()
+        form: OpenNetworkStream {
             focus: true
-            onLoaded: (item as OpenNetworkStream).focusUrl()
-            sourceComponent: OpenNetworkStream {
-                focus: true
-                onMoveRequested: networkDialog.startSystemMove()
-                onCloseRequested: networkDialog.close()
-                onAccepted: (urls, playlistName) => {
-                    if (playlistName !== "")
-                        LibraryBridge.createPlaylist(playlistName, JSON.stringify(urls), "")
-                    appWindow.play(urls)
-                    networkDialog.close()
-                }
-                Keys.onEscapePressed: networkDialog.close()
+            onAccepted: (urls, playlistName) => {
+                if (playlistName !== "")
+                    LibraryBridge.createPlaylist(playlistName, JSON.stringify(urls), "")
+                appWindow.play(urls)
+                networkDialog.close()
             }
+            Keys.onEscapePressed: networkDialog.close()
         }
     }
 
@@ -400,120 +387,85 @@ ApplicationWindow {
     // Ctrl+C copies in a text field first; elsewhere it opens a capture, as in VLC 3.
     Shortcut { sequence: "Ctrl+C"; onActivated: captureDialog.show() }
 
-    Window {
+    DialogWindow {
         id: captureDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1048
         height: 440
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("Open Capture Device")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: captureDialog.visible
+        form: OpenCaptureDevice {
             focus: true
-            sourceComponent: OpenCaptureDevice {
-                focus: true
-                onMoveRequested: captureDialog.startSystemMove()
-                onCloseRequested: captureDialog.close()
-                onAccepted: entry => {
-                    appWindow.play([entry])
-                    captureDialog.close()
-                }
-                Keys.onEscapePressed: captureDialog.close()
+            onAccepted: entry => {
+                appWindow.play([entry])
+                captureDialog.close()
             }
+            Keys.onEscapePressed: captureDialog.close()
         }
     }
 
-    Window {
+    DialogWindow {
         id: discDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1048
         height: 440
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("Open Disc")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: discDialog.visible
+        form: OpenDisc {
             focus: true
-            sourceComponent: OpenDisc {
-                focus: true
-                preferred: Stored.value("playback/files-discs/default-optical-drive", "-")
-                onMoveRequested: discDialog.startSystemMove()
-                onCloseRequested: discDialog.close()
-                onAccepted: url => {
-                    appWindow.play([url])
-                    discDialog.close()
-                }
-                Keys.onEscapePressed: discDialog.close()
+            preferred: Stored.value("playback/files-discs/default-optical-drive", "-")
+            onAccepted: url => {
+                appWindow.play([url])
+                discDialog.close()
             }
+            Keys.onEscapePressed: discDialog.close()
         }
     }
 
     // First run: welcome, theme and accent, shortcuts.
-    Window {
+    DialogWindow {
         id: onboardingDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
+        activates: false
         width: 1090
         height: 759
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("Welcome to VLC")
         visible: !appWindow.scene && !SettingsBridge.onboardingDone()
 
-        Loader {
-            anchors.fill: parent
-            active: onboardingDialog.visible
-            sourceComponent: Onboarding {
-                id: firstRun
+        form: Onboarding {
+            id: firstRun
 
-                folder: SettingsBridge.defaultMediaFolder()
-                theme: appWindow.themeChoice
-                onBrowseRequested: firstRunFolder.open()
-                onThemeChosen: choice => SettingsBridge.setValue("general/appearance/theme", JSON.stringify(choice))
-                onAccentChosen: accent => SettingsBridge.setValue("general/appearance/accent-color", JSON.stringify(accent))
-                onFinished: {
-                    if (folder !== "")
-                        LibraryBridge.addFolder(folder)
-                    SettingsBridge.finishOnboarding()
-                    onboardingDialog.close()
-                }
+            folder: SettingsBridge.defaultMediaFolder()
+            theme: appWindow.themeChoice
+            onBrowseRequested: firstRunFolder.open()
+            onThemeChosen: choice => SettingsBridge.setValue("general/appearance/theme", JSON.stringify(choice))
+            onAccentChosen: accent => SettingsBridge.setValue("general/appearance/accent-color", JSON.stringify(accent))
+            onFinished: {
+                if (folder !== "")
+                    LibraryBridge.addFolder(folder)
+                SettingsBridge.finishOnboarding()
+                onboardingDialog.close()
+            }
 
-                PlayerScreen {
-                    topBar.compact: true
-                    topBar.menuVisible: false
-                    controls.position: 130
-                    controls.duration: 1540
-                    controls.volume: 50
-                }
+            PlayerScreen {
+                topBar.compact: true
+                topBar.menuVisible: false
+                controls.position: 130
+                controls.duration: 1540
+                controls.volume: 50
+            }
 
-                FolderDialog {
-                    id: firstRunFolder
+            FolderDialog {
+                id: firstRunFolder
 
-                    title: qsTr("Choose a media folder")
-                    onAccepted: firstRun.chooseFolder(selectedFolder)
-                }
+                title: qsTr("Choose a media folder")
+                onAccepted: firstRun.chooseFolder(selectedFolder)
             }
         }
     }
 
-    Window {
+    DialogWindow {
         id: subtitlesDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         // "subtitle" or "audio"
         property string kind: "subtitle"
@@ -528,189 +480,152 @@ ApplicationWindow {
 
         width: 1048
         height: 800
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: kind === "audio" ? qsTr("Add Audio Tracks") : qsTr("Add Subtitles")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            id: subtitlesLoader
-            anchors.fill: parent
-            active: subtitlesDialog.visible
+        form: SubtitlesForm {
+            id: subtitlesForm
+
+            readonly property var found: {
+                // Re-evaluate when the library changes (a dependency, not a value).
+                LibraryBridge.revision // qmllint disable confusing-expression-statement
+                return JSON.parse(LibraryBridge.trackCandidates(subtitlesDialog.path, subtitlesDialog.source, subtitlesDialog.kind))
+            }
+
             focus: true
-            sourceComponent: SubtitlesForm {
-                id: subtitlesForm
+            kind: subtitlesDialog.kind
+            target: subtitlesDialog.target
+            location: subtitlesDialog.source.split("/").filter(part => part !== "").slice(-4).join(" / ")
+            pairs: {
+                // Re-evaluate when the library changes (a dependency, not a value).
+                LibraryBridge.revision // qmllint disable confusing-expression-statement
+                return target === "file" ? [] : JSON.parse(LibraryBridge.trackPairs(subtitlesDialog.path, subtitlesDialog.source, kind, target))
+            }
+            candidates: target === "file" ? found.map(file => Object.assign({}, file, { attached: ticks[file.path] ?? file.attached })) : []
+            onToggled: index => ticks = Object.assign({}, ticks, { [candidates[index].path]: !candidates[index].attached })
+            onBrowseRequested: subtitlesFolder.open()
+            // The pills' lists open over the pill, the current choice on it (Figma `target` 1959:5325).
+            onTargetRequested: pill => targetMenu.openAt(pill.mapToItem(null, -4, -9 - 48 * (target === "file" ? 0 : 1)))
+            onOriginRequested: pill => originMenu.openAt(pill.mapToItem(null, -4, -9))
+            onSaved: {
+                if (target === "file")
+                    LibraryBridge.setTracks(subtitlesDialog.path, JSON.stringify(candidates.filter(file => file.attached).map(file => file.path)), kind)
+                else
+                    pairs.filter(pair => pair.file !== "").forEach(pair => {
+                        const files = LibraryBridge.tracks(pair.path, kind)
+                        if (!files.includes(pair.file))
+                            files.push(pair.file)
+                        LibraryBridge.setTracks(pair.path, JSON.stringify(files), kind)
+                    })
+                subtitlesDialog.close()
+            }
+            Keys.onEscapePressed: subtitlesDialog.close()
 
-                readonly property var found: {
-                    // Re-evaluate when the library changes (a dependency, not a value).
-                    LibraryBridge.revision // qmllint disable confusing-expression-statement
-                    return JSON.parse(LibraryBridge.trackCandidates(subtitlesDialog.path, subtitlesDialog.source, subtitlesDialog.kind))
+            OptionMenu {
+                id: targetMenu
+
+                menuWidth: 209
+                inset: 2
+                radius: 6
+                readonly property list<string> kinds: ["file", "folder", "playlist"]
+
+                options: [qsTr("To This File"), qsTr("To This Folder"), qsTr("To This Playlist")].map((label, index) => ({
+                    label: label,
+                    checked: subtitlesForm.target === kinds[index],
+                    enabled: subtitlesDialog.targets[kinds[index]] !== "",
+                }))
+                onChosen: index => {
+                    const kind = kinds[index]
+                    if (subtitlesDialog.targets[kind] === "")
+                        return
+                    subtitlesDialog.path = subtitlesDialog.targets[kind]
+                    subtitlesDialog.target = kind
                 }
+            }
 
-                focus: true
-                kind: subtitlesDialog.kind
-                target: subtitlesDialog.target
-                location: subtitlesDialog.source.split("/").filter(part => part !== "").slice(-4).join(" / ")
-                pairs: {
-                    // Re-evaluate when the library changes (a dependency, not a value).
-                    LibraryBridge.revision // qmllint disable confusing-expression-statement
-                    return target === "file" ? [] : JSON.parse(LibraryBridge.trackPairs(subtitlesDialog.path, subtitlesDialog.source, kind, target))
+            // Figma `origin` 1963:5465. OpenSubtitles needs an account; a link downloads into the cache.
+            OptionMenu {
+                id: originMenu
+
+                menuWidth: 209
+                inset: 2
+                radius: 6
+                options: [
+                    { label: qsTr("From Computer"), checked: true },
+                    { label: qsTr("From OpenSubtitles"), enabled: false },
+                    { label: qsTr("From Link ...") },
+                ].filter(option => subtitlesForm.kind === "subtitle" || option.label !== qsTr("From OpenSubtitles"))
+                onChosen: index => {
+                    const link = subtitlesForm.kind === "subtitle" ? index === 2 : index === 1
+                    if (link)
+                        nameDialog.ask(qsTr("From Link"), subtitlesForm.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), "https://", appWindow.attachLink, "", qsTr("Add"), true)
                 }
-                candidates: target === "file" ? found.map(file => Object.assign({}, file, { attached: ticks[file.path] ?? file.attached })) : []
-                onToggled: index => ticks = Object.assign({}, ticks, { [candidates[index].path]: !candidates[index].attached })
-                onBrowseRequested: subtitlesFolder.open()
-                // The pills' lists open over the pill, the current choice on it (Figma `target` 1959:5325).
-                onTargetRequested: pill => targetMenu.openAt(pill.mapToItem(null, -4, -9 - 48 * (target === "file" ? 0 : 1)))
-                onOriginRequested: pill => originMenu.openAt(pill.mapToItem(null, -4, -9))
-                onMoveRequested: subtitlesDialog.startSystemMove()
-                onCloseRequested: subtitlesDialog.close()
-                onSaved: {
-                    if (target === "file")
-                        LibraryBridge.setTracks(subtitlesDialog.path, JSON.stringify(candidates.filter(file => file.attached).map(file => file.path)), kind)
-                    else
-                        pairs.filter(pair => pair.file !== "").forEach(pair => {
-                            const files = LibraryBridge.tracks(pair.path, kind)
-                            if (!files.includes(pair.file))
-                                files.push(pair.file)
-                            LibraryBridge.setTracks(pair.path, JSON.stringify(files), kind)
-                        })
-                    subtitlesDialog.close()
-                }
-                Keys.onEscapePressed: subtitlesDialog.close()
+            }
 
-                OptionMenu {
-                    id: targetMenu
+            FolderDialog {
+                id: subtitlesFolder
 
-                    menuWidth: 209
-                    inset: 2
-                    radius: 6
-                    readonly property list<string> kinds: ["file", "folder", "playlist"]
-
-                    options: [qsTr("To This File"), qsTr("To This Folder"), qsTr("To This Playlist")].map((label, index) => ({
-                        label: label,
-                        checked: subtitlesForm.target === kinds[index],
-                        enabled: subtitlesDialog.targets[kinds[index]] !== "",
-                    }))
-                    onChosen: index => {
-                        const kind = kinds[index]
-                        if (subtitlesDialog.targets[kind] === "")
-                            return
-                        subtitlesDialog.path = subtitlesDialog.targets[kind]
-                        subtitlesDialog.target = kind
-                    }
-                }
-
-                // Figma `origin` 1963:5465. OpenSubtitles needs an account; a link downloads into the cache.
-                OptionMenu {
-                    id: originMenu
-
-                    menuWidth: 209
-                    inset: 2
-                    radius: 6
-                    options: [
-                        { label: qsTr("From Computer"), checked: true },
-                        { label: qsTr("From OpenSubtitles"), enabled: false },
-                        { label: qsTr("From Link ...") },
-                    ].filter(option => subtitlesForm.kind === "subtitle" || option.label !== qsTr("From OpenSubtitles"))
-                    onChosen: index => {
-                        const link = subtitlesForm.kind === "subtitle" ? index === 2 : index === 1
-                        if (link)
-                            nameDialog.ask(qsTr("From Link"), subtitlesForm.kind === "audio" ? qsTr("Address of the audio file") : qsTr("Address of the subtitle file"), "https://", appWindow.attachLink, "", qsTr("Add"), true)
-                    }
-                }
-
-                FolderDialog {
-                    id: subtitlesFolder
-
-                    title: subtitlesForm.kind === "audio" ? qsTr("Folder with the audio files") : qsTr("Folder with the subtitle files")
-                    onAccepted: subtitlesDialog.source = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
-                }
+                title: subtitlesForm.kind === "audio" ? qsTr("Folder with the audio files") : qsTr("Folder with the subtitle files")
+                onAccepted: subtitlesDialog.source = decodeURIComponent(selectedFolder.toString().replace(/^file:\/\//, ""))
             }
         }
     }
 
-    Window {
+    DialogWindow {
         id: shortcutsDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         width: 1048
         height: 800
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("Keyboard Shortcuts")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: shortcutsDialog.visible
+        form: KeyboardShortcuts {
             focus: true
-            sourceComponent: KeyboardShortcuts {
-                focus: true
-                // The first two sections are Figma's; the others list the rest of the app's shortcuts the same way.
-                sections: [
-                    [qsTr("Basic"), [["toggle_fullscreen", qsTr("Toggle fullscreen")], ["exit_fullscreen", qsTr("Exit fullscreen / close dialog")],
-                        ["show_time", qsTr("Show playback position and time")], ["show_controls", qsTr("Show interface controls in fullscreen")]]],
-                    [qsTr("Playback"), [["play_pause", qsTr("Play / pause")], ["stop", qsTr("Stop playback")], ["next", qsTr("Next track")],
-                        ["previous", qsTr("Previous track")], ["next_program", qsTr("Next program / Service ID")],
-                        ["seek_forward", qsTr("Seek forward")], ["seek_backward", qsTr("Seek backward")],
-                        ["frame_forward", qsTr("Next frame")], ["frame_backward", qsTr("Previous frame")],
-                        ["cycle_subtitles", qsTr("Cycle subtitle track")], ["cycle_audio", qsTr("Cycle audio track")],
-                        ["snapshot", qsTr("Take a snapshot")], ["record", qsTr("Record")],
-                        ["jump_very_short_forward", qsTr("Very short jump forward")], ["jump_very_short_backward", qsTr("Very short jump backward")],
-                        ["jump_medium_forward", qsTr("Medium jump forward")], ["jump_medium_backward", qsTr("Medium jump backward")],
-                        ["jump_long_forward", qsTr("Long jump forward")], ["jump_long_backward", qsTr("Long jump backward")],
-                        ["faster", qsTr("Faster")], ["slower", qsTr("Slower")], ["normal_speed", qsTr("Normal speed")],
-                        ["ab_loop", qsTr("A-B loop: mark A, mark B, off")], ["go_to_time", qsTr("Go to time")],
-                        ["media_information", qsTr("Media information")]]],
-                    [qsTr("Video"), [["cycle_aspect_ratio", qsTr("Cycle aspect ratio")], ["cycle_crop", qsTr("Cycle crop")],
-                        ["cycle_zoom", qsTr("Cycle zoom")], ["toggle_deinterlace", qsTr("Deinterlacing on / off")]]],
-                    [qsTr("Audio"), [["volume_up", qsTr("Volume up")], ["volume_down", qsTr("Volume down")], ["mute", qsTr("Mute")],
-                        ["audio_delay_up", qsTr("Audio delay up")], ["audio_delay_down", qsTr("Audio delay down")]]],
-                    [qsTr("Subtitles"), [["subtitle_delay_up", qsTr("Subtitle delay up")], ["subtitle_delay_down", qsTr("Subtitle delay down")]]],
-                    [qsTr("Application"), [["open_file", qsTr("Open files")], ["open_folder", qsTr("Open a folder")],
-                        ["open_network", qsTr("Open a network stream")], ["open_settings", qsTr("Settings")],
-                        ["toggle_queue", qsTr("Show / hide queue")], ["toggle_library", qsTr("Show / hide file browser")]]],
-                ].map(([title, actions]) => ({ title: title, actions: actions.map(([id, label]) => ({ id: id, label: label, keys: Hotkeys.of(id) })) }))
-                onMoveRequested: shortcutsDialog.startSystemMove()
-                onCloseRequested: shortcutsDialog.close()
-                onSaved: edits => {
-                    for (const action in edits)
-                        SettingsBridge.setShortcut(action, edits[action])
-                    shortcutsDialog.close()
-                }
+            // The first two sections are Figma's; the others list the rest of the app's shortcuts the same way.
+            sections: [
+                [qsTr("Basic"), [["toggle_fullscreen", qsTr("Toggle fullscreen")], ["exit_fullscreen", qsTr("Exit fullscreen / close dialog")],
+                    ["show_time", qsTr("Show playback position and time")], ["show_controls", qsTr("Show interface controls in fullscreen")]]],
+                [qsTr("Playback"), [["play_pause", qsTr("Play / pause")], ["stop", qsTr("Stop playback")], ["next", qsTr("Next track")],
+                    ["previous", qsTr("Previous track")], ["next_program", qsTr("Next program / Service ID")],
+                    ["seek_forward", qsTr("Seek forward")], ["seek_backward", qsTr("Seek backward")],
+                    ["frame_forward", qsTr("Next frame")], ["frame_backward", qsTr("Previous frame")],
+                    ["cycle_subtitles", qsTr("Cycle subtitle track")], ["cycle_audio", qsTr("Cycle audio track")],
+                    ["snapshot", qsTr("Take a snapshot")], ["record", qsTr("Record")],
+                    ["jump_very_short_forward", qsTr("Very short jump forward")], ["jump_very_short_backward", qsTr("Very short jump backward")],
+                    ["jump_medium_forward", qsTr("Medium jump forward")], ["jump_medium_backward", qsTr("Medium jump backward")],
+                    ["jump_long_forward", qsTr("Long jump forward")], ["jump_long_backward", qsTr("Long jump backward")],
+                    ["faster", qsTr("Faster")], ["slower", qsTr("Slower")], ["normal_speed", qsTr("Normal speed")],
+                    ["ab_loop", qsTr("A-B loop: mark A, mark B, off")], ["go_to_time", qsTr("Go to time")],
+                    ["media_information", qsTr("Media information")]]],
+                [qsTr("Video"), [["cycle_aspect_ratio", qsTr("Cycle aspect ratio")], ["cycle_crop", qsTr("Cycle crop")],
+                    ["cycle_zoom", qsTr("Cycle zoom")], ["toggle_deinterlace", qsTr("Deinterlacing on / off")]]],
+                [qsTr("Audio"), [["volume_up", qsTr("Volume up")], ["volume_down", qsTr("Volume down")], ["mute", qsTr("Mute")],
+                    ["audio_delay_up", qsTr("Audio delay up")], ["audio_delay_down", qsTr("Audio delay down")]]],
+                [qsTr("Subtitles"), [["subtitle_delay_up", qsTr("Subtitle delay up")], ["subtitle_delay_down", qsTr("Subtitle delay down")]]],
+                [qsTr("Application"), [["open_file", qsTr("Open files")], ["open_folder", qsTr("Open a folder")],
+                    ["open_network", qsTr("Open a network stream")], ["open_settings", qsTr("Settings")],
+                    ["toggle_queue", qsTr("Show / hide queue")], ["toggle_library", qsTr("Show / hide file browser")]]],
+            ].map(([title, actions]) => ({ title: title, actions: actions.map(([id, label]) => ({ id: id, label: label, keys: Hotkeys.of(id) })) }))
+            onSaved: edits => {
+                for (const action in edits)
+                    SettingsBridge.setShortcut(action, edits[action])
+                shortcutsDialog.close()
             }
         }
     }
 
-    Window {
+    DialogWindow {
         id: settingsDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
+        modal: false
         width: 1048
         height: 865
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("Settings")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: settingsDialog.visible
+        form: SettingsWindow {
             focus: true
-            sourceComponent: SettingsWindow {
-                focus: true
-                live: true
-                confirm: appWindow.confirm
-                onMoveRequested: settingsDialog.startSystemMove()
-                onShortcutsRequested: shortcutsDialog.show()
-                onCloseRequested: settingsDialog.close()
-                Keys.onEscapePressed: settingsDialog.close()
-            }
+            live: true
+            confirm: appWindow.confirm
+            onShortcutsRequested: shortcutsDialog.show()
+            Keys.onEscapePressed: settingsDialog.close()
         }
     }
 
@@ -755,7 +670,7 @@ ApplicationWindow {
         }
     }
 
-    Window {
+    DialogWindow {
         id: confirmDialog
 
         property string message
@@ -773,64 +688,40 @@ ApplicationWindow {
 
         width: 581
         height: 222
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: confirmDialog.visible
+        form: ConfirmDialog {
             focus: true
-            sourceComponent: ConfirmDialog {
-                focus: true
-                title: confirmDialog.title
-                message: confirmDialog.message
-                confirmLabel: confirmDialog.confirmLabel
-                onMoveRequested: confirmDialog.startSystemMove()
-                onCloseRequested: confirmDialog.close()
-                onAccepted: {
-                    const run = confirmDialog.pending[0]
-                    confirmDialog.close()
-                    if (run)
-                        run()
-                }
-                Keys.onEscapePressed: confirmDialog.close()
+            title: confirmDialog.title
+            message: confirmDialog.message
+            confirmLabel: confirmDialog.confirmLabel
+            onAccepted: {
+                const run = confirmDialog.pending[0]
+                confirmDialog.close()
+                if (run)
+                    run()
             }
+            Keys.onEscapePressed: confirmDialog.close()
         }
     }
 
     // "Properties & Metadata" of a file (D-029).
-    Window {
+    DialogWindow {
         id: propertiesDialog
 
         width: 640
         height: 560
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("Properties & Metadata")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: propertiesDialog.visible
+        form: MediaProperties {
             focus: true
-            sourceComponent: MediaProperties {
-                focus: true
-                title: propertiesDialog.title
-                info: LibraryBridge.properties ? JSON.parse(LibraryBridge.properties) : ({})
-                onMoveRequested: propertiesDialog.startSystemMove()
-                onCloseRequested: propertiesDialog.close()
-                Keys.onEscapePressed: propertiesDialog.close()
-            }
+            title: propertiesDialog.title
+            info: LibraryBridge.properties ? JSON.parse(LibraryBridge.properties) : ({})
+            Keys.onEscapePressed: propertiesDialog.close()
         }
     }
 
     // Read-only sheets: About, and the info of a folder or a playlist.
-    Window {
+    DialogWindow {
         id: infoDialog
 
         property var sections: []
@@ -843,24 +734,12 @@ ApplicationWindow {
 
         width: 640
         height: 560
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: infoDialog.visible
+        form: InfoDialog {
             focus: true
-            sourceComponent: InfoDialog {
-                focus: true
-                title: infoDialog.title
-                sections: infoDialog.sections
-                onMoveRequested: infoDialog.startSystemMove()
-                onCloseRequested: infoDialog.close()
-                Keys.onEscapePressed: infoDialog.close()
-            }
+            title: infoDialog.title
+            sections: infoDialog.sections
+            Keys.onEscapePressed: infoDialog.close()
         }
     }
 
@@ -883,9 +762,8 @@ ApplicationWindow {
     }
 
     // Asks for a name, then calls `done` with it.
-    Window {
+    DialogWindow {
         id: nameDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         property string heading
         property string name
@@ -911,88 +789,62 @@ ApplicationWindow {
 
         width: 581
         height: 262
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         onVisibleChanged: {
             if (visible)
-                requestActivate()
-            else {
-                if (appWindow.linkRequest !== "")
-                    LibraryBridge.cancelLink(appWindow.linkRequest)
-                appWindow.linkRequest = ""
-                busy = false
-            }
+                return
+            if (appWindow.linkRequest !== "")
+                LibraryBridge.cancelLink(appWindow.linkRequest)
+            appWindow.linkRequest = ""
+            busy = false
         }
 
-        Loader {
-            anchors.fill: parent
-            active: nameDialog.visible
+        onLoaded: item.focusName()
+        form: NameDialog {
             focus: true
-            onLoaded: item.focusName()
-            sourceComponent: NameDialog {
-                focus: true
-                title: nameDialog.title
-                heading: nameDialog.heading
-                name: nameDialog.name
-                note: nameDialog.note
-                confirmLabel: nameDialog.confirmLabel
-                busy: nameDialog.busy
-                onMoveRequested: nameDialog.startSystemMove()
-                onCloseRequested: nameDialog.close()
-                onAccepted: name => {
-                    if (!nameDialog.keepOpen)
-                        nameDialog.close()
-                    nameDialog.done(name)
-                }
-                Keys.onEscapePressed: nameDialog.close()
+            title: nameDialog.title
+            heading: nameDialog.heading
+            name: nameDialog.name
+            note: nameDialog.note
+            confirmLabel: nameDialog.confirmLabel
+            busy: nameDialog.busy
+            onAccepted: name => {
+                if (!nameDialog.keepOpen)
+                    nameDialog.close()
+                nameDialog.done(name)
             }
+            Keys.onEscapePressed: nameDialog.close()
         }
     }
 
-    Window {
+    DialogWindow {
         id: playlistDialog
-        onActiveFocusItemChanged: Reveal.reveal(activeFocusItem)
 
         // Files the dialog starts with.
         property list<string> files
 
         width: 713
         height: 589
-        flags: Qt.Dialog | Qt.FramelessWindowHint
-        modality: Qt.ApplicationModal
-        transientParent: appWindow
-        color: "transparent"
         title: qsTr("New Playlist")
-        onVisibleChanged: if (visible) requestActivate()
 
-        Loader {
-            anchors.fill: parent
-            active: playlistDialog.visible
+        onLoaded: item.focusName()
+        form: NewPlaylist {
+            id: playlistForm
+
             focus: true
-            onLoaded: item.focusName()
-            sourceComponent: NewPlaylist {
-                id: playlistForm
+            files: playlistDialog.files
+            onFilesRequested: playlistFiles.open()
+            onAccepted: (name, files) => {
+                LibraryBridge.createPlaylist(name, JSON.stringify(files), playlistForm.thumbnail)
+                playlistDialog.close()
+            }
+            Keys.onEscapePressed: playlistDialog.close()
 
-                focus: true
-                files: playlistDialog.files
-                onMoveRequested: playlistDialog.startSystemMove()
-                onCloseRequested: playlistDialog.close()
-                onFilesRequested: playlistFiles.open()
-                onAccepted: (name, files) => {
-                    LibraryBridge.createPlaylist(name, JSON.stringify(files), playlistForm.thumbnail)
-                    playlistDialog.close()
-                }
-                Keys.onEscapePressed: playlistDialog.close()
+            FileDialog {
+                id: playlistFiles
 
-                FileDialog {
-                    id: playlistFiles
-
-                    title: qsTr("Add files to the playlist")
-                    fileMode: FileDialog.OpenFiles
-                    onAccepted: playlistForm.add(selectedFiles)
-                }
+                title: qsTr("Add files to the playlist")
+                fileMode: FileDialog.OpenFiles
+                onAccepted: playlistForm.add(selectedFiles)
             }
         }
     }

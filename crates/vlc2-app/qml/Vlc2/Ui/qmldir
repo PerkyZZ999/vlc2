@@ -67,6 +67,7 @@ DropdownField 1.0 controls/DropdownField.qml
 SegmentedControl 1.0 controls/SegmentedControl.qml
 OpenDisc 1.0 dialogs/OpenDisc.qml
 OpenCaptureDevice 1.0 dialogs/OpenCaptureDevice.qml
+DialogWindow 1.0 dialogs/DialogWindow.qml
 HoverTip 1.0 controls/HoverTip.qml
 SliderTrack 1.0 controls/SliderTrack.qml
 FolderMenu 1.0 library/FolderMenu.qml
