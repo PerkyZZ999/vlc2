@@ -13,6 +13,7 @@ mod clip;
 mod cues;
 mod discs;
 mod lavfi;
+mod oneshot;
 mod pipewire;
 mod probe;
 mod stereo_test;

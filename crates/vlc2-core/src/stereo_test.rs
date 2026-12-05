@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use libmpv2::Mpv;
 use libmpv2::events::Event;
 
+use crate::oneshot::private_mpv;
 use crate::{Error, Result};
 
 // Quiet left tone, a gap, then a different right tone. Both transitions fall at zero crossings.
@@ -53,11 +54,10 @@ fn settings(mpv: &Mpv) -> Result<Settings> {
 }
 
 fn play(settings: &Settings) -> Result<()> {
-    let mpv = Mpv::with_initializer(|init| {
+    let mpv = private_mpv(|init| {
         init.set_property("vo", "null")?;
         init.set_property("vid", "no")?;
         init.set_property("terminal", "no")?;
-        init.set_property("msg-level", "all=no")?;
         init.set_property("stop-screensaver", "no")?;
         init.set_property("audio-client-name", "VLC speaker test")?;
         for (name, value) in settings {

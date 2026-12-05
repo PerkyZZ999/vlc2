@@ -3,10 +3,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use libmpv2::Mpv;
-use libmpv2::events::Event;
-
-use crate::{Result, ensure_c_numeric_locale};
+use crate::Result;
+use crate::oneshot::{play_to_end, private_mpv};
 
 /// Samples per second of the scratch decode; plenty for a few hundred bars.
 const SAMPLE_RATE: usize = 4000;
@@ -51,8 +49,7 @@ impl Drop for Scratch {
 
 /// Writes the audio as mono 16-bit PCM through a private mpv instance.
 fn decode(url: &str, raw: &std::path::Path) -> Result<()> {
-    ensure_c_numeric_locale();
-    let mpv = Mpv::with_initializer(|init| {
+    let mpv = private_mpv(|init| {
         init.set_property("vid", "no")?;
         init.set_property("sid", "no")?;
         init.set_property("ao", "pcm")?;
@@ -60,17 +57,9 @@ fn decode(url: &str, raw: &std::path::Path) -> Result<()> {
         init.set_property("ao-pcm-waveheader", "no")?;
         init.set_property("audio-format", "s16")?;
         init.set_property("audio-channels", "mono")?;
-        init.set_property("audio-samplerate", SAMPLE_RATE as i64)?;
-        init.set_property("msg-level", "all=no")?;
-        Ok(())
+        init.set_property("audio-samplerate", SAMPLE_RATE as i64)
     })?;
-    mpv.command("loadfile", &[url, "replace"])?;
-    loop {
-        match mpv.wait_event(-1.0) {
-            Some(Ok(Event::EndFile(_) | Event::Shutdown)) | Some(Err(_)) => return Ok(()),
-            _ => {}
-        }
-    }
+    play_to_end(&mpv, url)
 }
 
 /// Peak of each of `bars` equal slices, relative to the loudest sample.

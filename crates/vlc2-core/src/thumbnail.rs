@@ -2,10 +2,8 @@
 
 use std::path::Path;
 
-use libmpv2::Mpv;
-use libmpv2::events::Event;
-
-use crate::{Result, ensure_c_numeric_locale};
+use crate::Result;
+use crate::oneshot::{play_to_end, private_mpv};
 
 /// Writes one JPEG frame of `url`, `width` pixels wide, to `target` and reports
 /// whether a picture was produced (audio without cover art has none). The frame
@@ -69,8 +67,7 @@ fn tempdir(target: &Path) -> std::io::Result<std::path::PathBuf> {
 }
 
 fn render(url: &str, outdir: &Path, still: &Still) -> Result<()> {
-    ensure_c_numeric_locale();
-    let mpv = Mpv::with_initializer(|init| {
+    let mpv = private_mpv(|init| {
         init.set_property("vo", "image")?;
         init.set_property("vo-image-format", still.format)?;
         init.set_property("vo-image-jpeg-quality", 85i64)?;
@@ -85,17 +82,9 @@ fn render(url: &str, outdir: &Path, still: &Still) -> Result<()> {
         init.set_property("aid", "no")?;
         init.set_property("sid", "no")?;
         init.set_property("hwdec", "no")?;
-        init.set_property("audio-display", "embedded-first")?;
-        init.set_property("msg-level", "all=no")?;
-        Ok(())
+        init.set_property("audio-display", "embedded-first")
     })?;
-    mpv.command("loadfile", &[url, "replace"])?;
-    loop {
-        match mpv.wait_event(-1.0) {
-            Some(Ok(Event::EndFile(_) | Event::Shutdown)) | Some(Err(_)) => return Ok(()),
-            _ => {}
-        }
-    }
+    play_to_end(&mpv, url)
 }
 
 #[cfg(test)]

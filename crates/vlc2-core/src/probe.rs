@@ -1,10 +1,10 @@
 //! What a media file holds (container, length, streams), read by a private mpv
 //! for the Properties dialog.
 
-use libmpv2::Mpv;
 use libmpv2::events::Event;
 
-use crate::{Result, TrackKind, ensure_c_numeric_locale};
+use crate::oneshot::private_mpv;
+use crate::{Result, TrackKind};
 
 /// One stream of a file.
 #[derive(Debug, Clone, PartialEq)]
@@ -39,14 +39,11 @@ pub struct Probe {
 /// Opens `url` paused in a private mpv and reads its streams; `None` when it
 /// cannot be played. Blocks until mpv has opened it, so call it from a worker thread.
 pub fn probe(url: &str) -> Result<Option<Probe>> {
-    ensure_c_numeric_locale();
-    let mpv = Mpv::with_initializer(|init| {
+    let mpv = private_mpv(|init| {
         init.set_property("vo", "null")?;
         init.set_property("ao", "null")?;
         init.set_property("pause", true)?;
-        init.set_property("hwdec", "no")?;
-        init.set_property("msg-level", "all=no")?;
-        Ok(())
+        init.set_property("hwdec", "no")
     })?;
     mpv.command("loadfile", &[url, "replace"])?;
     loop {
