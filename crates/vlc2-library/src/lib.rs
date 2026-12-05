@@ -769,27 +769,26 @@ impl Library {
 
     /// Playlists of network streams, newest first.
     pub fn latest_streams(&self, limit: usize) -> Result<Vec<Playlist>> {
-        self.playlists_where("WHERE length > 0 AND local = 0 ORDER BY id DESC LIMIT ?1", [limit as i64])
+        self.playlists_where("WHERE streams ORDER BY id DESC LIMIT ?1", [limit as i64])
     }
 
     fn playlists_where(&self, clause: &str, params: impl rusqlite::Params) -> Result<Vec<Playlist>> {
         let mut query = self.db.prepare(&format!(
-            "SELECT id, name, length, local, image FROM (
+            "SELECT id, name, length, streams, image FROM (SELECT *, (length > 0 AND local = 0) AS streams FROM (
                 SELECT id, name, image,
                     (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id) AS length,
                     (SELECT COUNT(*) FROM playlist_items WHERE playlist = playlists.id AND path LIKE '/%') AS local,
                     (SELECT coalesce(sum(media.play_count), 0) FROM playlist_items JOIN media ON media.path = playlist_items.path
                      WHERE playlist = playlists.id) AS plays,
                     favorited_at
-                FROM playlists) {clause}"
+                FROM playlists)) {clause}"
         ))?;
         let rows = query.query_map(params, |row| {
-            let (length, local) = (row.get::<_, i64>(2)? as usize, row.get::<_, i64>(3)?);
             Ok(Playlist {
                 id: row.get(0)?,
                 name: row.get(1)?,
-                length,
-                streams: length > 0 && local == 0,
+                length: row.get::<_, i64>(2)? as usize,
+                streams: row.get(3)?,
                 image: row.get(4)?,
             })
         })?;
