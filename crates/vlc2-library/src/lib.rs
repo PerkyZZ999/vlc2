@@ -818,10 +818,7 @@ impl Library {
         let paths = self.strings("SELECT path FROM playlist_items WHERE playlist = ?1 ORDER BY position", [id])?;
         paths
             .into_iter()
-            .map(|path| {
-                let known = self.media("WHERE path = ?1", [&path])?.pop();
-                Ok(known.unwrap_or_else(|| MediaItem::unindexed(path)))
-            })
+            .map(|path| Ok(self.media_item(&path)?.unwrap_or_else(|| MediaItem::unindexed(path))))
             .collect()
     }
 
@@ -977,13 +974,12 @@ impl Library {
 
     /// Length of `path` in seconds, if it is known.
     pub fn duration(&self, path: &str) -> Result<Option<f64>> {
-        let found: Option<Option<f64>> =
-            self.db.query_row("SELECT duration FROM media WHERE path = ?1", [path], |r| r.get(0)).optional()?;
-        Ok(found.flatten())
+        Ok(self.media_item(path)?.and_then(|item| item.duration))
     }
 
+    /// Where playback of `path` stopped, in seconds, if the index knows the file.
     pub fn position(&self, path: &str) -> Result<Option<f64>> {
-        Ok(self.db.query_row("SELECT position FROM media WHERE path = ?1", [path], |r| r.get(0)).optional()?)
+        Ok(self.media_item(path)?.map(|item| item.position))
     }
 
     fn media(&self, clause: &str, params: impl rusqlite::Params) -> Result<Vec<MediaItem>> {
