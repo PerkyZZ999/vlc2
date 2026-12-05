@@ -323,7 +323,9 @@ QtObject {
     })
     property bool started: false
 
-    Component.onCompleted: {
+    Component.onCompleted: applyLibrary()
+
+    function applyLibrary() {
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
         LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
         LibraryBridge.setFolderArtwork(stored("library/metadata-artwork/fetch-titles-and-artwork", "From the file only") === "From the file and its folder")
@@ -333,9 +335,7 @@ QtObject {
     function apply() {
         const profile = SettingsBridge.revision >= 0 ? SettingsBridge.profile() : root.sentProfile
         root.switching = root.sentProfile !== "" && profile !== root.sentProfile
-        LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
-        LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
-        LibraryBridge.setFolderArtwork(stored("library/metadata-artwork/fetch-titles-and-artwork", "From the file only") === "From the file and its folder")
+        applyLibrary()
         applyDiagnostics()
         applyRepeat()
         applyCrop()
