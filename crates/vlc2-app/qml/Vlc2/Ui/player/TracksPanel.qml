@@ -16,6 +16,7 @@ Item {
     property var audioDevices: []
 
     readonly property var shown: tracks.filter(track => track.kind === tab)
+    readonly property bool audioTab: tab === "audio"
     readonly property var embedded: shown.filter(track => !track.external)
     readonly property var external: shown.filter(track => track.external)
     readonly property bool split: tab !== "video"
@@ -199,9 +200,9 @@ Item {
     }
 
     Heading {
-        y: root.tab === "audio" ? 273.5 : 273
+        y: root.audioTab ? 273.5 : 273
         visible: root.split
-        text: root.tab === "audio" ? qsTr("Output Device") : qsTr("External Tracks")
+        text: root.audioTab ? qsTr("Output Device") : qsTr("External Tracks")
     }
 
     IconButton {
@@ -218,34 +219,34 @@ Item {
 
     IconButton {
         x: 348
-        y: root.tab === "audio" ? 270 : 269.5
+        y: root.audioTab ? 270 : 269.5
         width: 24
         height: 24
         visible: root.split
-        iconName: root.tab === "audio" ? "refresh" : "add"
+        iconName: root.audioTab ? "refresh" : "add"
         iconColor: Theme.fgA3
-        Accessible.name: root.tab === "audio" ? qsTr("Refresh output devices") : qsTr("Add subtitle file")
-        onClicked: root.tab === "audio" ? root.refreshDevicesRequested() : root.addSubtitleRequested()
+        Accessible.name: root.audioTab ? qsTr("Refresh output devices") : qsTr("Add subtitle file")
+        onClicked: root.audioTab ? root.refreshDevicesRequested() : root.addSubtitleRequested()
     }
 
     ListView {
         x: 20
-        y: root.tab === "audio" ? 313 : 312.5
+        y: root.audioTab ? 313 : 312.5
         width: 360
         height: 138
         visible: root.split
         clip: true
         spacing: 12
         boundsBehavior: Flickable.StopAtBounds
-        model: root.tab === "audio" ? root.audioDevices : root.external
+        model: root.audioTab ? root.audioDevices : root.external
         delegate: Row {
             required property var modelData
 
-            label: root.tab === "audio" ? modelData.description : modelData.title
+            label: root.audioTab ? modelData.description : modelData.title
             selected: modelData.selected
             secondable: root.tab === "subtitle" && modelData.id >= 0
             secondary: !!modelData.secondary
-            onClicked: root.tab === "audio" ? root.audioDeviceSelected(modelData.name) : root.trackSelected(root.tab, modelData.id)
+            onClicked: root.audioTab ? root.audioDeviceSelected(modelData.name) : root.trackSelected(root.tab, modelData.id)
             onSecondaryClicked: root.secondarySelected(modelData.secondary ? -1 : modelData.id)
         }
     }
