@@ -1,12 +1,17 @@
 # Audit: dimmed and inert options (2026-10-18)
 
-Everything the app shows that does not work yet, at commit 9f712d2. Three kinds:
+This audit lists every item that the app shows but that does not work yet, at commit 9f712d2. The audit uses 3 kinds:
 
-- **Dimmed:** drawn at 50 % (menus) or 40 % (playback panel) and does not react.
-- **Inert:** drawn normally from Figma and stores its value, but nothing reads it. The settings help tip ends with "Not available yet."
+- **Dimmed:** the app draws the item at 50 % (menus) or 40 % (playback panel), and the item does not react.
+- **Inert:** the app draws the item as in Figma and stores its value, but no code reads the value. The help tip of the setting ends with "Not available yet."
 - **Missing:** a Figma screen or component with no code yet.
 
-Sizes: **S** is under half a day, **M** is one to two days, **L** is several days or needs an outside service. **Drop** means it cannot work on Linux/Wayland or with mpv, or it only made sense in VLC 3.
+The audit uses these sizes:
+
+- **S:** less than half a day.
+- **M:** 1 to 2 days.
+- **L:** more than 2 days, or an outside service is necessary.
+- **Drop:** the item cannot work on Linux, on Wayland or with mpv, or the item only made sense in VLC 3.
 
 ## Summary
 
@@ -18,24 +23,25 @@ Sizes: **S** is under half a day, **M** is one to two days, **L** is several day
 | Figma screens and components not built | 4 | 0 | 2 | 2 | 0 |
 | **Total** | **88** | **39** | **26** | **11** | **12** |
 
-An entry can group several rows that go together (the 68 inert settings rows are 55 entries; the eight album / track / disc sort rows are one).
+One entry can group 2 or more related rows. For example, the 68 inert settings rows are 55 entries, and the 8 album / track / disc sort rows are 1 entry.
 
-Recommended order:
-1. **Quick wins** (the S entries; most are an mpv option or reuse a dialog the app already has): they map straight onto an mpv option or a dialog the app already has.
+The recommended order is:
+
+1. **Quick wins:** the S entries. Most S entries map straight onto an mpv option or reuse a dialog that the app already has.
 2. **High value M:** seek-bar thumbnails, on-screen messages, single-window opening, tray icon, Favorites, album / track / disc sorting, Open Disc, Open Capture Device, Audio Visualizer, Customize Player.
-3. **L, each needing a decision from the maintainer:** Convert, Stream, casting, OpenSubtitles, online titles and covers, Last.fm. Most need an account or an API key.
-4. **Drop:** remove the row, or keep it dimmed with a tip saying why. This changes the Figma screens, so it is the maintainer's call.
+3. **L, each with a decision from the maintainer:** Convert, Stream, casting, OpenSubtitles, online titles and covers, Last.fm. OpenSubtitles, online titles and Last.fm need an account or an API key.
+4. **Drop:** remove the row, or keep the row dimmed with a tip that says why. A drop changes the Figma screens, so the maintainer decides.
 
 ## 1. Menus and dialogs (dimmed)
 
 | Item | Where | What it takes | Size |
 |---|---|---|---|
 | Playback (submenu) | player right-click menu | open the playback panel, as Video / Audio / Subtitle do | S |
-| About VLC | app menu | a small dialog in `DialogFrame`: version, licence, credits (no Figma frame) | S |
+| About VLC | app menu | a small dialog in `DialogFrame`: version, license, credits (no Figma frame) | S |
 | Info | folder menu | folder dialog: path, file count, size, last scan (reuse the Properties dialog) | S |
 | Properties & Metadata | playlist menu | playlist dialog: entries, total length, created (reuse Properties) | S |
 | Sort (queue header) | queue panel | sort menu over the queue (title, length, path) | S |
-| Grid View | browser beside the player | Figma only draws the list there; a 2-column grid of small cards | S |
+| Grid View | library beside the player | Figma draws only the list there; a 2-column grid of small cards | S |
 | From Link ... | Add Subtitles | download a subtitle URL into the cache, then attach it | S |
 | To This Playlist | Add Subtitles | attach to every file of a playlist (the folder flow, by playlist) | S |
 | Add File | folder menu | file dialog; adds single files outside the library folders (needs a "loose files" root) | S |
@@ -55,7 +61,7 @@ Recommended order:
 
 ## 2. Player panels
 
-Video, Audio and Subtitle settings panels beside the video (Figma "Controls" variants), and the playback panel.
+This section covers the Video, Audio and Subtitle settings panels beside the video (Figma "Controls" variants) and the playback panel.
 
 | Item | Panel | What it takes | Size |
 |---|---|---|---|
@@ -76,13 +82,13 @@ Video, Audio and Subtitle settings panels beside the video (Figma "Controls" var
 ### General (11)
 | Row | What it takes | Size |
 |---|---|---|
-| Log details | mpv's log file always records at `-v -v` or more, so fewer details means filtering the file ourselves | M |
+| Log details | the mpv log file always records at `-v -v` or more, so fewer details means that the app filters the file itself | M |
 | Show minor warnings | `msg-level` warn | S |
 | Log format | plain or JSON lines in `log-file` | S |
 | Show confirmation and error dialogs | confirm before Delete / Remove, errors in a dialog instead of the overlay | M |
 | Collect playback statistics | store drops / buffering per play in the library | M |
 | Write to the system log, debug messages, identity, facility (4 rows) | `tracing-journald` layer with the chosen identity | M |
-| Developer mode | no meaning defined; would show hidden rows | Drop |
+| Developer mode | no meaning defined; the row would show hidden rows | Drop |
 | Check for updates automatically | needs a release feed; distro packages update the app | Drop |
 
 ### Interface (11)
@@ -97,9 +103,9 @@ Video, Audio and Subtitle settings panels beside the video (Figma "Controls" var
 | Show the playlist as a tree | queue grouped by folder | M |
 | Play video inside main window | a second window for video | M |
 | Keep window above other windows | Wayland has no "keep above" for clients; X11 only | Drop |
-| Use a custom skin, Skin file | VLC 3's skins2 format; the app draws Figma's design | Drop |
+| Use a custom skin, Skin file | the VLC 3 skins2 format; the app draws the Figma design | Drop |
 
-Note: the Figma label says "track changew" (a typo in the design).
+NOTE: The Figma label reads "track changew", a typo in the design.
 
 ### Privacy (5)
 | Row | What it takes | Size |
@@ -120,7 +126,7 @@ Note: the Figma label says "track changew" (a typo in the design).
 | Row | What it takes | Size |
 |---|---|---|
 | Stop the screensaver during playback | mpv `stop-screensaver` | S |
-| Deinterlacing method | mpv picks the filter itself (`bwdif`, or VA-API's with hardware decoding); a choice means managing `vf` next to the flip filter | M |
+| Deinterlacing method | mpv picks the filter itself (`bwdif`, or the VA-API filter with hardware decoding); a user setting means that the app manages `vf` next to the flip filter | M |
 | Show a preview after capture | the snapshot shown for 2 s in a corner | S |
 | Custom aspect ratios, Custom crop ratios | append to the aspect and crop lists | S |
 | Monitor pixel aspect ratio | mpv `monitorpixelaspect` | S |
@@ -131,7 +137,7 @@ Note: the Figma label says "track changew" (a typo in the design).
 | Row | What it takes | Size |
 |---|---|---|
 | Target level | the `I=` of the loudnorm filter already in the chain | S |
-| Media role | mpv's `audio-set-media-role` (music for songs, movie otherwise) | S, done |
+| Media role | the mpv `audio-set-media-role` (music for songs, movie for other media) | S, done |
 | Spatial audio, Spatial audio mode | `sofalizer` (needs a SOFA file) or ffmpeg `headphone` | M |
 | Visualizer, Visualization size | `lavfi-complex` (showwaves / showcqt) for audio-only files, or the Figma Audio Visualizer | M |
 | Detect Dolby Surround | no mpv equivalent | Drop |
@@ -141,7 +147,7 @@ Note: the Figma label says "track changew" (a typo in the design).
 |---|---|---|
 | Show feedback for shortcuts | short on-screen message ("Volume 80 %", "Speed 1.5x") | S |
 | Show filename when a video starts | the same message on file load | S |
-| Monospace font | mpv has one message font (now the app's Inter); no second, fixed-width one | Drop |
+| Monospace font | mpv has 1 message font (set to the app's Inter); no second, fixed-width font | Drop |
 | Visualization size (message size) | `osd-font-size` | S |
 | Shadow angle | mpv has one offset, no angle | Drop |
 | Text direction | no mpv option; libass follows the script | Drop |
@@ -157,8 +163,8 @@ Note: the Figma label says "track changew" (a typo in the design).
 ### Network (2)
 | Row | What it takes | Size |
 |---|---|---|
-| HTTP proxy password | credentials in mpv's `http-proxy` URL, kept in the system keyring rather than settings.toml | M |
-| Cipher preference | mpv exposes no cipher choice | Drop |
+| HTTP proxy password | credentials in the mpv `http-proxy` URL, kept in the system keyring, not in settings.toml | M |
+| Cipher preference | mpv exposes no cipher option | Drop |
 
 ### Performance (5)
 | Row | What it takes | Size |
@@ -179,45 +185,47 @@ Note: the Figma label says "track changew" (a typo in the design).
 | Item | Figma | What it takes | Size |
 |---|---|---|---|
 | Customize Player | "Player - customize", 9 frames (2107:5604, 2160:6137 … 6587:19923) | edit mode for the control bar: drag buttons, choose which appear, stored per profile | L |
-| Audio Visualizer | component 2372:8639 | live spectrum from mpv's audio (lavfi `showfreqs` into a texture, or PCM via `af=lavfi` and our own drawing) | L |
+| Audio Visualizer | component 2372:8639 | live spectrum from the mpv audio (lavfi `showfreqs` into a texture, or PCM through `af=lavfi` and the app's own drawing) | L |
 | "waveform" control bar for video | Controls variant | the music waveform seek bar offered for video too (W-030) | M |
 | Browse dialog | W-071 | folder picker in the app's style for onboarding / settings | M |
 
 ## Done since the audit
 
-The tables above are the original audit snapshot. These completed entries are no longer part of the remaining queue.
+The tables in sections 1 to 4 are the original audit snapshot of 2026-10-18. The entries in this list are complete and are no longer part of the remaining work:
 
-- Show feedback for shortcuts, Show filename when a video starts, message size (on-screen messages through mpv, in the app's font).
+- Show feedback for shortcuts, Show filename when a video starts, message size: on-screen messages through mpv, in the app's font.
 - Stop the screensaver, Monitor pixel aspect ratio, Time-shift buffer folder and size (both rows).
-- Custom aspect ratios, Custom crop ratios (they join the lists in Settings and in the player panel).
-- Player menu "Playback" (opens the playback panel); the panels' track and language fields (a tap moves to the next track); Subtitle Offset (a tap raises the subtitles by 20 px, up to 100).
-- Target level (loudness normalisation, LUFS), Media role ("Video" or "Automatic": mpv can only mark songs as music), Process priority (0 to 19, every thread), Bring VLC to the front, Show a preview after capture.
-- About VLC (`Shift+F1` too), folder Info in both browsers, playlist Properties, queue sorting in both the player and mini-player (D-031). Folder counts use the index; durations are explicitly known lengths.
-- Show minor warnings (off: errors only, on: mpv warnings) and Log format (plain text, or one JSON object per line).
-- Add Subtitles "From Link" (http or https, saved in the cache, then attached) and "To This Playlist" (the folder pairing, for the playlist's local videos). The playlist menu opens the dialog on that playlist.
-- Start in compact mode: the window opens at 960×660, the smallest size the controls still fit. A resize after that is kept until the next launch.
-- Use the media library, off: Home is hidden in both sidebars, and Add Folder, Resync and new scans do nothing. On again, the stored folders are scanned. The index already built is kept.
-- Add File: chosen media files are listed under Files. A file already inside a scanned folder stays there. A rescan of that folder does not drop the loose files.
-- Browser Grid View: two columns of 160 px library cards in the 337 px list. Home headings stay full width. List View stays the default, and the choice is kept.
-- Found on the way: snapshots of streams and "Same as window" snapshots failed since the recording commit (db78eed removed `grabSnapshot`); restored. The desktop's volume mixer named the app "mpv"; it now says "VLC".
+- Custom aspect ratios, Custom crop ratios: the custom ratios join the lists in Settings and in the player panel.
+- Player menu "Playback": the menu opens the playback panel. The track and language fields of the panels: a tap moves to the next track. Subtitle Offset: a tap raises the subtitles by 20 px, up to 100.
+- Target level: loudness normalization, in LUFS. Media role: "Video" or "Automatic", because mpv can mark only songs as music. Process priority: 0 to 19, on every thread. Also Bring VLC to the front and Show a preview after capture.
+- About VLC (also `Shift+F1`), folder Info in both browsers, playlist Properties, and queue sorting in the player and in the mini-player (D-031). Folder counts use the index. Durations count only explicitly known lengths.
+- Show minor warnings (off: errors only, on: mpv warnings) and Log format (plain text, or 1 JSON object per line).
+- Add Subtitles "From Link": the app downloads an http or https link into the cache, then attaches the file. "To This Playlist": the folder pairing, for the local videos of the playlist. The playlist menu opens the dialog on that playlist.
+- Start in compact mode: the window opens at 960×660, the smallest size at which the controls still fit. If the user resizes the window after that, the app keeps the new size until the next launch.
+- `Use the media library`, off: the app hides Home in both sidebars, and Add Folder, Resync and new scans have no effect. On again: the app scans the stored folders. The app keeps the index that it already built.
+- Add File: the app lists the chosen media files under Files. A file already inside a scanned folder stays there. A rescan of that folder does not drop the loose files.
+- Grid View of the library beside the player: 2 columns of 160 px library cards in the 337 px list. Home headings stay full width. List View stays the default, and the app keeps the selected view.
+- Found on the way: snapshots of streams and "Same as window" snapshots failed after the recording commit, because db78eed removed `grabSnapshot`. The fix restored both. The volume mixer of the desktop named the app "mpv". After the fix, the mixer shows "VLC".
 
-- Stereo Mode Test: short left/right tones through the configured output and filters; volume and mute kept, one test at a time, current media and queue untouched (2026-10-19, D-032). Focused seeking/volume were verified too, and seek-bar hover no longer changes playback.
+- Stereo Mode Test (2026-10-19, D-032): short left and right tones through the configured output and filters. The test keeps the volume and mute state and runs 1 test at a time. The test leaves the current media and the queue untouched. The same work also verified focused seeking and focused volume. Seek-bar hover no longer seeks.
 
-- Link / playlist attachments and browser grid: exercised in the running app (2026-10-20, D-033). Fixed lost download names, stale attachment selections, synchronous downloads and the grid preference binding loop. A repeatable isolated harness covers retry, cancellation, audio links and grid persistence.
-- Show Statistics (playback panel): mpv's statistics overlay over the picture (2026-10-20).
+- Link and playlist attachments, and the grid of the library beside the player: tested in the running app (2026-10-20, D-033). The fixes cover lost download names, stale attachment selections, synchronous downloads and the binding loop of the grid preference. A repeatable, isolated test harness covers retry, cancellation, audio links and grid persistence.
+- Show Statistics (playback panel): the mpv statistics overlay over the picture (2026-10-20).
 - Write to the system log, debug messages, identity and facility (4 rows): the app's messages also go to syslog (2026-10-20, D-034).
 - Show a popup when the track changes: a desktop notification, never / when minimized / always (2026-10-20, D-035).
-- Only allow one VLC window: a second launch hands its files to the open window (2026-10-20, D-036). The desktop entry `packaging/vlc2.desktop` exists since 2026-10-21; "Apply to files opened from the file manager" works as in VLC 3 (2026-10-21, D-044).
-- The 12 Drop entries (15 rows) stay dimmed, each tip saying why (2026-10-20, D-037).
-- "Show window decorations" and "Play video inside main window" are dropped too (2026-10-21, D-046).
+- Only allow one VLC window: a second launch hands its files to the open window (2026-10-20, D-036). The desktop entry `packaging/vlc2.desktop` exists since 2026-10-21. "Apply to files opened from the file manager" works as in VLC 3 (2026-10-21, D-044).
+- The 12 Drop entries (15 rows) stay dimmed, each with a tip that says why (2026-10-20, D-037).
+- D-046 also drops "Show window decorations" and "Play video inside main window" (2026-10-21).
 - Log details: errors only, warnings, or everything, in both log formats (2026-10-20, D-038).
 - Deinterlacing method: Automatic, Bwdif, Yadif, Yadif (2x) (2026-10-20, D-039).
-- Audio Visualizer (playback panel): the Settings visualizer from the player, with Figma's icons in its list (2026-10-23, D-058).
-- Show Subtitle Timeline on Seekbar: the selected track's cues on Figma's "sub timeline" bar, zoom and move buttons (2026-10-23, D-059).
-- Default optical drive: lists "-" and the drives udisks reports; Open Disc starts on it (2026-10-23). Preferred menu language stays dropped: mpv plays discs without their menus (D-056).
+- Audio Visualizer (playback panel): the Settings visualizer from the player, with the Figma icons in its list (2026-10-23, D-058).
+- Show Subtitle Timeline on Seekbar: the cues of the selected track on the Figma "sub timeline" bar, with zoom and move buttons (2026-10-23, D-059).
+- Default optical drive: the row lists "-" and the drives that udisks reports. Open Disc starts on the selected drive (2026-10-23). Preferred menu language stays dropped, because mpv plays discs without their menus (D-056).
 
 ## Not dimmed, but still open
 
+These items stay open:
+
 - 1080p120 and GPU load checks need the maintainer's 120 Hz screen (VALIDATION, 2026-10-18).
-- CPU: the gap to mpv (about 5 % of one core) is accepted (D-043).
+- CPU: D-043 accepts the gap to mpv, about 5 % of 1 core.
 - Light theme review by the maintainer (W-072).
