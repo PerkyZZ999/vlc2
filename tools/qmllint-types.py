@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "crates/vlc2-app/src"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "target/qmllint-types"
 TYPES = {"f64": "double", "f32": "double", "bool": "bool", "String": "QString", "&str": "QString",
-         "i32": "int", "i64": "qlonglong", "u32": "uint", "u64": "qulonglong", "usize": "qulonglong", "Vec<String>": "QStringList", "i16": "int", "u8": "int", "u16": "int", "f64 ": "double"}
+         "i32": "int", "i64": "qlonglong", "u32": "uint", "u64": "qulonglong", "usize": "qulonglong", "Vec<String>": "QStringList", "i16": "int", "u8": "int", "u16": "int"}
 
 
 def camel(name):
@@ -84,7 +84,7 @@ def main():
     video.mkdir(parents=True, exist_ok=True)
     sigs = re.findall(r"void (\w+)\(\);", header.split("signals:")[1].split("private:")[0])
     item = ["import QtQuick.tooling 1.2", "", "Module {", "    Component {", '        name: "MpvVideoItem"',
-            '        prototype: "QQuickItem"' if "QQuickRhiItem" in header else '        prototype: "QQuickItem"',
+            '        prototype: "QQuickItem"',
             '        exports: ["Vlc2.Video/MpvVideoItem 1.0"]', "        exportMetaObjectRevisions: [256]",
             '        Property { name: "mpvHandle"; type: "qlonglong"; read: "mpvHandle"; write: "setMpvHandle"; notify: "mpvHandleChanged" }']
     item += [f'        Signal {{ name: "{s}" }}' for s in sigs]
