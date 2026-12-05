@@ -35,7 +35,7 @@ Item {
     }
 
     implicitWidth: 265
-    readonly property var tops: options.reduce((tops, option, i) => tops.concat([(i ? tops[i - 1] + 48 : inset) + (option.spaceBefore ?? 0)]), [])
+    readonly property list<real> tops: options.reduce((tops, option, i) => tops.concat([(i ? tops[i - 1] + 48 : inset) + (option.spaceBefore ?? 0)]), [])
     implicitHeight: (tops.length ? tops[tops.length - 1] + 48 : inset) + inset
 
     RoundRect {
