@@ -219,6 +219,6 @@ The tables above are the original audit snapshot. These completed entries are no
 ## Not dimmed, but still open
 
 - 1080p120 and GPU load checks need the maintainer's 120 Hz screen (VALIDATION, 2026-10-18).
-- CPU: VLC2 11-18 % against VLC's 3-5 % on 4K60; not in the QML scene.
+- CPU: the gap to mpv (about 5 % of one core) is accepted (D-043).
 - Light theme review by the maintainer (W-072).
-- Figma icon re-export after 2026-10-22 (W-015).
+- Figma icon re-export (W-015): the rate-limit window passed on 2026-10-31; run it.

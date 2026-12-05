@@ -1465,7 +1465,13 @@ mod tests {
         lib.set_playlist_image(zed, "/pictures/cover.png").unwrap();
         assert_eq!(
             lib.playlists().unwrap()[1],
-            Playlist { id: zed, name: "Best of".into(), length: 3, streams: false, image: Some("/pictures/cover.png".into()) }
+            Playlist {
+                id: zed,
+                name: "Best of".into(),
+                length: 3,
+                streams: false,
+                image: Some("/pictures/cover.png".into())
+            }
         );
 
         lib.delete_playlist(zed).unwrap();

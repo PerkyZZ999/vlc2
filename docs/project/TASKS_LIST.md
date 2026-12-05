@@ -1,6 +1,6 @@
 # Tasks to production
 
-Last aligned with the docs on 2026-10-28. Live status is `docs/project/STATE.md`. This file is the remaining work from there, plus `ROADMAP.md`, `REQUIREMENTS.md`, `WORK_ITEMS.md`, `AUDIT_DIMMED.md`, `GAPS_VLC3.md`, `DECISIONS.md` and `VALIDATION.md`.
+Last aligned with the docs on 2026-12-05. Live status is `docs/project/STATE.md`. This file is the remaining work from there, plus `ROADMAP.md`, `REQUIREMENTS.md`, `WORK_ITEMS.md`, `AUDIT_DIMMED.md`, `GAPS_VLC3.md`, `DECISIONS.md` and `VALIDATION.md`.
 
 `WORK_ITEMS.md` and the tables in `AUDIT_DIMMED.md` are the original snapshots. Later decisions closed a lot of those rows. Do not treat an old "open" sentence as still open when a later decision says it is done.
 
@@ -16,7 +16,7 @@ Suggested order: finish the export, you review and run the trial, file the upstr
 
 - Phase 6 Implement, slice S9 (hardening). Phases 7 Release and 8 Observe are not started.
 - S0–S8 are done. S1–S4 still owe you a demo. S9's last automated sweep (2026-10-23) passed: visual 61/61, corpus 18/18 twice, app flows, QML tests, qmllint, `rust-tc quick` 136/136, `rust-tc doctor`.
-- The effect sections, presets and the leftovers in D-068 are in the working tree and not committed.
+- The effect sections, presets and the leftovers in D-068 to D-071 are committed (2026-10-28). The 2026-12-05 audit: clippy clean, 147 Rust tests pass; the GUI suites were not re-run since 2026-10-23.
 - MVP success signal (`BRIEF.md`): every MVP screen matches Figma, a one-week daily-use trial on your real library with no crash, and 4K HEVC/AV1 with hardware decoding and no dropped frames.
 - Platform for the MVP: Linux x86_64, KDE Plasma, Wayland and X11 (D-005). Windows, then macOS, are `L-006`.
 
@@ -24,7 +24,7 @@ Suggested order: finish the export, you review and run the trial, file the upstr
 
 ### Agent
 
-- [ ] **W-015 — finish the Figma export.** 2026-10-28: 296 of 322 SVGs and still 100 of 325 2× PNGs. The images endpoint asked for about 280545 s, so the next try is after about 2026-10-31 13:00 UTC. Re-run `tools/figma-export.py` then, not earlier. Chapters, bookmarks, the playback panel and the three settings panels still have no reference renders waiting on the 2× set.
+- [ ] **W-015 — finish the Figma export.** 2026-10-28: 296 of 322 SVGs and still 100 of 325 2× PNGs. The rate-limit window ended about 2026-10-31 13:00 UTC; re-run `tools/figma-export.py` now. Chapters, bookmarks, the playback panel and the three settings panels still have no reference renders waiting on the 2× set.
 - [x] **Player effect sections (D-068).** The seven sections open. Essential's picture rows, sharpen, the equalizer, the compressor and edge crop apply. Colors, Spatializer and Stereo Widener move and remember the slider for the session; they do not add a filter (no agreed mpv mapping).
 - [x] **Panel presets (D-068).** "Default Preset" lists Default, saved presets and Save. Save asks for a name. Stored under `player/presets/<panel>`.
 - [ ] **Known rows that stay drawn and do nothing, until you say otherwise.** "Render" (Local / Filters / Essential) has no meaning in Figma. Subtitle duration factor and subtitle offset have no mpv option. Leave them drawn. Do not invent a mapping.
@@ -181,7 +181,5 @@ Convert (Ctrl+R) and Stream are in the audit as large items with no Figma frame.
 
 Not product work. The next person to update `STATE.md` should fold these in so this list does not have to repeat them.
 
-- `STATE.md` "Next action" still narrates decisions that later entries already closed (file-manager behaviour, first-run folder, confirmation dialogs, tray). The 2026-10-23 entries are the ones that count.
 - `WORK_ITEMS.md` still has "Left:" notes on items checked done (W-051, W-052, W-053, W-080, W-082, W-083, W-085, W-090). Those leftovers are section 2 of this file.
-- `AUDIT_DIMMED.md` "Not dimmed, but still open" still mentions the CPU gap and a Figma retry "after 2026-10-22". The CPU gap is accepted. The export retry date is now 2026-10-26 18:00, and that date has passed.
 - `REQUIREMENTS.md` acceptance boxes are still unchecked for work the slices already passed. Do not read them as a second backlog.

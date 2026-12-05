@@ -608,7 +608,8 @@ impl PlayerBridge {
     /// Overlay text and Advanced noise reduction. `font` is the bundled face drawtext should use.
     #[qslot]
     fn set_video_extras(&mut self, text: String, place: String, denoise: f64, font: String) {
-        self.marquee = if vlc2_core::has_filter("drawtext") { marquee_graph(&text, &place, &font) } else { String::new() };
+        self.marquee =
+            if vlc2_core::has_filter("drawtext") { marquee_graph(&text, &place, &font) } else { String::new() };
         self.denoise = if vlc2_core::has_filter("hqdn3d") { denoise_graph(denoise) } else { String::new() };
         self.apply_video_filters();
     }
