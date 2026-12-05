@@ -28,6 +28,8 @@ from fontTools.ttLib import TTFont
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QPainterPath
 
+from figma_tree import find
+
 ROOT = Path(__file__).resolve().parent.parent
 FILE_JSON = ROOT / "design" / "figma" / "file.json"
 THEME = ROOT / "crates" / "vlc2-app" / "qml" / "Vlc2" / "Ui" / "Theme.qml"
@@ -37,15 +39,6 @@ FONT_WEIGHTS = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
 ICON_SET = "42:356"
 IDENTITY = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
 ARITY = {"M": 2, "L": 2, "C": 6, "Q": 4, "H": 1, "V": 1, "Z": 0}
-
-
-def find(node: dict, node_id: str) -> dict | None:
-    if node.get("id") == node_id:
-        return node
-    for child in node.get("children", []):
-        if found := find(child, node_id):
-            return found
-    return None
 
 
 def compose(a, b):

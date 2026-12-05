@@ -19,8 +19,9 @@ items below the "Collapse Settings" header, placed from the section's top left.
 """
 
 import json
-import re
 from pathlib import Path
+
+from figma_tree import fill_hex, find, find_named, rel_box, slug, texts
 
 ROOT = Path(__file__).resolve().parent.parent
 FILE_JSON = ROOT / "design" / "figma" / "file.json"
@@ -28,35 +29,11 @@ OUT = ROOT / "crates" / "vlc2-app" / "qml" / "Vlc2" / "Ui" / "player" / "PanelDa
 VARIANTS = {"video": "498:2937", "audio": "536:1059", "subtitle": "763:1958"}
 TOKENS = {"#969696": "fgA1", "#8F8F8F": "fgA2", "#6B6B6B": "fgA3", "#D37918": "accentMain", "#AB6314": "accentDim", "#404040": "fgA4"}
 SELECTED = "#371F06"
-
-
-def find(node: dict, node_id: str) -> dict | None:
-    if node.get("id") == node_id:
-        return node
-    return next((found for child in node.get("children", []) if (found := find(child, node_id))), None)
-
-
-def texts(node: dict) -> list:
-    if node["type"] == "TEXT":
-        return [node]
-    return [text for child in node.get("children", []) if child.get("visible", True) for text in texts(child)]
-
-
-def named(node: dict, name: str) -> dict | None:
-    if node["name"] == name:
-        return node
-    return next((found for child in node.get("children", []) if (found := named(child, name))), None)
-
-
-def fill(node: dict) -> str:
-    for paint in node.get("fills", []):
-        if paint["type"] == "SOLID" and paint.get("visible", True):
-            return "#%02X%02X%02X" % tuple(round(paint["color"][k] * 255) for k in "rgb")
-    return ""
-
-
-def slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+# The Figma file leaves these layers unnamed, and some are told apart by their fill.
+VALUE_ROW = "Frame 60"  # a label with its value at the right, above a slider
+TRACK = "Frame 21"  # a slider's track
+FIELD_BACK = "#090909"  # a text field
+CHIP_BACK = "#191919"  # the chip a dropdown shows its value in
 
 
 class Panel:
@@ -67,17 +44,11 @@ class Panel:
         self.items = []
         self.section = ""
         self.label = ""
-        # The value a "Frame 60" row shows at its right, for the slider under it.
+        # The value a VALUE_ROW shows at its right, for the slider under it.
         self.pending_value = None
 
     def box(self, node: dict) -> dict:
-        b = node["absoluteBoundingBox"]
-        return {
-            "x": round(b["x"] - self.origin["x"], 3),
-            "y": round(b["y"] - self.origin["y"], 3),
-            "w": round(b["width"], 3),
-            "h": round(b["height"], 3),
-        }
+        return rel_box(node, self.origin)
 
     def key(self) -> str:
         return self.key_for(self.label)
@@ -91,13 +62,13 @@ class Panel:
         style = node["style"]
         at = self.box(node)
         return {"type": "text", "text": node["characters"], "x": at["x"], "y": at["y"], "size": style["fontSize"],
-                "weight": style["fontWeight"], "color": TOKENS[fill(node)]}
+                "weight": style["fontWeight"], "color": TOKENS[fill_hex(node)]}
 
     def walk(self, node: dict) -> None:
         if not node.get("visible", True):
             return
         name, kind = node["name"], node["type"]
-        words = [t["characters"] for t in texts(node)]
+        words = [t["characters"] for t in texts(node, visible_only=True)]
         if kind == "TEXT":
             item = self.text(node)
             if item["size"] == 16:
@@ -114,24 +85,24 @@ class Panel:
                 item["x"] = at["x"]
                 item["w"] = at["w"]
             self.items.append(item)
-        elif name == "Frame 60" and [c["type"] for c in node["children"]] == ["TEXT", "TEXT"]:
+        elif name == VALUE_ROW and [c["type"] for c in node["children"]] == ["TEXT", "TEXT"]:
             label, value = node["children"]
             self.walk(label)
             self.pending_value = self.text(value)
         elif (
             kind == "FRAME"
             and len(node.get("children", [])) == 2
-            and node["children"][0].get("name") == "Frame 60"
-            and named(node["children"][1], "Frame 21")
+            and node["children"][0].get("name") == VALUE_ROW
+            and find_named(node["children"][1], TRACK)
         ):
             # A labelled bar (equalizer bands, compressor): the name sits above the track.
-            # Before the bare track, which would otherwise swallow every ancestor of Frame 21.
-            self.label = texts(node["children"][0])[0]["characters"]
+            # Before the bare track, which would otherwise swallow every ancestor of the TRACK.
+            self.label = texts(node["children"][0], visible_only=True)[0]["characters"]
             self.walk(node["children"][0])
             self.bar(node["children"][1])
-        elif kind == "FRAME" and any(child.get("name") == "Frame 21" for child in node.get("children", [])):
+        elif kind == "FRAME" and any(child.get("name") == TRACK for child in node.get("children", [])):
             self.bar(node)
-        elif kind == "FRAME" and fill(node) == "#090909" and [c["type"] for c in node["children"]] == ["TEXT", "TEXT"]:
+        elif kind == "FRAME" and fill_hex(node) == FIELD_BACK and [c["type"] for c in node["children"]] == ["TEXT", "TEXT"]:
             label, value = node["children"]
             self.label = label["characters"]
             self.items.append({"type": "field", "key": self.key(), **self.box(node), "text": self.text(value), "label": self.text(label)})
@@ -140,37 +111,37 @@ class Panel:
             value = next(c for c in node["children"] if c["type"] == "TEXT")
             swatch = next(c for c in node["children"] if c["type"] == "RECTANGLE")
             self.items.append({"type": "field", "key": self.key(), **self.box(node), "text": self.text(value),
-                               "swatch": {**self.box(swatch), "color": fill(swatch)}})
+                               "swatch": {**self.box(swatch), "color": fill_hex(swatch)}})
         elif name == "Icon Wrapper" and any(self.icon_name(i).startswith("link") for i in self.icons(node)):
             icon = self.icons(node)[0]
             self.items.append({"type": "link", "key": self.key_for("link"), **self.box(node), "icon": {**self.box(icon), "name": self.icon_name(icon)}})
         elif name == "text_input":
-            item = {"type": "field", "key": self.key(), **self.box(node), "text": self.text(texts(node)[0])}
+            item = {"type": "field", "key": self.key(), **self.box(node), "text": self.text(texts(node, visible_only=True)[0])}
             swatch = next((c for c in node["children"] if c["type"] == "RECTANGLE"), None)
             if swatch:
-                item["swatch"] = {**self.box(swatch), "color": fill(swatch)}
+                item["swatch"] = {**self.box(swatch), "color": fill_hex(swatch)}
             self.items.append(item)
         elif name == "Toggle":
             self.items.append({"type": "toggle", "key": self.key(), **self.box(node), "on": "ON" in words})
         elif name == "Values":
-            options = [{**self.box(c), "text": self.text(texts(c)[0])} for c in node["children"]]
-            selected = [i for i, c in enumerate(node["children"]) if fill(c) == SELECTED]
+            options = [{**self.box(c), "text": self.text(texts(c, visible_only=True)[0])} for c in node["children"]]
+            selected = [i for i, c in enumerate(node["children"]) if fill_hex(c) == SELECTED]
             self.items.append({"type": "segments", "key": self.key(), **self.box(node), "options": options, "selected": selected[0]})
-        elif name == "wrapper" and named(node, "range"):
+        elif name == "wrapper" and find_named(node, "range"):
             self.slider(node)
         elif words == ["Expand Settings"] and abs(node["absoluteBoundingBox"]["width"] - 360) < 1:
-            self.items.append({"type": "expander", **self.box(node), "text": self.text(texts(node)[0]), "chevron": self.chevron(node),
+            self.items.append({"type": "expander", **self.box(node), "text": self.text(texts(node, visible_only=True)[0]), "chevron": self.chevron(node),
                                "section": slug(self.label)})
         elif kind == "INSTANCE" and name == "Button":
             at = self.box(node)
-            item = {"type": "button", "key": self.key(), **at, "text": self.text(texts(node)[0]), "filled": bool(fill(node))}
+            item = {"type": "button", "key": self.key(), **at, "text": self.text(texts(node, visible_only=True)[0]), "filled": bool(fill_hex(node))}
             icon = self.icons(node)[0]
             if at["x"] <= self.box(icon)["x"] < at["x"] + at["w"]:
                 item["icon"] = {**self.box(icon), "name": self.icon_name(icon)}
             self.items.append(item)
-        elif name == "EQ" or kind == "INSTANCE" and named(node, "option"):
-            chip = any(fill(c) == "#191919" for c in node["children"])
-            self.items.append({"type": "dropdown", "key": self.key(), **self.box(node), "text": self.text(texts(node)[0]), "chip": chip,
+        elif name == "EQ" or kind == "INSTANCE" and find_named(node, "option"):
+            chip = any(fill_hex(c) == CHIP_BACK for c in node["children"])
+            self.items.append({"type": "dropdown", "key": self.key(), **self.box(node), "text": self.text(texts(node, visible_only=True)[0]), "chip": chip,
                                "chevron": self.chevron(node)})
         else:
             for child in node.get("children", []):
@@ -190,7 +161,7 @@ class Panel:
 
     def bar(self, node: dict) -> None:
         """A slider drawn as a bar with a handle (the compressor's), with its value at the right of the row above."""
-        track = named(node, "Frame 21")
+        track = find_named(node, TRACK)
         _, handle = track["children"]
         at, handle_at = self.box(track), self.box(handle)
         self.add_slider({
@@ -205,10 +176,10 @@ class Panel:
         })
 
     def slider(self, node: dict) -> None:
-        track, thumb = named(node, "range"), named(node, "thumb")
+        track, thumb = find_named(node, "range"), find_named(node, "thumb")
         at, thumb_at = self.box(track), self.box(thumb)
         played = self.box(next(c for c in track["children"] if c["type"] == "RECTANGLE" and c["name"] != "thumb"))
-        degrees = named(track, "degrees")
+        degrees = find_named(track, "degrees")
         item = {
             "type": "slider",
             "key": self.key().split("#")[0],
@@ -217,7 +188,7 @@ class Panel:
             # The filled part runs from the left end, or from the middle for values around zero.
             "centred": abs(played["x"] - at["x"] - 2) > 1,
             "ticks": [round(self.box(t)["x"] - at["x"], 3) for t in degrees["children"]] if degrees else [],
-            "labels": [self.text(t) for t in texts(node)],
+            "labels": [self.text(t) for t in texts(node, visible_only=True)],
         }
         self.add_slider(item)
 
@@ -247,7 +218,7 @@ def section(name: str, title: str, component_set: dict, components: dict) -> dic
     walker.section = title
     for row in rows:
         walker.walk(row)
-    collapse = walker.text(texts(header)[0])
+    collapse = walker.text(texts(header, visible_only=True)[0])
     return {
         "height": round(expanded["absoluteBoundingBox"]["height"], 3),
         "collapse": {"text": collapse, "chevron": walker.chevron(header)},
@@ -270,7 +241,7 @@ def main() -> None:
         foot = Panel(name, top, file["components"])
         foot.section = "footer"
         for child in footer["children"]:
-            foot.label = texts(child)[0]["characters"]
+            foot.label = texts(child, visible_only=True)[0]["characters"]
             foot.walk(child)
         keys = [item["key"] for item in body.items if "key" in item and item["type"] != "slider"]
         dupes = sorted({k for k in keys if keys.count(k) > 1})

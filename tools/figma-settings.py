@@ -17,43 +17,22 @@ slider, color, or `custom` for the few one-off widgets.
 """
 
 import json
-import re
 from pathlib import Path
+
+from figma_tree import fill_hex, find_named, hex_color, rel_box, slug, solid, texts
 
 ROOT = Path(__file__).resolve().parent.parent
 FILE_JSON = ROOT / "design" / "figma" / "file.json"
 OUT = ROOT / "crates" / "vlc2-app" / "qml" / "Vlc2" / "Ui" / "settings" / "SettingsData.js"
 TOGGLE_ON = "536:1013"
 ROW_WIDTH = 784
-SELECTED = (0x37, 0x1F, 0x06)
-
-
-def texts(node: dict) -> list:
-    if node["type"] == "TEXT":
-        return [node]
-    return [text for child in node.get("children", []) for text in texts(child)]
-
-
-def rgb(paint: dict) -> tuple:
-    return tuple(round(paint["color"][k] * 255) for k in "rgb")
-
-
-def hex_color(paint: dict) -> str:
-    return "#%02X%02X%02X" % rgb(paint)
-
-
-def fill(node: dict) -> dict | None:
-    return next((p for p in node.get("fills", []) if p["type"] == "SOLID" and p.get("visible", True)), None)
-
-
-def slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
-def find_named(node: dict, name: str) -> dict | None:
-    if node["name"] == name:
-        return node
-    return next((found for child in node.get("children", []) if (found := find_named(child, name))), None)
+SELECTED = "#371F06"
+# The Figma file leaves these layers unnamed.
+LIST = "Frame 86"  # a list box, or the search box of a toolbar row
+FIELDS = ("Frame 265", "Frame 266")  # text fields
+FILE_PICKERS = ("Frame 268", "Frame 269")  # a path with its Browse button
+BUTTON = "Frame 141"
+COLOR_FIELD = "Frame 87"  # a colour's name beside its swatch
 
 
 def icon_name(component: dict) -> str:
@@ -76,20 +55,14 @@ class Page:
         self.walk(column)
 
     def place(self, node: dict) -> dict:
-        box = node["absoluteBoundingBox"]
-        return {
-            "x": round(box["x"] - self.origin["x"], 3),
-            "y": round(box["y"] - self.origin["y"], 3),
-            "w": round(box["width"], 3),
-            "h": round(box["height"], 3),
-        }
+        return rel_box(node, self.origin)
 
     def walk(self, node: dict, opacity: float = 1.0) -> None:
         opacity *= node.get("opacity", 1.0)
         if node["type"] == "TEXT":
             self.section = node["characters"]
             self.items.append({"type": "heading", "text": node["characters"], **self.place(node)})
-        elif node["name"] == "Frame 86" and abs(node["absoluteBoundingBox"]["width"] - ROW_WIDTH) < 1:
+        elif node["name"] == LIST and abs(node["absoluteBoundingBox"]["width"] - ROW_WIDTH) < 1:
             self.items.append({"type": "list", **self.place(node)})
         elif node["name"] == "EQ" and abs(node["absoluteBoundingBox"]["width"] - ROW_WIDTH) < 1:
             self.equalizer(node)
@@ -139,7 +112,7 @@ class Page:
             chevron = self.components[controls[0]["componentId"]]["name"]
             self.items.append({"type": "advanced", "expanded": "direction=down" in chevron, **self.place(node)})
             return
-        if head["name"] == "Frame 86":
+        if head["name"] == LIST:
             # A search box with buttons beside it instead of a labelled control.
             buttons = [{"text": texts(b)[0]["characters"], **self.place(b)} for b in controls[0]["children"]]
             field = {"placeholder": label["characters"], **self.place(head)}
@@ -172,25 +145,25 @@ class Page:
             # Stacked choices; one may end in a small field ("Always starts at: 200%").
             options = []
             for child in node["children"]:
-                field = find_named(child, "Frame 265")
+                field = find_named(child, FIELDS[0])
                 option = {"text": texts(child)[0]["characters"], "y": self.place(child)["y"] - at["y"], "h": self.place(child)["h"]}
                 if field:
                     option["field"] = {"text": texts(field)[0]["characters"], "x": self.place(field)["x"] - at["x"], "w": self.place(field)["w"]}
                 options.append(option)
-            selected = [i for i, c in enumerate(node["children"]) if rgb(fill(c)) == SELECTED]
+            selected = [i for i, c in enumerate(node["children"]) if fill_hex(c) == SELECTED]
             return {"type": "choices", "options": options, "selected": selected[0] if selected else -1, **at}
         if name == "Values" and kind == "INSTANCE":
-            selected = [i for i, c in enumerate(node["children"]) if rgb(fill(c)) == SELECTED]
+            selected = [i for i, c in enumerate(node["children"]) if fill_hex(c) == SELECTED]
             return {"type": "segments", "options": words, "selected": selected[0] if selected else -1, **at}
         if name == "Values":
             swatches = [c["children"][0] for c in node["children"]]
-            selected = [i for i, c in enumerate(node["children"]) if fill(c)]
-            return {"type": "accents", "colors": [hex_color(fill(s)) for s in swatches], "selected": selected[0], **at}
-        if name in ("Frame 265", "Frame 266"):
+            selected = [i for i, c in enumerate(node["children"]) if solid(c)]
+            return {"type": "accents", "colors": [hex_color(solid(s)) for s in swatches], "selected": selected[0], **at}
+        if name in FIELDS:
             return {"type": "field", "text": words[0] if words else "", **at}
-        if name in ("Frame 268", "Frame 269"):
+        if name in FILE_PICKERS:
             return {"type": "file", "text": words[0] if len(words) > 1 else "", "button": words[-1], **at}
-        if name == "Frame 141":
+        if name == BUTTON:
             return {"type": "button", "text": words[0], **at}
         if name == "wrapper":
             track = find_named(node, "range")
@@ -213,9 +186,9 @@ class Page:
                 "labels": labels,
                 **at,
             }
-        if name == "Frame 87":
+        if name == COLOR_FIELD:
             swatch = next(c for c in node["children"] if c["type"] == "RECTANGLE")
-            return {"type": "color", "text": words[0], "color": hex_color(fill(swatch)), **at}
+            return {"type": "color", "text": words[0], "color": hex_color(solid(swatch)), **at}
         return {"type": "custom", "name": name, "words": words, **at}
 
 

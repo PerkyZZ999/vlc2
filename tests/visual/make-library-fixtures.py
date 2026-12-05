@@ -10,11 +10,14 @@ Needs Pillow.
 
 import json
 import math
+import sys
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from figma_tree import find  # noqa: E402
 FIGMA = ROOT / "design" / "figma"
 OUT = ROOT / "tests" / "visual" / "fixtures" / "library"
 GRID = "6841:14980"
@@ -23,15 +26,6 @@ PLAYING_MARK = "999:4802"
 MINI_PLAYER_PICTURE = "970:3056"
 HOME_WATCHING, HOME_LISTENING, HOME_FOLDERS = "6272:13818", "6272:13897", "6284:13940"
 SIZE = (632, 356)
-
-
-def find(node: dict, node_id: str) -> dict | None:
-    if node.get("id") == node_id:
-        return node
-    for child in node.get("children", []):
-        if found := find(child, node_id):
-            return found
-    return None
 
 
 def rgb(color: dict) -> tuple:
