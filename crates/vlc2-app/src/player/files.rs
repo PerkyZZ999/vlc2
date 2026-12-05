@@ -32,6 +32,16 @@ pub(super) fn notification(title: &str, artist: &str, path: &str) -> Vec<String>
     args
 }
 
+/// A recording in progress: what plays from `from` to `until` seconds of `source` goes to `file`,
+/// cut from the local file afterwards (`cut`) or written by mpv as it plays.
+pub(super) struct Recording {
+    pub(super) source: String,
+    pub(super) from: f64,
+    pub(super) until: f64,
+    pub(super) file: String,
+    pub(super) cut: bool,
+}
+
 /// The entries of the XSPF playlist at `url` (a path or `file://` URL); any other `url` alone,
 /// since mpv reads M3U, PLS and CUE itself.
 pub(super) fn playlist_entries(url: &str) -> Vec<String> {

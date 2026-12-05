@@ -68,32 +68,10 @@ PlayerScreen {
         snapshotPreviewTimer.restart()
     }
 
-    // The recording file, or "" (D-026): a local file is cut from the file between the positions
-    // where recording started and stopped; a stream is written by mpv as it plays (`stream-record`).
-    property string recording
-    property string recordedPath
-    property real recordedFrom
-    property real recordedUntil
-    property bool recordingCut
-
+    // Starts a recording into the Recording settings' folder, or stops it (`PlayerBridge.recording`).
     function toggleRecording() {
-        if (recording !== "") {
-            if (recordingCut)
-                PlayerBridge.saveClip(recordedPath, recordedFrom, recordedUntil, recording)
-            else
-                PlayerBridge.setOption("stream-record", "")
-            recording = ""
-            return
-        }
-        if (PlayerBridge.idle)
-            return
         const folder = setting("recording/recording/save-recordings-to", "") || SettingsBridge.defaultMediaFolder()
-        recordedPath = PlayerBridge.path
-        recordedFrom = recordedUntil = PlayerBridge.position
-        recordingCut = recordedPath.startsWith("/") && PlayerBridge.canClip()
-        recording = "%1/vlc2-record-%2.mkv".arg(folder).arg(Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmmss"))
-        if (!recordingCut)
-            PlayerBridge.setOption("stream-record", recording)
+        PlayerBridge.toggleRecording("%1/vlc2-record-%2.mkv".arg(folder).arg(Qt.formatDateTime(new Date(), "yyyy-MM-dd-HHmmss")))
     }
 
     signal libraryRequested()
@@ -215,15 +193,6 @@ PlayerScreen {
             const name = track ? track.title || qsTr("Track %1").arg(track.id) : qsTr("Off")
             view.feedback((kind === "audio" ? qsTr("Audio: %1") : qsTr("Subtitles: %1")).arg(name))
             view.trackFeedback = ""
-        }
-        function onTimeChanged() {
-            if (view.recording !== "" && PlayerBridge.path === view.recordedPath)
-                view.recordedUntil = PlayerBridge.position
-        }
-        // A recording ends with its file.
-        function onMediaChanged() {
-            if (view.recording !== "" && PlayerBridge.path !== view.recordedPath)
-                view.toggleRecording()
         }
         function onSnapshotChanged() {
             if (PlayerBridge.snapshot !== "")
@@ -1034,7 +1003,7 @@ PlayerScreen {
             { label: qsTr("Stop"), icon: "stop-twotone", shortcut: Hotkeys.spelled("stop"), run: () => PlayerBridge.stop() },
             { label: qsTr("Previous Item"), icon: "previous-twotone", shortcut: Hotkeys.spelled("previous"), run: () => PlayerBridge.previous() },
             { label: qsTr("Next Item"), icon: "next-twotone", shortcut: Hotkeys.spelled("next"), run: () => PlayerBridge.next() },
-            { label: qsTr("Record"), icon: view.recording ? "record-active" : "record-twotone", shortcut: Hotkeys.spelled("record"), run: () => view.toggleRecording() },
+            { label: qsTr("Record"), icon: PlayerBridge.recording ? "record-active" : "record-twotone", shortcut: Hotkeys.spelled("record"), run: () => view.toggleRecording() },
             { label: view.hideUi ? qsTr("Show UI") : qsTr("Hide UI"), icon: "ui", shortcut: Hotkeys.spelled("hide_ui"), spaceBefore: 1, run: () => view.hideUi = !view.hideUi },
             { label: qsTr("Playback"), icon: "playback-selected-twotone", more: true, spaceBefore: 1, run: () => view.panel = "playback" },
             { label: qsTr("Video"), icon: "video-twotone", more: true, run: () => view.panel = "video" },

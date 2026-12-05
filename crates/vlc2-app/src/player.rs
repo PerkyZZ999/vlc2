@@ -4,7 +4,7 @@ use vlc2_core::{Player, PlayerConfig, PlayerEvent, TrackKind};
 
 use crate::notifier::Notifier;
 use audio::EffectsJson;
-use files::{notification, numbered_file};
+use files::{Recording, notification, numbered_file};
 
 mod audio;
 mod events;
@@ -93,6 +93,10 @@ pub struct PlayerBridge {
     speaker_testing: bool,
     /// The last numbered snapshot handed out, by folder, prefix and extension: it may not be written yet.
     numbered: Option<((String, String, String), u64)>,
+    /// The recording in progress (D-026).
+    recording: Option<Recording>,
+    /// Its file, or empty.
+    recording_file: String,
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
     /// The configured hardware decoding mode.
@@ -162,6 +166,7 @@ impl PlayerBridge {
     qproperty!("waveform", Member = waveform, Notify = media_changed);
     qproperty!("waveformNote", Member = waveform_note, Notify = media_changed);
     qproperty!("snapshot", Member = snapshot, Notify = snapshot_changed);
+    qproperty!("recording", Member = recording_file, Notify = recording_changed);
     qproperty!("speakerTesting", Member = speaker_testing, Notify = speaker_test_changed);
     qproperty!("queue", Member = queue, Notify = queue_changed);
     qproperty!("chapters", Member = chapters, Notify = chapters_changed);
@@ -171,6 +176,8 @@ impl PlayerBridge {
 
     #[qsignal]
     fn queue_changed(&mut self);
+    #[qsignal]
+    fn recording_changed(&mut self);
     #[qsignal]
     fn chapters_changed(&mut self);
     /// The picture's size as shown changed (a new video, or its aspect).
@@ -306,20 +313,39 @@ impl PlayerBridge {
             notifier.send(Message::Snapshot(saved));
         });
     }
-    /// Whether recordings of local files can be cut from the file (`ffmpeg` is installed).
+    /// Starts recording what plays into `file`, or stops the recording in progress (D-026). A local
+    /// file is cut from the file between the positions where recording started and stopped, without
+    /// re-encoding (when `ffmpeg` is installed); a stream is written by mpv as it plays (`stream-record`).
     #[qslot]
-    fn can_clip(&self) -> bool {
-        vlc2_core::can_clip()
-    }
-
-    /// Writes `from`..`to` seconds of the local file `source` to `file` without re-encoding, on a worker thread.
-    #[qslot]
-    fn save_clip(&self, source: String, from: f64, to: f64, file: String) {
-        std::thread::spawn(move || {
-            if let Err(err) = vlc2_core::clip(std::path::Path::new(&source), from, to, std::path::Path::new(&file)) {
-                tracing::warn!("no recording of {source}: {err}");
+    fn toggle_recording(&mut self, file: String) {
+        if let Some(recording) = self.recording.take() {
+            self.recording_file.clear();
+            self.recording_changed();
+            if !recording.cut {
+                self.with(|p| p.set_option("stream-record", ""));
+                return;
             }
-        });
+            std::thread::spawn(move || {
+                let Recording { source, from, until, file, .. } = recording;
+                if let Err(err) =
+                    vlc2_core::clip(std::path::Path::new(&source), from, until, std::path::Path::new(&file))
+                {
+                    tracing::warn!("no recording of {source}: {err}");
+                }
+            });
+            return;
+        }
+        if self.idle {
+            return;
+        }
+        let cut = self.path.starts_with('/') && vlc2_core::can_clip();
+        if !cut {
+            self.with(|p| p.set_option("stream-record", &file));
+        }
+        self.recording_file = file.clone();
+        self.recording =
+            Some(Recording { source: self.path.clone(), from: self.position, until: self.position, file, cut });
+        self.recording_changed();
     }
 
     /// The next free name `<folder>/<prefix><number>.<extension>` for numbered snapshots.

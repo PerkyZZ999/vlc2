@@ -613,6 +613,19 @@ App.Main {
                     check(form.location === before, "closing the browse dialog keeps the folder")
                     window.close()
                     console.log("FLOWS PASS Add Subtitles browse dialog")
+                    PlayerBridge.open("file://" + app.media + "/Episode.mkv")
+                    app.stage = 46
+                } else if (app.stage === 46) {
+                    // Recording (D-026): the player keeps it, and the next file ends it.
+                    if (PlayerBridge.path !== app.media + "/Episode.mkv" || PlayerBridge.idle) return
+                    app.player.toggleRecording()
+                    check(/\/vlc2-record-[0-9-]+\.mkv$/.test(PlayerBridge.recording), "recording starts: " + PlayerBridge.recording)
+                    PlayerBridge.open("file://" + app.media + "/Second.mkv")
+                    app.stage = 47
+                } else if (app.stage === 47) {
+                    if (PlayerBridge.path !== app.media + "/Second.mkv") return
+                    check(PlayerBridge.recording === "", "the next file ends the recording")
+                    console.log("FLOWS PASS recording starts and ends with its file")
                     app.stage = 25
                 } else {
                     if (app.captures) return

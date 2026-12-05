@@ -80,6 +80,11 @@ impl PlayerBridge {
                     mpris.seeked(t);
                 }
                 self.position = t;
+                if let Some(recording) = &mut self.recording
+                    && recording.source == self.path
+                {
+                    recording.until = t;
+                }
                 self.time_changed();
             }
             PlayerEvent::Duration(d) => {
@@ -132,6 +137,10 @@ impl PlayerBridge {
             PlayerEvent::Media(media) => {
                 let new_file = media.path != self.path;
                 self.path = media.path;
+                // A recording ends with its file.
+                if self.recording.as_ref().is_some_and(|recording| recording.source != self.path) {
+                    self.toggle_recording(String::new());
+                }
                 // The graph's own picture makes the restarted file look like video, so the same file stays audio only.
                 self.audio_only = media.music || (self.visualizing && !new_file);
                 self.refresh_visualizer(false);
