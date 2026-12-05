@@ -49,6 +49,7 @@ pub struct LibraryBridge {
     /// JSON of the last `requestProperties`; "" while it is being read.
     properties: String,
     link_request: u64,
+    history: History,
     /// The workers' messages, drained by `pumpEvents`; made on first use.
     mailbox: Option<(Sender<Message>, Receiver<Message>)>,
 }
@@ -262,10 +263,23 @@ impl LibraryBridge {
         });
     }
 
-    /// Counts a playback of a local file.
+    /// The Privacy rows: whether played files are remembered, the comma-separated words of
+    /// paths never remembered, and whether playback resumes where it stopped.
     #[qslot]
-    fn record_play(&mut self, path: String) {
+    fn set_history(&mut self, save: bool, never: String, resume: bool) {
+        self.history = History::new(save, &never, resume);
+    }
+
+    /// A file started: counts the play unless the Privacy rows keep it out of the history,
+    /// and returns where to resume it, in seconds (0 for the start).
+    #[qslot]
+    fn media_started(&mut self, path: String) -> f64 {
+        if !self.history.remembers(&path) {
+            return 0.0;
+        }
+        let resume = if self.history.resume { self.query(|lib| lib.position(&path)).unwrap_or(0.0) } else { 0.0 };
         self.update(&path, true, |lib| lib.record_play(&path, now()));
+        resume
     }
 
     /// Remembers where playback of a local file is, and how long the file is. With
@@ -273,6 +287,9 @@ impl LibraryBridge {
     /// during playback cost a dropped frame each time (N-001).
     #[qslot]
     fn save_progress(&mut self, path: String, position: f64, duration: f64, notify: bool) {
+        if !self.history.remembers(&path) {
+            return;
+        }
         self.update(&path, notify, |lib| {
             lib.save_position(&path, position, now())?;
             lib.set_duration(&path, duration)
@@ -575,11 +592,32 @@ impl LibraryBridge {
     fn is_playlist_favorite(&mut self, id: i32) -> bool {
         self.query(|lib| lib.is_playlist_favorite(i64::from(id)))
     }
+}
 
-    /// Where playback of `path` stopped last time, in seconds; 0 if unknown.
-    #[qslot]
-    fn resume_position(&mut self, path: String) -> f64 {
-        self.query(|lib| lib.position(&path)).unwrap_or(0.0)
+/// What the Privacy rows let the playback history keep.
+struct History {
+    save: bool,
+    /// Lowercase words: a path holding one is never remembered.
+    never: Vec<String>,
+    /// Playback resumes where it stopped ("Remember the playback position", "Continue where you left off").
+    resume: bool,
+}
+
+impl Default for History {
+    fn default() -> Self {
+        Self { save: true, never: Vec::new(), resume: true }
+    }
+}
+
+impl History {
+    fn new(save: bool, never: &str, resume: bool) -> Self {
+        let never = never.split(',').map(|word| word.trim().to_lowercase()).filter(|word| !word.is_empty()).collect();
+        Self { save, never, resume }
+    }
+
+    fn remembers(&self, path: &str) -> bool {
+        let path = path.to_lowercase();
+        self.save && !self.never.iter().any(|word| path.contains(word.as_str()))
     }
 }
 
@@ -745,4 +783,19 @@ fn file_name(path: &str) -> &str {
 
 fn now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_secs() as i64)
+}
+
+#[cfg(test)]
+mod history_tests {
+    use super::History;
+
+    #[test]
+    fn the_privacy_rows_choose_what_is_remembered() {
+        assert!(History::default().remembers("/films/a.mkv"));
+        assert!(!History::new(false, "", true).remembers("/films/a.mkv"));
+        let history = History::new(true, " Private, ,secret ", true);
+        assert!(!history.remembers("/home/me/PRIVATE/a.mkv"));
+        assert!(!history.remembers("https://host/secret.mp4"));
+        assert!(history.remembers("/films/a.mkv"));
+    }
 }

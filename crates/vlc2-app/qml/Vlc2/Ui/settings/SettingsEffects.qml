@@ -329,6 +329,9 @@ QtObject {
         LibraryBridge.setIncludeHidden(stored("library/opening-files/show-hidden-files", false))
         LibraryBridge.setLibraryEnabled(stored("library/metadata-artwork/use-the-media-library", true))
         LibraryBridge.setFolderArtwork(stored("library/metadata-artwork/fetch-titles-and-artwork", "From the file only") === "From the file and its folder")
+        LibraryBridge.setHistory(stored("privacy/history/save-recently-played-items", true),
+            stored("privacy/history/never-remember-items-matching", ""),
+            stored("privacy/history/remember-the-playback-position", true) && stored("playback/startup/continue-where-you-left-off", "Always") !== "Never")
     }
 
     // Sends every changed setting to mpv; call once the player exists and after each change.
