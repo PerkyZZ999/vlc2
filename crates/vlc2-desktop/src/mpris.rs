@@ -86,11 +86,16 @@ pub enum Command {
     Quit,
 }
 
-/// Shared by the D-Bus threads; the lock lets the callback hold things that are only `Send`.
-type OnCommand = Arc<Mutex<Box<dyn Fn(Command) + Send>>>;
+/// The app's callback, shared by the D-Bus threads; the lock lets it hold things that are only `Send`.
+#[derive(Clone)]
+struct Commands(Arc<Mutex<Callback>>);
 
-fn run(on_command: &OnCommand, command: Command) {
-    (on_command.lock().unwrap_or_else(PoisonError::into_inner))(command);
+type Callback = Box<dyn Fn(Command) + Send>;
+
+impl Commands {
+    fn send(&self, command: Command) {
+        (self.0.lock().unwrap_or_else(PoisonError::into_inner))(command);
+    }
 }
 
 enum Update {
@@ -108,13 +113,10 @@ impl Mpris {
     /// D-Bus thread. With another instance already on the bus, this one takes a name with its pid.
     pub fn start(address: Option<String>, on_command: impl Fn(Command) + Send + 'static) -> zbus::Result<Self> {
         let state = Arc::new(Mutex::new(State::default()));
-        let on_command: OnCommand = Arc::new(Mutex::new(Box::new(on_command)));
-        let connection = zbus::block_on(connect(address, Arc::clone(&state), on_command))?;
+        let commands = Commands(Arc::new(Mutex::new(Box::new(on_command))));
+        let connection = zbus::block_on(connect(address, Arc::clone(&state), commands))?;
         let (updates, queue) = unbounded();
-        std::thread::Builder::new()
-            .name("mpris".into())
-            .spawn(move || serve(&connection, &state, &queue))
-            .map_err(|err| zbus::Error::Failure(err.to_string()))?;
+        crate::spawn("mpris", move || serve(&connection, &state, &queue))?;
         Ok(Mpris { updates })
     }
 
@@ -128,14 +130,10 @@ impl Mpris {
     }
 }
 
-async fn connect(address: Option<String>, state: Arc<Mutex<State>>, on_command: OnCommand) -> zbus::Result<Connection> {
-    let builder = match address {
-        Some(address) => zbus::conn::Builder::address(address.as_str()),
-        None => zbus::conn::Builder::session(),
-    };
-    let connection = builder
-        .serve_at(PATH, Root { on_command: Arc::clone(&on_command) })
-        .serve_at(PATH, Player { state, on_command })
+async fn connect(address: Option<String>, state: Arc<Mutex<State>>, commands: Commands) -> zbus::Result<Connection> {
+    let connection = crate::bus(address.as_deref())
+        .serve_at(PATH, Root { commands: commands.clone() })
+        .serve_at(PATH, Player { state, commands })
         .build()
         .await?;
     let flags = zbus::fdo::RequestNameFlags::DO_NOT_QUEUE;
@@ -228,17 +226,17 @@ fn track_path(track: u64) -> OwnedObjectPath {
 }
 
 struct Root {
-    on_command: OnCommand,
+    commands: Commands,
 }
 
 #[interface(name = "org.mpris.MediaPlayer2")]
 impl Root {
     fn raise(&self) {
-        run(&self.on_command, Command::Raise);
+        self.commands.send(Command::Raise);
     }
 
     fn quit(&self) {
-        run(&self.on_command, Command::Quit);
+        self.commands.send(Command::Quit);
     }
 
     #[zbus(property)]
@@ -279,59 +277,55 @@ impl Root {
 
 struct Player {
     state: Arc<Mutex<State>>,
-    on_command: OnCommand,
+    commands: Commands,
 }
 
 impl Player {
     fn state(&self) -> State {
         self.state.lock().unwrap_or_else(PoisonError::into_inner).clone()
     }
-
-    fn send(&self, command: Command) {
-        run(&self.on_command, command);
-    }
 }
 
 #[interface(name = "org.mpris.MediaPlayer2.Player")]
 impl Player {
     fn play(&self) {
-        self.send(Command::Play);
+        self.commands.send(Command::Play);
     }
 
     fn pause(&self) {
-        self.send(Command::Pause);
+        self.commands.send(Command::Pause);
     }
 
     fn play_pause(&self) {
-        self.send(Command::PlayPause);
+        self.commands.send(Command::PlayPause);
     }
 
     fn stop(&self) {
-        self.send(Command::Stop);
+        self.commands.send(Command::Stop);
     }
 
     fn next(&self) {
-        self.send(Command::Next);
+        self.commands.send(Command::Next);
     }
 
     fn previous(&self) {
-        self.send(Command::Previous);
+        self.commands.send(Command::Previous);
     }
 
     fn seek(&self, offset: i64) {
-        self.send(Command::Seek(seconds(offset)));
+        self.commands.send(Command::Seek(seconds(offset)));
     }
 
     /// Ignored unless `track` is the one playing, as MPRIS asks.
     fn set_position(&self, track: ObjectPath<'_>, position: i64) {
         let state = self.state();
         if track.as_str() == track_path(state.track).as_str() && (0.0..=state.length).contains(&seconds(position)) {
-            self.send(Command::SetPosition(seconds(position)));
+            self.commands.send(Command::SetPosition(seconds(position)));
         }
     }
 
     fn open_uri(&self, uri: &str) {
-        self.send(Command::OpenUri(uri.to_owned()));
+        self.commands.send(Command::OpenUri(uri.to_owned()));
     }
 
     #[zbus(signal)]
@@ -379,7 +373,7 @@ impl Player {
 
     #[zbus(property)]
     fn set_volume(&mut self, volume: f64) {
-        self.send(Command::Volume(volume.max(0.0)));
+        self.commands.send(Command::Volume(volume.max(0.0)));
     }
 
     #[zbus(property)]
@@ -390,7 +384,7 @@ impl Player {
     #[zbus(property)]
     fn set_rate(&mut self, rate: f64) {
         if rate > 0.0 {
-            self.send(Command::Rate(rate.clamp(0.25, 2.0)));
+            self.commands.send(Command::Rate(rate.clamp(0.25, 2.0)));
         }
     }
 
@@ -438,38 +432,14 @@ impl Player {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::{BufRead, BufReader};
-    use std::process::{Child, Command as Process, Stdio};
+    use crate::test_bus::Bus;
     use std::time::{Duration, Instant};
     use zbus::export::futures_core::Stream;
 
     const PLAYER: &str = "org.mpris.MediaPlayer2.Player";
 
-    /// A private session bus for one test.
-    struct Bus(Child, String);
-
-    impl Bus {
-        fn start() -> Bus {
-            let mut daemon = Process::new("dbus-daemon")
-                .args(["--session", "--nofork", "--print-address"])
-                .stdout(Stdio::piped())
-                .spawn()
-                .expect("dbus-daemon");
-            let mut address = String::new();
-            BufReader::new(daemon.stdout.take().unwrap()).read_line(&mut address).unwrap();
-            Bus(daemon, address.trim().to_owned())
-        }
-
-        fn client(&self) -> Connection {
-            zbus::block_on(zbus::conn::Builder::address(self.1.as_str()).build()).unwrap()
-        }
-    }
-
-    impl Drop for Bus {
-        fn drop(&mut self) {
-            let _ = self.0.kill();
-            let _ = self.0.wait();
-        }
+    fn client(bus: &Bus) -> Connection {
+        zbus::block_on(crate::bus(Some(&bus.1)).build()).unwrap()
     }
 
     fn served(bus: &Bus) -> (Mpris, crossbeam_channel::Receiver<Command>) {
@@ -508,7 +478,7 @@ mod tests {
     /// Signals matching `rule`, received on a thread of their own.
     fn signals(bus: &Bus, rule: &'static str) -> crossbeam_channel::Receiver<zbus::Message> {
         let (tx, rx) = unbounded();
-        let client = bus.client();
+        let client = client(bus);
         let mut stream = zbus::block_on(zbus::MessageStream::for_match_rule(rule, &client, None)).unwrap();
         std::thread::spawn(move || {
             let _keep = client;
@@ -528,7 +498,7 @@ mod tests {
         let bus = Bus::start();
         let (mpris, commands) = served(&bus);
         mpris.update(State { track: 7, length: 120.0, ..State::default() });
-        let client = bus.client();
+        let client = client(&bus);
         let next = || commands.recv_timeout(Duration::from_secs(3)).unwrap();
 
         call(&client, PLAYER, "PlayPause", &());
@@ -561,7 +531,7 @@ mod tests {
         let changes =
             signals(&bus, "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged'");
         let seeks = signals(&bus, "type='signal',interface='org.mpris.MediaPlayer2.Player',member='Seeked'");
-        let client = bus.client();
+        let client = client(&bus);
         let playing = State {
             status: Status::Playing,
             track: 1,
@@ -617,7 +587,7 @@ mod tests {
         let bus = Bus::start();
         let (_first, _) = served(&bus);
         let (_second, _) = served(&bus);
-        let client = bus.client();
+        let client = client(&bus);
         let reply = zbus::block_on(client.call_method(
             Some("org.freedesktop.DBus"),
             "/org/freedesktop/DBus",

@@ -32,17 +32,9 @@ pub struct Inhibitor {
 impl Inhibitor {
     /// Talks to the session bus, or to the bus at `address`.
     pub fn start(address: Option<String>) -> zbus::Result<Self> {
-        let connection = zbus::block_on(async {
-            match address {
-                Some(address) => zbus::conn::Builder::address(address.as_str()).build().await,
-                None => Connection::session().await,
-            }
-        })?;
+        let connection = zbus::block_on(crate::bus(address.as_deref()).build())?;
         let (wanted, queue) = unbounded();
-        std::thread::Builder::new()
-            .name("inhibit".into())
-            .spawn(move || serve(&connection, &queue))
-            .map_err(|err| zbus::Error::Failure(err.to_string()))?;
+        crate::spawn("inhibit", move || serve(&connection, &queue))?;
         Ok(Inhibitor { wanted })
     }
 
@@ -101,8 +93,7 @@ async fn release(connection: &Connection, request: &OwnedObjectPath) -> zbus::Re
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::{BufRead, BufReader};
-    use std::process::{Command, Stdio};
+    use crate::test_bus::Bus;
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
     use zbus::interface;
@@ -151,24 +142,17 @@ mod tests {
 
     #[test]
     fn the_portal_is_asked_for_what_playback_needs_and_released() {
-        let mut daemon = Command::new("dbus-daemon")
-            .args(["--session", "--nofork", "--print-address"])
-            .stdout(Stdio::piped())
-            .spawn()
-            .unwrap();
-        let mut address = String::new();
-        BufReader::new(daemon.stdout.take().unwrap()).read_line(&mut address).unwrap();
-        let address = address.trim().to_owned();
+        let bus = Bus::start();
         let calls = Calls::default();
         let _portal = zbus::block_on(
-            zbus::conn::Builder::address(address.as_str())
+            zbus::conn::Builder::address(bus.1.as_str())
                 .name(PORTAL)
                 .serve_at(PORTAL_PATH, Portal { calls: Arc::clone(&calls), next: 0 })
                 .build(),
         )
         .unwrap();
 
-        let inhibitor = Inhibitor::start(Some(address)).unwrap();
+        let inhibitor = Inhibitor::start(Some(bus.1.clone())).unwrap();
         let after = |keep: Keep, count: usize| {
             inhibitor.set(keep);
             let deadline = std::time::Instant::now() + Duration::from_secs(3);
@@ -187,7 +171,5 @@ mod tests {
             *calls.lock().unwrap(),
             [Call::Inhibit(12), Call::Close(request(1)), Call::Inhibit(4), Call::Close(request(2))]
         );
-        let _ = daemon.kill();
-        let _ = daemon.wait();
     }
 }
