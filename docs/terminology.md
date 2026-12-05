@@ -1,12 +1,12 @@
 # Terminology
 
-This file is the source of truth for names in the VLC2 documentation. One concept has one canonical term. The Agent-STE linter reads this file:
+This file is the source of truth for names in the VLC2 documentation. One concept has one canonical term. The Agent-STE linter reads this file with the command below.
 
 ```bash
 python3 .agents/skills/agent-ste/scripts/agent_ste_lint.py --glossary docs/terminology.md docs/ README.md AGENTS.md
 ```
 
-Spelling: American English (`color`, `behavior`, `center`, `gray`, `license`). Identifiers, file names and quoted Figma names keep their own spelling.
+Spelling is American English (`color`, `behavior`, `center`, `gray`, `license`). Identifiers, file names and quoted Figma names keep their own spelling.
 
 ## Canonical terms
 
@@ -34,32 +34,32 @@ Spelling: American English (`color`, `behavior`, `center`, `gray`, `license`). I
 | bridge | Rust bridge, QObject bridge | A `#[qobject]` type in `vlc2-app` that QML reads (`PlayerBridge`, `LibraryBridge`, `SettingsBridge`, `AppContext`) |
 | video item | mpv item | The C++ `MpvVideoItem` that draws mpv's frames in QML |
 | slice | milestone, sprint | One step of the roadmap, `S1` to `S9` |
-| phase | stage | One step of the greenfield workflow (phase 6 is Implement) |
+| phase | workflow stage | One step of the greenfield workflow (phase 6 is Implement) |
 | work item | ticket, task item | One row of `WORK_ITEMS.md`, `W-001` to `W-0NN` |
-| decision | ADR, choice | One entry of `DECISIONS.md`, `D-001` to `D-0NN` |
-| gate | check, quality gate | A command that must pass before a commit (`rust-tc quick`, `tests/visual/run.sh`) |
+| decision | ADR, ADR entry | One entry of `DECISIONS.md`, `D-001` to `D-0NN` |
+| gate | quality gate, quality check | A command that must pass before a commit (`rust-tc quick`, `tests/visual/run.sh`) |
 | qmllint baseline | lint allowance | `tests/qmllint-baseline.txt`, the finding counts that `tools/qmllint.sh` allows |
 
 ## Overloaded terms and the sense used here
 
-| Term | Sense used in this suite | Other sense, renamed to |
-| --- | --- | --- |
-| panel | a panel over the video on the player screen (queue, tracks, playback, settings) | a part of the settings window, called a `settings page` |
-| track | an audio, video or subtitle stream of one media file | one song in the library, called a `song` |
-| case | a visual case | a test function, called a `test` |
-| session | a KWin session for GUI tests | an mpv playback run, called a `playback` |
+The linter reads only the table above. These terms have one sense in this suite.
+
+- **panel** means a panel over the video on the player screen (queue, tracks, playback, settings). A part of the settings window is a `settings page`.
+- **track** means an audio, video or subtitle stream of one media file. One song in the library is a `song`.
+- **case** means a visual case. A test function is a `test`.
+- **session** means a KWin session for GUI tests. One mpv run of a file is a `playback`.
 
 ## Approved abbreviations
 
-| Short | Expansion | Expand on first use |
-| --- | --- | --- |
-| MPRIS | Media Player Remote Interfacing Specification | yes |
-| VA-API | Video Acceleration API | yes |
-| AT-SPI | Assistive Technology Service Provider Interface | yes |
-| ΔE00 | CIEDE2000 color difference | yes |
-| MVP | minimum viable product | no |
-| QML | Qt Modeling Language | no |
-| GPU, CPU | graphics / central processing unit | no |
+Expand these on first use in a document, except MVP, QML, GPU and CPU.
+
+- **MPRIS** is the Media Player Remote Interfacing Specification.
+- **VA-API** is the Video Acceleration API.
+- **AT-SPI** is the Assistive Technology Service Provider Interface.
+- **ΔE00** is the CIEDE2000 color difference.
+- **MVP** is a minimum viable product.
+- **QML** is the Qt Modeling Language.
+- **GPU** and **CPU** are the graphics and central processing units.
 
 ## Notes
 
