@@ -49,7 +49,7 @@ The earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDAT
   - The upstream VA-API report (D-062): The maintainer files it.
   - The confirmation of D-071.
 - Since the 2026-10-28 commits, qmllint fails on the committed tree: `prefer-typed-properties` 147 against a qmllint baseline of 121, and 6 `unqualified` in `settings/SettingsWindow.qml`. Fix the findings. Do not raise the qmllint baseline.
-- The maintainer rejected D-072 (RUNE in place of Qt). The Phase 0 spike (`spikes/rune-mpv`) did not meet its gate, so Qt stays (RUNE_EVALUATION.md, Phase 0 result). The Agent-STE docs rewrite is done on the branch `docs/agent-ste` (`docs/agent-ste-report.md`); the glossary is `docs/terminology.md`.
+- The maintainer rejected D-072 (RUNE in place of Qt). The Phase 0 spike (`spikes/rune-mpv`) did not meet its gate, so Qt stays (RUNE_EVALUATION.md, Phase 0 result). The Agent-STE docs rewrite is merged into `master` (`docs/agent-ste-report.md`); the glossary is `docs/terminology.md`.
 - After that: phase 7 (license, rename, packaging, publish). The maintainer makes all phase 7 decisions. L-001 to L-007 remain post-MVP. Do not promote the larger items only because the audit lists them.
 
 ## Slices

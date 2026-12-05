@@ -89,5 +89,5 @@ Each item is kept. Later entries supersede them.
 ## Follow-up
 
 1. The maintainer decides on the "Proposed for deletion" rows.
-2. Merge `docs/agent-ste` into `master`.
+2. Done: `docs/agent-ste` is merged into `master`.
 3. Run the linter before each docs commit: `python3 .agents/skills/agent-ste/scripts/agent_ste_lint.py --glossary docs/terminology.md README.md AGENTS.md tests/app/README.md docs/*.md docs/design docs/upstream docs/project/*.md`.
