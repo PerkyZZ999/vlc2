@@ -32,9 +32,39 @@ pub(super) fn notification(title: &str, artist: &str, path: &str) -> Vec<String>
     args
 }
 
+/// The entries of the XSPF playlist at `url` (a path or `file://` URL); any other `url` alone,
+/// since mpv reads M3U, PLS and CUE itself.
+pub(super) fn playlist_entries(url: &str) -> Vec<String> {
+    let path = std::path::PathBuf::from(crate::paths::local_path(url));
+    let is_xspf = path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("xspf"));
+    is_xspf
+        .then(|| std::fs::read_to_string(&path).ok())
+        .flatten()
+        .and_then(|text| vlc2_library::xspf(&text, path.parent().unwrap_or(&path)))
+        .unwrap_or_else(|| vec![url.to_owned()])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn xspf_playlists_open_as_their_entries() {
+        let dir = tempfile::tempdir().unwrap();
+        let list = dir.path().join("list.XSPF");
+        std::fs::write(
+            &list,
+            r#"<playlist version="1" xmlns="http://xspf.org/ns/0/"><trackList>
+<track><location>a.mkv</location></track><track><location>https://host/b</location></track>
+</trackList></playlist>"#,
+        )
+        .unwrap();
+        let entries = playlist_entries(&crate::paths::file_url(&list));
+        assert_eq!(entries.len(), 2);
+        assert!(entries[0].ends_with("a.mkv"));
+        assert_eq!(entries[1], "https://host/b");
+        assert_eq!(playlist_entries("https://host/list.m3u"), ["https://host/list.m3u"]);
+    }
 
     #[test]
     fn the_notification_names_the_title_or_the_file() {

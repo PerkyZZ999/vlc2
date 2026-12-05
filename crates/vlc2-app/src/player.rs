@@ -363,8 +363,29 @@ impl PlayerBridge {
         self.open_with(url, String::new());
     }
 
-    /// Opens `url` with mpv options for it alone (`name=value,...`), such as a capture's sound.
+    /// Plays the first of `items` (a JSON array) and queues the rest; with `adding`, queues them all.
+    /// An item is a URL, or `{url, options}` with mpv options for that file alone (a capture's sound).
+    /// XSPF playlists (VLC's own) open as their entries; mpv reads the other kinds itself.
     #[qslot]
+    fn play_all(&mut self, items: String, adding: bool) {
+        let items: Vec<serde_json::Value> = serde_json::from_str(&items).unwrap_or_default();
+        let entries = items.iter().flat_map(|item| match item.as_str() {
+            Some(url) => files::playlist_entries(url).into_iter().map(|url| (url, String::new())).collect(),
+            None => vec![(
+                item["url"].as_str().unwrap_or_default().to_owned(),
+                item["options"].as_str().unwrap_or_default().to_owned(),
+            )],
+        });
+        for (index, (url, options)) in entries.enumerate() {
+            if index == 0 && !adding {
+                self.open_with(url, options);
+            } else {
+                self.enqueue_with(url, options);
+            }
+        }
+    }
+
+    /// Opens `url` with mpv options for it alone (`name=value,...`).
     fn open_with(&mut self, url: String, options: String) {
         self.error.clear();
         self.media_changed();
@@ -372,7 +393,6 @@ impl PlayerBridge {
     }
 
     /// Queues `url` with mpv options for it alone, like `open_with`.
-    #[qslot]
     fn enqueue_with(&mut self, url: String, options: String) {
         self.with(|p| p.enqueue_with(&url, &options));
     }

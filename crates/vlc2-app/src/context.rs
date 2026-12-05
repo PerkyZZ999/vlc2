@@ -43,20 +43,6 @@ impl AppContext {
         args::get().media.clone()
     }
 
-    /// The entries of the XSPF playlist at `url` (a path or `file://` URL) as a JSON array;
-    /// any other `url` alone, since mpv reads M3U, PLS and CUE itself.
-    #[qslot]
-    fn expand_playlist(&self, url: String) -> String {
-        let path = std::path::PathBuf::from(crate::paths::local_path(&url));
-        let is_xspf = path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("xspf"));
-        let entries = is_xspf
-            .then(|| std::fs::read_to_string(&path).ok())
-            .flatten()
-            .and_then(|text| vlc2_library::xspf(&text, path.parent().unwrap_or(&path)))
-            .unwrap_or_else(|| vec![url]);
-        serde_json::Value::from(entries).to_string()
-    }
-
     /// mpv options for the files given on the command line (`--start-time` and the like).
     #[qslot]
     fn start_options(&self) -> String {

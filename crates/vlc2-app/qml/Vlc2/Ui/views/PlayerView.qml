@@ -119,21 +119,9 @@ PlayerScreen {
             pending = urls
             return
         }
-        // XSPF playlists (VLC's own) open as their entries; mpv reads the other kinds itself.
-        urls = urls.reduce((all, url) => all.concat(url.options ? [url] : JSON.parse(AppContext.expandPlaylist(url))), [])
         const adding = !PlayerBridge.idle && setting("library/opening-files/add-to-the-playlist-instead-of-replacing-it", false)
         // An entry may be `{url, options}`: mpv options for that file alone (a capture's sound).
-        urls.forEach((url, i) => {
-            const first = i === 0 && !adding
-            if (url.options && first)
-                PlayerBridge.openWith(url.url, url.options)
-            else if (url.options)
-                PlayerBridge.enqueueWith(url.url, url.options)
-            else if (first)
-                PlayerBridge.open(url)
-            else
-                PlayerBridge.enqueue(url)
-        })
+        PlayerBridge.playAll(JSON.stringify(urls), adding)
         if (!adding && !setting("playback/startup/start-playing-as-soon-as-a-file-opens", true))
             PlayerBridge.setPaused(true)
     }
