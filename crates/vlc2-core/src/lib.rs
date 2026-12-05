@@ -1275,13 +1275,19 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_fixed_output_lists_no_devices() {
+    /// A headless player and the receiver of its events.
+    fn started() -> (Player, crossbeam_channel::Receiver<PlayerEvent>) {
         let (tx, rx) = unbounded();
         let player = Player::new(&headless(), move |ev| {
             let _ = tx.send(ev);
         })
         .unwrap();
+        (player, rx)
+    }
+
+    #[test]
+    fn a_fixed_output_lists_no_devices() {
+        let (player, rx) = started();
         player.open("av://lavfi:sine=duration=30");
         let deadline = Instant::now() + Duration::from_secs(3);
         let events: Vec<_> =
@@ -1304,11 +1310,7 @@ mod tests {
 
     #[test]
     fn plays_lavfi_source_and_reports_time() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:sine=frequency=440:duration=3");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::Duration(d) if (*d - 3.0).abs() < 0.1)));
@@ -1345,11 +1347,7 @@ mod tests {
 
     #[test]
     fn options_given_with_a_file_hold_for_that_file_only() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         let tracks = |want: i64| {
             let deadline = Instant::now() + Duration::from_secs(10);
             while player.mpv.get_property::<i64>("track-list/count").unwrap_or(-1) != want && Instant::now() < deadline
@@ -1448,11 +1446,7 @@ mod tests {
 
     #[test]
     fn the_last_file_reports_its_end() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:sine=duration=0.3");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         assert!(wait_for(&rx, |e| *e == PlayerEvent::Ended(true)));
@@ -1465,22 +1459,14 @@ mod tests {
 
     #[test]
     fn reports_the_size_of_the_picture() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:testsrc=size=320x240:rate=10:duration=2");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 320, height: 240 }));
     }
 
     #[test]
     fn crop_follows_the_next_file_and_comes_off() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:testsrc=size=640x360:rate=10:duration=30");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::VideoSize { width: 640, height: 360 }));
         player.crop_to(Some(4.0 / 3.0));
@@ -1494,11 +1480,7 @@ mod tests {
 
     #[test]
     fn an_audio_file_joins_the_tracks_once() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:testsrc=size=320x240:rate=10:duration=30");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         let dub = "av://lavfi:sine=frequency=330:duration=30";
@@ -1519,11 +1501,7 @@ mod tests {
 
     #[test]
     fn pause_and_volume_round_trip() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:sine=duration=5");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         player.set_paused(true);
@@ -1536,11 +1514,7 @@ mod tests {
 
     #[test]
     fn options_reach_mpv_and_bad_ones_are_ignored() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:sine=duration=5");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         // Rejected names and values must not stop later ones from arriving.
@@ -1554,11 +1528,7 @@ mod tests {
 
     #[test]
     fn seek_moves_position() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:sine=duration=30");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         player.set_paused(true);
@@ -1570,11 +1540,7 @@ mod tests {
 
     #[test]
     fn queue_next_and_previous() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         let playing = |rx: &crossbeam_channel::Receiver<PlayerEvent>, hz: &str| {
             wait_for(rx, |e| matches!(e, PlayerEvent::Title(t) if t.contains(hz)))
         };
@@ -1591,11 +1557,7 @@ mod tests {
 
     #[test]
     fn queue_lists_jumps_moves_and_removes() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         let tone = |hz: u32| format!("av://lavfi:sine=frequency={hz}:duration=30");
         let queue_is = |rx: &crossbeam_channel::Receiver<PlayerEvent>, expected: &[(u32, bool)]| {
             let expected: Vec<QueueEntry> =
@@ -1655,11 +1617,7 @@ mod tests {
         let srt = dir.join("Episode_EN.srt");
         std::fs::write(&srt, "1\n00:00:01,000 --> 00:00:02,000\nHello\n").unwrap();
 
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:sine=duration=30");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         let subtitles =
@@ -1889,11 +1847,7 @@ mod tests {
             (Spatial::Speakers, only(&[])),
             (phones, only(&["crossfeed"])),
         ] {
-            let (tx, rx) = unbounded();
-            let player = Player::new(&headless(), move |ev| {
-                let _ = tx.send(ev);
-            })
-            .unwrap();
+            let (player, rx) = started();
             let effects = AudioEffects { spatial: Some(spatial.clone()), ..AudioEffects::default() };
             player.set_option("af", &audio_filters_with(&effects, None, &has));
             player.open("av://lavfi:sine=duration=1");
@@ -1935,11 +1889,7 @@ mod tests {
     #[test]
     fn mpv_shows_each_visualizer_as_video() {
         for visualizer in [Visualizer::Spectrometer, Visualizer::Scope, Visualizer::Spectrum, Visualizer::Waveform] {
-            let (tx, rx) = unbounded();
-            let player = Player::new(&headless(), move |ev| {
-                let _ = tx.send(ev);
-            })
-            .unwrap();
+            let (player, rx) = started();
             player.set_option("lavfi-complex", &visualizer.graph(320, 180).unwrap());
             player.open("av://lavfi:sine=duration=2");
             assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
@@ -1952,11 +1902,7 @@ mod tests {
 
     #[test]
     fn a_visualizer_set_while_a_song_plays_takes_over_the_picture() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("av://lavfi:sine=duration=5");
         assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
         player.set_graph(&Visualizer::Spectrum.graph(320, 180).unwrap(), 1.0);
@@ -1972,11 +1918,7 @@ mod tests {
     #[test]
     fn mpv_plays_through_each_spatial_mode() {
         for spatial in [Spatial::Headphones { sofa: None, hrir: None }, Spatial::Crossfeed, Spatial::Speakers] {
-            let (tx, rx) = unbounded();
-            let player = Player::new(&headless(), move |ev| {
-                let _ = tx.send(ev);
-            })
-            .unwrap();
+            let (player, rx) = started();
             let effects = AudioEffects { spatial: Some(spatial.clone()), ..AudioEffects::default() };
             player.set_option("af", &audio_filters(&effects, None));
             player.open("av://lavfi:sine=duration=1");
@@ -1987,11 +1929,7 @@ mod tests {
 
     #[test]
     fn mpv_accepts_the_full_effects_chain() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         let all = AudioEffects {
             stereo_mode: StereoMode::Mono,
             normalize: true,
@@ -2035,11 +1973,7 @@ mod tests {
         std::fs::write(&wav, bytes).unwrap();
         let path = wav.to_str().unwrap();
 
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.set_paused(true);
         player.open(&format!("edl://{path},0,2,title=One;{path},2,2,title=Two"));
         let expected = [Chapter { title: "One".into(), time: 0.0 }, Chapter { title: "Two".into(), time: 2.0 }];
@@ -2069,11 +2003,7 @@ mod tests {
 
     #[test]
     fn unplayable_file_reports_error() {
-        let (tx, rx) = unbounded();
-        let player = Player::new(&headless(), move |ev| {
-            let _ = tx.send(ev);
-        })
-        .unwrap();
+        let (player, rx) = started();
         player.open("/nonexistent/file.mkv");
         assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::EndFile { error: Some(_) })));
     }
