@@ -1221,6 +1221,14 @@ fn request_log_messages(mpv: &Mpv, level: &std::ffi::CStr) {
     }
 }
 
+/// Whether `url` names a local file (a path or a `file://` URL) or, with `generated`, an `av://` source.
+fn local_source(url: &str, generated: bool) -> bool {
+    match url.split_once("://") {
+        Some((scheme, _)) => scheme.eq_ignore_ascii_case("file") || (generated && scheme.eq_ignore_ascii_case("av")),
+        None => !url.is_empty(),
+    }
+}
+
 /// libmpv refuses to initialize unless `LC_NUMERIC` is "C". Qt sets the
 /// process locale from the environment, so reset it before creating mpv.
 pub fn ensure_c_numeric_locale() {

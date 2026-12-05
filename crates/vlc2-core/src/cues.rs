@@ -16,10 +16,7 @@ pub struct Cue {
 
 /// Whether the cues of a file at `url` can be read: local files only, like the waveform.
 pub fn has_cues(url: &str) -> bool {
-    match url.split_once("://") {
-        Some((scheme, _)) => scheme.eq_ignore_ascii_case("file"),
-        None => !url.is_empty(),
-    }
+    crate::local_source(url, false)
 }
 
 /// Reads the cues of stream `stream` (FFmpeg's stream index, mpv's `ff-index`) of the

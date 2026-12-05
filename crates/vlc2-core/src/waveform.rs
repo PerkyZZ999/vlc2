@@ -13,10 +13,7 @@ const SAMPLE_RATE: usize = 4000;
 /// generated sources (`av://`). A network stream is not decoded twice (and a live
 /// one never ends), so it gets none (W-030).
 pub fn has_waveform(url: &str) -> bool {
-    match url.split_once("://") {
-        Some((scheme, _)) => matches!(scheme.to_ascii_lowercase().as_str(), "file" | "av"),
-        None => !url.is_empty(),
-    }
+    crate::local_source(url, true)
 }
 
 /// Decodes the audio of `url` and returns `bars` peak levels from 0 to 1, the
