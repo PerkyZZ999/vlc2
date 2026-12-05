@@ -265,11 +265,14 @@ LibraryScreen {
     toolbar.sorted: sortOrder !== "title"
     toolbar.onSortRequested: sortMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 413, 44))
     toolbar.onViewRequested: viewMenu.openAt(toolbar.mapToItem(view, toolbar.toolsRight - 369, 44))
-    toolbar.onMoreRequested: folderMenu.openAt(toolbar.mapToItem(view, toolbar.width - 265, 44))
+    toolbar.onMoreRequested: {
+        folderMenu.folder = view.folder
+        folderMenu.openAt(toolbar.mapToItem(view, toolbar.width - 265, 44))
+    }
     onItemMenuRequested: (index, position) => {
         if (entries[index].kind === "folder") {
-            folderCardMenu.folder = entries[index].path
-            folderCardMenu.openAt(position)
+            folderMenu.folder = entries[index].path
+            folderMenu.openAt(position)
             return
         }
         const menu = entries[index].kind === "playlist" ? playlistMenu : fileMenu
@@ -419,20 +422,7 @@ LibraryScreen {
     FolderMenu {
         id: folderMenu
 
-        folder: view.folder
         scanning: view.libraryOn
-        onAddFolderRequested: folderDialog.open()
-        onAddFileRequested: addFileDialog.open()
-        onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
-        onInfoRequested: folder => view.showFolderInfo(folder)
-    }
-
-    // The same menu for a folder card.
-    FolderMenu {
-        id: folderCardMenu
-
-        scanning: view.libraryOn
-
         onAddFolderRequested: folderDialog.open()
         onAddFileRequested: addFileDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
