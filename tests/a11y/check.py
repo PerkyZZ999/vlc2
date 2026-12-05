@@ -41,7 +41,7 @@ def start_bus():
     """The private session cannot reach systemd, so the AT-SPI bus and registry start by hand."""
     helpers = [subprocess.Popen(["/usr/lib/at-spi-bus-launcher", "--launch-immediately"])]
     time.sleep(1.5)
-    helpers.append(subprocess.Popen(["/usr/lib/at-spi2-registryd", "--use-gnome-session"][:1]))
+    helpers.append(subprocess.Popen(["/usr/lib/at-spi2-registryd"]))
     time.sleep(1)
     return helpers
 
