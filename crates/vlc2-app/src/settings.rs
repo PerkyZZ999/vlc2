@@ -101,7 +101,7 @@ impl SettingsBridge {
     /// Forgets one stored row.
     #[qslot]
     fn remove_value(&mut self, key: String) {
-        self.settings().remove_value(&key);
+        self.settings().values.remove(&key);
         self.notify();
     }
 

@@ -206,10 +206,9 @@ impl Settings {
 
     /// Makes a profile from the current values and switches to it; `false` if the name is taken or blank.
     pub fn new_profile(&mut self, name: &str) -> bool {
-        let name = name.trim();
-        if name.is_empty() || self.profile_names().iter().any(|known| known == name) {
+        let Some(name) = self.unused_name(name) else {
             return false;
-        }
+        };
         self.profiles.insert(self.profile.clone(), self.values.clone());
         self.profile = name.to_owned();
         true
@@ -217,12 +216,17 @@ impl Settings {
 
     /// Renames the current profile. `false` when `name` is blank, unchanged, or already used.
     pub fn rename_profile(&mut self, name: &str) -> bool {
-        let name = name.trim();
-        if name.is_empty() || name == self.profile || self.profile_names().iter().any(|known| known == name) {
+        let Some(name) = self.unused_name(name) else {
             return false;
-        }
+        };
         self.profile = name.to_owned();
         true
+    }
+
+    /// `name` trimmed, when it is neither blank nor the name of a profile.
+    fn unused_name<'a>(&self, name: &'a str) -> Option<&'a str> {
+        let name = name.trim();
+        (!name.is_empty() && name != self.profile && !self.profiles.contains_key(name)).then_some(name)
     }
 
     /// Drops the current profile and switches to another one. `false` when it is the only profile.
@@ -231,16 +235,9 @@ impl Settings {
             return false;
         };
         let removed = self.profile.clone();
-        if !self.switch_profile(&other) {
-            return false;
-        }
+        self.switch_profile(&other);
         self.profiles.remove(&removed);
         true
-    }
-
-    /// Forgets one stored row, so the next read is the default again.
-    pub fn remove_value(&mut self, key: &str) {
-        self.values.remove(key);
     }
 
     /// `~/.config/vlc2/settings.toml` (or the platform equivalent).
