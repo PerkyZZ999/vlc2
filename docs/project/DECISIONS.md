@@ -429,4 +429,5 @@ Owner of all decisions: The maintainer.
 - **Proposal:** do not migrate now. Run the Phase 0 video spike in `docs/project/RUNE_EVALUATION.md` first, and migrate only if its gate passes.
 - **Rationale:** RUNE renders only with Vulkan on Linux, and libmpv's render API only with OpenGL. The video needs a home-built OpenGL-to-dmabuf bridge into RUNE's one supported import (linear ARGB8888, one GPU copy per frame). RUNE has no release, and D-002's reopen criteria are not met.
 - **Evidence:** RUNE_EVALUATION.md (RUNE `dev` at `ab1a2a6`).
-- **Reopen criteria:** the Phase 0 gate passes, or RUNE ships a release with an OpenGL interop or YUV dmabuf import (issue #23 closed).
+- **Spike result (2026-12-05):** the video path works (VA-API, OpenGL into linear dmabufs, Vulkan import; blur, mini-player swap, AT-SPI and 125 % scaling pass). The gate fails: RUNE drops unread frames without telling mpv, so mpv cannot count drops or sync to the display, and the GPU render load at 4K is 2.5 times Qt's. Recommendation: reject. Evidence: RUNE_EVALUATION.md, Phase 0 result; VALIDATION.md.
+- **Reopen criteria:** RUNE tells a native-surface producer when each frame is shown or skipped, or RUNE ships a release with an OpenGL interop or YUV dmabuf import (issue #23 closed).

@@ -1,0 +1,28 @@
+# Phase 0 spike of D-072 (docs/project/RUNE_EVALUATION.md): libmpv draws with OpenGL into
+# linear ARGB8888 dmabufs, and RUNE imports them through Vulkan. Disposable; not a workspace member.
+[package]
+name = "rune-mpv"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "ab1a2a6e3a92039e46d1c965fe9959026a90f5ad", features = ["tooling"] }
+libmpv2-sys = "4.0.1"
+gbm = { version = "0.18.0", default-features = false, features = ["drm-support"] }
+khronos-egl = { version = "6.0.0", features = ["static"] }
+glow = "0.18.0"
+libc = "0.2.191"
+
+[patch.crates-io]
+wgpu-hal          = { git = "https://github.com/anomalyco/rune", rev = "ab1a2a6e3a92039e46d1c965fe9959026a90f5ad" }
+winit             = { git = "https://github.com/anomalyco/rune", rev = "ab1a2a6e3a92039e46d1c965fe9959026a90f5ad" }
+sctk-adwaita      = { git = "https://github.com/anomalyco/rune", rev = "ab1a2a6e3a92039e46d1c965fe9959026a90f5ad" }
+parley_engine     = { git = "https://github.com/anomalyco/rune", rev = "ab1a2a6e3a92039e46d1c965fe9959026a90f5ad" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune", rev = "ab1a2a6e3a92039e46d1c965fe9959026a90f5ad" }
+accesskit_macos   = { git = "https://github.com/anomalyco/rune", rev = "ab1a2a6e3a92039e46d1c965fe9959026a90f5ad" }
+
+[profile.release]
+debug = 1

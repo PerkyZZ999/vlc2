@@ -1,13 +1,13 @@
 # RUNE as the UI stack: evaluation and migration plan
 
-- **Status:** proposal (D-072). The maintainer decides.
+- **Status:** proposal (D-072). The Phase 0 spike ran on 2026-12-05 and did not meet its gate. The maintainer decides.
 - **Date:** 2026-12-05
 - **RUNE revision read:** `anomalyco/rune` `dev` at `ab1a2a6` (2026-12-06 03:22 +1000)
 - **Scope:** replace Qt 6 QML, `qtbridge` and the C++ `MpvVideoItem` with RUNE. The Rust crates without Qt stay.
 
 ## Verdict
 
-**No-go for a migration now. A time-boxed video spike is the only next step.**
+**No-go for a migration now.** The time-boxed video spike ran; see the Phase 0 result.
 
 RUNE draws with wgpu, and on Linux it enables only the Vulkan backend (`crates/rune/Cargo.toml`, the `wgpu` `vulkan` feature for every target that is not Windows, Apple or wasm). libmpv's render API draws only with OpenGL or in software. So the video needs a bridge that VLC2 builds itself: mpv draws with OpenGL into shared GPU buffers (dmabufs), and RUNE imports them through Vulkan.
 
@@ -16,6 +16,42 @@ RUNE imports one dmabuf layout only: `DRM_FORMAT_ARGB8888` with `DRM_FORMAT_MOD_
 RUNE is also 6 weeks old (repository created 2026-10-22). It has no tags, no releases and no crates.io crate, and it takes no outside pull requests.
 
 The migration reopens D-002 and D-009. D-002's reopen criteria are not met: Qt Bridge has not broken the project, and no needed Qt API is unreachable. Only the maintainer can reopen it.
+
+## Phase 0 result (2026-12-05)
+
+The spike is in `spikes/rune-mpv/` (477 lines, 21 `unsafe` blocks and functions). The video path works. The gate is not met.
+
+**Recommendation: keep Qt, and reject D-072 for now.** The two failures below are in RUNE's design, not in the spike, so more spike work does not fix them.
+
+What works:
+
+- **Video path.** mpv decodes with VA-API, draws with OpenGL (EGL on GBM, no window) into 4 linear ARGB8888 dmabufs, and RUNE imports them through Vulkan. The image is upright and the colours are correct. mpv needs its own descriptor for the render node: when libva and Mesa share one descriptor, `vaExportSurfaceHandle` fails on every frame.
+- **Blur and mini-player.** A `backdrop_blur` panel blurs the video under it. The swap between player and mini-player animates, and no captured frame is black (9 captures in each direction, 0–800 ms).
+- **Accessibility.** With accessibility on, AT-SPI shows the window, the panel, and a "Swap player" button with a click action and the `focused` state after Tab. Orca reads this data. Orca itself was not run.
+- **Fractional scaling.** At 125 %, text and the focus ring are drawn at the screen's pixel density, not scaled up.
+- **CPU.** About equal to Qt (table below).
+
+What fails:
+
+1. **No display feedback for mpv.** RUNE keeps the newest frame pushed into a `NativeSurface` and drops older unread frames without telling the producer. At 1080p120 on the 60 Hz screen, the spike pushed 34,735 frames in about 290 s (120 a second), and mpv counted 0 drops. Qt counted 17,892 drops, the true number. So with RUNE, `frame-drop-count` does not count frames that are never shown, and mpv's display-synced modes (`video-sync=display-*`) cannot work. N-001 cannot be measured.
+2. **GPU cost.** At 4K60, the GPU render engine is busy 15–16 % with RUNE and 6–7 % with Qt. The cost is the frame drawn at video size into the dmabuf, plus RUNE's copy of each frame.
+3. **Pixel parity.** `ToggleOn` passes its case limit (1 %) at 0.643 %, with 14 pixels over ΔE00 2.3, all in the "ON" text. Qt has 0 pixels over. The other 66 cases would need the same check.
+4. **X11 not tested.** In the sealed session (`tools/headless.sh`) Xwayland does not start (`DISPLAY` is empty). The kwin-mcp session passes on the real desktop's `DISPLAY=:0`, so an X11 window would open on the maintainer's desktop. The spike was not run there.
+
+N-001 clips, 5 minutes each, sealed KWin session (virtual 60 Hz screen), Arc B580, VA-API:
+
+| Clip | Player | Dropped | Delayed | CPU % | GPU render % | GPU video % |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4K60 HEVC | Qt | 2 | 0 | 14 | 6.4 | 15.8 |
+| 4K60 HEVC | RUNE | 0 | 0 | 15 | 16.2 | 15.0 |
+| 4K60 AV1 | Qt | 203 | 0 | 17 | 7.1 | 29.7 |
+| 4K60 AV1 | RUNE | 39 | 0 | 14 | 15.4 | 29.3 |
+| 1080p120 H.264 | Qt | 17,892 | 0 | 14 | 2.2 | 13.0 |
+| 1080p120 H.264 | RUNE | 0 (not true, see 1) | 0 | 18 | 11.1 | 13.1 |
+
+The RUNE drop counts are lower bounds for the reason in item 1. Neither player has 0 drops on 4K60 AV1 in this session, so that clip also fails for Qt here.
+
+Reopen when RUNE gives a native-surface producer the time each frame is shown (or the frames it skipped). Also reopen if RUNE ships an OpenGL interop or a YUV dmabuf import.
 
 ## What RUNE does well
 
@@ -126,8 +162,6 @@ Keep Qt. Look at RUNE again when all 3 of these are true:
 
 ## Not verified
 
-- Orca behaviour on KWin.
-- The GPU cost of linear (untiled) buffers at 4K on the Arc B580.
-- How mpv's VA-API path behaves with a headless OpenGL context.
-- RUNE's fractional scaling on KWin.
+- Orca itself (the AT-SPI data it reads was checked).
+- RUNE on X11 (see the Phase 0 result).
 - Whether the D-014 font trap (system Inter 4 used in place of the bundled Inter 3.19) returns through fontconfig.
