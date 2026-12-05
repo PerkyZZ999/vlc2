@@ -94,8 +94,15 @@ const AUDIO_EXTENSIONS: &[&str] = &[
     "wma", "wv",
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Whether the extension of `path`, case ignored, is one of `extensions`.
+fn has_extension(path: &Path, extensions: &[&str]) -> bool {
+    let extension = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
+    extension.is_some_and(|e| extensions.contains(&e.as_str()))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum MediaKind {
+    #[default]
     Video,
     Audio,
 }
@@ -103,10 +110,9 @@ pub enum MediaKind {
 impl MediaKind {
     /// Kind of a media file by its extension; `None` for anything else.
     pub fn of(path: &Path) -> Option<Self> {
-        let extension = path.extension()?.to_str()?.to_ascii_lowercase();
-        if VIDEO_EXTENSIONS.contains(&extension.as_str()) {
+        if has_extension(path, VIDEO_EXTENSIONS) {
             Some(Self::Video)
-        } else if AUDIO_EXTENSIONS.contains(&extension.as_str()) {
+        } else if has_extension(path, AUDIO_EXTENSIONS) {
             Some(Self::Audio)
         } else {
             None
@@ -121,7 +127,7 @@ impl MediaKind {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct MediaItem {
     pub path: String,
     pub kind: MediaKind,
@@ -176,20 +182,7 @@ impl MediaItem {
 
     /// A file or URL the index has no row for.
     fn unindexed(path: String) -> Self {
-        Self {
-            kind: MediaKind::of(Path::new(&path)).unwrap_or(MediaKind::Video),
-            path,
-            position: 0.0,
-            duration: None,
-            last_played: None,
-            title: None,
-            artist: None,
-            album: None,
-            track: None,
-            disc: None,
-            modified: None,
-            watched: false,
-        }
+        Self { kind: MediaKind::of(Path::new(&path)).unwrap_or_default(), path, ..Self::default() }
     }
 
     fn name(&self) -> String {
@@ -383,7 +376,7 @@ impl Attachment {
     /// Whether `path` is a file of this kind, by its extension.
     pub fn accepts(self, path: &Path) -> bool {
         match self {
-            Self::Subtitle => is_subtitle(path),
+            Self::Subtitle => has_extension(path, SUBTITLE_EXTENSIONS),
             Self::Audio => MediaKind::of(path) == Some(MediaKind::Audio),
         }
     }
@@ -422,12 +415,6 @@ pub fn folder_artwork(media: &Path) -> Option<PathBuf> {
             .find(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.eq_ignore_ascii_case(name)))
             .cloned()
     })
-}
-
-/// Whether `path` has a subtitle file extension.
-pub fn is_subtitle(path: &Path) -> bool {
-    let extension = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
-    extension.is_some_and(|e| SUBTITLE_EXTENSIONS.contains(&e.as_str()))
 }
 
 /// The files among `files` (subtitles, audio tracks) that belong to `video` by name:
@@ -687,7 +674,7 @@ impl Library {
     /// Counts a playback of `path` that started at `unix_time`.
     pub fn record_play(&self, path: &str, unix_time: i64) -> Result<()> {
         let file = Path::new(path);
-        let kind = MediaKind::of(file).unwrap_or(MediaKind::Video).as_str();
+        let kind = MediaKind::of(file).unwrap_or_default().as_str();
         let folder = file.parent().map(|dir| dir.to_string_lossy().into_owned()).unwrap_or_default();
         self.db.execute(
             "INSERT INTO media (path, kind, folder, play_count, last_played) VALUES (?1, ?2, ?3, 1, ?4)
@@ -1562,7 +1549,9 @@ mod tests {
         );
         assert_eq!(matching_files("The_Wand_S01E02.mkv", &subs), ["The_Wand_S01E02.srt"]);
         assert!(matching_files("The_Wand_S01E03.mkv", &subs).is_empty());
-        assert!(is_subtitle(Path::new("/s/a.VTT")) && !is_subtitle(Path::new("/s/a.mp4")));
+        assert!(
+            Attachment::Subtitle.accepts(Path::new("/s/a.VTT")) && !Attachment::Subtitle.accepts(Path::new("/s/a.mp4"))
+        );
     }
 
     #[test]
