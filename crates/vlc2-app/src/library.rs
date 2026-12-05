@@ -2,10 +2,23 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crossbeam_channel::{Sender, unbounded};
+use crossbeam_channel::{Receiver, Sender, unbounded};
 use qtbridge::{QmlObject, qobject};
 use serde_json::json;
 use vlc2_library::{Attachment, Entry, Library, MediaItem, MediaKind, Playlist, SortOrder, matching_files};
+
+use crate::notifier::Notifier;
+
+/// What the worker threads hand to the Qt thread.
+enum Message {
+    /// JSON of the file `requestProperties` asked about.
+    Properties(String),
+    /// A folder scan ended.
+    Scanned,
+    /// The thumbnail worker finished some pictures.
+    Thumbnails,
+    Link(LinkDownload),
+}
 
 struct LinkDownload {
     request: u64,
@@ -18,7 +31,7 @@ struct LinkDownload {
 /// The media library as the `LibraryBridge` QML singleton.
 ///
 /// Queries run on the Qt thread against the SQLite index; folder scans run on a
-/// worker thread with their own connection and end with `scanFinished`.
+/// worker thread with their own connection. Workers report through `pumpEvents`.
 /// Thumbnails are made one at a time on another worker and cached on disk.
 #[derive(Default)]
 pub struct LibraryBridge {
@@ -39,10 +52,9 @@ pub struct LibraryBridge {
     requested: HashSet<String>,
     /// JSON of the last `requestProperties`; "" while it is being read.
     properties: String,
-    /// Handed over by the properties worker, then moved into `properties`.
-    probed: std::sync::Arc<std::sync::Mutex<String>>,
     link_request: u64,
-    downloads: std::sync::Arc<std::sync::Mutex<Vec<LinkDownload>>>,
+    /// The workers' messages, drained by `pumpEvents`; made on first use.
+    mailbox: Option<(Sender<Message>, Receiver<Message>)>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -66,7 +78,7 @@ impl LibraryBridge {
         let known = self.query(|lib| lib.media_item(&path));
         self.properties.clear();
         self.properties_changed();
-        let (probed, invoker) = (std::sync::Arc::clone(&self.probed), self.get_qml_method_invoker());
+        let notifier = self.notifier();
         std::thread::spawn(move || {
             let found = vlc2_core::probe(&path).ok().flatten().unwrap_or_default();
             let file = std::fs::metadata(&path).ok();
@@ -91,15 +103,34 @@ impl LibraryBridge {
                 "lastPlayed": known.and_then(|m| m.last_played),
                 "streams": streams.collect::<Vec<_>>(),
             });
-            *probed.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = properties.to_string();
-            invoker.invoke_method("propertiesReady");
+            notifier.send(Message::Properties(properties.to_string()));
         });
     }
 
+    /// Applies what the workers handed over.
     #[qslot]
-    fn properties_ready(&mut self) {
-        self.properties = std::mem::take(&mut *self.probed.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
-        self.properties_changed();
+    fn pump_events(&mut self) {
+        let Some((_, rx)) = self.mailbox.clone() else {
+            return;
+        };
+        for message in rx.try_iter() {
+            match message {
+                Message::Properties(json) => {
+                    self.properties = json;
+                    self.properties_changed();
+                }
+                Message::Scanned => {
+                    self.scanning = false;
+                    self.revision += 1;
+                    self.changed();
+                }
+                Message::Thumbnails => {
+                    self.revision += 1;
+                    self.changed();
+                }
+                Message::Link(download) => self.attach_downloaded(download),
+            }
+        }
     }
 
     #[qsignal]
@@ -225,7 +256,7 @@ impl LibraryBridge {
             return;
         }
         let hidden = self.include_hidden;
-        let invoker = self.get_qml_method_invoker();
+        let notifier = self.notifier();
         self.scanning = true;
         self.changed();
         std::thread::spawn(move || {
@@ -236,22 +267,8 @@ impl LibraryBridge {
                 }
                 Err(err) => tracing::error!("cannot scan {}: {err}", folder.display()),
             }
-            invoker.invoke_method("scanFinished");
+            notifier.send(Message::Scanned);
         });
-    }
-
-    #[qslot]
-    fn scan_finished(&mut self) {
-        self.scanning = false;
-        self.revision += 1;
-        self.changed();
-    }
-
-    /// The thumbnail worker finished some pictures.
-    #[qslot]
-    fn thumbnails_ready(&mut self) {
-        self.revision += 1;
-        self.changed();
     }
 
     /// Counts a playback of a local file.
@@ -417,17 +434,10 @@ impl LibraryBridge {
         let request = self.link_request;
         let videos = self.videos_of(&target, &path);
         let kind = attachment(&kind);
-        let (downloads, invoker) = (std::sync::Arc::clone(&self.downloads), self.get_qml_method_invoker());
+        let notifier = self.notifier();
         std::thread::spawn(move || {
             let file = cache_link(&url, kind);
-            downloads.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(LinkDownload {
-                request,
-                target,
-                videos,
-                kind,
-                file,
-            });
-            invoker.invoke_method("linksReady");
+            notifier.send(Message::Link(LinkDownload { request, target, videos, kind, file }));
         });
         request.to_string()
     }
@@ -437,28 +447,6 @@ impl LibraryBridge {
     fn cancel_link(&mut self, request: String) {
         if request.parse::<u64>().ok() == Some(self.link_request) {
             self.link_request += 1;
-        }
-    }
-
-    #[qslot]
-    fn links_ready(&mut self) {
-        let downloads = std::mem::take(&mut *self.downloads.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
-        for download in downloads {
-            if download.request != self.link_request {
-                continue;
-            }
-            let result = download.file.and_then(|file| {
-                let lib = self.library_mut().ok_or("The media library is unavailable.")?;
-                let attached = attach_download(lib, &download.target, &download.videos, download.kind, &file)?;
-                self.revision += 1;
-                self.changed();
-                Ok(json!({ "attached": attached, "title": file_name(&file), "file": file }))
-            });
-            let result = result.unwrap_or_else(|error| {
-                tracing::warn!("cannot attach downloaded track: {error}");
-                json!({ "error": error })
-            });
-            self.link_finished(download.request.to_string(), result.to_string());
         }
     }
 
@@ -633,7 +621,7 @@ impl LibraryBridge {
     }
 
     fn thumbnail_worker(&mut self) -> &Sender<(String, PathBuf, bool)> {
-        let invoker = self.get_qml_method_invoker();
+        let notifier = self.notifier();
         self.thumbnails.get_or_insert_with(|| {
             let (tx, rx) = unbounded::<(String, PathBuf, bool)>();
             std::thread::spawn(move || {
@@ -654,12 +642,37 @@ impl LibraryBridge {
                     }
                     // Refresh the view in batches, and when the queue runs dry.
                     if rx.is_empty() || done % 8 == 7 {
-                        invoker.invoke_method("thumbnailsReady");
+                        notifier.send(Message::Thumbnails);
                     }
                 }
             });
             tx
         })
+    }
+
+    /// A way back to the Qt thread for a worker.
+    fn notifier(&mut self) -> Notifier<Message> {
+        let tx = self.mailbox.get_or_insert_with(unbounded).0.clone();
+        Notifier::new(tx, self.get_qml_method_invoker())
+    }
+
+    /// Attaches a finished download, unless its request was canceled, and reports it with `linkFinished`.
+    fn attach_downloaded(&mut self, download: LinkDownload) {
+        if download.request != self.link_request {
+            return;
+        }
+        let result = download.file.and_then(|file| {
+            let lib = self.library_mut().ok_or("The media library is unavailable.")?;
+            let attached = attach_download(lib, &download.target, &download.videos, download.kind, &file)?;
+            self.revision += 1;
+            self.changed();
+            Ok(json!({ "attached": attached, "title": file_name(&file), "file": file }))
+        });
+        let result = result.unwrap_or_else(|error| {
+            tracing::warn!("cannot attach downloaded track: {error}");
+            json!({ "error": error })
+        });
+        self.link_finished(download.request.to_string(), result.to_string());
     }
 
     /// Runs a write for a local file; with `notify`, tells QML that the index changed.

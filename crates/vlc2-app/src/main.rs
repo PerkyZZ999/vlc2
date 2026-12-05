@@ -6,6 +6,7 @@ mod context;
 mod fonts;
 mod library;
 mod motion;
+mod notifier;
 mod others;
 mod paths;
 mod player;

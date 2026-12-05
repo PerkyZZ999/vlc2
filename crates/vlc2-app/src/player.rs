@@ -3,6 +3,8 @@ use qtbridge::{QmlObject, qobject};
 use serde_json::json;
 use vlc2_core::{Player, PlayerConfig, PlayerEvent, TrackKind};
 
+use crate::notifier::Notifier;
+
 /// Number of loudness samples computed per music file; the seek bar resamples them.
 const WAVEFORM_BARS: usize = 1024;
 
@@ -35,20 +37,6 @@ enum Message {
         source: CueSource,
         cues: Vec<vlc2_core::Cue>,
     },
-}
-
-/// Hands a message to the Qt thread from a worker thread and has `pumpEvents` take it.
-struct Notifier {
-    tx: Sender<Message>,
-    invoker: qtbridge::QmlMethodInvoker,
-}
-
-impl Notifier {
-    fn send(&self, message: Message) {
-        if self.tx.send(message).is_ok() {
-            self.invoker.invoke_method("pumpEvents");
-        }
-    }
 }
 
 /// Where a subtitle track's cues are read from for the subtitle timeline: the media
@@ -834,8 +822,8 @@ impl PlayerBridge {
             ..PlayerConfig::default()
         };
         let (tx, rx) = unbounded();
-        let events = Notifier { tx: tx.clone(), invoker: self.get_qml_method_invoker() };
-        let commands = Notifier { tx: tx.clone(), invoker: self.get_qml_method_invoker() };
+        let events = Notifier::new(tx.clone(), self.get_qml_method_invoker());
+        let commands = Notifier::new(tx.clone(), self.get_qml_method_invoker());
         self.hwdec = config.hwdec.clone();
         self.speed = 1.0;
         match vlc2_desktop::mpris::Mpris::start(None, move |command| commands.send(Message::Mpris(command))) {
@@ -862,9 +850,9 @@ impl PlayerBridge {
     }
 
     /// A way back to the Qt thread for a worker; `None` until the player runs.
-    fn notifier(&mut self) -> Option<Notifier> {
+    fn notifier(&mut self) -> Option<Notifier<Message>> {
         let tx = self.events.as_ref()?.0.clone();
-        Some(Notifier { tx, invoker: self.get_qml_method_invoker() })
+        Some(Notifier::new(tx, self.get_qml_method_invoker()))
     }
 
     /// Decodes the current file on a worker thread; the result arrives as a `Message::Waveform`.
