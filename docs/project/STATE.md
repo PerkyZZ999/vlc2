@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: "Fixture corpus and a startup stall in the sealed sessions", 2026-10-23
+- Latest validation entry: "Code-quality pass and full gate run", 2026-12-05
 
 ## Open loops
 - Q-3 license (D-010): decide before the project goes public.
@@ -48,7 +48,8 @@ The earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDAT
   - The R-001 manual overlay.
   - The upstream VA-API report (D-062): The maintainer files it.
   - The confirmation of D-071.
-- Since the 2026-10-28 commits, qmllint fails on the committed tree: `prefer-typed-properties` 147 against a qmllint baseline of 121, and 6 `unqualified` in `settings/SettingsWindow.qml`. Fix the findings. Do not raise the qmllint baseline.
+- qmllint after the 2026-12-05 code-quality pass: every category is at or under its baseline except `prefer-typed-properties`, 132 against 121. The baseline commit f85adca measures 141 with today's Qt and plugin, so the tree is 9 under its own starting point. The maintainer decides whether to re-baseline to the current tool's count or keep fixing. Do not raise the baseline without his OK.
+- Left from the code-quality pass (larger, for a dedicated session): split PlayerView and share the library navigation (Q2/Q3, then Q18/Q19), the settings-to-mpv mapping in Rust (Q4), and the step lists in the app flows (T3).
 - The maintainer rejected D-072 (RUNE in place of Qt). The Phase 0 spike (`spikes/rune-mpv`) did not meet its gate, so Qt stays (RUNE_EVALUATION.md, Phase 0 result). The Agent-STE docs rewrite is merged into `master` (`docs/agent-ste-report.md`); the glossary is `docs/terminology.md`.
 - After that: phase 7 (license, rename, packaging, publish). The maintainer makes all phase 7 decisions. L-001 to L-007 remain post-MVP. Do not promote the larger items only because the audit lists them.
 

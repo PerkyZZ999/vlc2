@@ -33,16 +33,18 @@ VLC2/
     vlc2-video/              C++ MpvVideoItem + build.rs (qt-build-utils moc, cc). Exposes `register()`.
     vlc2-desktop/            D-Bus (zbus): MPRIS2, sleep and screen inhibition. No Qt.
     vlc2-app/                Binary: qtbridge QObjects, QML loading, CLI args, screenshot mode for visual tests.
+                             player.rs (+ player/: audio, events, files), library.rs (+ library/: links, thumbnails), notifier.rs
     vlc2-app/fonts/          bundled Figma fonts (Inter, DM Mono)
     vlc2-app/qml/Vlc2/Ui/    QML module Vlc2.Ui: Main.qml, Theme.qml singleton (Figma tokens, accents, typography), Hotkeys.qml,
+                             Stored.qml (settings reads), controls/SliderTrack.qml, dialogs/DialogWindow.qml (dialog windows),
                              primitives/, controls/, player/, library/, settings/, dialogs/, onboarding/, screens/, views/, scenes/, icons/
   design/figma/              Figma export: file.json, PNG renders, SVG components (tools/figma-export.py)
   vendor/qtbridge-runtime/   vendored qtbridge runtime
   packaging/                 vlc2.desktop
   tools/visual-diff/         Rust CLI: compare app screenshot vs Figma reference (ΔE2000, masks) → report
-  tools/                     headless.sh (private KWin session), qmllint.sh, figma-*.py, hwdec-check.sh
+  tools/                     headless.sh (private KWin session), no-portals.env, qmllint.sh, figma-*.py + figma_tree.py, hwdec-check.sh
   tests/visual/              cases.txt (visual cases), figma/ (Figma references), fixtures/ (fake library data matching Figma content)
-  tests/                     qml/, app/, a11y/, mpris/, cli/, corpus/, perf/, soak/ (see AGENTS.md)
+  tests/                     qml/, app/ (+ flowlib.js), a11y/, mpris/, cli/, corpus/, perf/, soak/ (see AGENTS.md); lib.sh is shared by the GUI scripts
   docs/project/              workflow artifacts; docs/design/STATES.md (D-012)
 ```
 

@@ -1634,3 +1634,10 @@
   - GPU render load at 4K is 15–16 % against Qt's 6–7 %.
   - At 1080p120, the spike pushed 120 frames a second into the 60 Hz screen, and mpv counted 0 drops (Qt: 17,892). RUNE drops unread frames without telling the producer.
 - Not run: X11 (Xwayland does not start in `tools/headless.sh`, and the kwin-mcp session passes on the real `DISPLAY=:0`), Orca itself.
+
+## Code-quality pass and full gate run, 2026-12-05
+- About 30 commits from 4aa5ee6 to 79f7180: shared QML pieces (`DialogWindow`, `SliderTrack`, `Stored`, `ShelfHeading`, `PlayerKey`), playlist expansion, history, recording and track targets moved from QML into the Rust bridges, the `MpvVideoItem` callbacks guarded by `QPointer`, and shared test helpers (`tests/lib.sh`, `tools/no-portals.env`, `tests/app/flowlib.js`, `tools/figma_tree.py`). The Figma generators still write byte-identical output.
+- Dependencies: rusqlite 0.43 (bundled SQLite past CVE-2026-119375, RUSTSEC-2026-0459) and pin-project-lite 0.2.19 (0.2.17 was yanked).
+- `rust-tc doctor`: passes (fmt, clippy, 152 nextest tests, doctests, cargo-deny, cargo-shear, cargo-hack).
+- `tests/qml/run.sh`: 58 pass. `tests/visual/run.sh`: 67 of 67 pass. `python tests/app/run.py`: 29 PASS lines and FLOWS COMPLETE. Earlier in the pass: soak (75 opens), corpus, cli, mpris and a11y pass.
+- `tools/qmllint.sh`: fails only on `prefer-typed-properties`, 132 against a baseline of 121 (see STATE.md).
