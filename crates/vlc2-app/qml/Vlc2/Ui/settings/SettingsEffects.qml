@@ -1,4 +1,5 @@
 import QtQuick
+import Vlc2.Ui
 import vlc2_app
 import "Equalizer.js" as Equalizer
 import "SettingsRows.js" as SettingsRows
