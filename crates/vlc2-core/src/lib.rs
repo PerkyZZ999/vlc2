@@ -243,10 +243,13 @@ const OBSERVED: &[(&str, Format, Watch)] = &[
 ];
 
 enum Command {
-    Open(String),
-    OpenWith(String, String),
-    EnqueueWith(String, String),
-    Enqueue(String),
+    /// `loadfile`: `options` (`name=value,...`) hold for this file only; `append` queues it
+    /// instead of replacing what plays.
+    Load {
+        url: String,
+        options: String,
+        append: bool,
+    },
     PlayQueued(usize),
     RemoveQueued(usize),
     MoveQueued(usize, usize),
@@ -357,22 +360,22 @@ impl Player {
     }
 
     pub fn open(&self, url: &str) {
-        self.send(Command::Open(url.to_owned()));
+        self.open_with(url, "");
     }
 
     /// Opens `url` with mpv `options` (`name=value,...`) that hold for this file only.
     pub fn open_with(&self, url: &str, options: &str) {
-        self.send(Command::OpenWith(url.to_owned(), options.to_owned()));
+        self.send(Command::Load { url: url.to_owned(), options: options.to_owned(), append: false });
     }
 
     /// Adds a file to the end of the play queue; starts it if nothing is playing.
     pub fn enqueue(&self, url: &str) {
-        self.send(Command::Enqueue(url.to_owned()));
+        self.enqueue_with(url, "");
     }
 
     /// Adds a file to the end of the play queue with mpv `options` for it alone.
     pub fn enqueue_with(&self, url: &str, options: &str) {
-        self.send(Command::EnqueueWith(url.to_owned(), options.to_owned()));
+        self.send(Command::Load { url: url.to_owned(), options: options.to_owned(), append: true });
     }
 
     /// Jumps to the queue entry at `index`.
@@ -546,16 +549,12 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Lo
     for command in queue {
         let quit = matches!(command, Command::Quit);
         let result = match command {
-            // Opening a file is asking to watch it, even after a pause or the end of the last one.
-            Command::Open(url) => {
-                mpv.set_property("pause", false).and_then(|()| mpv.command("loadfile", &[&url, "replace"]))
+            Command::Load { url, options, append } => {
+                // Opening a file is asking to watch it, even after a pause or the end of the last one.
+                let unpause = if append { Ok(()) } else { mpv.set_property("pause", false) };
+                let mode = if append { "append-play" } else { "replace" };
+                unpause.and_then(|()| mpv.command("loadfile", &[&url, mode, "-1", &options]))
             }
-            Command::Enqueue(url) => mpv.command("loadfile", &[&url, "append-play"]),
-            Command::EnqueueWith(url, options) => mpv.command("loadfile", &[&url, "append-play", "-1", &options]),
-            // Options for this file only, such as a capture's separate sound.
-            Command::OpenWith(url, options) => mpv
-                .set_property("pause", false)
-                .and_then(|()| mpv.command("loadfile", &[&url, "replace", "-1", &options])),
             Command::PlayQueued(index) => mpv.set_property("playlist-pos", index as i64),
             Command::RemoveQueued(index) => mpv.command("playlist-remove", &[&index.to_string()]),
             // mpv inserts before the target index, counted before the entry is taken out.
