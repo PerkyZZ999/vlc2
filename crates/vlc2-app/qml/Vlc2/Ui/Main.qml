@@ -107,18 +107,14 @@ ApplicationWindow {
     signal recentRequested()
 
     // "Ctrl+O" as the menus write it: "Ctrl + O".
-    function spelled(action) {
-        return Hotkeys.of(action).split("+").join(" + ")
-    }
-
     // Figma `menu` 6062:13354, behind the title bar's "more" button; rows without an action wait for their feature.
     OptionMenu {
         id: appMenu
 
         readonly property var actions: [
-            { label: qsTr("Open File(s)"), icon: "file-twotone", shortcut: appWindow.spelled("open_file"), run: () => openFiles.open() },
-            { label: qsTr("Open Folder"), icon: "folder-twotone", shortcut: appWindow.spelled("open_folder"), run: () => openFolder.open() },
-            { label: qsTr("Open Network Stream"), icon: "streaming-twotone", shortcut: appWindow.spelled("open_network"), run: () => networkDialog.show() },
+            { label: qsTr("Open File(s)"), icon: "file-twotone", shortcut: Hotkeys.spelled("open_file"), run: () => openFiles.open() },
+            { label: qsTr("Open Folder"), icon: "folder-twotone", shortcut: Hotkeys.spelled("open_folder"), run: () => openFolder.open() },
+            { label: qsTr("Open Network Stream"), icon: "streaming-twotone", shortcut: Hotkeys.spelled("open_network"), run: () => networkDialog.show() },
             { label: qsTr("Open Disc"), icon: "disc-twotone", shortcut: "Ctrl + D", run: () => discDialog.show() },
             { label: qsTr("Open Capture Device"), icon: "capture-device-twotone", shortcut: "Ctrl + C", run: () => captureDialog.show() },
             { label: qsTr("Convert"), icon: "swap-twotone", shortcut: "Ctrl + R" },
@@ -126,7 +122,7 @@ ApplicationWindow {
             { label: qsTr("Profile (%1)").arg(appWindow.profile), icon: "profile-twotone", more: true, spaceBefore: 1, run: () => appWindow.openSubmenu(profileMenu, 7) },
             { label: qsTr("Keyboard Shortcuts"), icon: "hotkeys-twotone", run: () => shortcutsDialog.show() },
             { label: qsTr("Customize Player"), icon: "paint-twotone" },
-            { label: qsTr("Settings"), icon: "settings-twotone", shortcut: appWindow.spelled("open_settings"), run: () => settingsDialog.show() },
+            { label: qsTr("Settings"), icon: "settings-twotone", shortcut: Hotkeys.spelled("open_settings"), run: () => settingsDialog.show() },
             { label: qsTr("About VLC"), icon: "info-twotone", shortcut: "Shift + F1", run: () => appWindow.showAbout() },
         ]
 

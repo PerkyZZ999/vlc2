@@ -8,4 +8,9 @@ QtObject {
     function of(action) {
         return SettingsBridge.revision >= 0 ? SettingsBridge.shortcut(action) : ""
     }
+
+    // The sequence as menus show it: "Ctrl + O".
+    function spelled(action) {
+        return of(action).split("+").join(" + ")
+    }
 }

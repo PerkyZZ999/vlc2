@@ -132,10 +132,6 @@ PlayerScreen {
     // Bars hidden in a window, as in fullscreen ("Hide UI").
     property bool hideUi: false
 
-    function spelled(action) {
-        return Hotkeys.of(action).split("+").join(" + ")
-    }
-
     // Plays the first URL and queues the rest, as soon as the video item is ready; with
     // "Add to the playlist instead of replacing it" all of them join what is playing.
     function play(urls) {
@@ -1048,12 +1044,12 @@ PlayerScreen {
         id: contextMenu
 
         readonly property var actions: [
-            { label: PlayerBridge.paused ? qsTr("Play") : qsTr("Pause"), icon: "playback-twotone", shortcut: view.spelled("play_pause"), run: () => PlayerBridge.togglePause() },
-            { label: qsTr("Stop"), icon: "stop-twotone", shortcut: view.spelled("stop"), run: () => PlayerBridge.stop() },
-            { label: qsTr("Previous Item"), icon: "previous-twotone", shortcut: view.spelled("previous"), run: () => PlayerBridge.previous() },
-            { label: qsTr("Next Item"), icon: "next-twotone", shortcut: view.spelled("next"), run: () => PlayerBridge.next() },
-            { label: qsTr("Record"), icon: view.recording ? "record-active" : "record-twotone", shortcut: view.spelled("record"), run: () => view.toggleRecording() },
-            { label: view.hideUi ? qsTr("Show UI") : qsTr("Hide UI"), icon: "ui", shortcut: view.spelled("hide_ui"), spaceBefore: 1, run: () => view.hideUi = !view.hideUi },
+            { label: PlayerBridge.paused ? qsTr("Play") : qsTr("Pause"), icon: "playback-twotone", shortcut: Hotkeys.spelled("play_pause"), run: () => PlayerBridge.togglePause() },
+            { label: qsTr("Stop"), icon: "stop-twotone", shortcut: Hotkeys.spelled("stop"), run: () => PlayerBridge.stop() },
+            { label: qsTr("Previous Item"), icon: "previous-twotone", shortcut: Hotkeys.spelled("previous"), run: () => PlayerBridge.previous() },
+            { label: qsTr("Next Item"), icon: "next-twotone", shortcut: Hotkeys.spelled("next"), run: () => PlayerBridge.next() },
+            { label: qsTr("Record"), icon: view.recording ? "record-active" : "record-twotone", shortcut: Hotkeys.spelled("record"), run: () => view.toggleRecording() },
+            { label: view.hideUi ? qsTr("Show UI") : qsTr("Hide UI"), icon: "ui", shortcut: Hotkeys.spelled("hide_ui"), spaceBefore: 1, run: () => view.hideUi = !view.hideUi },
             { label: qsTr("Playback"), icon: "playback-selected-twotone", more: true, spaceBefore: 1, run: () => view.panel = "playback" },
             { label: qsTr("Video"), icon: "video-twotone", more: true, run: () => view.panel = "video" },
             { label: qsTr("Audio"), icon: "audio-twotone", more: true, run: () => view.panel = "audio" },
@@ -1061,7 +1057,7 @@ PlayerScreen {
             { label: qsTr("More Settings"), icon: "settings-twotone", more: true, spaceBefore: 1, run: () => view.settingsRequested() },
             { label: qsTr("Playlist"), icon: "playlist-twotone", more: true, run: () => view.playlistsRequested() },
             { label: qsTr("Open Media"), icon: "file-twotone", more: true, run: () => view.openMediaRequested() },
-            { label: qsTr("Quit VLC"), icon: "quit-twotone", shortcut: view.spelled("quit"), run: () => Qt.quit() },
+            { label: qsTr("Quit VLC"), icon: "quit-twotone", shortcut: Hotkeys.spelled("quit"), run: () => Qt.quit() },
         ]
 
         menuWidth: 292
@@ -1113,7 +1109,7 @@ PlayerScreen {
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("frame_backward"); onActivated: PlayerBridge.frameStep(false) }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_subtitles"); onActivated: view.cycleTrack("subtitle") }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("cycle_audio"); onActivated: view.cycleTrack("audio") }
-    Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_queue"); onActivated: view.panel = view.panel === "queue" ? "" : "queue" }
+    Shortcut { enabled: view.visible; sequence: Hotkeys.of("toggle_queue"); onActivated: view.togglePanel("queue") }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("snapshot"); onActivated: view.snapshot() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("record"); onActivated: view.toggleRecording() }
     Shortcut { enabled: view.visible; sequence: Hotkeys.of("seek_forward"); onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/short-skip", 10)) }
