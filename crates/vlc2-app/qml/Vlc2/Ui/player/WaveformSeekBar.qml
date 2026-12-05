@@ -13,7 +13,7 @@ Item {
     // Fraction of the bar per arrow key. The control bar sets this from the short skip.
     property real step: 0.05
     // Loudness per bar, 0..1; resampled to the number of bars that fit.
-    property var peaks: []
+    property list<real> peaks
     // Why there are no peaks (W-030), told by the hover tip; empty when there is nothing to say.
     property string note: ""
     readonly property real shown: drag.pressed ? drag.fraction : Math.max(0, Math.min(1, value))

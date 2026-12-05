@@ -4,7 +4,7 @@ import Vlc2.Ui
 import "SliderKeys.js" as SliderKeys
 
 // Figma component "volume" (244:184): a wedge that fills up to 200 %.
-// The outlines and the fill width of each variant (`stops`) are Figma's.
+// The outlines and the fill width of each variant (`percents`, `widths`) are Figma's.
 Item {
     id: root
 
@@ -13,15 +13,15 @@ Item {
     property real level: volume
     // Percent per arrow key, the same step as the volume shortcuts.
     property real step: 5
-    // [percent, fill width in px]
-    readonly property var stops: [[0, 1], [10, 7], [20, 14], [30, 20], [40, 26], [50, 33], [60, 41], [70, 48], [80, 53], [90, 58], [100, 63], [150, 75], [200, 88]]
-    readonly property real fillWidth: interpolate(Math.max(0, Math.min(200, volume)), 0, 1)
+    // The stops: a percent and its fill width in px.
+    readonly property list<real> percents: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200]
+    readonly property list<real> widths: [1, 7, 14, 20, 26, 33, 41, 48, 53, 58, 63, 75, 88]
+    readonly property real fillWidth: interpolate(Math.max(0, Math.min(200, volume)), percents, widths)
 
-    // Piecewise-linear lookup in `stops` from column `from` to column `to`.
-    function interpolate(value, from, to) {
-        const i = Math.max(1, stops.findIndex(stop => stop[from] >= value))
-        const a = stops[i - 1], b = stops[i]
-        return a[to] + (value - a[from]) / (b[from] - a[from]) * (b[to] - a[to])
+    // Piecewise-linear lookup of `value` in the stops `from`, read off the stops `to`.
+    function interpolate(value: real, from: list<real>, to: list<real>): real {
+        const i = Math.max(1, from.findIndex(stop => stop >= value))
+        return to[i - 1] + (value - from[i - 1]) / (from[i] - from[i - 1]) * (to[i] - to[i - 1])
     }
 
     signal volumeRequested(real percent)
@@ -96,7 +96,7 @@ Item {
 
     MouseArea {
         function request(x) {
-            root.volumeRequested(root.interpolate(Math.max(1, Math.min(root.width, x)), 1, 0))
+            root.volumeRequested(root.interpolate(Math.max(1, Math.min(root.width, x)), root.widths, root.percents))
         }
 
         anchors.fill: parent

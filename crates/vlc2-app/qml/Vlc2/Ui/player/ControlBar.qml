@@ -27,7 +27,7 @@ Rectangle {
     property string openPanel
     property bool music: false
     // Loudness samples for the waveform (see WaveformSeekBar).
-    property var peaks: []
+    property list<real> peaks
     property string waveformNote: ""
     readonly property real seekX: music ? 330 : 254
     // "Show Subtitle Timeline on Seekbar", and the subtitles' start, end, start, end… in seconds.
@@ -201,23 +201,36 @@ Rectangle {
         onVolumeRequested: percent => root.volumeRequested(percent)
     }
 
-    Repeater {
-        model: [
-            { right: root.music ? 100 : 184, icon: root.openPanel === "audio" ? "audio-active" : "audio", name: qsTr("Audio"), action: () => root.audioRequested() },
-            { right: 142, video: true, icon: root.openPanel === "subtitle" ? "subtitles-active" : "subtitles", name: qsTr("Subtitles"), action: () => root.subtitlesRequested() },
-            { right: 100, video: true, icon: "playback-settings", name: qsTr("Playback settings"), action: () => root.settingsRequested() },
-            { right: 50, icon: root.openPanel === "queue" ? "lists-active" : "lists", name: qsTr("Queue"), action: () => root.playlistRequested() },
-        ]
-
-        IconButton {
-            required property var modelData
-
-            x: root.width - modelData.right
-            y: 11
-            visible: !(root.music && modelData.video)
-            iconName: modelData.icon
-            Accessible.name: modelData.name
-            onClicked: modelData.action()
-        }
+    // Placed by their distance from the right edge.
+    component PanelButton: IconButton {
+        property real fromRight
+        x: root.width - fromRight
+        y: 11
+    }
+    PanelButton {
+        fromRight: root.music ? 100 : 184
+        iconName: root.openPanel === "audio" ? "audio-active" : "audio"
+        Accessible.name: qsTr("Audio")
+        onClicked: root.audioRequested()
+    }
+    PanelButton {
+        fromRight: 142
+        visible: !root.music
+        iconName: root.openPanel === "subtitle" ? "subtitles-active" : "subtitles"
+        Accessible.name: qsTr("Subtitles")
+        onClicked: root.subtitlesRequested()
+    }
+    PanelButton {
+        fromRight: 100
+        visible: !root.music
+        iconName: "playback-settings"
+        Accessible.name: qsTr("Playback settings")
+        onClicked: root.settingsRequested()
+    }
+    PanelButton {
+        fromRight: 50
+        iconName: root.openPanel === "queue" ? "lists-active" : "lists"
+        Accessible.name: qsTr("Queue")
+        onClicked: root.playlistRequested()
     }
 }

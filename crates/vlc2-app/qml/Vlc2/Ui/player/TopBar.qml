@@ -8,6 +8,11 @@ import Vlc2.Ui
 Rectangle {
     id: root
 
+    component WindowButton: IconButton {
+        width: 36
+        height: 24
+    }
+
     property string title
     property string location
     property bool fullscreen: false
@@ -111,23 +116,25 @@ Rectangle {
         x: root.width - width - 6
         y: 8
 
-        Repeater {
-            model: [
-                { icon: "minimize", name: qsTr("Minimize"), action: () => root.minimizeRequested() },
-                { icon: "maximize", name: qsTr("Maximize"), action: () => root.maximizeRequested() },
-                { icon: root.fullscreen ? "fullscreen-active" : "fullscreen", name: qsTr("Fullscreen"), action: () => root.fullscreenRequested() },
-                { icon: "close", name: qsTr("Close"), action: () => root.closeRequested() },
-            ]
-
-            IconButton {
-                required property var modelData
-
-                width: 36
-                height: 24
-                iconName: modelData.icon
-                Accessible.name: modelData.name
-                onClicked: modelData.action()
-            }
+        WindowButton {
+            iconName: "minimize"
+            Accessible.name: qsTr("Minimize")
+            onClicked: root.minimizeRequested()
+        }
+        WindowButton {
+            iconName: "maximize"
+            Accessible.name: qsTr("Maximize")
+            onClicked: root.maximizeRequested()
+        }
+        WindowButton {
+            iconName: root.fullscreen ? "fullscreen-active" : "fullscreen"
+            Accessible.name: qsTr("Fullscreen")
+            onClicked: root.fullscreenRequested()
+        }
+        WindowButton {
+            iconName: "close"
+            Accessible.name: qsTr("Close")
+            onClicked: root.closeRequested()
         }
     }
 }

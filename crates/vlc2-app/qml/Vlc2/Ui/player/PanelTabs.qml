@@ -10,12 +10,6 @@ Item {
 
     // "playback", "video", "audio" or "subtitle".
     property string current
-    readonly property var tabs: [
-        { kind: "playback", x: 6, w: 108, icon: "playback", selected: "playback-selected-twotone", label: qsTr("Playback") },
-        { kind: "video", x: 114, w: 85, icon: "video", selected: "video-twotone", label: qsTr("Video") },
-        { kind: "audio", x: 200, w: 85, icon: "audio", selected: "audio-twotone", label: qsTr("Audio") },
-        { kind: "subtitle", x: 286, w: 108, icon: "subtitles", selected: "subtitles-twotone", label: qsTr("Subtitles") },
-    ]
 
     signal requested(string kind)
 
@@ -29,61 +23,63 @@ Item {
         color: Theme.bgB2
     }
 
-    Repeater {
-        model: root.tabs
+    component Tab: Item {
+        id: tab
 
-        Item {
-            id: tab
+        required property string kind
+        required property string icon
+        required property string selected
+        required property string label
+        readonly property bool current: kind === root.current
+        readonly property real contentX: (width - 28 - tabLabel.width) / 2
 
-            required property var modelData
-            readonly property bool current: modelData.kind === root.current
-            readonly property real contentX: (width - 28 - tabLabel.width) / 2
+        height: 50
 
-            x: modelData.x
-            width: modelData.w
-            height: 50
+        Icon {
+            x: tab.contentX
+            y: 14
+            width: 20
+            height: 20
+            name: tab.current ? tab.selected : tab.icon
+            color: tab.current ? figmaColor : tabHover.hovered ? Theme.lift(Theme.fgA4) : Theme.fgA4
 
-            Icon {
-                x: tab.contentX
-                y: 14
-                width: 20
-                height: 20
-                name: tab.current ? tab.modelData.selected : tab.modelData.icon
-                color: tab.current ? figmaColor : tabHover.hovered ? Theme.lift(Theme.fgA4) : Theme.fgA4
-
-                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-            }
-            UiText {
-                id: tabLabel
-
-                x: tab.contentX + 28
-                y: 16.5
-                text: tab.modelData.label
-                color: tab.current ? Theme.fgA2 : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
-                font.pixelSize: 12
-
-                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-            }
-            HoverHandler { id: tabHover }
-            TapHandler {
-                enabled: !tab.current
-                onTapped: root.requested(tab.modelData.kind)
-            }
-            KeyTarget { radius: 4; enabled: !tab.current; onActivated: root.requested(tab.modelData.kind) }
-            Accessible.role: Accessible.PageTab
-            Accessible.name: tab.modelData.label
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
         }
+        UiText {
+            id: tabLabel
+
+            x: tab.contentX + 28
+            y: 16.5
+            text: tab.label
+            color: tab.current ? Theme.fgA2 : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
+            font.pixelSize: 12
+
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+        }
+        HoverHandler { id: tabHover }
+        TapHandler {
+            enabled: !tab.current
+            onTapped: root.requested(tab.kind)
+        }
+        KeyTarget { radius: 4; enabled: !tab.current; onActivated: root.requested(tab.kind) }
+        Accessible.role: Accessible.PageTab
+        Accessible.name: tab.label
     }
+
+    Tab { id: playbackTab; x: 6; width: 108; kind: "playback"; icon: "playback"; selected: "playback-selected-twotone"; label: qsTr("Playback") }
+    Tab { id: videoTab; x: 114; width: 85; kind: "video"; icon: "video"; selected: "video-twotone"; label: qsTr("Video") }
+    Tab { id: audioTab; x: 200; width: 85; kind: "audio"; icon: "audio"; selected: "audio-twotone"; label: qsTr("Audio") }
+    Tab { id: subtitleTab; x: 286; width: 108; kind: "subtitle"; icon: "subtitles"; selected: "subtitles-twotone"; label: qsTr("Subtitles") }
     // The underline slides to the chosen tab.
     Rectangle {
-        readonly property var tab: root.tabs.find(t => t.kind === root.current)
+        readonly property Tab tab: [playbackTab, videoTab, audioTab, subtitleTab].find(t => t.current) ?? null
 
         x: (tab?.x ?? 0) + 8
         y: 48
-        width: (tab?.w ?? 16) - 16
+        width: (tab?.width ?? 16) - 16
         height: 2
         color: Theme.accentMain
-        visible: tab !== undefined
+        visible: tab !== null
 
         Behavior on x { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }

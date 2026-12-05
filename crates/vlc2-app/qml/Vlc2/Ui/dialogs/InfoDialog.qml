@@ -65,7 +65,8 @@ DialogFrame {
                         Item {
                             id: row
 
-                            required property var modelData
+                            // [label, value]
+                            required property list<string> modelData
 
                             width: section.width
                             height: 28

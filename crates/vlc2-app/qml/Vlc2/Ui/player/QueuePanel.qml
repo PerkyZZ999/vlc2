@@ -32,52 +32,50 @@ Item {
         color: Theme.bgB2
     }
 
-    Repeater {
-        model: [
-            { name: "queue", label: qsTr("Queue"), icon: "queue" },
-            { name: "bookmarks", label: qsTr("Bookmarks"), icon: "bookmarks" },
-            { name: "chapters", label: qsTr("Chapters"), icon: "chapters" },
-        ].map(entry => Object.assign({ current: entry.name === root.tab }, entry))
+    component Tab: Item {
+        id: tab
 
-        Item {
-            id: tab
+        required property string name
+        required property string label
+        required property int index
+        readonly property bool current: name === root.tab
 
-            required property var modelData
-            required property int index
+        x: 6 + index * 129.667
+        width: 128.667
+        height: 50
 
-            x: 6 + index * 129.667
-            width: 128.667
-            height: 50
+        Row {
+            x: (parent.width - width) / 2
+            y: 14
+            spacing: 8
 
-            Row {
-                x: (parent.width - width) / 2
-                y: 14
-                spacing: 8
+            Icon {
+                width: 20
+                height: 20
+                name: tab.current ? tab.name + "-twotone" : tab.name
+                color: tab.current ? figmaColor : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
 
-                Icon {
-                    width: 20
-                    height: 20
-                    name: tab.modelData.current ? tab.modelData.icon + "-twotone" : tab.modelData.icon
-                    color: tab.modelData.current ? figmaColor : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
-
-                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                }
-                UiText {
-                    y: 2.5
-                    text: tab.modelData.label
-                    color: tab.modelData.current ? Theme.fgA2 : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
-                    font.pixelSize: 12
-
-                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                }
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
             }
-            HoverHandler { id: tabHover }
-            TapHandler { onTapped: root.tab = tab.modelData.name }
-            KeyTarget { radius: 4; onActivated: root.tab = tab.modelData.name }
-            Accessible.role: Accessible.PageTab
-            Accessible.name: tab.modelData.label
+            UiText {
+                y: 2.5
+                text: tab.label
+                color: tab.current ? Theme.fgA2 : tabHover.hovered ? Theme.lift(Theme.fgA3) : Theme.fgA3
+                font.pixelSize: 12
+
+                Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+            }
         }
+        HoverHandler { id: tabHover }
+        TapHandler { onTapped: root.tab = tab.name }
+        KeyTarget { radius: 4; onActivated: root.tab = tab.name }
+        Accessible.role: Accessible.PageTab
+        Accessible.name: tab.label
     }
+    // The icons share the tabs' names.
+    Tab { index: 0; name: "queue"; label: qsTr("Queue") }
+    Tab { index: 1; name: "bookmarks"; label: qsTr("Bookmarks") }
+    Tab { index: 2; name: "chapters"; label: qsTr("Chapters") }
 
     QueueList {
         id: queue

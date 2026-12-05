@@ -179,16 +179,13 @@ Item {
         }
 
         Repeater {
-            model: [
-                { label: qsTr("Light"), fill: Theme.swatchLight },
-                { label: qsTr("Dark"), fill: Theme.swatchDark },
-                { label: qsTr("System"), fill: Theme.swatchLight },
-            ]
+            model: [qsTr("Light"), qsTr("Dark"), qsTr("System")]
 
             Item {
                 id: choice
 
-                required property var modelData
+                // The label.
+                required property string modelData
                 required property int index
                 // Figma lists Light, Dark, System; the setting counts Dark, Light, System.
                 readonly property int value: [1, 0, 2][index]
@@ -215,7 +212,7 @@ Item {
                     width: 100
                     height: 100
                     radius: 12
-                    color: choice.modelData.fill
+                    color: choice.value === 0 ? Theme.swatchDark : Theme.swatchLight
                 }
                 // "System": the dark half, left of Figma's diagonal.
                 Shape {
@@ -235,14 +232,14 @@ Item {
                     y: 138
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
-                    text: choice.modelData.label
+                    text: choice.modelData
                     color: Theme.fgA2
                     font.pixelSize: 16
                     font.weight: Font.Light
                 }
                 TapHandler { onTapped: root.themeChosen(choice.value) }
                 Accessible.role: Accessible.RadioButton
-                Accessible.name: choice.modelData.label
+                Accessible.name: choice.modelData
             }
         }
 
