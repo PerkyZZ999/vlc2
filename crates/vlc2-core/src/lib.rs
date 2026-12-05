@@ -337,7 +337,7 @@ impl Player {
         let mpv = Arc::new(mpv);
         let (commands, queue) = mpsc::channel();
         let crop = Crop::default();
-        let json_log = Log::default();
+        let json_log = Arc::new(LogSink::default());
         let spawn = |name: &str, run: Box<dyn FnOnce() + Send>| {
             std::thread::Builder::new().name(name.into()).spawn(run).expect("spawn mpv thread")
         };
@@ -607,14 +607,14 @@ fn command_loop(mpv: &Mpv, queue: &Receiver<Command>, crop: &Crop, json_log: &Lo
             },
             Command::SetAudioDevice(name) => mpv.set_property("audio-device", name),
             Command::CropTo(aspect) => {
-                *crop.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = aspect;
+                *lock(crop) = aspect;
                 match aspect {
                     Some(aspect) => apply_crop(mpv, aspect),
                     None => mpv.set_property("video-crop", ""),
                 }
             }
             Command::ShowText(text, milliseconds) => mpv.command("show-text", &[&text, &milliseconds.to_string()]),
-            Command::SetLog(path, format, details) => set_log(mpv, &path, format, details, json_log),
+            Command::SetLog(path, format, details) => json_log.set(mpv, &path, format, details),
             Command::ShowStatistics(on) if on == statistics => Ok(()),
             Command::ShowStatistics(on) => {
                 statistics = on;
@@ -696,15 +696,7 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: 
                 watch.and_then(|watch| watch_event(mpv, watch, change, crop, &mut position, on_event))
             }
             Ok(Event::LogMessage { prefix, level, text, .. }) => {
-                if let Some((file, format)) =
-                    json_log.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_mut()
-                {
-                    let line = match format {
-                        LogFormat::Json => json_log_line(prefix, level, text),
-                        LogFormat::Plain => plain_log_line(prefix, level, text),
-                    };
-                    let _ = std::io::Write::write_all(file, line.as_bytes());
-                }
+                json_log.write(prefix, level, text);
                 None
             }
             Ok(_) => None,
@@ -790,7 +782,7 @@ fn watch_event(
         (Watch::AudioDevices, _) => PlayerEvent::AudioDevices(read_audio_devices(mpv)),
         (Watch::VideoSize, _) => {
             // A new picture (another file) is cropped like the last one.
-            if let Some(aspect) = *crop.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+            if let Some(aspect) = *lock(crop)
                 && let Err(err) = apply_crop(mpv, aspect)
             {
                 tracing::warn!("cannot crop: {err}");
@@ -1173,41 +1165,53 @@ impl LogDetails {
     }
 }
 
-/// The open log, written from the event thread.
-type Log = Arc<std::sync::Mutex<Option<(std::fs::File, LogFormat)>>>;
-
-/// One mpv log message as a single JSON line (`prefix`, `level`, `text`).
-pub fn json_log_line(prefix: &str, level: &str, text: &str) -> String {
-    let line = serde_json::json!({
-        "prefix": prefix,
-        "level": level,
-        "text": text.trim_end_matches(['\r', '\n']),
-    });
-    format!("{line}\n")
-}
-
-/// One mpv log message as a text line.
-pub fn plain_log_line(prefix: &str, level: &str, text: &str) -> String {
-    format!("[{level}][{prefix}] {}\n", text.trim_end_matches(['\r', '\n']))
-}
-
-/// `path` empty stops the log. Otherwise later messages up to `details` are appended there,
-/// whatever `msg-level` the terminal uses.
-fn set_log(mpv: &Mpv, path: &str, format: LogFormat, details: LogDetails, sink: &Log) -> libmpv2::Result<()> {
-    let mut slot = sink.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    *slot = None;
-    request_log_messages(mpv, c"no");
-    if path.is_empty() {
-        return Ok(());
-    }
-    match std::fs::OpenOptions::new().create(true).append(true).open(path) {
-        Ok(file) => {
-            *slot = Some((file, format));
-            request_log_messages(mpv, details.level());
+impl LogFormat {
+    /// One mpv log message as a line of this format.
+    fn line(self, prefix: &str, level: &str, text: &str) -> String {
+        let text = text.trim_end_matches(['\r', '\n']);
+        match self {
+            Self::Plain => format!("[{level}][{prefix}] {text}\n"),
+            Self::Json => format!("{}\n", serde_json::json!({ "prefix": prefix, "level": level, "text": text })),
         }
-        Err(err) => tracing::warn!("log {path}: {err}"),
     }
-    Ok(())
+}
+
+/// The open log, set from the command thread and written from the event thread.
+#[derive(Default)]
+struct LogSink(std::sync::Mutex<Option<(std::fs::File, LogFormat)>>);
+
+type Log = Arc<LogSink>;
+
+impl LogSink {
+    fn write(&self, prefix: &str, level: &str, text: &str) {
+        if let Some((file, format)) = lock(&self.0).as_mut() {
+            let _ = std::io::Write::write_all(file, format.line(prefix, level, text).as_bytes());
+        }
+    }
+
+    /// `path` empty stops the log. Otherwise later messages up to `details` are appended there,
+    /// whatever `msg-level` the terminal uses.
+    fn set(&self, mpv: &Mpv, path: &str, format: LogFormat, details: LogDetails) -> libmpv2::Result<()> {
+        let mut slot = lock(&self.0);
+        *slot = None;
+        request_log_messages(mpv, c"no");
+        if path.is_empty() {
+            return Ok(());
+        }
+        match std::fs::OpenOptions::new().create(true).append(true).open(path) {
+            Ok(file) => {
+                *slot = Some((file, format));
+                request_log_messages(mpv, details.level());
+            }
+            Err(err) => tracing::warn!("log {path}: {err}"),
+        }
+        Ok(())
+    }
+}
+
+/// Locks `mutex`, also after a panic on another thread: the data stays usable.
+fn lock<T>(mutex: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 fn request_log_messages(mpv: &Mpv, level: &std::ffi::CStr) {
@@ -1350,7 +1354,7 @@ mod tests {
 
     #[test]
     fn a_json_log_line_is_one_object() {
-        let line = json_log_line("cplayer", "info", "say \"hi\"\n");
+        let line = LogFormat::Json.line("cplayer", "info", "say \"hi\"\n");
         let value: serde_json::Value = serde_json::from_str(line.trim_end()).unwrap();
         assert_eq!(value["prefix"], "cplayer");
         assert_eq!(value["level"], "info");
