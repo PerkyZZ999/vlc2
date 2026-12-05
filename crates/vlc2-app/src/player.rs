@@ -37,6 +37,20 @@ enum Message {
     },
 }
 
+/// Hands a message to the Qt thread from a worker thread and has `pumpEvents` take it.
+struct Notifier {
+    tx: Sender<Message>,
+    invoker: qtbridge::QmlMethodInvoker,
+}
+
+impl Notifier {
+    fn send(&self, message: Message) {
+        if self.tx.send(message).is_ok() {
+            self.invoker.invoke_method("pumpEvents");
+        }
+    }
+}
+
 /// Where a subtitle track's cues are read from for the subtitle timeline: the media
 /// playing, the file holding the track and its stream in that file.
 #[derive(Debug, Clone, PartialEq)]
@@ -207,17 +221,13 @@ impl PlayerBridge {
     /// another app has played sound for 2 s; it never resumes by itself.
     #[qslot]
     fn set_pause_for_others(&mut self, on: bool) {
-        let (events, invoker) = (self.events.clone(), self.get_qml_method_invoker());
+        let notifier = self.notifier().filter(|_| on);
         let watcher = self.others.get_or_insert_with(crate::others::Watcher::default);
-        let Some((tx, _)) = events.filter(|_| on) else {
+        let Some(notifier) = notifier else {
             watcher.stop();
             return;
         };
-        watcher.start(move || {
-            if tx.send(Message::OthersPlaying).is_ok() {
-                invoker.invoke_method("pumpEvents");
-            }
-        });
+        watcher.start(move || notifier.send(Message::OthersPlaying));
     }
 
     /// Asks for the picture at `fraction` (0..1) of the current local video for the
@@ -244,15 +254,12 @@ impl PlayerBridge {
         }
         self.show_scrub_picture(String::new());
         if self.scrub.is_none() {
-            let Some((tx, _)) = self.events.clone() else {
+            let Some(notifier) = self.notifier() else {
                 return;
             };
-            let invoker = self.get_qml_method_invoker();
             self.scrub = Some(crate::scrub::Worker::start(move |wanted, made| {
                 let file = if made { crate::paths::file_url(&wanted.target) } else { String::new() };
-                if tx.send(Message::ScrubPicture { path: wanted.path, step: wanted.step, file }).is_ok() {
-                    invoker.invoke_method("pumpEvents");
-                }
+                notifier.send(Message::ScrubPicture { path: wanted.path, step: wanted.step, file });
             }));
         }
         let seconds = crate::scrub::seconds(step, self.duration);
@@ -269,12 +276,12 @@ impl PlayerBridge {
         if self.speaker_testing {
             return;
         }
-        let (Some(player), Some((tx, _))) = (&self.player, self.events.clone()) else {
+        let notifier = self.notifier();
+        let (Some(player), Some(notifier)) = (&self.player, notifier) else {
             self.speaker_test_finished("The audio player is not ready.".into());
             return;
         };
         let finished = player.test_stereo();
-        let invoker = self.get_qml_method_invoker();
         self.speaker_testing = true;
         self.speaker_test_changed();
         std::thread::spawn(move || {
@@ -283,9 +290,7 @@ impl PlayerBridge {
                 Ok(Err(error)) => error.to_string(),
                 Err(_) => "The speaker test stopped before it could finish.".into(),
             };
-            if tx.send(Message::SpeakerTest(error)).is_ok() {
-                invoker.invoke_method("pumpEvents");
-            }
+            notifier.send(Message::SpeakerTest(error));
         });
     }
 
@@ -294,10 +299,10 @@ impl PlayerBridge {
     /// no picture could be made (streams, audio).
     #[qslot]
     fn save_frame(&mut self, file: String) {
-        let Some((tx, _)) = self.events.clone() else {
+        let Some(notifier) = self.notifier() else {
             return;
         };
-        let (path, position, invoker) = (self.path.clone(), self.position, self.get_qml_method_invoker());
+        let (path, position) = (self.path.clone(), self.position);
         std::thread::spawn(move || {
             let saved = match vlc2_core::frame(&path, position, std::path::Path::new(&file)) {
                 Ok(true) => file,
@@ -307,9 +312,7 @@ impl PlayerBridge {
                     String::new()
                 }
             };
-            if tx.send(Message::Snapshot(saved)).is_ok() {
-                invoker.invoke_method("pumpEvents");
-            }
+            notifier.send(Message::Snapshot(saved));
         });
     }
     /// Whether recordings of local files can be cut from the file (`ffmpeg` is installed).
@@ -831,22 +834,11 @@ impl PlayerBridge {
             ..PlayerConfig::default()
         };
         let (tx, rx) = unbounded();
-        let invoker = self.get_qml_method_invoker();
-        let events = tx.clone();
-        let on_event = move |event| {
-            if events.send(Message::Player(event)).is_ok() {
-                invoker.invoke_method("pumpEvents");
-            }
-        };
+        let events = Notifier { tx: tx.clone(), invoker: self.get_qml_method_invoker() };
+        let commands = Notifier { tx: tx.clone(), invoker: self.get_qml_method_invoker() };
         self.hwdec = config.hwdec.clone();
         self.speed = 1.0;
-        let (commands, invoker) = (tx.clone(), self.get_qml_method_invoker());
-        let on_command = move |command| {
-            if commands.send(Message::Mpris(command)).is_ok() {
-                invoker.invoke_method("pumpEvents");
-            }
-        };
-        match vlc2_desktop::mpris::Mpris::start(None, on_command) {
+        match vlc2_desktop::mpris::Mpris::start(None, move |command| commands.send(Message::Mpris(command))) {
             Ok(mpris) => self.mpris = Some(mpris),
             Err(err) => tracing::info!("no MPRIS (desktop media controls): {err}"),
         }
@@ -854,7 +846,7 @@ impl PlayerBridge {
             Ok(inhibitor) => self.inhibitor = Some(inhibitor),
             Err(err) => tracing::info!("no sleep inhibition: {err}"),
         }
-        match Player::new(&config, on_event) {
+        match Player::new(&config, move |event| events.send(Message::Player(event))) {
             Ok(player) => {
                 player.set_volume(settings.audio.volume);
                 player.set_muted(settings.audio.muted);
@@ -869,25 +861,27 @@ impl PlayerBridge {
         }
     }
 
+    /// A way back to the Qt thread for a worker; `None` until the player runs.
+    fn notifier(&mut self) -> Option<Notifier> {
+        let tx = self.events.as_ref()?.0.clone();
+        Some(Notifier { tx, invoker: self.get_qml_method_invoker() })
+    }
+
     /// Decodes the current file on a worker thread; the result arrives as a `Message::Waveform`.
     fn compute_waveform(&mut self) {
-        let Some((tx, _)) = self.events.clone() else {
+        let Some(notifier) = self.notifier() else {
             return;
         };
-        let (path, invoker) = (self.path.clone(), self.get_qml_method_invoker());
-        std::thread::spawn(move || match vlc2_core::waveform(&path, WAVEFORM_BARS) {
-            Ok(peaks) => {
-                if tx.send(Message::Waveform { path, peaks, note: String::new() }).is_ok() {
-                    invoker.invoke_method("pumpEvents");
+        let path = self.path.clone();
+        std::thread::spawn(move || {
+            let (peaks, note) = match vlc2_core::waveform(&path, WAVEFORM_BARS) {
+                Ok(peaks) => (peaks, String::new()),
+                Err(err) => {
+                    tracing::warn!("no waveform for {path}: {err}");
+                    (Vec::new(), "No waveform: the file could not be read".to_owned())
                 }
-            }
-            Err(err) => {
-                tracing::warn!("no waveform for {path}: {err}");
-                let note = "No waveform: the file could not be read".to_owned();
-                if tx.send(Message::Waveform { path, peaks: Vec::new(), note }).is_ok() {
-                    invoker.invoke_method("pumpEvents");
-                }
-            }
+            };
+            notifier.send(Message::Waveform { path, peaks, note });
         });
     }
 
@@ -903,18 +897,15 @@ impl PlayerBridge {
             self.subtitle_cues.clear();
             self.cues_changed();
         }
-        let (Some(source), Some((tx, _))) = (wanted, self.events.clone()) else {
+        let (Some(source), Some(notifier)) = (wanted, self.notifier()) else {
             return;
         };
-        let invoker = self.get_qml_method_invoker();
         std::thread::spawn(move || {
             let cues = vlc2_core::subtitle_cues(&source.file, source.stream).unwrap_or_else(|err| {
                 tracing::warn!("no subtitle cues in {}: {err}", source.file);
                 Vec::new()
             });
-            if tx.send(Message::Cues { source, cues }).is_ok() {
-                invoker.invoke_method("pumpEvents");
-            }
+            notifier.send(Message::Cues { source, cues });
         });
     }
 
