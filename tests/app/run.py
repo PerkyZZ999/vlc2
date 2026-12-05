@@ -42,11 +42,16 @@ class Attachments(http.server.BaseHTTPRequestHandler):
 
 SECOND_LAUNCH = []
 SEEN_FILTERS = set()
+# How long the Settings.qml run may take to reach its deinterlacing step, and to open its window.
+FILTERS_WAIT_S = 45
+WINDOW_WAIT_S = 40
+# Once the first window listens, it still runs its earlier checks before a second launch may hand over.
+FIRST_WINDOW_SETTLE_S = 3
 
 
 def watch_filters(path):
     """Deinterlacing method: asks mpv for its `vf` over JSON IPC until a deinterlacer shows up."""
-    deadline = time.monotonic() + 45
+    deadline = time.monotonic() + FILTERS_WAIT_S
     while time.monotonic() < deadline and not any("yadif" in name for name in SEEN_FILTERS):
         try:
             with socket.socket(socket.AF_UNIX) as connection:
@@ -65,10 +70,10 @@ def launch_again(env, media):
     # The sealed session's runtime dir (tools/headless.sh): the first window's socket is there.
     runtime = Path(env["VLC2_HEADLESS_RUNTIME"])
     before = set(runtime.glob("vlc2-*.sock"))
-    deadline = time.monotonic() + 40
+    deadline = time.monotonic() + WINDOW_WAIT_S
     while time.monotonic() < deadline and not set(runtime.glob("vlc2-*.sock")) - before:
         time.sleep(0.2)
-    time.sleep(3)  # the first window finishes its earlier checks
+    time.sleep(FIRST_WINDOW_SETTLE_S)
     # No display: should the hand-over fail, the launch must not open a window on the desktop.
     # It runs outside the sandbox, so it gets only the private bus and runtime dir, and no portals.
     quiet = {key: value for key, value in env.items()
@@ -83,6 +88,30 @@ def launch_again(env, media):
         SECOND_LAUNCH.append("timeout")
     for stale in set(runtime.glob("vlc2-*.sock")) - before:
         stale.unlink(missing_ok=True)
+
+
+def check_system_log(identity):
+    """The restart rescans after the library comes back on; its log line reaches the system
+    log under the identity the first Settings.qml run chose."""
+    journal = ""
+    for _ in range(20):
+        journal = subprocess.run(["journalctl", "--no-pager", "-o", "cat", "-t", identity], capture_output=True, text=True).stdout
+        if "scanned" in journal:
+            return
+        time.sleep(0.25)
+    raise SystemExit("App flow checks failed: nothing reached the system log")
+
+
+def check_settings_effects(notified, output):
+    """What the first Settings.qml run leaves outside the app: track notifications and screenshots."""
+    # Only the files opened after choosing "Always"; earlier files kept "When minimized".
+    popups = notified.read_text().splitlines() if notified.exists() else []
+    if [name for line in popups for name in ["Episode.mkv", "Long.mkv"] if f"|{name}|" in line] != ["Episode.mkv", "Long.mkv"]:
+        raise SystemExit(f"App flow checks failed: track notifications {popups}")
+    for shot, what in [("statistics", "the statistics overlay did not show"), ("file-manager", "the file-manager switch did not turn on")]:
+        off, on = [(output / f"settings-{shot}-{state}.png").read_bytes() for state in ["off", "on"]]
+        if off == on:
+            raise SystemExit(f"App flow checks failed: {what}")
 
 
 def run(root):
@@ -157,17 +186,13 @@ print(json.dumps(streams))
     try:
         output = ROOT / "tests/visual/out"
         output.mkdir(parents=True, exist_ok=True)
+        identity = f"vlc2-flows-{os.getpid()}"
+        values = {"@MEDIA@": media, "@LOOSE@": loose, "@MUSIC@": music, "@SUBTITLED@": subtitled / "Subtitled.mkv",
+                  "@URL@": f"http://127.0.0.1:{server.server_port}", "@OUTPUT@": output, "@SYSLOG@": identity}
         for flows in ["Flows.qml", "Settings.qml"]:
-            template = (Path(__file__).with_name(flows)).read_text()
-            template = template.replace("@UI_IMPORT@", source.as_uri())
-            template = template.replace("@MEDIA@", json.dumps(str(media)))
-            template = template.replace("@LOOSE@", json.dumps(str(loose)))
-            template = template.replace("@MUSIC@", json.dumps(str(music)))
-            template = template.replace("@SUBTITLED@", json.dumps(str(subtitled / "Subtitled.mkv")))
-            template = template.replace("@URL@", json.dumps(f"http://127.0.0.1:{server.server_port}"))
-            template = template.replace("@OUTPUT@", json.dumps(str(output)))
-            identity = f"vlc2-flows-{os.getpid()}"
-            template = template.replace("@SYSLOG@", json.dumps(identity))
+            template = (Path(__file__).with_name(flows)).read_text().replace("@UI_IMPORT@", source.as_uri())
+            for placeholder, value in values.items():
+                template = template.replace(placeholder, json.dumps(str(value)))
             # Each file starts from fresh settings, library and cache.
             state = root / flows.removesuffix(".qml")
             env = dict(os.environ, XDG_CONFIG_HOME=str(state / "config"),
@@ -216,29 +241,11 @@ print(json.dumps(streams))
                         log.unlink()
                 if second and SECOND_LAUNCH != [0]:
                     raise SystemExit(f"App flow checks failed: the second launch ended with {SECOND_LAUNCH}")
-                if flows == "Settings.qml" and restart:
-                    # The restart rescans after the library comes back on; its log line reaches
-                    # the system log under the identity the first run chose.
-                    journal = ""
-                    for _ in range(20):
-                        journal = subprocess.run(["journalctl", "--no-pager", "-o", "cat", "-t", identity],
-                                                 capture_output=True, text=True).stdout
-                        if "scanned" in journal:
-                            break
-                        time.sleep(0.25)
-                    if "scanned" not in journal:
-                        raise SystemExit("App flow checks failed: nothing reached the system log")
-                if flows == "Settings.qml" and not restart:
-                    # Only the files opened after choosing "Always"; earlier files kept "When minimized".
-                    popups = notified.read_text().splitlines() if notified.exists() else []
-                    if [name for line in popups for name in ["Episode.mkv", "Long.mkv"] if f"|{name}|" in line] != ["Episode.mkv", "Long.mkv"]:
-                        raise SystemExit(f"App flow checks failed: track notifications {popups}")
-                    shots = [(output / f"settings-statistics-{state}.png").read_bytes() for state in ["off", "on"]]
-                    if shots[0] == shots[1]:
-                        raise SystemExit("App flow checks failed: the statistics overlay did not show")
-                    shots = [(output / f"settings-file-manager-{state}.png").read_bytes() for state in ["off", "on"]]
-                    if shots[0] == shots[1]:
-                        raise SystemExit("App flow checks failed: the file-manager switch did not turn on")
+                if flows == "Settings.qml":
+                    if restart:
+                        check_system_log(identity)
+                    else:
+                        check_settings_effects(notified, output)
     finally:
         server.shutdown()
         server.server_close()
