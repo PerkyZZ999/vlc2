@@ -1,9 +1,9 @@
 # Architecture
 
-Consistent with locks D-001…D-007, D-011, D-012 and assumptions D-008/D-009.
+This architecture agrees with the locked decisions D-001…D-007, D-011, D-012 and the assumptions D-008/D-009.
 
 ## Overview
-A single desktop process. The Rust crates own every piece of state and behaviour; QML is a pixel-perfect view layer built from Figma tokens and components; one C++ Qt Quick item draws mpv's video into the scene graph.
+VLC2 is a single desktop process. The Rust crates own all state and behavior. QML is a pixel-perfect view layer, built from Figma tokens and components. One C++ Qt Quick item, the video item, draws the mpv video into the scene graph.
 
 ```
 ┌──────────────────────── QML (views only) ────────────────────────┐
@@ -13,8 +13,8 @@ A single desktop process. The Rust crates own every piece of state and behaviour
 └──────────────▲──────────────────────────────────────▲────────────┘
                │ qtbridge #[qobject] properties/slots   │ mpv_handle*
 ┌──────────────┴──────────── vlc2-app (Rust) ──────────┴────────────┐
-│ PlayerBridge · LibraryModels (QListModel) · SettingsBridge ·      │
-│ ThemeBridge · ShortcutsBridge  ← QmlMethodInvoker (cross-thread)  │
+│ PlayerBridge · LibraryBridge · SettingsBridge · AppContext        │
+│                ← QmlMethodInvoker (cross-thread)                  │
 └──────▲────────────────▲──────────────────▲────────────────────────┘
        │                │                  │
   vlc2-core        vlc2-library        vlc2-settings
@@ -28,40 +28,46 @@ VLC2/
   Cargo.toml                 workspace
   crates/
     vlc2-core/               Player: mpv wrapper (libmpv2), commands, property observation, event thread → channel. No Qt.
-    vlc2-library/            Folder scanner (walkdir + notify), SQLite store (rusqlite), metadata, thumbnail cache, history/resume, playlists. No Qt.
+    vlc2-library/            Folder scanner (walkdir), SQLite store (rusqlite), metadata, thumbnail cache, history/resume, playlists. No Qt.
     vlc2-settings/           Typed settings (serde + TOML), defaults, migrations by version field, keyboard shortcut map. No Qt.
     vlc2-video/              C++ MpvVideoItem + build.rs (qt-build-utils moc, cc). Exposes `register()`.
+    vlc2-desktop/            D-Bus (zbus): MPRIS2, sleep and screen inhibition. No Qt.
     vlc2-app/                Binary: qtbridge QObjects, QML loading, CLI args, screenshot mode for visual tests.
+    vlc2-app/fonts/          bundled Figma fonts (Inter, DM Mono)
     vlc2-app/qml/Vlc2/Ui/    QML module Vlc2.Ui: Main.qml, Theme.qml singleton (Figma tokens, accents, typography), Hotkeys.qml,
                              primitives/, controls/, player/, library/, settings/, dialogs/, onboarding/, screens/, views/, scenes/, icons/
-  assets/                    fonts/ (bundled Figma fonts), icons/ (SVG exported from Figma)
+  design/figma/              Figma export: file.json, PNG renders, SVG components (tools/figma-export.py)
+  vendor/qtbridge-runtime/   vendored qtbridge runtime
+  packaging/                 vlc2.desktop
   tools/visual-diff/         Rust CLI: compare app screenshot vs Figma reference (ΔE2000, masks) → report
-  tests/visual/              reference/<node-id>.png (Figma exports), masks/, fixtures/ (fake library data matching Figma content)
+  tools/                     headless.sh (private KWin session), qmllint.sh, figma-*.py, hwdec-check.sh
+  tests/visual/              cases.txt (visual cases), figma/ (Figma references), fixtures/ (fake library data matching Figma content)
+  tests/                     qml/, app/, a11y/, mpris/, cli/, corpus/, perf/, soak/ (see AGENTS.md)
   docs/project/              workflow artifacts; docs/design/STATES.md (D-012)
 ```
 
 ## Components
 | Component | Responsibility | Notes |
 |---|---|---|
-| vlc2-core | Own the `Mpv`; expose typed commands (open, play/pause, seek, volume, tracks, sub-add, speed) and a stream of `PlayerEvent`s (time, duration, pause, tracks, eof, errors) | Event thread runs `wait_event` and observes properties; no GUI-thread polling (spike learning) |
-| vlc2-video | Draw frames from the mpv render API into a QQuickFramebufferObject | Lazy render context; emits `ready()`; no ADVANCED_CONTROL; OpenGL backend forced (D-009) |
-| vlc2-library | Index media folders, keep the DB current, provide queries for Home rows, folders, search, recents, playlists | Background thread; results posted to Qt through QmlMethodInvoker |
+| vlc2-core | Own the `Mpv`; expose typed commands (open, play/pause, seek, volume, tracks, sub-add, speed) and a stream of `PlayerEvent`s (time, duration, pause, tracks, eof, errors) | The event thread runs `wait_event` and observes properties; no GUI-thread polling (lesson from the spike) |
+| vlc2-video | Draw frames from the mpv render API into a QQuickFramebufferObject | Lazy render context; emits `ready()`; no ADVANCED_CONTROL; forces the OpenGL backend (D-009) |
+| vlc2-library | Index media folders, keep the DB current, provide queries for Home rows, folders, search, recents, playlists | Background thread; QmlMethodInvoker posts the results to Qt |
 | vlc2-settings | Load and save settings; map settings to mpv options | Pure Rust, unit-tested |
 | vlc2-app | Bridge everything to QML; window and shortcuts; CLI | Only crate that depends on `qtbridge` (risk 1 isolation) |
 | QML Theme/Components/Screens | Pixel-perfect views; no business logic | Colors only from Theme tokens (R-001) |
 
 ## Data flow
-- **User action:** QML calls a slot on PlayerBridge, which calls vlc2-core, which sends an mpv command (thread-safe client API).
-- **Playback state:** the mpv event thread turns events into `PlayerEvent`s and calls `invoke_method!(invoker, "applyEvent", …)`. On the Qt thread, the bridge updates properties and emits notify signals, and QML rebinds.
-- **Video:** mpv's update callback fires `frameReady` (queued), then `update()` on the item, then the render thread calls `mpv_render_context_render` into the FBO.
-- **Library:** the scanner thread writes to SQLite, then calls `invoke_method!` with "libraryChanged", and the QListModel reloads the affected rows.
+- **User action:** QML calls a slot on PlayerBridge. PlayerBridge calls vlc2-core. vlc2-core sends an mpv command (thread-safe client API).
+- **Player state:** the mpv event thread turns events into `PlayerEvent`s and queues them on a channel. The thread then calls `invoker.invoke_method("pumpEvents")`. On the Qt thread, `PlayerBridge` drains the channel, updates its properties and emits notify signals. QML then rebinds.
+- **Video:** the mpv update callback fires `frameReady` (queued). `frameReady` calls `update()` on the video item. The render thread then calls `mpv_render_context_render` into the FBO.
+- **Library:** the scanner thread writes to SQLite with its own connection, then calls `invoke_method("scanFinished")`. The thumbnail worker calls `invoke_method("thumbnailsReady")` in batches. On the Qt thread, `LibraryBridge` raises its `revision`, and the QML bindings that read `revision` run their queries again.
 
 ## Trust & boundaries
 - **Authn/z:** none (local single-user app).
-- **Untrusted input:** media files and URLs are parsed by FFmpeg/mpv; subtitle files by libass. No custom parsers in C/C++.
-- **Data sensitivity:** watch history and library paths. Local only, in `~/.local/share/vlc2/library.db`; settings in `~/.config/vlc2/settings.toml`.
-- **Retention/deletion:** "Clear history" (Privacy settings, Later) deletes the history rows. Removing the XDG dirs resets everything.
-- **External calls:** only user-requested streams; the update check stays off until a release channel exists.
+- **Untrusted input:** FFmpeg/mpv parse media files and URLs. libass parses subtitle files. The project has no custom parsers in C/C++.
+- **Data sensitivity:** watch history and library paths. The data stays local, in `~/.local/share/vlc2/library.db`. Settings are in `~/.config/vlc2/settings.toml`.
+- **Retention/deletion:** "Clear history" (Privacy settings, Later) deletes the history rows. To reset all data, remove the XDG dirs.
+- **External calls:** only streams that the user requests. The update lookup (`check_updates`) stays off until a release channel exists.
 
 ## Failure modes
 | Failure | Detection | Response / recovery |
@@ -73,16 +79,27 @@ VLC2/
 | Settings parse error | serde error | Fall back to defaults; keep the bad file as `.bak`; notify |
 
 ## Test strategy
-- **Unit:** vlc2-settings (defaults, round trip, migrations), vlc2-library (scanner on temp dirs, queries), vlc2-core (command mapping; integration with real libmpv using `ao=null` on fixture media).
-- **Visual (R-001):** `vlc2-app --screenshot <screen> --theme <dark|light> --out x.png` renders a screen with fixtures at its Figma size and scale 1.0. `tools/visual-diff` compares it with `tests/visual/reference/<node>.png`. Pass: ≤ 0.5% of unmasked pixels with ΔE2000 > 2.3. References are exported from Figma with the MCP `get_screenshot` at native size.
-- **Manual:** slice demo on the maintainer's machine; overlay review; state showcase (D-012).
-- **Risk-specific:** a 4K HEVC/AV1 hwdec check (`hwdec-current` property is not `no`, and the dropped-frames counter stays at 0).
+- **Unit:** vlc2-settings (defaults, round trip, migrations), vlc2-library (scanner on temp dirs, queries), vlc2-core (command mapping, and integration with real libmpv using `ao=null` on fixture media).
+- **Visual (R-001):** `vlc2 --scene <Scene> --scene-background <hex> --fixtures tests/visual/fixtures --screenshot x.png` renders a scene with fixtures at its Figma size and scale 1.0; `--light` selects the light theme. `tools/visual-diff` compares the screenshot with its Figma reference in `tests/visual/figma/`. Each visual case in `tests/visual/cases.txt` sets its limit: at most 0.5 % (2 cases: 1 %) of unmasked pixels with ΔE00 > 2.3. The Figma references come from `tools/figma-export.py` at native size.
+- **Manual:** slice demo on the maintainer's machine, overlay review, state showcase (D-012).
+- **Risk-specific:** a 4K HEVC/AV1 test of hardware decoding: the `hwdec-current` property is not `no`, and the dropped-frames counter stays at 0.
 
 ## Operability
-- **Config:** `settings.toml`. Env overrides for debugging (`VLC2_MSG`, `VLC2_HWDEC`, `VLC2_AO`, `VLC2_MPV_IPC` = mpv JSON IPC socket path).
+- **Config:** `settings.toml`. Env overrides for debugging: `VLC2_HWDEC`, `VLC2_AO` and `VLC2_MPV_IPC` (mpv JSON IPC socket path). `VLC2_LOG` sets the `tracing` filter (default `info`). `VLC2_QML_DIR` loads QML from a folder, for live editing.
 - **Secrets:** none.
-- **Logging:** `tracing` to stderr, plus a file when "Save a log" is on; mpv log messages are forwarded at a mapped level.
-- **Rollback:** local git; each slice is committed after its gate passes.
+- **Logging:** `tracing` to stderr, plus a file when "Save a log" is on. The app forwards mpv log messages at a mapped level.
+- **Rollback:** local git. Each slice gets a commit after its gate passes.
 
 ## Alignment to locks
-- D-001 → vlc2-core on libmpv2. D-002/D-003 → only vlc2-app touches qtbridge; C++ only in vlc2-video. D-004 → build.rs finds `qmake6` ≥ 6.10 and fails clearly otherwise. D-005 → Linux only; no Windows code paths yet. D-006 → local git only. D-007 → Theme tokens + visual diff gate. D-011 → VLC branding assets. D-012 → STATES.md + Theme state tokens.
+Each locked decision maps to these parts of the architecture:
+
+| Decision | Architecture |
+|---|---|
+| D-001 | vlc2-core on libmpv2 |
+| D-002/D-003 | Only vlc2-app touches qtbridge; C++ only in vlc2-video |
+| D-004 | build.rs finds `qmake6` ≥ 6.10, or fails with an explicit error |
+| D-005 | Linux only; no Windows code paths yet |
+| D-006 | Local git only |
+| D-007 | Theme tokens + visual diff gate |
+| D-011 | VLC branding assets |
+| D-012 | STATES.md + Theme state tokens |
