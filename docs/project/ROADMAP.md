@@ -1,15 +1,15 @@
 # Roadmap (vertical slices)
 
-Every slice ends with: its acceptance demonstrated, a visual diff for each screen it touches (R-001), a demo to the maintainer, and a local git commit.
+Every slice ends with 4 items. The slice demonstrates its acceptance and has a visual diff for each screen it touches (R-001). Then comes a demo to the maintainer and a local git commit.
 
 ## Slice S0 — Toolchain and foundations on the maintainer's machine
-- **Acceptance:** the spike plays a real file on the maintainer's GPU with correct colours and hwdec under Wayland; the workspace skeleton builds; the visual-diff tool compares one Figma component with its QML rendering.
+- **Acceptance:** the spike plays a real file on the maintainer's GPU with correct colors and hardware decoding (`hwdec`) under Wayland. The workspace skeleton builds. The visual-diff tool compares one Figma component with its QML rendering.
 - **Requirements:** enables all; R-001 (harness)
 - **Validation:** device run log + screenshot; diff report
 - **Status:** done (2026-10-12)
 
 ## Slice S1 — Player shell plays a file
-- **Acceptance:** `vlc2 file.mkv` opens the frameless player (title bar + control bar) matching `Player` 247:445; play/pause, seek, time and duration, volume and mute work.
+- **Acceptance:** `vlc2 file.mkv` opens the frameless player (title bar + control bar) matching `Player` 247:445. Play/pause, seek, time and duration, volume and mute work.
 - **Requirements:** R-010 (file/CLI), R-011, R-012 (part), R-001
 - **Status:** done (2026-10-12); demo to the maintainer pending
 
@@ -21,10 +21,10 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S3 — Music mode
 - **Acceptance:** `Player - Music` frames: art, blurred backdrop, waveform seek bar, ±15 s (Figma draws 15 s skip buttons, so 15 replaces the 10 of R-014).
 - **Requirements:** R-014
-- **Status:** done (2026-10-12) for 4767:23726; the second frame 4778:25123 is compared too (`PlayerMusic@browser`, W-030); demo to the maintainer pending
+- **Status:** done (2026-10-12) for 4767:23726. The visual case `PlayerMusic@browser` also compares the second frame 4778:25123 (W-030). Demo to the maintainer pending.
 
 ## Slice S4 — Library: sidebar, Home, folder browser
-- **Acceptance:** add a folder → scanned; Home rows; browser grid and list, sort, view options, search, breadcrumbs, thumbnails, context menus.
+- **Acceptance:** add a folder and the app scans it; Home rows; browser grid and list, sort, view options, search, breadcrumbs, thumbnails, context menus.
 - **Requirements:** R-020, R-021
 - **Status:** done (2026-10-13) with leftovers in W-045; demo to the maintainer pending
 
@@ -35,22 +35,30 @@ Every slice ends with: its acceptance demonstrated, a visual diff for each scree
 ## Slice S6 — Settings window
 - **Acceptance:** all 13 categories render pixel-perfect; the 8 functional ones persist and apply; search; Advanced Options.
 - **Requirements:** R-030
-- **Status:** done (2026-10-14) with leftovers in W-061 and W-063: all 13 categories match Figma, values persist, search, Advanced Options, dropdowns for 10 rows, buttons, the equalizer with presets; about 30 settings act on playback, the rest are stored only
+- **Status:** done (2026-10-14) with leftovers in W-061 and W-063. All 13 categories match Figma, and values persist. Search, Advanced Options, dropdowns for 10 rows, buttons and the equalizer with presets work. About 30 settings act on playback. The app only stores the other settings.
 
 ## Slice S7 — Theming + onboarding
-- **Acceptance:** Light/System themes, 9 accents live; onboarding wizard on first run.
+- **Acceptance:** Light/System themes, 9 accents live; onboarding on first run.
 - **Requirements:** R-002, R-031
-- **Status:** done (2026-10-14) with leftovers in W-071 and W-072: onboarding on first run with its shortcut set as defaults (D-015), Dark / Light / System and nine accents live, the light theme derived from Figma's one light frame (D-016); The maintainer to look at light
+- **Status:** done (2026-10-14) with leftovers in W-071 and W-072. The onboarding shows on first run, with its shortcut set as defaults (D-015). Dark / Light / System and 9 accents switch live. The light theme is derived from Figma's one light frame (D-016). The maintainer reviews the light theme.
 
 ## Slice S8 — Remaining dialogs + subtitle flow
-- **Acceptance:** the Add Subtitles to Playlist/Folder 4-step flow; any dialogs not yet done.
+- **Acceptance:** the Add Subtitles to Playlist/Folder 4-step flow; the dialogs that are not done yet.
 - **Requirements:** R-013, R-032
-- **Status:** done (2026-10-14) with leftovers in W-027, W-082, W-083: Add Subtitles, Keyboard Shortcuts, app and player menus, queue / bookmarks / chapters, the playback panel and the video / audio / subtitle settings panels; profiles and menu submenus are open
+- **Status:** done (2026-10-14) with leftovers in W-027, W-082, W-083. Done: Add Subtitles, Keyboard Shortcuts, app and player menus, and queue / bookmarks / chapters. The playback panel and the video / audio / subtitle settings panels are also done. Open: profiles and menu submenus.
 
 ## Slice S9 — MVP hardening
 - **Acceptance:** full visual-diff sweep of all MVP screens; fixture corpus without crashes; N-001 performance checks; one-week daily-use trial starts.
 - **Requirements:** N-001…N-006, BRIEF success signal
-- **Status:** in progress (2026-10-18): three quick-win batches (on-screen feedback, snapshot previews, settings/panel wiring, About and library info sheets, queue sorting in both players); fixture corpus (W-090, 18/18), every MVP screen in the visual cases (60 pass), accessibility and keyboard reach (W-091: Tab order, focus rings, focused controls scroll into view, seek bars and volume move from the keyboard), most settings and panel rows acting, tooltips; performance (N-001, 2026-10-21): quiet 5-minute 4K60 runs for every codec, 0 or 1 dropped frames after the quiet progress save (cd266e6), GPU load measured, the CPU gap to mpv accepted by the maintainer; a desktop entry (`packaging/vlc2.desktop`); open: remaining accessibility/settings/menu items, light-theme review, 1080p120 on the maintainer's 120 Hz screen, pending demos and the one-week daily-use trial with the maintainer
+- **Status:** in progress (2026-10-18). Done:
+  - 3 quick-win batches: on-screen feedback, snapshot previews, settings/panel wiring, About and library info sheets, and queue sorting in both players.
+  - Fixture corpus (W-090, 18/18).
+  - Every MVP screen in the visual cases (60 pass).
+  - Accessibility and keyboard reach (W-091): Tab order and focus rings. Focused controls scroll into view. Seek bars and volume move from the keyboard.
+  - Most settings and panel rows act. Tooltips.
+  - Performance (N-001, 2026-10-21): quiet 5-minute 4K60 runs for every codec. After the quiet progress save (cd266e6), the runs drop 0 or 1 frames. GPU load is measured. The maintainer accepts the CPU gap to mpv.
+  - A desktop entry (`packaging/vlc2.desktop`).
+  - Open: remaining accessibility, settings and menu items, the light-theme review, and 1080p120 on the maintainer's 120 Hz screen. Also open: the pending demos and the one-week daily-use trial with the maintainer.
 
 ## Traceability
 | Requirement | Slice(s) | Validation |
