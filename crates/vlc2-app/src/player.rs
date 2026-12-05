@@ -87,7 +87,7 @@ pub struct PlayerBridge {
     snapshot: String,
     speaker_testing: bool,
     /// The last numbered snapshot handed out, by folder, prefix and extension: it may not be written yet.
-    numbered: (String, u64),
+    numbered: Option<((String, String, String), u64)>,
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
     /// The configured hardware decoding mode.
@@ -320,10 +320,12 @@ impl PlayerBridge {
     /// The next free name `<folder>/<prefix><number>.<extension>` for numbered snapshots.
     #[qslot]
     fn numbered_snapshot(&mut self, folder: String, prefix: String, extension: String) -> String {
-        let series = format!("{folder}\0{prefix}\0{extension}");
-        let after = if self.numbered.0 == series { self.numbered.1 } else { 0 };
+        let after = match &self.numbered {
+            Some(((f, p, e), number)) if (f, p, e) == (&folder, &prefix, &extension) => *number,
+            _ => 0,
+        };
         let (file, number) = numbered_file(std::path::Path::new(&folder), &prefix, &extension, after);
-        self.numbered = (series, number);
+        self.numbered = Some(((folder, prefix, extension), number));
         file.display().to_string()
     }
 
