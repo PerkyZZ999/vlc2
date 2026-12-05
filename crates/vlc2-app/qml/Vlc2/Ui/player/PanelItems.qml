@@ -160,68 +160,16 @@ Repeater {
             id: slider
 
             Item {
-                id: range
-
-                readonly property real travel: width - 8
-                readonly property real position: drag.pressed ? drag.fraction : slot.value ?? slot.modelData.value
-                readonly property real origin: slot.modelData.centred ? 0.5 : 0
-
-                Accessible.role: Accessible.Slider
-                Accessible.name: slot.label
-
-                RoundRect {
+                SliderTrack {
                     width: parent.width
-                    height: 16
-                    radius: 6
-                    color: Theme.bgB2
-
-                    RoundRect {
-                        x: Math.min(range.position, range.origin) * range.travel + (slot.modelData.centred ? 4 : 2)
-                        y: 2
-                        width: Math.abs(range.position - range.origin) * range.travel + (slot.modelData.centred ? 0 : 6)
-                        height: 12
-                        radius: 4
-                        color: Theme.bgAccentBright
-                    }
-                    Repeater {
-                        model: slot.modelData.ticks
-
-                        Rectangle {
-                            required property real modelData
-
-                            x: modelData - 1
-                            y: 5
-                            width: 2
-                            height: 6
-                            color: Theme.sliderTick
-                        }
-                    }
-                    RoundRect {
-                        x: range.position * range.travel
-                        y: -4
-                        width: 8
-                        height: 24
-                        radius: 4
-                        color: Theme.accentDim
-                    }
-                }
-                MouseArea {
-                    id: drag
-
-                    readonly property real fraction: Math.max(0, Math.min(1, (mouseX - 4) / range.travel))
-
-                    y: -4
-                    width: parent.width
-                    height: 24
+                    value: slot.value ?? slot.modelData.value
+                    ticks: slot.modelData.ticks ?? []
+                    centred: !!slot.modelData.centred
+                    fillExtra: 6
+                    keyOutset: 0
                     preventStealing: true
-                    onReleased: list.panel.set(slot.modelData.key, fraction)
-                }
-                KeyTarget {
-                    stepping: true
-                    anchors.fill: undefined
-                    width: parent.width
-                    height: 16
-                    onStepped: direction => list.panel.set(slot.modelData.key, Math.max(0, Math.min(1, range.position + direction * 0.05)))
+                    Accessible.name: slot.label
+                    onMoved: fraction => list.panel.set(slot.modelData.key, fraction)
                 }
                 Repeater {
                     model: slot.modelData.labels

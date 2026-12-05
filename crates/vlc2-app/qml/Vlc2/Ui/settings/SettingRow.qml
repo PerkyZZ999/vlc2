@@ -332,66 +332,13 @@ Item {
         id: slider
 
         Item {
-            id: range
-
-            Accessible.role: Accessible.Slider
-            Accessible.name: root.row.label
-
-            readonly property real travel: width - 8
-            readonly property real position: drag.pressed ? drag.fraction : root.current(root.control.value)
-
-            Well {
+            SliderTrack {
                 y: root.control.trackY
                 width: parent.width
-                height: 16
-
-                RoundRect {
-                    x: 2
-                    y: 2
-                    width: range.position * range.travel + 2
-                    height: 12
-                    radius: 4
-                    color: Theme.bgAccentBright
-                }
-                Repeater {
-                    model: root.control.ticks
-
-                    Rectangle {
-                        required property real modelData
-
-                        x: modelData - 1
-                        y: 5
-                        width: 2
-                        height: 6
-                        color: Theme.sliderTick
-                    }
-                }
-                RoundRect {
-                    x: range.position * range.travel
-                    y: -4
-                    width: 8
-                    height: 24
-                    radius: 4
-                    color: Theme.accentDim
-                }
-            }
-            MouseArea {
-                id: drag
-
-                readonly property real fraction: Math.max(0, Math.min(1, (mouseX - 4) / range.travel))
-
-                y: root.control.trackY - 4
-                width: parent.width
-                height: 24
-                onReleased: root.changed(fraction)
-            }
-            KeyTarget {
-                stepping: true
-                y: root.control.trackY - 4
-                height: 24
-                anchors.fill: undefined
-                width: parent.width
-                onStepped: direction => root.changed(Math.max(0, Math.min(1, range.position + direction * 0.05)))
+                value: root.current(root.control.value)
+                ticks: root.control.ticks ?? []
+                Accessible.name: root.row.label
+                onMoved: fraction => root.changed(fraction)
             }
             Repeater {
                 model: root.control.labels
