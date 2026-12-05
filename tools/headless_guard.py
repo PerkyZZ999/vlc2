@@ -12,6 +12,8 @@ import sys
 # Bus names whose activation in the test session would start desktop services
 # (the portal crash-looped there on 2026-10-22 and took the desktop with it).
 FORBIDDEN_NAMES = ("portal", "secret", "kwallet", "kded", "plasma", "notification")
+NO_PORTALS = dict(line.split("=", 1) for line in open(os.path.join(os.path.dirname(__file__), "no-portals.env")).read().splitlines()
+                  if line and not line.startswith("#"))
 
 
 def bus_path(address):
@@ -57,10 +59,9 @@ def problems(env, exists, activatable):
     for name, real in (("session bus", bus_path(real_bus)), ("compositor socket", real_wayland)):
         if real and exists(real):
             found.append(f"the real {name} is reachable at {real}")
-    if env.get("QT_QPA_PLATFORMTHEME") != "vlc2-none":
-        found.append("QT_QPA_PLATFORMTHEME is not vlc2-none (native, portal-backed dialogs)")
-    if env.get("QT_NO_XDG_DESKTOP_PORTAL") != "1" or env.get("GTK_USE_PORTAL") != "0":
-        found.append("portals are not switched off (QT_NO_XDG_DESKTOP_PORTAL=1, GTK_USE_PORTAL=0)")
+    for name, value in NO_PORTALS.items():
+        if env.get(name) != value:
+            found.append(f"{name} is not {value}: portals or native, portal-backed dialogs could open (tools/no-portals.env)")
     if activatable is None:
         found.append("could not list the test bus's activatable names")
     else:

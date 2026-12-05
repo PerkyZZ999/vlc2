@@ -15,6 +15,8 @@ import wave
 
 
 ROOT = Path(__file__).resolve().parents[2]
+NO_PORTALS = dict(line.split("=", 1) for line in (ROOT / "tools/no-portals.env").read_text().splitlines()
+                  if line and not line.startswith("#"))
 SUBTITLE = b"1\n00:00:00,000 --> 00:00:01,000\nTest subtitle\n"
 
 
@@ -72,8 +74,8 @@ def launch_again(env, media):
     quiet = {key: value for key, value in env.items()
              if key not in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "SESSION_MANAGER", "XDG_CURRENT_DESKTOP", "XDG_SESSION_DESKTOP",
                             "KDE_FULL_SESSION", "DESKTOP_SESSION")}
-    quiet.update(QT_QPA_PLATFORM="offscreen", XDG_RUNTIME_DIR=str(runtime), DBUS_SESSION_BUS_ADDRESS=f"unix:path={runtime}/bus",
-                 QT_QPA_PLATFORMTHEME="vlc2-none", QT_NO_XDG_DESKTOP_PORTAL="1", GTK_USE_PORTAL="0", KDE_DEBUG="1")
+    quiet.update(NO_PORTALS, QT_QPA_PLATFORM="offscreen", XDG_RUNTIME_DIR=str(runtime),
+                 DBUS_SESSION_BUS_ADDRESS=f"unix:path={runtime}/bus")
     try:
         second = subprocess.run([str(ROOT / "target/debug/vlc2"), str(media)], env=quiet, capture_output=True, timeout=10)
         SECOND_LAUNCH.append(second.returncode)

@@ -10,7 +10,7 @@ REAL = {"VLC2_GUARD_REAL_RUNTIME": "/run/user/1000", "VLC2_GUARD_REAL_BUS": "uni
         "VLC2_GUARD_REAL_WAYLAND": "/run/user/1000/wayland-1", "VLC2_GUARD_REAL_DISPLAY": ":0"}
 SEALED = dict(REAL, XDG_RUNTIME_DIR="/tmp/h/run", DBUS_SESSION_BUS_ADDRESS="unix:path=/tmp/h/run/bus",
               WAYLAND_DISPLAY="vlc2-headless-1", DISPLAY=":1", QT_QPA_PLATFORMTHEME="vlc2-none",
-              QT_NO_XDG_DESKTOP_PORTAL="1", GTK_USE_PORTAL="0")
+              QT_NO_XDG_DESKTOP_PORTAL="1", GTK_USE_PORTAL="0", KDE_DEBUG="1")
 PRIVATE = {"/tmp/h/run/vlc2-headless-1", "/tmp/h/run/bus"}
 
 

@@ -54,8 +54,8 @@ keep=()
 while IFS='=' read -r name _; do
     [[ "$name" =~ ^(HOME|USER|LOGNAME|PATH|SHELL|LANG|LANGUAGE|LC_[A-Z]+|TERM|TZ|XDG_(CONFIG|DATA|CACHE|STATE)_HOME|VLC2_[A-Z0-9_]+|QT_FORCE_STDERR_LOGGING|NO_PROXY|no_proxy|CARGO_[A-Z_]+|RUSTUP_[A-Z_]+|RUST_[A-Z_]+)$ ]] && keep+=("$name=${!name}")
 done < <(env)
-sealed=("${keep[@]}" XDG_RUNTIME_DIR="$runtime" QT_QPA_PLATFORM=wayland VLC2_HEADLESS=1
-    QT_QPA_PLATFORMTHEME=vlc2-none QT_NO_XDG_DESKTOP_PORTAL=1 GTK_USE_PORTAL=0 KDE_DEBUG=1 KCRASH_AUTO_RESTARTED=1
+mapfile -t no_portals < <(grep -v '^#' "$root/tools/no-portals.env")
+sealed=("${keep[@]}" XDG_RUNTIME_DIR="$runtime" QT_QPA_PLATFORM=wayland VLC2_HEADLESS=1 "${no_portals[@]}" KCRASH_AUTO_RESTARTED=1
     VLC2_GUARD_REAL_RUNTIME="$real_runtime" VLC2_GUARD_REAL_BUS="$real_bus" VLC2_GUARD_REAL_WAYLAND="$real_wayland"
     VLC2_GUARD_REAL_DISPLAY="$real_display")
 
