@@ -689,8 +689,8 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: 
             }
             Ok(Event::EndFile(_)) => Some(PlayerEvent::EndFile { error: None }),
             // libmpv2 reports an end-file with an error code as `Err(Raw(code))`.
-            Err(libmpv2::Error::Raw(code)) if is_playback_error(code) => {
-                Some(PlayerEvent::EndFile { error: Some(playback_error_message(code).to_owned()) })
+            Err(libmpv2::Error::Raw(code)) if let Some(message) = playback_error(code) => {
+                Some(PlayerEvent::EndFile { error: Some(message.to_owned()) })
             }
             Ok(Event::PropertyChange { change, reply_userdata, .. }) => {
                 let watch = usize::try_from(reply_userdata).ok().and_then(|id| OBSERVED.get(id)).map(|(_, _, w)| *w);
@@ -720,14 +720,11 @@ fn event_loop(mpv: &Mpv, on_event: &dyn Fn(PlayerEvent), crop: &Crop, json_log: 
     }
 }
 
-fn is_playback_error(code: libmpv2::MpvError) -> bool {
-    use libmpv2::mpv_error::*;
-    [LoadingFailed, UnknownFormat, NothingToPlay, Unsupported, VoInitFailed, AoInitFailed].contains(&code)
-}
-
-fn playback_error_message(code: libmpv2::MpvError) -> &'static str {
+/// The message for an mpv error that ends a file, or `None` when it is not a playback error.
+fn playback_error(code: libmpv2::MpvError) -> Option<&'static str> {
     use libmpv2::mpv_error as e;
     [
+        (e::LoadingFailed, "The file could not be opened"),
         (e::UnknownFormat, "Unrecognized file format"),
         (e::NothingToPlay, "No audio or video to play"),
         (e::Unsupported, "Unsupported media"),
@@ -735,8 +732,7 @@ fn playback_error_message(code: libmpv2::MpvError) -> &'static str {
         (e::AoInitFailed, "Audio output failed to start"),
     ]
     .into_iter()
-    .find_map(|(c, msg)| (c == code).then_some(msg))
-    .unwrap_or("The file could not be opened")
+    .find_map(|(c, message)| (c == code).then_some(message))
 }
 
 /// Thins out the playing position: mpv reports it every frame, the UI needs about
