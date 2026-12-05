@@ -1,9 +1,9 @@
 # Design inventory
 
 Source: Figma `VLC Redesign (Community)`, file key `vu6RUz6qSWnc4OBdycLgy3`, page `0:1`.
-Open a node: `https://www.figma.com/design/vu6RUz6qSWnc4OBdycLgy3/VLC-Redesign--Community-?node-id=<id with - instead of :>`.
+To open a node, use `https://www.figma.com/design/vu6RUz6qSWnc4OBdycLgy3/VLC-Redesign--Community-?node-id=<id with - instead of :>`.
 
-Every row is a pixel-perfect reference (R-001). The Slice column is filled in during Architecture (phase 5).
+Every row is a pixel-perfect reference (R-001). Phase 5 (Architecture) fills in the Slice column.
 
 | Kind | Frame | Node | Size | Slice |
 |---|---|---|---|---|
@@ -136,7 +136,13 @@ Every row is a pixel-perfect reference (R-001). The Slice column is filled in du
 | FG/A4 | #404040 | — |
 | FG/B1 | #161616 | — |
 
-Effects: `bg blur` = background blur 50. `bg blur + shadow` = background blur 50 + drop shadow `#00000075`, offset (0, 8), radius 15.
-Light values marked — are not defined on the frames sampled so far; extract them in the theming slice.
-Accent presets (onboarding/settings): orange, red, olive, green, teal, blue, purple, pink, grey; exact hex values are still to be extracted.
-Typography: not yet extracted (screens look like Inter). Verify in slice S1 with `get_design_context`.
+Effects:
+
+- `bg blur` = background blur 50.
+- `bg blur + shadow` = background blur 50 + drop shadow `#00000075`, offset (0, 8), radius 15.
+
+The frames sampled for this inventory do not define the light values marked —. Extract those values in the theming slice. Resolved later: `Theme.qml` defines a light value for every token marked —, and `docs/design/STATES.md` derives them (D-016).
+
+Accent presets (onboarding and settings): orange, red, olive, green, teal, blue, purple, pink, gray. The exact hex values are not extracted. Resolved later: `Theme.qml` `accents` lists the 9 hex values (Figma 3046:9873).
+
+Typography: not extracted. The screens look like Inter. Verify the font in slice S1 with `get_design_context`. Resolved later: the app bundles Inter 3.19 (D-014).
