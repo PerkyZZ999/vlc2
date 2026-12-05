@@ -353,11 +353,7 @@ impl PlayerBridge {
 
     #[qslot]
     fn open(&mut self, url: String) {
-        self.error.clear();
-        self.media_changed();
-        if let Some(p) = &self.player {
-            p.open(&url);
-        }
+        self.open_with(url, String::new());
     }
 
     /// Opens `url` with mpv options for it alone (`name=value,...`), such as a capture's sound.
@@ -365,24 +361,18 @@ impl PlayerBridge {
     fn open_with(&mut self, url: String, options: String) {
         self.error.clear();
         self.media_changed();
-        if let Some(p) = &self.player {
-            p.open_with(&url, &options);
-        }
+        self.with(|p| p.open_with(&url, &options));
     }
 
     /// Queues `url` with mpv options for it alone, like `open_with`.
     #[qslot]
     fn enqueue_with(&mut self, url: String, options: String) {
-        if let Some(p) = &self.player {
-            p.enqueue_with(&url, &options);
-        }
+        self.with(|p| p.enqueue_with(&url, &options));
     }
 
     #[qslot]
     fn enqueue(&mut self, url: String) {
-        if let Some(p) = &self.player {
-            p.enqueue(&url);
-        }
+        self.enqueue_with(url, String::new());
     }
 
     /// Sets an mpv option by name; used to apply settings.
@@ -392,9 +382,7 @@ impl PlayerBridge {
             self.speed = value.parse().unwrap_or(1.0);
             self.publish();
         }
-        if let Some(p) = &self.player {
-            p.set_option(&name, &value);
-        }
+        self.with(|p| p.set_option(&name, &value));
     }
 
     /// Writes mpv's log to `path` ("" for none): `json` one object per line, otherwise text;
@@ -402,9 +390,7 @@ impl PlayerBridge {
     #[qslot]
     fn set_log(&mut self, path: String, json: bool, details: String) {
         let format = if json { vlc2_core::LogFormat::Json } else { vlc2_core::LogFormat::Plain };
-        if let Some(p) = &self.player {
-            p.set_log(&path, format, vlc2_core::LogDetails::from_name(&details));
-        }
+        self.with(|p| p.set_log(&path, format, vlc2_core::LogDetails::from_name(&details)));
     }
 
     /// Applies the audio effects and the equalizer. `effects` is a JSON object of
@@ -425,9 +411,7 @@ impl PlayerBridge {
             self.show_text("Pitch shift unavailable: this FFmpeg has no rubberband".to_owned(), 3000);
         }
         self.pitch_noted = unavailable;
-        if let Some(p) = &self.player {
-            p.set_option("af", &self.audio_filters);
-        }
+        self.with(|p| p.set_option("af", &self.audio_filters));
         self.audio_changed();
     }
 
@@ -475,72 +459,52 @@ impl PlayerBridge {
 
     #[qslot]
     fn shuffle_queue(&mut self, shuffled: bool) {
-        if let Some(p) = &self.player {
-            p.shuffle_queue(shuffled);
-        }
+        self.with(|p| p.shuffle_queue(shuffled));
     }
 
     #[qslot]
     fn next(&mut self) {
-        if let Some(p) = &self.player {
-            p.next();
-        }
+        self.with(|p| p.next());
     }
 
     #[qslot]
     fn previous(&mut self) {
-        if let Some(p) = &self.player {
-            p.previous();
-        }
+        self.with(|p| p.previous());
     }
 
     #[qslot]
     fn stop(&mut self) {
-        if let Some(p) = &self.player {
-            p.stop();
-        }
+        self.with(|p| p.stop());
     }
 
     #[qslot]
     fn toggle_pause(&mut self) {
-        if let Some(p) = &self.player {
-            p.toggle_pause();
-        }
+        self.with(|p| p.toggle_pause());
     }
 
     #[qslot]
     fn set_paused(&mut self, paused: bool) {
-        if let Some(p) = &self.player {
-            p.set_paused(paused);
-        }
+        self.with(|p| p.set_paused(paused));
     }
 
     #[qslot]
     fn seek(&mut self, seconds: f64) {
-        if let Some(p) = &self.player {
-            p.seek_to(seconds);
-        }
+        self.with(|p| p.seek_to(seconds));
     }
 
     #[qslot]
     fn seek_by(&mut self, seconds: f64) {
-        if let Some(p) = &self.player {
-            p.seek_by(seconds);
-        }
+        self.with(|p| p.seek_by(seconds));
     }
 
     #[qslot]
     fn set_volume(&mut self, percent: f64) {
-        if let Some(p) = &self.player {
-            p.set_volume(percent);
-        }
+        self.with(|p| p.set_volume(percent));
     }
 
     #[qslot]
     fn set_muted(&mut self, muted: bool) {
-        if let Some(p) = &self.player {
-            p.set_muted(muted);
-        }
+        self.with(|p| p.set_muted(muted));
     }
 
     /// Overlay text and Advanced noise reduction. `font` is the bundled face drawtext should use.
@@ -563,9 +527,7 @@ impl PlayerBridge {
     fn set_deinterlace(&mut self, mode: String, method: String) {
         let (option, filter) = vlc2_core::deinterlacing(&mode, &method);
         self.video_filters.deinterlacer = filter;
-        if let Some(p) = &self.player {
-            p.set_option("deinterlace", option);
-        }
+        self.with(|p| p.set_option("deinterlace", option));
         self.apply_video_filters();
     }
 
@@ -585,57 +547,43 @@ impl PlayerBridge {
 
     #[qslot]
     fn frame_step(&mut self, forward: bool) {
-        if let Some(p) = &self.player {
-            p.frame_step(forward);
-        }
+        self.with(|p| p.frame_step(forward));
     }
 
     /// Switches to the next "audio" or "subtitle" track.
     #[qslot]
     fn cycle_track(&mut self, kind: String) {
-        if let Some(p) = &self.player {
-            p.cycle_track(TrackKind::from_name(&kind));
-        }
+        self.with(|p| p.cycle_track(TrackKind::from_name(&kind)));
     }
 
     /// Shows `id` as the second subtitle, or clears it when it is already the second one. A negative id clears it.
     #[qslot]
     fn set_secondary_subtitle(&mut self, id: i64) {
-        if let Some(p) = &self.player {
-            p.select_secondary_subtitle((id >= 0).then_some(id));
-        }
+        self.with(|p| p.select_secondary_subtitle((id >= 0).then_some(id)));
     }
 
     /// Selects a track by `kind` ("video", "audio", "subtitle"); a negative id turns that kind off.
     #[qslot]
     fn select_track(&mut self, kind: String, id: i64) {
-        if let Some(p) = &self.player {
-            p.select_track(TrackKind::from_name(&kind), (id >= 0).then_some(id));
-        }
+        self.with(|p| p.select_track(TrackKind::from_name(&kind), (id >= 0).then_some(id)));
     }
 
     /// Adds an audio file (path or `file://` URL) to the playing media's tracks.
     #[qslot]
     fn add_audio(&mut self, url: String) {
-        if let Some(p) = &self.player {
-            p.add_audio(&crate::paths::local_path(&url));
-        }
+        self.with(|p| p.add_audio(&crate::paths::local_path(&url)));
     }
 
     /// Loads a subtitle file (path or `file://` URL) and selects it.
     #[qslot]
     fn add_subtitle(&mut self, url: String) {
-        if let Some(p) = &self.player {
-            p.add_subtitle(&crate::paths::local_path(&url));
-        }
+        self.with(|p| p.add_subtitle(&crate::paths::local_path(&url)));
     }
 
     /// Crops the picture's centre to `aspect` (width / height), also for the next files; 0 shows it whole.
     #[qslot]
     fn crop_to(&mut self, aspect: f64) {
-        if let Some(p) = &self.player {
-            p.crop_to((aspect > 0.0).then_some(aspect));
-        }
+        self.with(|p| p.crop_to((aspect > 0.0).then_some(aspect)));
     }
 
     /// `{"mpv": "mpv 0.41.0", "ffmpeg": "…"}` for the About dialog; empty values without a player.
@@ -660,24 +608,18 @@ impl PlayerBridge {
     /// mpv's statistics overlay over the picture, on or off.
     #[qslot]
     fn show_statistics(&mut self, on: bool) {
-        if let Some(p) = &self.player {
-            p.show_statistics(on);
-        }
+        self.with(|p| p.show_statistics(on));
     }
 
     /// A short message over the picture (shortcut feedback, the file name at start).
     #[qslot]
     fn show_text(&mut self, text: String, milliseconds: i32) {
-        if let Some(p) = &self.player {
-            p.show_text(&text, std::time::Duration::from_millis(u64::try_from(milliseconds).unwrap_or(0)));
-        }
+        self.with(|p| p.show_text(&text, std::time::Duration::from_millis(u64::try_from(milliseconds).unwrap_or(0))));
     }
 
     #[qslot]
     fn set_audio_device(&mut self, name: String) {
-        if let Some(p) = &self.player {
-            p.set_audio_device(&name);
-        }
+        self.with(|p| p.set_audio_device(&name));
     }
 
     /// Applies queued mpv events. Scheduled by the event thread.
@@ -734,6 +676,13 @@ impl PlayerBridge {
 }
 
 impl PlayerBridge {
+    /// Runs `f` on the player, once it runs.
+    fn with<R>(&self, f: impl FnOnce(&Player) -> R) {
+        if let Some(p) = &self.player {
+            f(p);
+        }
+    }
+
     /// A visualizer turns an audio-only file into video, as in VLC 3 (D-052): sets `visualizing`
     /// and `music` from the chosen visualizer and the file, and tells mpv when the graph changes
     /// (always with `graph_changed`). Returns whether `music` changed.
@@ -753,9 +702,7 @@ impl PlayerBridge {
             (true, Some((visualizer, width, height))) => visualizer.graph(width, height).unwrap_or_default(),
             _ => String::new(),
         };
-        if let Some(p) = &self.player {
-            p.set_graph(&graph, self.position);
-        }
+        self.with(|p| p.set_graph(&graph, self.position));
     }
 
     fn show_scrub_picture(&mut self, url: String) {
