@@ -29,7 +29,7 @@ palette = "0.7.7"
 qt-build-utils = "0.10.0"
 qtbridge = "0.3.0"
 roxmltree = "0.21.1"
-rusqlite = { version = "0.40.2", features = ["bundled"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tempfile = "3.27.0"
