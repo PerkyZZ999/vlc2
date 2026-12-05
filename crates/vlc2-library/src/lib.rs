@@ -119,11 +119,30 @@ impl MediaKind {
         }
     }
 
-    fn as_str(self) -> &'static str {
+    /// The kind's name, as the index stores it: "video" or "audio".
+    pub fn name(self) -> &'static str {
         match self {
             Self::Video => "video",
             Self::Audio => "audio",
         }
+    }
+
+    /// The kind called `name`; `None` for anything else.
+    pub fn from_name(name: &str) -> Option<Self> {
+        [Self::Video, Self::Audio].into_iter().find(|kind| kind.name() == name)
+    }
+}
+
+impl rusqlite::ToSql for MediaKind {
+    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
+        Ok(self.name().into())
+    }
+}
+
+/// A kind the index does not know reads as video, the column's default.
+impl rusqlite::types::FromSql for MediaKind {
+    fn column_result(value: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        Ok(Self::from_name(value.as_str()?).unwrap_or_default())
     }
 }
 
@@ -163,10 +182,9 @@ impl MediaItem {
     }
 
     fn from_row(row: &Row<'_>) -> rusqlite::Result<Self> {
-        let kind: String = row.get(1)?;
         Ok(Self {
             path: row.get(0)?,
-            kind: if kind == "audio" { MediaKind::Audio } else { MediaKind::Video },
+            kind: row.get(1)?,
             position: row.get(2)?,
             duration: row.get(3)?,
             last_played: row.get(4)?,
@@ -538,12 +556,10 @@ impl Library {
     pub fn folder(&self, folder: &str, order: SortOrder, kind: Option<MediaKind>) -> Result<Vec<Entry>> {
         let folder = folder.trim_end_matches('/');
         let prefix = format!("{folder}/");
-        let only = kind.map(|kind| format!(" AND kind = '{}'", kind.as_str())).unwrap_or_default();
         let below = self.strings(
-            &format!(
-                "SELECT DISTINCT folder FROM media WHERE indexed = 1 AND substr(folder, 1, length(?1)) = ?1{only}"
-            ),
-            [&prefix],
+            "SELECT DISTINCT folder FROM media
+             WHERE indexed = 1 AND substr(folder, 1, length(?1)) = ?1 AND (?2 IS NULL OR kind = ?2)",
+            params![prefix, kind],
         )?;
         let children: BTreeSet<String> = below
             .iter()
@@ -551,7 +567,8 @@ impl Library {
             .map(|name| format!("{prefix}{name}"))
             .collect();
         let mut entries: Vec<Entry> = children.into_iter().map(Entry::Folder).collect();
-        let mut media = self.media(&format!("WHERE indexed = 1 AND folder = ?1{only}"), [folder])?;
+        let mut media =
+            self.media("WHERE indexed = 1 AND folder = ?1 AND (?2 IS NULL OR kind = ?2)", params![folder, kind])?;
         order.sort(&mut media);
         entries.extend(media.into_iter().map(Entry::Media));
         Ok(entries)
@@ -571,14 +588,13 @@ impl Library {
             "SELECT kind, COUNT(*), coalesce(SUM(duration), 0) FROM media WHERE {under} GROUP BY kind"
         ))?;
         let rows = by_kind.query_map([folder, prefix.as_str()], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, f64>(2)?))
+            Ok((row.get::<_, MediaKind>(0)?, row.get::<_, i64>(1)?, row.get::<_, f64>(2)?))
         })?;
         for row in rows {
             let (kind, count, duration) = row?;
-            if kind == MediaKind::Audio.as_str() {
-                summary.songs += count as usize;
-            } else {
-                summary.videos += count as usize;
+            match kind {
+                MediaKind::Audio => summary.songs += count as usize,
+                MediaKind::Video => summary.videos += count as usize,
             }
             summary.duration += duration;
         }
@@ -664,7 +680,7 @@ impl Library {
     /// Counts a playback of `path` that started at `unix_time`.
     pub fn record_play(&self, path: &str, unix_time: i64) -> Result<()> {
         let file = Path::new(path);
-        let kind = MediaKind::of(file).unwrap_or_default().as_str();
+        let kind = MediaKind::of(file).unwrap_or_default();
         let folder = file.parent().map(|dir| dir.to_string_lossy().into_owned()).unwrap_or_default();
         self.db.execute(
             "INSERT INTO media (path, kind, folder, play_count, last_played) VALUES (?1, ?2, ?3, 1, ?4)
@@ -971,7 +987,7 @@ fn index_file(tx: &rusqlite::Transaction<'_>, path: &Path, kind: MediaKind, fold
     tx.execute(
         "INSERT INTO media (path, kind, folder, indexed, modified) VALUES (?1, ?2, ?3, 1, ?4)
          ON CONFLICT(path) DO UPDATE SET kind = ?2, folder = ?3, indexed = 1, modified = ?4",
-        params![path.to_string_lossy(), kind.as_str(), folder, modified],
+        params![path.to_string_lossy(), kind, folder, modified],
     )?;
     Ok(())
 }

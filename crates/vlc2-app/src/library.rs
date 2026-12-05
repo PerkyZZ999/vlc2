@@ -146,11 +146,7 @@ impl LibraryBridge {
     #[qslot]
     fn folder(&mut self, folder: String, order: String, kind: String) -> String {
         let order = SortOrder::from_name(&order);
-        let kind = match kind.as_str() {
-            "video" => Some(MediaKind::Video),
-            "audio" => Some(MediaKind::Audio),
-            _ => None,
-        };
+        let kind = MediaKind::from_name(&kind);
         let entries = self.library().and_then(|lib| lib.folder(&folder, order, kind).ok()).unwrap_or_default();
         serde_json::Value::from_iter(entries.iter().map(|entry| match entry {
             Entry::Folder(path) => json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 }),
@@ -636,12 +632,8 @@ impl LibraryBridge {
     }
 
     fn media_json(&mut self, item: &MediaItem) -> serde_json::Value {
-        let kind = match item.kind {
-            MediaKind::Video => "video",
-            MediaKind::Audio => "audio",
-        };
         json!({
-            "kind": kind,
+            "kind": item.kind.name(),
             "path": item.path,
             "title": item.title.as_deref().filter(|_| item.kind == MediaKind::Audio).unwrap_or_else(|| file_name(&item.path)),
             "subtitle": item.artist.as_deref().unwrap_or_default(),
