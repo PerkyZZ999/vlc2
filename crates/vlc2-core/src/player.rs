@@ -603,6 +603,8 @@ fn watch_event(
     on_event: &dyn Fn(PlayerEvent),
 ) -> Option<PlayerEvent> {
     let event = match (watch, change) {
+        // An unavailable property (no file): libmpv2 7 reports it, 6 dropped it; the arms below read any value.
+        (_, PropertyData::None) => return None,
         (Watch::TimePos, PropertyData::Double(v)) => PlayerEvent::TimePos(v),
         (Watch::Duration, PropertyData::Double(v)) => PlayerEvent::Duration(v),
         (Watch::Pause, PropertyData::Flag(v)) => PlayerEvent::Paused(v),

@@ -16,29 +16,29 @@ vlc2-library = { path = "crates/vlc2-library" }
 vlc2-video = { path = "crates/vlc2-video" }
 vlc2-desktop = { path = "crates/vlc2-desktop" }
 
-anyhow = "1.0.104"
-cc = "1.8.0"
-clap = { version = "4.6.7", features = ["derive", "env"] }
+anyhow = "1.0.105"
+cc = "1.13.0"
+clap = { version = "4.6.10", features = ["derive", "env"] }
 crossbeam-channel = "0.5.17"
 directories = "6.0.0"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
-libc = "0.2"
-libmpv2 = "6.0.0"
+libc = "0.2.191"
+libmpv2 = "7.0.1"
 libmpv2-sys = "4.0.1"
 palette = "0.7.7"
 qt-build-utils = "0.10.0"
 qtbridge = "0.3.0"
-roxmltree = "0.21.1"
+roxmltree = "0.21.2"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
-toml = "1.1.8"
+toml = "1.2.3"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-walkdir = "2.5.0"
-zbus = { version = "6.1.0", default-features = false, features = ["default-rt", "service", "proxy"] }
+walkdir = "2.5.1"
+zbus = { version = "6.6.0", default-features = false, features = ["default-rt", "service", "proxy"] }
 
 [profile.dev.package."*"]
 opt-level = 2
