@@ -875,3 +875,7 @@
 ## Keeping the computer awake (2026-10-23, D-067)
 - `the_portal_is_asked_for_what_playback_needs_and_released` on a private bus with a fake portal: a video playing asks flags 12 (idle and suspend), a repeated wish asks nothing, music only (4) closes the first request first, stopping closes the second. `tests/mpris/run.sh` sees the running app ask the portal for 12 while a video plays (12/12 checks). Not covered: Plasma's own portal answering on the maintainer's desktop.
 
+## Figma export completed (W-015), 2026-12-05
+- `tools/figma-export.py` with the cached `file.json`: one SVG call for the 26 missing components and four 2x PNG calls for the 325 missing renders, no 429. Result: 425 of 425 1x PNGs, 425 of 425 2x PNGs, 320 of 322 SVGs, 88 image fills.
+- Figma returns no SVG for `494:2400` (icon "check") and `2107:6596` (icon "0"); the script records such nodes in `design/figma/no-render.json` and does not ask again without `--refresh`.
+- The script no longer calls the image-fills list (all fills are on disk and belong to the cached tree) or the Enterprise-only variables endpoint unless `--refresh` is given, so a re-run spends only render calls for what is missing.

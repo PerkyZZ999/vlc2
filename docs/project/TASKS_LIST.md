@@ -24,7 +24,8 @@ Suggested order: finish the export, you review and run the trial, file the upstr
 
 ### Agent
 
-- [ ] **W-015 — finish the Figma export.** 2026-10-28: 296 of 322 SVGs and still 100 of 325 2× PNGs. The rate-limit window ended about 2026-10-31 13:00 UTC; re-run `tools/figma-export.py` now. Chapters, bookmarks, the playback panel and the three settings panels still have no reference renders waiting on the 2× set.
+- [x] **W-015 — finish the Figma export.** Done 2026-12-05: 425 of 425 2× PNGs, 320 of 322 SVGs (Figma returns no SVG for `494:2400` and `2107:6596`, kept in `design/figma/no-render.json`). Re-runs ask only for what is missing.
+- [ ] **Visual cases from the new references.** Chapters, bookmarks, the playback panel and the three settings panels have their 2× renders now; add them to `tests/visual/cases.txt`.
 - [x] **Player effect sections (D-068).** The seven sections open. Essential's picture rows, sharpen, the equalizer, the compressor and edge crop apply. Colors, Spatializer and Stereo Widener move and remember the slider for the session; they do not add a filter (no agreed mpv mapping).
 - [x] **Panel presets (D-068).** "Default Preset" lists Default, saved presets and Save. Save asks for a name. Stored under `player/presets/<panel>`.
 - [ ] **Known rows that stay drawn and do nothing, until you say otherwise.** "Render" (Local / Filters / Essential) has no meaning in Figma. Subtitle duration factor and subtitle offset have no mpv option. Leave them drawn. Do not invent a mapping.

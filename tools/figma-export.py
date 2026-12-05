@@ -15,7 +15,9 @@ $FIGMA_TOKEN, $FIGMA_KEY, ~/.config/vlc2/figma-token, or FIGMA_KEY in ~/.env.
 The token is never printed.
 Uses a handful of Figma API calls (file, batched renders, image fills), so it
 fits the Starter plan's REST limits; short 429 waits are retried, long ones skip
-that step. Re-running skips files that already exist. Standard library only.
+that step. Re-running asks only for what is missing: files on disk, nodes Figma
+returned no render for (no-render.json) and, with the cached tree, the image
+fills and variables calls are skipped; --refresh asks again. Standard library only.
 """
 
 import json
@@ -97,10 +99,17 @@ def collect(node: dict, depth: int, out: list) -> None:
         collect(child, depth + 1, out)
 
 
+def no_render() -> dict:
+    path = OUT / "no-render.json"
+    return json.loads(path.read_text()) if path.exists() and "--refresh" not in sys.argv else {}
+
+
 def render(tok: str, folder: str, fmt: str, scale: int, nodes: list) -> None:
     out = OUT / folder
     out.mkdir(exist_ok=True)
-    todo = [n for n in nodes if not (out / f"{n['id'].replace(':', '-')}.{fmt}").exists()]
+    skip = no_render()
+    empty = set(skip.get(folder, []))
+    todo = [n for n in nodes if n["id"] not in empty and not (out / f"{n['id'].replace(':', '-')}.{fmt}").exists()]
     for i in range(0, len(todo), BATCH):
         ids = ",".join(n["id"] for n in todo[i:i + BATCH])
         query = urllib.parse.urlencode({"ids": ids, "scale": scale, "format": fmt, "use_absolute_bounds": "true"})
@@ -111,9 +120,15 @@ def render(tok: str, folder: str, fmt: str, scale: int, nodes: list) -> None:
                 (out / f"{node_id.replace(':', '-')}.{fmt}").write_bytes(get(url, None))
             else:
                 print(f"  no {fmt} render for {node_id}", file=sys.stderr)
+                empty.add(node_id)
+        skip[folder] = sorted(empty)
+        (OUT / "no-render.json").write_text(json.dumps(skip, indent=1))
 
 
 def image_fills(tok: str) -> None:
+    # The fills belong to the cached tree, so once some are on disk the list call is spent for nothing.
+    if "--refresh" not in sys.argv and list((OUT / "images").glob("*")):
+        return
     print("fetching image fills…")
     fills = json.loads(get(f"{API}/files/{FILE_KEY}/images", tok)).get("meta", {}).get("images", {})
     (OUT / "images").mkdir(exist_ok=True)
@@ -125,6 +140,8 @@ def image_fills(tok: str) -> None:
 
 
 def variables(tok: str) -> None:
+    if "--refresh" not in sys.argv:  # Enterprise-only endpoint; it refuses this file's plan.
+        return
     data = get(f"{API}/files/{FILE_KEY}/variables/local", tok, optional=True)
     if data:
         (OUT / "variables.json").write_bytes(data)

@@ -19,7 +19,6 @@
 ## Open loops
 - Q-3 license (D-010): decide before going public.
 - Dimmed and inert options: historical audit in AUDIT_DIMMED.md (88 entries); three quick-win batches are implemented. The remaining small items come first; 12 proposed drops still wait for the maintainer. Audit counts describe the original snapshot, not the remaining total.
-- Figma export (W-015): 296 of 322 SVGs and 100 of 325 2x PNGs as of 2026-10-28. The rate-limit window ended about 2026-10-31 13:00 UTC, so the next run of `tools/figma-export.py` can go now.
 - S1 to S4 demos to the maintainer pending.
 - Core-test history: the flaky queue test was fixed on 2026-10-16 by waiting for mpv to load the first file before jumping (VALIDATION.md). A separate end-of-file timeout occurred once under excessive synthetic CPU load. The current workspace run (`rust-tc quick`, 105 tests) passes; do not treat the old audio-teardown hypothesis as a confirmed cause.
 
@@ -33,7 +32,7 @@
 Earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDATION.md; this section keeps only what is open.
 - 2026-12-05 audit: clippy clean, 147 Rust tests pass, `cargo fmt` applied to three spots from the 2026-10-28 commits. The GUI, visual, QML, corpus and a11y suites were last run in the 2026-10-23 sweep (visual 61/61, corpus 18/18, app flows, QML tests, qmllint, `rust-tc doctor`); re-run them before the trial.
 - Since that sweep (2026-10-28): the effect sections, presets and leftovers (D-068), Favorites, the collapsed sidebar and playlist tree (D-069), Geometry / Overlay / Advanced (D-070), a second subtitle (D-071, agent assumption: a hover-only check not in Figma, waiting for the maintainer's OK).
-- Agent: run the Figma export (W-015) now that its window has passed. Rows that stay drawn and inert (Render, subtitle duration factor and offset) are left as they are.
+- Figma export (W-015) done 2026-12-05: 425 of 425 2x PNGs and 320 of 322 SVGs; Figma has no SVG render for the last two (`no-render.json`). Agent next: visual cases for the screens that waited on these references (chapters, bookmarks, the playback panel, the three settings panels). Rows that stay drawn and inert (Render, subtitle duration factor and offset) are left as they are.
 - The maintainer: light-theme review (W-072), S1 to S4 demos, N-001 on the real 120 Hz screen (`tests/perf/run.sh 300 1080p120-h264` and `1080p120-av1`; the CPU gap to mpv is accepted, D-043), the one-week daily-use trial (N-002), an Orca pass (W-091), media keys and screen inhibition on his Plasma session (D-063, D-067), one X11 pass (N-005), the R-001 manual overlay, filing the upstream VA-API report (D-062), and confirming D-071.
 - Then phase 7 (license, rename, packaging, publish), all the maintainer's decisions. L-001 to L-007 remain post-MVP; do not promote the larger items just because the audit lists them.
 

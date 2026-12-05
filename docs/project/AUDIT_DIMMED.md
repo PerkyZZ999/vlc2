@@ -221,4 +221,3 @@ The tables above are the original audit snapshot. These completed entries are no
 - 1080p120 and GPU load checks need the maintainer's 120 Hz screen (VALIDATION, 2026-10-18).
 - CPU: the gap to mpv (about 5 % of one core) is accepted (D-043).
 - Light theme review by the maintainer (W-072).
-- Figma icon re-export (W-015): the rate-limit window passed on 2026-10-31; run it.
