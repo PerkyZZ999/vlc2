@@ -1,20 +1,20 @@
 # VLC v2
 
-A desktop media player written in Rust that implements the maintainer's Figma redesign of VLC (`VLC Redesign (Community)`) pixel for pixel. Playback is done by libmpv (FFmpeg, hardware decoding, libass); the UI is Qt 6 QML through Qt Bridge for Rust, with one small C++ item that draws the video.
+A desktop media player in Rust that implements the Figma redesign of VLC by the maintainer (`VLC Redesign (Community)`) pixel for pixel. libmpv plays the media (FFmpeg, hardware decoding, libass). The UI is Qt 6 QML through Qt Bridge for Rust, with one small C++ item that draws the video.
 
-"VLC v2" is a working name (D-011). The project is in active development (slice S9, hardening) and is not released.
+"VLC v2" is a working name (D-011). The project is in development (slice S9, hardening) and has no release.
 
 ## Status
 
 - MVP target: Linux x86_64 on KDE Wayland/X11 (D-005). Windows and macOS come later.
-- Developed locally; nothing is pushed to GitHub until MVP (D-006).
+- Development is local. Nothing goes to GitHub before the MVP (D-006).
 - Current state, open loops and the next task: [docs/project/STATE.md](docs/project/STATE.md).
 
 ## Requirements
 
-- Rust 1.88 or newer (edition 2024)
+- Rust 1.89 or newer (edition 2024)
 - System Qt ≥ 6.10 with QtQml/QtQuick private headers, found through `qmake6` on `PATH` (D-004)
-- System libmpv, a C++ compiler
+- System libmpv and a C++ compiler
 - For the GUI test scripts: KWin (`kwin_wayland`), `dbus-run-session`, ffmpeg, socat, Python 3, curl
 
 ## Build and run
@@ -39,7 +39,7 @@ tests/corpus/run.sh        # robustness against generated media
 tests/perf/run.sh          # performance (N-001)
 ```
 
-The GUI scripts run inside a private, invisible KWin session (`tools/headless.sh`) so no windows open on the desktop.
+The GUI scripts run inside a private KWin session (`tools/headless.sh`), which is invisible. No windows open on the desktop.
 
 ## Layout
 
@@ -51,7 +51,7 @@ The GUI scripts run inside a private, invisible KWin session (`tools/headless.sh
 | `crates/vlc2-video` | C++ `MpvVideoItem` (QML module `Vlc2.Video`) |
 | `crates/vlc2-app` | the `vlc2` binary: Qt Bridge objects and the QML UI (`qml/Vlc2/Ui`) |
 | `tools/visual-diff` | compares an app screenshot with a Figma reference |
-| `tools/` | headless session, hwdec check, Figma export scripts |
+| `tools/` | private KWin session, `hwdec` statistics, Figma export scripts |
 | `packaging/` | the desktop entry (`vlc2.desktop`) |
 | `tests/` | app, qml, visual, corpus and perf harnesses |
 | `docs/project/` | brief, requirements, architecture, decisions, roadmap, validation log |
@@ -59,4 +59,4 @@ The GUI scripts run inside a private, invisible KWin session (`tools/headless.sh
 
 ## License
 
-GPL-3.0-or-later (D-010, still to be confirmed before going public).
+GPL-3.0-or-later (D-010). The maintainer must confirm the license before the project goes public.
