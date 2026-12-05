@@ -51,6 +51,11 @@ Item {
     signal contextMenuRequested(point position)
 
     // Shows the floating bars and restarts the hide countdown.
+    // Opens the side panel `name`, or closes it when it is the one open.
+    function togglePanel(name) {
+        panel = panel === name ? "" : name
+    }
+
     function wake() {
         barsShown = wakes
         idle.restart()
@@ -282,10 +287,10 @@ Item {
         music: root.music
         opacity: root.immersive ? root.floatingOpacity : 1
         openPanel: root.panel
-        onAudioRequested: root.panel = root.panel === "audio" ? "" : "audio"
-        onSubtitlesRequested: root.panel = root.panel === "subtitle" ? "" : "subtitle"
-        onPlaylistRequested: root.panel = root.panel === "queue" ? "" : "queue"
-        onSettingsRequested: root.panel = root.panel === "playback" ? "" : "playback"
+        onAudioRequested: root.togglePanel("audio")
+        onSubtitlesRequested: root.togglePanel("subtitle")
+        onPlaylistRequested: root.togglePanel("queue")
+        onSettingsRequested: root.togglePanel("playback")
 
         Behavior on y { NumberAnimation { duration: Theme.motionNormal; easing.type: Easing.OutCubic } }
         HoverHandler { id: controlsHover }
