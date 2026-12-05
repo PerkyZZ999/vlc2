@@ -191,9 +191,9 @@ class Panel:
     def bar(self, node: dict) -> None:
         """A slider drawn as a bar with a handle (the compressor's), with its value at the right of the row above."""
         track = named(node, "Frame 21")
-        played, handle = track["children"]
+        _, handle = track["children"]
         at, handle_at = self.box(track), self.box(handle)
-        self.items.append({
+        self.add_slider({
             "type": "slider",
             "style": "bar",
             "key": self.key().split("#")[0],
@@ -202,9 +202,7 @@ class Panel:
             "centred": False,
             "ticks": [],
             "labels": [],
-            **({"valueText": self.pending_value} if self.pending_value else {}),
         })
-        self.pending_value = None
 
     def slider(self, node: dict) -> None:
         track, thumb = named(node, "range"), named(node, "thumb")
@@ -221,9 +219,13 @@ class Panel:
             "ticks": [round(self.box(t)["x"] - at["x"], 3) for t in degrees["children"]] if degrees else [],
             "labels": [self.text(t) for t in texts(node)],
         }
+        self.add_slider(item)
+
+    def add_slider(self, item: dict) -> None:
+        """Adds a slider with the value text read from the row above, if any."""
         if self.pending_value:
             item["valueText"] = self.pending_value
-            self.pending_value = None
+        self.pending_value = None
         self.items.append(item)
 
 
