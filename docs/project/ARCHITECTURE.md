@@ -38,7 +38,6 @@ VLC2/
   tools/visual-diff/         Rust CLI: compare app screenshot vs Figma reference (ΔE2000, masks) → report
   tests/visual/              reference/<node-id>.png (Figma exports), masks/, fixtures/ (fake library data matching Figma content)
   docs/project/              workflow artifacts; docs/design/STATES.md (D-012)
-  spikes/                    disposable experiments
 ```
 
 ## Components

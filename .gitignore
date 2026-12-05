@@ -1,5 +1,4 @@
 target/
-spikes/**/*.png
 .DS_Store
 tests/visual/out/
 tests/media/
@@ -8,4 +7,5 @@ tests/perf/out/
 tests/soak/out/
 tests/mpris/out/
 tests/cli/out/
-/dist
+__pycache__/
+/.agents/
