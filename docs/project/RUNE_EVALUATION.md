@@ -1,6 +1,6 @@
 # RUNE as the UI stack: evaluation and migration plan
 
-- **Status:** proposal (D-072). The Phase 0 spike ran on 2026-12-05 and did not meet its gate. The maintainer decides.
+- **Status:** rejected (D-072). The Phase 0 spike ran on 2026-12-05 and did not meet its gate; The maintainer kept Qt.
 - **Date:** 2026-12-05
 - **RUNE revision read:** `anomalyco/rune` `dev` at `ab1a2a6` (2026-12-06 03:22 +1000)
 - **Scope:** replace Qt 6 QML, `qtbridge` and the C++ `MpvVideoItem` with RUNE. The Rust crates without Qt stay.

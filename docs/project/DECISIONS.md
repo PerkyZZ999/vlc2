@@ -424,7 +424,7 @@ Owner of all decisions: The maintainer.
 
 
 ## D-072 — RUNE in place of Qt (2026-12-05)
-- **Status:** proposed (the maintainer decides)
+- **Status:** rejected by the maintainer, 2026-12-05. Qt stays; D-002 and D-009 stand.
 - **Context:** the maintainer asked whether RUNE (`anomalyco/rune`) can replace Qt 6 QML, `qtbridge` and the C++ video item.
 - **Proposal:** do not migrate now. Run the Phase 0 video spike in `docs/project/RUNE_EVALUATION.md` first, and migrate only if its gate passes.
 - **Rationale:** RUNE renders only with Vulkan on Linux, and libmpv's render API only with OpenGL. The video needs a home-built OpenGL-to-dmabuf bridge into RUNE's one supported import (linear ARGB8888, one GPU copy per frame). RUNE has no release, and D-002's reopen criteria are not met.
