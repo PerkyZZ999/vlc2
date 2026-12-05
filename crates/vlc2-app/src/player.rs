@@ -106,6 +106,8 @@ pub struct PlayerBridge {
     visualizer: Option<(vlc2_core::Visualizer, u32, u32)>,
     /// Whether mpv draws the visualizer now.
     visualizing: bool,
+    /// The file itself is audio only, also while the visualizer's picture makes mpv see video.
+    audio_only: bool,
     /// The pitch last reported as unavailable (no `rubberband` in libavfilter).
     pitch_noted: Option<f64>,
     scrub: Option<crate::scrub::Worker>,
@@ -445,11 +447,7 @@ impl PlayerBridge {
             return;
         }
         self.visualizer = wanted;
-        let music = self.music || self.visualizing;
-        self.visualizing = music && wanted.is_some();
-        self.apply_visualizer();
-        if self.music == self.visualizing {
-            self.music = !self.visualizing && music;
+        if self.refresh_visualizer(true) {
             self.media_changed();
         }
     }
@@ -736,6 +734,19 @@ impl PlayerBridge {
 }
 
 impl PlayerBridge {
+    /// A visualizer turns an audio-only file into video, as in VLC 3 (D-052): sets `visualizing`
+    /// and `music` from the chosen visualizer and the file, and tells mpv when the graph changes
+    /// (always with `graph_changed`). Returns whether `music` changed.
+    fn refresh_visualizer(&mut self, graph_changed: bool) -> bool {
+        let visualizing = self.visualizer.is_some() && self.audio_only;
+        if graph_changed || visualizing != self.visualizing {
+            self.visualizing = visualizing;
+            self.apply_visualizer();
+        }
+        let music = self.audio_only && !visualizing;
+        std::mem::replace(&mut self.music, music) != music
+    }
+
     /// Sends the visualizer graph to mpv, or clears it.
     fn apply_visualizer(&self) {
         let graph = match (self.visualizing, self.visualizer) {
@@ -965,14 +976,9 @@ impl PlayerBridge {
             PlayerEvent::Media(media) => {
                 let new_file = media.path != self.path;
                 self.path = media.path;
-                // A visualizer turns an audio-only file into video, as in VLC 3 (D-052).
-                // The graph's own picture makes the restarted file look like video, so the same file stays visualized.
-                let visualize = self.visualizer.is_some() && (media.music || (self.visualizing && !new_file));
-                if visualize != self.visualizing {
-                    self.visualizing = visualize;
-                    self.apply_visualizer();
-                }
-                self.music = media.music && !visualize;
+                // The graph's own picture makes the restarted file look like video, so the same file stays audio only.
+                self.audio_only = media.music || (self.visualizing && !new_file);
+                self.refresh_visualizer(false);
                 // mpv sends no size when a graph's picture goes away, so music has none.
                 if self.music && self.video_width != 0 {
                     self.video_width = 0;
