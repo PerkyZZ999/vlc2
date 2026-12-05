@@ -59,7 +59,7 @@ VLC2/
 ## Data flow
 - **User action:** QML calls a slot on PlayerBridge. PlayerBridge calls vlc2-core. vlc2-core sends an mpv command (thread-safe client API).
 - **Player state:** the mpv event thread turns events into `PlayerEvent`s and queues them on a channel. The thread then calls `invoker.invoke_method("pumpEvents")`. On the Qt thread, `PlayerBridge` drains the channel, updates its properties and emits notify signals. QML then rebinds.
-- **Video:** the mpv update callback fires `frameReady` (queued). `frameReady` calls `update()` on the video item. The render thread then calls `mpv_render_context_render` into the FBO.
+- **Video:** the mpv update callback queues `update()` on the video item through the application object, guarded by a `QPointer`, since the threaded render loop may free the renderer after the item. The renderer copies the mpv handle and the window in `synchronize()`. The render thread then calls `mpv_render_context_render` into the FBO.
 - **Library:** the scanner thread writes to SQLite with its own connection, then calls `invoke_method("scanFinished")`. The thumbnail worker calls `invoke_method("thumbnailsReady")` in batches. On the Qt thread, `LibraryBridge` raises its `revision`, and the QML bindings that read `revision` run their queries again.
 
 ## Trust & boundaries

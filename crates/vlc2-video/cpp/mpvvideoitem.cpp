@@ -1,11 +1,13 @@
 #include "mpvvideoitem.h"
 
 #include <clocale>
+#include <functional>
 
 #include <QtGui/QGuiApplication>
 #include <QtGui/QOpenGLContext>
 #include <QtGui/QOpenGLFunctions>
 #include <QtGui/qguiapplication_platform.h>
+#include <QtCore/QPointer>
 #include <QtOpenGL/QOpenGLFramebufferObject>
 #include <QtQml/qqml.h>
 #include <QtQuick/QQuickWindow>
@@ -20,23 +22,33 @@ void *getProcAddress(void *, const char *name)
     return ctx ? reinterpret_cast<void *>(ctx->getProcAddress(QByteArray(name))) : nullptr;
 }
 
-void onUpdate(void *item)
+// Runs `call` with the item on the GUI thread, unless the item is gone by then. Safe from any
+// thread: the posting goes through the application object, which outlives the renderer.
+template <typename Call>
+void onItem(const QPointer<MpvVideoItem> &item, Call call)
 {
-    // Called from an mpv thread: hop to the GUI thread before touching the item.
-    QMetaObject::invokeMethod(static_cast<MpvVideoItem *>(item), &MpvVideoItem::frameReady,
-                              Qt::QueuedConnection);
+    QMetaObject::invokeMethod(qApp, [item, call] { if (item) std::invoke(call, item.data()); }, Qt::QueuedConnection);
 }
 
 class MpvRenderer : public QQuickFramebufferObject::Renderer
 {
 public:
-    explicit MpvRenderer(const MpvVideoItem *item) : m_item(item) {}
+    // The renderer may outlive the item (the threaded render loop frees it later), so it keeps
+    // a guarded pointer, set once here, and reads the item's state only in `synchronize`.
+    explicit MpvRenderer(MpvVideoItem *item) : m_item(item) {}
 
     ~MpvRenderer() override
     {
         QObject::disconnect(m_swapped);
         if (m_ctx)
             mpv_render_context_free(m_ctx);
+    }
+
+    // Runs on the render thread while the GUI thread waits: the one safe time to read the item.
+    void synchronize(QQuickFramebufferObject *item) override
+    {
+        m_mpv = static_cast<MpvVideoItem *>(item)->mpv();
+        m_window = item->window();
     }
 
     void render() override
@@ -52,7 +64,7 @@ public:
             {MPV_RENDER_PARAM_FLIP_Y, &flip},
             {MPV_RENDER_PARAM_INVALID, nullptr},
         };
-        m_item->window()->beginExternalCommands();
+        m_window->beginExternalCommands();
         // Qt's RHI may leave scissor/depth/stencil/blend enabled; mpv assumes defaults.
         QOpenGLFunctions *gl = QOpenGLContext::currentContext()->functions();
         gl->glDisable(GL_SCISSOR_TEST);
@@ -60,13 +72,13 @@ public:
         gl->glDisable(GL_STENCIL_TEST);
         gl->glDisable(GL_BLEND);
         mpv_render_context_render(m_ctx, params);
-        m_item->window()->endExternalCommands();
+        m_window->endExternalCommands();
     }
 
 private:
     bool createContext()
     {
-        if (!m_item->mpv())
+        if (!m_mpv || !m_window)
             return false;
         mpv_opengl_init_params gl{getProcAddress, nullptr};
         // Up to: API type, GL init, native display, terminator.
@@ -88,18 +100,22 @@ private:
                 params[2] = {MPV_RENDER_PARAM_X11_DISPLAY, x11->display()};
         }
 #endif
-        if (mpv_render_context_create(&m_ctx, m_item->mpv(), params) < 0)
+        if (mpv_render_context_create(&m_ctx, m_mpv, params) < 0)
             return false;
-        auto *item = const_cast<MpvVideoItem *>(m_item);
-        mpv_render_context_set_update_callback(m_ctx, onUpdate, item);
+        // mpv asks for a new frame from its own thread.
+        mpv_render_context_set_update_callback(
+            m_ctx, [](void *renderer) { onItem(static_cast<MpvRenderer *>(renderer)->m_item, &QQuickItem::update); },
+            this);
         // Tells mpv when a frame reached the screen, so it can time the next ones to the display.
-        m_swapped = QObject::connect(m_item->window(), &QQuickWindow::frameSwapped, m_item->window(),
+        m_swapped = QObject::connect(m_window, &QQuickWindow::frameSwapped, m_window,
                                      [ctx = m_ctx] { mpv_render_context_report_swap(ctx); }, Qt::DirectConnection);
-        QMetaObject::invokeMethod(item, &MpvVideoItem::ready, Qt::QueuedConnection);
+        onItem(m_item, &MpvVideoItem::ready);
         return true;
     }
 
-    const MpvVideoItem *m_item;
+    const QPointer<MpvVideoItem> m_item;
+    mpv_handle *m_mpv = nullptr;
+    QQuickWindow *m_window = nullptr;
     mpv_render_context *m_ctx = nullptr;
     QMetaObject::Connection m_swapped;
 };
@@ -110,7 +126,6 @@ MpvVideoItem::MpvVideoItem(QQuickItem *parent) : QQuickFramebufferObject(parent)
 {
     // mpv refuses to initialise unless LC_NUMERIC is "C" (W-009).
     std::setlocale(LC_NUMERIC, "C");
-    connect(this, &MpvVideoItem::frameReady, this, &QQuickItem::update);
 }
 
 void MpvVideoItem::setMpvHandle(qint64 handle)
@@ -125,7 +140,8 @@ void MpvVideoItem::setMpvHandle(qint64 handle)
 
 QQuickFramebufferObject::Renderer *MpvVideoItem::createRenderer() const
 {
-    return new MpvRenderer(this);
+    // Qt calls this on the render thread while the GUI thread waits; the renderer only changes the item through the GUI thread.
+    return new MpvRenderer(const_cast<MpvVideoItem *>(this));
 }
 
 extern "C" void vlc2_video_use_opengl()

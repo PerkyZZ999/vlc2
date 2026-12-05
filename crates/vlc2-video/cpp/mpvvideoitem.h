@@ -20,7 +20,6 @@ public:
 
 signals:
     void mpvHandleChanged();
-    void frameReady();
     // Emitted once mpv's render context exists; load media only after this.
     void ready();
 
