@@ -119,6 +119,35 @@ Item {
         color: Theme.browserBack
     }
 
+    // A Home shelf's title with its chevron, which shift on hover.
+    component ShelfHeading: Item {
+        id: shelf
+
+        property string title
+        property bool hovered
+
+        width: 337
+        height: 32
+
+        UiText {
+            y: 6.5
+            width: 303
+            text: shelf.title
+            color: shelf.hovered ? Theme.lift(Theme.rowUnwatched) : Theme.rowUnwatched
+            elide: Text.ElideRight
+            font.pixelSize: 16
+
+            Behavior on color { ColorAnimation { duration: Theme.motionFast } }
+        }
+        Icon {
+            x: shelf.hovered ? 317 : 313
+            y: 4
+            name: "chevron-right"
+
+            Behavior on x { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
+        }
+    }
+
     component Tool: Item {
         id: tool
 
@@ -297,29 +326,11 @@ Item {
                 hovered: rowHover.hovered
                 pressed: rowTap.pressed
             }
-            Item {
+            ShelfHeading {
                 y: row.gap
-                width: 337
-                height: 32
                 visible: row.heading
-
-                UiText {
-                    y: 6.5
-                    width: 303
-                    text: row.modelData.title
-                    color: rowHover.hovered ? Theme.lift(Theme.rowUnwatched) : Theme.rowUnwatched
-                    elide: Text.ElideRight
-                    font.pixelSize: 16
-
-                    Behavior on color { ColorAnimation { duration: Theme.motionFast } }
-                }
-                Icon {
-                    x: rowHover.hovered ? 317 : 313
-                    y: 4
-                    name: "chevron-right"
-
-                    Behavior on x { NumberAnimation { duration: Theme.motionFast; easing.type: Easing.OutCubic } }
-                }
+                title: row.modelData.title
+                hovered: rowHover.hovered
             }
 
             // Figma's 32 px icon boxes hold the 24 px icons.
@@ -416,24 +427,12 @@ Item {
                     width: 337
                     spacing: 8
 
-                    Item {
-                        width: 337
+                    ShelfHeading {
                         height: group.modelData.title ? 32 : 0
                         visible: group.modelData.title !== ""
+                        title: group.modelData.title
+                        hovered: headingHover.hovered
 
-                        UiText {
-                            y: 6.5
-                            width: 303
-                            text: group.modelData.title
-                            color: headingHover.hovered ? Theme.lift(Theme.rowUnwatched) : Theme.rowUnwatched
-                            elide: Text.ElideRight
-                            font.pixelSize: 16
-                        }
-                        Icon {
-                            x: headingHover.hovered ? 317 : 313
-                            y: 4
-                            name: "chevron-right"
-                        }
                         HoverHandler { id: headingHover }
                         TapHandler { onTapped: root.rowActivated(group.modelData.index) }
                         KeyTarget { radius: 4; onActivated: root.rowActivated(group.modelData.index) }
