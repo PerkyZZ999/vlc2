@@ -410,10 +410,26 @@ impl LibraryBridge {
         .to_string()
     }
 
-    /// The newest playlist that contains `path`, or empty.
+    /// What the tracks dialog can attach to for `target` ("file", "folder" or "playlist") and
+    /// `path` (a file, a folder or a playlist id): `{ file, folder, playlist }`, empty where none.
+    /// A playlist's folder is that of its first local file; a file's playlist the newest holding it.
     #[qslot]
-    fn playlist_for(&mut self, path: String) -> String {
-        self.query(|lib| lib.newest_playlist(&path)).map(|id| id.to_string()).unwrap_or_default()
+    fn track_targets(&mut self, target: String, path: String) -> String {
+        let parent = |file: &str| file.rsplit_once('/').map(|(folder, _)| folder.to_owned()).unwrap_or_default();
+        let (file, folder, playlist) = match target.as_str() {
+            "playlist" => {
+                let items = self.query(|lib| lib.playlist_items(path.parse().unwrap_or_default()));
+                let folder = items.iter().find(|item| item.path.starts_with('/')).map(|item| parent(&item.path));
+                (String::new(), folder.unwrap_or_default(), path)
+            }
+            "folder" => (String::new(), path, String::new()),
+            _ => {
+                let playlist = self.query(|lib| lib.newest_playlist(&path)).map(|id| id.to_string());
+                let folder = parent(&path);
+                (path, folder, playlist.unwrap_or_default())
+            }
+        };
+        json!({ "file": file, "folder": folder, "playlist": playlist }).to_string()
     }
 
     /// Downloads an http(s) subtitle or audio `url` into the cache and attaches it.

@@ -227,24 +227,8 @@ ApplicationWindow {
         subtitlesDialog.kind = kind
         subtitlesDialog.target = target
         subtitlesDialog.path = path
-        subtitlesDialog.filePath = ""
-        subtitlesDialog.folderPath = ""
-        subtitlesDialog.playlistId = ""
-        if (target === "playlist") {
-            subtitlesDialog.playlistId = path
-            const items = JSON.parse(LibraryBridge.playlist(Number(path)) || "[]")
-            const local = items.find(item => item.path.startsWith("/"))
-            subtitlesDialog.source = local ? local.path.substring(0, local.path.lastIndexOf("/")) : ""
-            subtitlesDialog.folderPath = subtitlesDialog.source
-        } else if (target === "folder") {
-            subtitlesDialog.source = path
-            subtitlesDialog.folderPath = path
-        } else {
-            subtitlesDialog.filePath = path
-            subtitlesDialog.source = path.substring(0, path.lastIndexOf("/"))
-            subtitlesDialog.folderPath = subtitlesDialog.source
-            subtitlesDialog.playlistId = LibraryBridge.playlistFor(path)
-        }
+        subtitlesDialog.targets = JSON.parse(LibraryBridge.trackTargets(target, path))
+        subtitlesDialog.source = subtitlesDialog.targets.folder
         subtitlesDialog.show()
     }
 
@@ -537,9 +521,8 @@ ApplicationWindow {
         property string target: "folder"
         property string path
         // Kept while the target pill switches, so the other choices stay available.
-        property string filePath
-        property string folderPath
-        property string playlistId
+        // `LibraryBridge.trackTargets`: the file, folder and playlist the tracks can go to.
+        property var targets: ({ file: "", folder: "", playlist: "" })
         // Folder the files are taken from.
         property string source
 
@@ -603,22 +586,19 @@ ApplicationWindow {
                     menuWidth: 209
                     inset: 2
                     radius: 6
-                    options: [
-                        { label: qsTr("To This File"), checked: subtitlesForm.target === "file", enabled: subtitlesDialog.filePath !== "" },
-                        { label: qsTr("To This Folder"), checked: subtitlesForm.target === "folder", enabled: subtitlesDialog.folderPath !== "" },
-                        { label: qsTr("To This Playlist"), checked: subtitlesForm.target === "playlist", enabled: subtitlesDialog.playlistId !== "" },
-                    ]
+                    readonly property list<string> kinds: ["file", "folder", "playlist"]
+
+                    options: [qsTr("To This File"), qsTr("To This Folder"), qsTr("To This Playlist")].map((label, index) => ({
+                        label: label,
+                        checked: subtitlesForm.target === kinds[index],
+                        enabled: subtitlesDialog.targets[kinds[index]] !== "",
+                    }))
                     onChosen: index => {
-                        if (index === 0 && subtitlesDialog.filePath !== "") {
-                            subtitlesDialog.path = subtitlesDialog.filePath
-                            subtitlesDialog.target = "file"
-                        } else if (index === 1 && subtitlesDialog.folderPath !== "") {
-                            subtitlesDialog.path = subtitlesDialog.folderPath
-                            subtitlesDialog.target = "folder"
-                        } else if (index === 2 && subtitlesDialog.playlistId !== "") {
-                            subtitlesDialog.path = subtitlesDialog.playlistId
-                            subtitlesDialog.target = "playlist"
-                        }
+                        const kind = kinds[index]
+                        if (subtitlesDialog.targets[kind] === "")
+                            return
+                        subtitlesDialog.path = subtitlesDialog.targets[kind]
+                        subtitlesDialog.target = kind
                     }
                 }
 
