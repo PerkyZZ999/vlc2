@@ -14,16 +14,16 @@
 # video (vcs + vecs, summed) engine time from DRM fdinfo (tests/perf/gpu.py). The
 # busiest threads of each run are written to out/<clip>.threads.
 set -euo pipefail
-here="$(cd "$(dirname "$0")" && pwd)"
-root="$(cd "$here/../.." && pwd)"
-[[ -n "${VLC2_HEADLESS:-}" ]] || exec "$root/tools/headless.sh" "$0" "$@"
+. "$(dirname "$0")/../lib.sh"
+here="$root/tests/perf"
 seconds="${1:-20}"
 filter="${2:-}"
 out="$here/out"
 media="$out/media"
 mkdir -p "$media" "$out/home"
-cargo build -q --release --manifest-path "$root/Cargo.toml" -p vlc2-app
-bin="$root/target/release/vlc2"
+build_app release
+# The real sound output: audio costs time too.
+seal "$out/home" keep-audio
 
 # Synthetic clips for the size / rate / codec pairs of N-001; real footage from tests/media is added when present.
 make() {
@@ -38,8 +38,12 @@ make 2160p60-hevc.mkv 3840x2160 60 -c:v libx265 -preset ultrafast -pix_fmt yuv42
 make 2160p60-vp9.webm 3840x2160 60 -c:v libvpx-vp9 -deadline realtime -cpu-used 8 -row-mt 1 -b:v 20M
 make 2160p60-av1.mkv 3840x2160 60 -c:v libsvtav1 -preset 12
 
-ask() { printf '{"command":["get_property","%s"]}\n' "$1" | socat - "UNIX-CONNECT:$out/mpv.sock" 2>/dev/null | sed -n 's/.*"data":"\{0,1\}\([^,}"]*\).*/\1/p'; }
+ask() { mpv_get "$out/mpv.sock" "$1" | tr -d '"'; }
 ticks() { awk '{ print $14 + $15 }' "/proc/$1/stat"; }
+# CPU time between the tick counts $1 and $2, over the run, as a percentage of one core.
+cpu_pct() { awk -v a="$1" -v b="$2" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }'; }
+# A counter summed over the clip's loops (see below).
+count() { echo $((${total[$1]:-0} + ${last[$1]:-0})); }
 # "tid name ticks" for every thread of $1.
 thread_ticks() { for t in /proc/"$1"/task/*; do awk -v t="${t##*/}" '{ sub(/^[^(]*\(/, ""); n = $0; sub(/\).*/, "", n); gsub(/ /, "_", n); sub(/^[^)]*\) /, ""); print t, n, $12 + $13 }' "$t/stat" 2>/dev/null; done; }
 # CPU % of one core per thread between two thread_ticks lists over $3 seconds, busiest first.
@@ -58,8 +62,7 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
     if [[ "${VLC2_PERF_PLAYER:-}" == mpv ]]; then
         mpv --no-config --hwdec=auto-safe --fs --input-ipc-server="$out/mpv.sock" "$path" > "$out/$name.log" 2>&1 &
     else
-        XDG_CONFIG_HOME="$out/home/config" XDG_DATA_HOME="$out/home/data" XDG_CACHE_HOME="$out/home/cache" \
-            VLC2_MPV_IPC="$out/mpv.sock" "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
+        VLC2_MPV_IPC="$out/mpv.sock" "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
     fi
     pid=$!
     started=""
@@ -78,10 +81,10 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
         continue
     fi
     for option in ${VLC2_PERF_OPTIONS:-}; do
-        printf '{"command":["set_property","%s","%s"]}\n' "${option%%=*}" "${option#*=}" | socat - "UNIX-CONNECT:$out/mpv.sock" > /dev/null
+        mpv_set "$out/mpv.sock" "${option%%=*}" "${option#*=}"
     done
     # The clips loop so that a run can be longer than the clip.
-    printf '{"command":["set_property","loop-file","inf"]}\n' | socat - "UNIX-CONNECT:$out/mpv.sock" > /dev/null
+    mpv_set "$out/mpv.sock" loop-file inf
     # Drops while the first frames settle are counted apart from the steady run.
     sleep 2
     early="$(ask frame-drop-count)"
@@ -102,8 +105,7 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
             last[$counter]=$value
         done
     done
-    count() { echo $((${total[$1]:-0} + ${last[$1]:-0})); }
-    cpu="$(awk -v a="$before" -v b="$(ticks "$pid")" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }')"
+    cpu="$(cpu_pct "$before" "$(ticks "$pid")")"
     read -r gpu_r gpu_v < <("$here/gpu.py" busy "$gpu_before" "$("$here/gpu.py" snapshot "$pid")")
     thread_ticks "$pid" > "$out/threads.after"
     thread_report "$out/threads.before" "$out/threads.after" "$seconds" "$pid" > "$out/$name.threads"
@@ -111,8 +113,7 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
         "$early" "$(($(count frame-drop-count) - early))" "$(count vo-delayed-frame-count)" "$(count decoder-frame-drop-count)" "$cpu" "$gpu_r" "$gpu_v" \
         "$(awk -v a="$launched" -v b="$started" 'BEGIN { print b - a }')"
     unset last total
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
+    stop "$pid"
     if [[ "${VLC2_PERF_VLC:-1}" != 0 ]] && command -v vlc > /dev/null; then
         # VLC 3 has no working Wayland window here; it draws through Xwayland (tools/headless.sh).
         { sleep "$((seconds + 2))"; echo stats; sleep 1; echo quit; } |
@@ -123,7 +124,7 @@ for path in "$media"/* "$root"/tests/media/jellyfish_*; do
         gpu_before="$("$here/gpu.py" snapshot "$vlc_pid")"
         sleep "$seconds"
         read -r vlc_gpu_r vlc_gpu_v < <("$here/gpu.py" busy "$gpu_before" "$("$here/gpu.py" snapshot "$vlc_pid")")
-        vlc_cpu="$(awk -v a="$before" -v b="$(ticks "$vlc_pid" 2>/dev/null || echo 0)" -v s="$seconds" -v hz="$(getconf CLK_TCK)" 'BEGIN { printf "%.0f", (b - a) / hz / s * 100 }')"
+        vlc_cpu="$(cpu_pct "$before" "$(ticks "$vlc_pid" 2>/dev/null || echo 0)")"
         wait "$vlc_pid" 2>/dev/null || true
         printf '%-34s VLC: %s frames displayed, %s lost, %s%% CPU, GPU render %s%% video %s%%\n' "" \
             "$(sed -n 's/.*frames displayed *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$(sed -n 's/.*frames lost *: *\([0-9]*\).*/\1/p' "$out/$name.vlc")" "$vlc_cpu" "$vlc_gpu_r" "$vlc_gpu_v"

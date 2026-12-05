@@ -4,14 +4,12 @@
 # leave the player idle. Usage: tests/corpus/run.sh [name-filter]
 # (runs in a private KWin session, see tools/headless.sh; needs ffmpeg and socat)
 set -euo pipefail
-here="$(cd "$(dirname "$0")" && pwd)"
-root="$(cd "$here/../.." && pwd)"
-[[ -n "${VLC2_HEADLESS:-}" ]] || exec "$root/tools/headless.sh" "$0" "$@"
-out="$here/out"
+. "$(dirname "$0")/../lib.sh"
+out="$root/tests/corpus/out"
 media="$out/media"
 mkdir -p "$media" "$out/home"
-cargo build -q --manifest-path "$root/Cargo.toml" -p vlc2-app
-bin="$root/target/debug/vlc2"
+build_app
+seal "$out/home"
 
 picture=(-f lavfi -i "testsrc2=size=320x240:rate=30:duration=3")
 tone=(-f lavfi -i "sine=frequency=440:duration=3")
@@ -43,15 +41,13 @@ expect() {
     esac
 }
 
-ask() { printf '{"command":["get_property","%s"]}\n' "$1" | socat - "UNIX-CONNECT:$out/mpv.sock" 2>/dev/null | sed -n 's/.*"data":\([^,}]*\).*/\1/p'; }
+ask() { mpv_get "$out/mpv.sock" "$1"; }
 
-failed=0
 for path in "$media"/* "$media/missing.mp4"; do
     name="$(basename "$path")"
     [[ -n "${1:-}" && "$name" != *"$1"* ]] && continue
     rm -f "$out/mpv.sock"
-    XDG_CONFIG_HOME="$out/home/config" XDG_DATA_HOME="$out/home/data" XDG_CACHE_HOME="$out/home/cache" \
-        VLC2_MPV_IPC="$out/mpv.sock" VLC2_AO=null QT_FORCE_STDERR_LOGGING=1 "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
+    VLC2_MPV_IPC="$out/mpv.sock" "$bin" --no-onboarding "$path" > "$out/$name.log" 2>&1 &
     pid=$!
     seen=none
     last="no answer"
@@ -68,13 +64,9 @@ for path in "$media"/* "$media/missing.mp4"; do
     done
     # A file that never got going within ten seconds counts as failed to play.
     [[ "$seen" == none ]] && seen=fail
-    if kill -0 "$pid" 2>/dev/null; then
-        kill "$pid"
-        wait "$pid" 2>/dev/null || true
-    else
-        seen=crashed
-    fi
-    grep -qiE "panicked|segmentation|core dumped" "$out/$name.log" && seen=crashed
+    kill -0 "$pid" 2>/dev/null || seen=crashed
+    stop "$pid"
+    crashed "$out/$name.log" && seen=crashed
     wanted="$(expect "$name")"
     if [[ "$seen" == "$wanted" ]]; then
         printf '%-28s ok (%s)\n' "$name" "$seen"
