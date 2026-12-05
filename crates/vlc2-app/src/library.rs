@@ -647,7 +647,7 @@ impl LibraryBridge {
     fn thumbnail_url(&mut self, path: &str, folder: bool) -> Option<String> {
         let target = thumbnail_path(Path::new(path), folder)?;
         if target.exists() {
-            return Some(format!("file://{}", target.display()));
+            return Some(crate::paths::file_url(&target));
         }
         if self.requested.insert(target.display().to_string()) {
             let _ = self.thumbnail_worker().send((path.to_owned(), target, folder));
@@ -710,33 +710,25 @@ impl LibraryBridge {
 
 /// `~/.local/share/vlc2/library.db` (or the platform equivalent).
 fn database_path() -> Option<PathBuf> {
-    directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|dirs| dirs.data_dir().join("library.db"))
+    crate::paths::dirs().map(|dirs| dirs.data_dir().join("library.db"))
 }
 
 /// Twice the 316 px card width of the Figma grid, for sharp pictures.
 const THUMBNAIL_WIDTH: u32 = 632;
 
-/// Cache file for the thumbnail of `media`: named after the path, size and
-/// modification time, so a changed file gets a new picture. `None` if the file
-/// cannot be read.
-/// Where the thumbnail of `media` is cached; with `folder` (D-054) apart, so
-/// switching the setting shows the matching picture.
+/// Cache file for the thumbnail of `media`, after its path, size and modification time;
+/// with `folder` (D-054) apart, so switching the setting shows the matching picture.
+/// `None` if the file cannot be read.
 fn thumbnail_path(media: &Path, folder: bool) -> Option<PathBuf> {
-    let meta = std::fs::metadata(media).ok()?;
-    let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
-    let tag = if folder { "\0folder" } else { "" };
-    let key = fnv1a(format!("{}\0{}\0{modified}{tag}", media.display(), meta.len()).as_bytes());
-    let dirs = directories::ProjectDirs::from("org", "vlc2", "vlc2")?;
-    Some(dirs.cache_dir().join("thumbnails").join(format!("{key:016x}.jpg")))
+    let key = crate::paths::file_key(media, if folder { "\0folder" } else { "" })?;
+    Some(crate::paths::dirs()?.cache_dir().join("thumbnails").join(format!("{key:016x}.jpg")))
 }
 
-/// The subtitle files directly in `folder`, by name.
 /// "audio" or anything else (subtitles) as the library's attachment kind.
 fn attachment(kind: &str) -> Attachment {
     if kind == "audio" { Attachment::Audio } else { Attachment::Subtitle }
 }
 
-/// The file name an http(s) link would be saved as, or why it is not a file of `kind`.
 /// Reads the album, track and disc tags of songs not read yet, for the album / track / disc orders.
 /// Runs on the scan worker, which then reports the scan finished.
 fn read_music_tags(lib: &Library) {
@@ -754,6 +746,7 @@ fn read_music_tags(lib: &Library) {
     }
 }
 
+/// The file name an http(s) link would be saved as, or why it is not a file of `kind`.
 fn link_file_name(url: &str, kind: Attachment) -> Result<String, String> {
     let Some((scheme, _)) = url.split_once("://") else {
         return Err("Enter an http or https link.".into());
@@ -799,14 +792,14 @@ fn attach_download(
 
 /// Downloads `url` into the cache and returns the saved path.
 fn cache_link(url: &str, kind: Attachment) -> Result<String, String> {
-    let dirs = directories::ProjectDirs::from("org", "vlc2", "vlc2").ok_or("No cache folder.")?;
+    let dirs = crate::paths::dirs().ok_or("No cache folder.")?;
     let dir = dirs.cache_dir().join(if kind == Attachment::Subtitle { "subtitles" } else { "audio" });
     cache_link_into(url, kind, &dir)
 }
 
 fn cache_link_into(url: &str, kind: Attachment, dir: &Path) -> Result<String, String> {
     let name = link_file_name(url, kind)?;
-    let dir = dir.join(format!("{:016x}", fnv1a(url.as_bytes())));
+    let dir = dir.join(format!("{:016x}", crate::paths::fnv1a(url.as_bytes())));
     std::fs::create_dir_all(&dir).map_err(|err| err.to_string())?;
     let dest = dir.join(name);
     static NEXT_PART: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -861,11 +854,6 @@ fn attachable_files(folder: &str, kind: Attachment) -> Vec<String> {
     files
 }
 
-/// 64-bit FNV-1a: a stable hash for cache file names (std's hasher may change between releases).
-pub(crate) fn fnv1a(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, byte| (hash ^ u64::from(*byte)).wrapping_mul(0x0000_0100_0000_01b3))
-}
-
 fn playlist_json(list: &Playlist) -> serde_json::Value {
     json!({
         "kind": "playlist",
@@ -874,7 +862,7 @@ fn playlist_json(list: &Playlist) -> serde_json::Value {
         "length": list.length,
         "streams": list.streams,
         "progress": 0,
-        "thumbnail": list.image.as_ref().map(|path| format!("file://{path}")).unwrap_or_default(),
+        "thumbnail": list.image.as_ref().map(crate::paths::file_url).unwrap_or_default(),
     })
 }
 
@@ -889,13 +877,6 @@ fn now() -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn fnv1a_matches_the_reference_vectors() {
-        assert_eq!(fnv1a(b""), 0xcbf2_9ce4_8422_2325);
-        assert_eq!(fnv1a(b"a"), 0xaf63_dc4c_8601_ec8c);
-        assert_eq!(fnv1a(b"foobar"), 0x8594_4171_f739_67e8);
-    }
 
     #[test]
     fn a_subtitle_link_must_be_http_and_a_subtitle_name() {

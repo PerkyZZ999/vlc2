@@ -19,8 +19,7 @@ const FONTS: &[(&str, &[u8])] = &[
 
 /// Unpacks the fonts into the user's cache directory and returns that directory.
 pub fn unpack() -> io::Result<PathBuf> {
-    let dirs = directories::ProjectDirs::from("org", "vlc2", "vlc2")
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no home directory"))?;
+    let dirs = crate::paths::dirs().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no home directory"))?;
     let dir = dirs.cache_dir().join("fonts");
     unpack_to(&dir)?;
     Ok(dir)

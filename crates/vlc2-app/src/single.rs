@@ -60,11 +60,7 @@ pub fn take_listener() -> Option<UnixListener> {
 fn socket_path() -> Option<PathBuf> {
     let runtime = std::env::var_os("XDG_RUNTIME_DIR")?;
     let settings = vlc2_settings::Settings::default_path()?;
-    let hash = settings
-        .as_os_str()
-        .as_encoded_bytes()
-        .iter()
-        .fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| (hash ^ u64::from(*byte)).wrapping_mul(0x0100_0000_01b3));
+    let hash = crate::paths::fnv1a(settings.as_os_str().as_encoded_bytes());
     Some(Path::new(&runtime).join(format!("vlc2-{hash:016x}.sock")))
 }
 

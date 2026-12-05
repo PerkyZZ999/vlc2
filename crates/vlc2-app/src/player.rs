@@ -229,7 +229,7 @@ impl PlayerBridge {
         if self.scrub_wanted.as_ref().is_some_and(|(path, wanted)| *path == self.path && *wanted == step) {
             return;
         }
-        let cache = directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|dirs| dirs.cache_dir().to_owned());
+        let cache = crate::paths::dirs().map(|dirs| dirs.cache_dir().to_owned());
         let target = cache
             .filter(|_| !self.music && self.duration > 0.0)
             .and_then(|cache| crate::scrub::picture_path(&cache, std::path::Path::new(&self.path), step));
@@ -239,7 +239,7 @@ impl PlayerBridge {
             return;
         };
         if target.exists() {
-            self.show_scrub_picture(file_url(&target));
+            self.show_scrub_picture(crate::paths::file_url(&target));
             return;
         }
         self.show_scrub_picture(String::new());
@@ -249,7 +249,7 @@ impl PlayerBridge {
             };
             let invoker = self.get_qml_method_invoker();
             self.scrub = Some(crate::scrub::Worker::start(move |wanted, made| {
-                let file = if made { file_url(&wanted.target) } else { String::new() };
+                let file = if made { crate::paths::file_url(&wanted.target) } else { String::new() };
                 if tx.send(Message::ScrubPicture { path: wanted.path, step: wanted.step, file }).is_ok() {
                     invoker.invoke_method("pumpEvents");
                 }
@@ -1191,11 +1191,6 @@ fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
         args.push(artist.to_owned());
     }
     args
-}
-
-/// `file://` URL of a cache path, for QML `Image` sources (as the library's thumbnails).
-fn file_url(path: &std::path::Path) -> String {
-    format!("file://{}", path.display())
 }
 
 #[cfg(test)]

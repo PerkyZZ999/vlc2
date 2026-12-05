@@ -6,7 +6,6 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex};
-use std::time::UNIX_EPOCH;
 
 /// Places along the seek bar that get their own picture.
 pub const STEPS: u32 = 100;
@@ -75,9 +74,7 @@ pub fn seconds(step: u32, duration: f64) -> f64 {
 
 /// Cache file of `step`'s picture of the local file `media`; None for streams and missing files.
 pub fn picture_path(cache: &Path, media: &Path, step: u32) -> Option<PathBuf> {
-    let meta = std::fs::metadata(media).ok()?;
-    let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
-    let key = crate::library::fnv1a(format!("{}\0{}\0{modified}", media.display(), meta.len()).as_bytes());
+    let key = crate::paths::file_key(media, "")?;
     Some(cache.join("scrub").join(format!("{key:016x}")).join(format!("{step:03}.jpg")))
 }
 

@@ -117,7 +117,7 @@ impl AppContext {
     #[qslot]
     fn fixture(&self, name: String) -> String {
         let dir = args::get().fixtures.as_deref().and_then(|dir| std::fs::canonicalize(dir).ok()).unwrap_or_default();
-        format!("file://{}", dir.join(name).display())
+        crate::paths::file_url(dir.join(name))
     }
 
     /// Contents of a text file in the `--fixtures` directory; empty if it cannot be read.
@@ -133,7 +133,7 @@ impl AppContext {
         let dir = DIR.get_or_init(|| {
             crate::fonts::unpack().inspect_err(|err| tracing::error!("cannot unpack fonts: {err}")).ok()
         });
-        dir.as_ref().map(|dir| format!("file://{}", dir.join(name).display())).unwrap_or_default()
+        dir.as_ref().map(|dir| crate::paths::file_url(dir.join(name))).unwrap_or_default()
     }
 
     /// Multiplier for UI animation durations; 0 for screenshots, which must not catch one midway.

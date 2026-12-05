@@ -121,9 +121,7 @@ impl SettingsBridge {
     /// The folder of the settings file, as a `file://` URL.
     #[qslot]
     fn config_folder(&self) -> String {
-        Settings::default_path()
-            .and_then(|path| path.parent().map(|folder| format!("file://{}", folder.display())))
-            .unwrap_or_default()
+        Settings::default_path().and_then(|path| path.parent().map(crate::paths::file_url)).unwrap_or_default()
     }
 
     #[qsignal]
@@ -188,7 +186,7 @@ fn media_folder(videos: Option<&std::path::Path>, home: &std::path::Path) -> Str
 /// `vlc2/hrtf` under the data folder, else libmysofa's shared folder for SOFA.
 /// Whether the library can use it is vlc2-core's choice at runtime.
 pub fn hrtf_file(extension: &str) -> Option<PathBuf> {
-    let user = directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|dirs| dirs.data_dir().join("hrtf"));
+    let user = crate::paths::dirs().map(|dirs| dirs.data_dir().join("hrtf"));
     let shared = (extension == "sofa").then(|| PathBuf::from("/usr/share/libmysofa"));
     files_in(user.into_iter().chain(shared), extension)
 }
