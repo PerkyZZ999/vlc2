@@ -27,7 +27,8 @@ const MIGRATIONS: &[&str] = &[
         last_played INTEGER
     );",
     // v2: folder index. `indexed` is 1 for files found by a scan; rows with 0
-    // are history of files outside the library folders.
+    // are history of files outside the library folders. A scan marks the files of
+    // its folder 2 while it runs, and deletes those still marked at the end.
     "ALTER TABLE media ADD COLUMN kind TEXT NOT NULL DEFAULT 'video';
      ALTER TABLE media ADD COLUMN folder TEXT NOT NULL DEFAULT '';
      ALTER TABLE media ADD COLUMN play_count INTEGER NOT NULL DEFAULT 0;
@@ -726,10 +727,9 @@ impl Library {
         Ok(())
     }
 
-    /// Stores or clears the playlist's picture. `path` empty clears it.
+    /// Stores the playlist's picture, a filesystem path.
     pub fn set_playlist_image(&self, id: i64, path: &str) -> Result<()> {
-        let image = if path.is_empty() { None } else { Some(path) };
-        self.db.execute("UPDATE playlists SET image = ?2 WHERE id = ?1", params![id, image])?;
+        self.db.execute("UPDATE playlists SET image = ?2 WHERE id = ?1", params![id, path])?;
         Ok(())
     }
 
@@ -880,11 +880,7 @@ impl Library {
 
     /// Whether the file is a favorite.
     pub fn is_favorite(&self, path: &str) -> Result<bool> {
-        Ok(self
-            .db
-            .query_row("SELECT favorited_at IS NOT NULL FROM media WHERE path = ?1", [path], |row| row.get(0))
-            .optional()?
-            .unwrap_or(false))
+        self.holds("SELECT favorited_at IS NOT NULL FROM media WHERE path = ?1", [path])
     }
 
     /// Marks or unmarks a playlist as a favorite.
@@ -896,11 +892,7 @@ impl Library {
 
     /// Whether the playlist is a favorite.
     pub fn is_playlist_favorite(&self, id: i64) -> Result<bool> {
-        Ok(self
-            .db
-            .query_row("SELECT favorited_at IS NOT NULL FROM playlists WHERE id = ?1", [id], |row| row.get(0))
-            .optional()?
-            .unwrap_or(false))
+        self.holds("SELECT favorited_at IS NOT NULL FROM playlists WHERE id = ?1", [id])
     }
 
     /// Favorite files, the last marked first.
@@ -972,6 +964,11 @@ impl Library {
     fn media(&self, clause: &str, params: impl rusqlite::Params) -> Result<Vec<MediaItem>> {
         let mut query = self.db.prepare(&format!("SELECT {} FROM media {clause}", MediaItem::COLUMNS))?;
         Ok(query.query_map(params, MediaItem::from_row)?.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The truth value of the one-column query `sql`; false when it finds no row.
+    fn holds(&self, sql: &str, params: impl rusqlite::Params) -> Result<bool> {
+        Ok(self.db.query_row(sql, params, |row| row.get(0)).optional()?.unwrap_or(false))
     }
 
     fn strings(&self, sql: &str, params: impl rusqlite::Params) -> Result<Vec<String>> {
