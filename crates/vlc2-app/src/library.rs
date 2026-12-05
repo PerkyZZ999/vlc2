@@ -63,7 +63,7 @@ impl LibraryBridge {
     /// (`streams` empty and `container` "" when it cannot be opened).
     #[qslot]
     fn request_properties(&mut self, path: String) {
-        let known = self.library().and_then(|lib| lib.media_item(&path).ok().flatten());
+        let known = self.query(|lib| lib.media_item(&path));
         self.properties.clear();
         self.properties_changed();
         let (probed, invoker) = (std::sync::Arc::clone(&self.probed), self.get_qml_method_invoker());
@@ -136,7 +136,7 @@ impl LibraryBridge {
     /// The library folders.
     #[qslot]
     fn roots(&mut self) -> Vec<String> {
-        self.library().and_then(|lib| lib.roots().ok()).unwrap_or_default()
+        self.query(|lib| lib.roots())
     }
 
     /// JSON array of the entries of `folder`:
@@ -147,9 +147,9 @@ impl LibraryBridge {
     fn folder(&mut self, folder: String, order: String, kind: String) -> String {
         let order = SortOrder::from_name(&order);
         let kind = MediaKind::from_name(&kind);
-        let entries = self.library().and_then(|lib| lib.folder(&folder, order, kind).ok()).unwrap_or_default();
+        let entries = self.query(|lib| lib.folder(&folder, order, kind));
         serde_json::Value::from_iter(entries.iter().map(|entry| match entry {
-            Entry::Folder(path) => json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 }),
+            Entry::Folder(path) => folder_json(path),
             Entry::Media(item) => self.media_json(item),
         }))
         .to_string()
@@ -159,8 +159,8 @@ impl LibraryBridge {
     #[qslot]
     fn search(&mut self, text: String, order: String) -> String {
         let order = SortOrder::from_name(&order);
-        let found = self.library().and_then(|lib| lib.search(&text, order).ok()).unwrap_or_default();
-        serde_json::Value::from_iter(found.iter().map(|item| self.media_json(item))).to_string()
+        let found = self.query(|lib| lib.search(&text, order));
+        self.media_list(&found)
     }
 
     /// JSON object for the Home views: `{ watching, listening, folders, playlists,
@@ -172,25 +172,19 @@ impl LibraryBridge {
     #[qslot]
     fn home(&mut self) -> String {
         const SHELF: usize = 12;
-        let (watching, listening, folders, playlists, artists, streams, count, favorites, favorite_lists) =
-            match self.library() {
-                Some(lib) => (
-                    lib.continue_watching(SHELF).unwrap_or_default(),
-                    lib.listen_again(SHELF).unwrap_or_default(),
-                    lib.frequent_folders(SHELF).unwrap_or_default(),
-                    lib.frequent_playlists(SHELF).unwrap_or_default(),
-                    lib.frequent_artists(SHELF).unwrap_or_default(),
-                    lib.latest_streams(SHELF).unwrap_or_default(),
-                    lib.media_count().unwrap_or_default(),
-                    lib.favorites(SHELF).unwrap_or_default(),
-                    lib.favorite_playlists(SHELF).unwrap_or_default(),
-                ),
-                None => Default::default(),
-            };
+        let watching = self.query(|lib| lib.continue_watching(SHELF));
+        let listening = self.query(|lib| lib.listen_again(SHELF));
+        let folders = self.query(|lib| lib.frequent_folders(SHELF));
+        let playlists = self.query(|lib| lib.frequent_playlists(SHELF));
+        let artists = self.query(|lib| lib.frequent_artists(SHELF));
+        let streams = self.query(|lib| lib.latest_streams(SHELF));
+        let count = self.query(|lib| lib.media_count());
+        let favorites = self.query(|lib| lib.favorites(SHELF));
+        let favorite_lists = self.query(|lib| lib.favorite_playlists(SHELF));
         json!({
             "watching": watching.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
             "listening": listening.iter().map(|item| self.media_json(item)).collect::<Vec<_>>(),
-            "folders": folders.iter().map(|path| json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 })).collect::<Vec<_>>(),
+            "folders": folders.iter().map(|path| folder_json(path)).collect::<Vec<_>>(),
             "playlists": playlists.iter().map(playlist_json).collect::<Vec<_>>(),
             "artists": artists.iter().map(|name| json!({ "kind": "artist", "title": name, "progress": 0 })).collect::<Vec<_>>(),
             "streams": streams.iter().map(playlist_json).collect::<Vec<_>>(),
@@ -203,7 +197,7 @@ impl LibraryBridge {
     /// Stores the title and artist tags of a local file that is playing.
     #[qslot]
     fn save_tags(&mut self, path: String, title: String, artist: String) {
-        self.update(&path, |lib| lib.set_tags(&path, &title, &artist));
+        self.update(&path, true, |lib| lib.set_tags(&path, &title, &artist));
     }
 
     /// Indexes one media file outside the scanned folders (`vlc2:files`). A file already
@@ -263,7 +257,7 @@ impl LibraryBridge {
     /// Counts a playback of a local file.
     #[qslot]
     fn record_play(&mut self, path: String) {
-        self.update(&path, |lib| lib.record_play(&path, now()));
+        self.update(&path, true, |lib| lib.record_play(&path, now()));
     }
 
     /// Remembers where playback of a local file is, and how long the file is. With
@@ -271,26 +265,17 @@ impl LibraryBridge {
     /// during playback cost a dropped frame each time (N-001).
     #[qslot]
     fn save_progress(&mut self, path: String, position: f64, duration: f64, notify: bool) {
-        let write = |lib: &Library| {
+        self.update(&path, notify, |lib| {
             lib.save_position(&path, position, now())?;
             lib.set_duration(&path, duration)
-        };
-        if notify {
-            self.update(&path, write);
-        } else if path.starts_with('/')
-            && let Some(Err(err)) = self.library().map(write)
-        {
-            tracing::warn!("library update failed: {err}");
-        }
+        });
     }
 
     /// JSON array of every favorite: marked files, last marked first, then marked playlists.
     #[qslot]
     fn favorite_items(&mut self) -> String {
-        let (media, lists) = match self.library() {
-            Some(lib) => (lib.favorites(500).unwrap_or_default(), lib.favorite_playlists(500).unwrap_or_default()),
-            None => Default::default(),
-        };
+        let media = self.query(|lib| lib.favorites(500));
+        let lists = self.query(|lib| lib.favorite_playlists(500));
         serde_json::Value::from_iter(
             media.iter().map(|item| self.media_json(item)).chain(lists.iter().map(playlist_json)),
         )
@@ -300,22 +285,22 @@ impl LibraryBridge {
     /// JSON array (as `folder`) of what was played, most recent first.
     #[qslot]
     fn recent(&mut self) -> String {
-        let items = self.library().and_then(|lib| lib.recent(200).ok()).unwrap_or_default();
-        serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
+        let items = self.query(|lib| lib.recent(200));
+        self.media_list(&items)
     }
 
     /// JSON array of the playlists: `{ kind: "playlist", id, title, length }`.
     #[qslot]
     fn playlists(&mut self) -> String {
-        let playlists = self.library().and_then(|lib| lib.playlists().ok()).unwrap_or_default();
+        let playlists = self.query(|lib| lib.playlists());
         serde_json::Value::from_iter(playlists.iter().map(playlist_json)).to_string()
     }
 
     /// JSON array (as `folder`) of the songs tagged with `artist`.
     #[qslot]
     fn artist(&mut self, artist: String) -> String {
-        let items = self.library().and_then(|lib| lib.artist_songs(&artist).ok()).unwrap_or_default();
-        serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
+        let items = self.query(|lib| lib.artist_songs(&artist));
+        self.media_list(&items)
     }
 
     /// `{"videos", "songs", "folders", "duration"}` of a library folder and everything below it,
@@ -338,14 +323,14 @@ impl LibraryBridge {
     /// JSON array (as `folder`) of the entries of a playlist.
     #[qslot]
     fn playlist(&mut self, id: i32) -> String {
-        let items = self.library().and_then(|lib| lib.playlist_items(id.into()).ok()).unwrap_or_default();
-        serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
+        let items = self.query(|lib| lib.playlist_items(id.into()));
+        self.media_list(&items)
     }
 
     /// Writes the playlist as an extended M3U file at `url` (a `file://` URL or a path).
     #[qslot]
     fn export_playlist(&mut self, id: i32, url: String) {
-        let items = self.library().and_then(|lib| lib.playlist_items(id.into()).ok()).unwrap_or_default();
+        let items = self.query(|lib| lib.playlist_items(id.into()));
         let path = crate::paths::local_path(&url);
         if let Err(err) = std::fs::write(&path, vlc2_library::m3u(&items)) {
             tracing::warn!("cannot export the playlist to {path}: {err}");
@@ -410,11 +395,7 @@ impl LibraryBridge {
             let file = matching_files(video, &available)
                 .first()
                 .map(|file| (*file).to_owned())
-                .or_else(|| {
-                    self.library()
-                        .and_then(|lib| lib.attached(attachment(&kind), video).ok())
-                        .and_then(|files| files.into_iter().next())
-                })
+                .or_else(|| self.query(|lib| lib.attached(attachment(&kind), video)).into_iter().next())
                 .unwrap_or_default();
             json!({ "path": video, "title": file_name(video), "file": file, "fileTitle": file_name(&file) })
         }))
@@ -424,11 +405,7 @@ impl LibraryBridge {
     /// The newest playlist that contains `path`, or empty.
     #[qslot]
     fn playlist_for(&mut self, path: String) -> String {
-        self.library()
-            .and_then(|lib| lib.newest_playlist(&path).ok())
-            .flatten()
-            .map(|id| id.to_string())
-            .unwrap_or_default()
+        self.query(|lib| lib.newest_playlist(&path)).map(|id| id.to_string()).unwrap_or_default()
     }
 
     /// Downloads an http(s) subtitle or audio `url` into the cache and attaches it.
@@ -471,8 +448,7 @@ impl LibraryBridge {
                 continue;
             }
             let result = download.file.and_then(|file| {
-                self.library();
-                let lib = self.library.as_mut().ok_or("The media library is unavailable.")?;
+                let lib = self.library_mut().ok_or("The media library is unavailable.")?;
                 let attached = attach_download(lib, &download.target, &download.videos, download.kind, &file)?;
                 self.revision += 1;
                 self.changed();
@@ -496,16 +472,13 @@ impl LibraryBridge {
                 return Vec::new();
             };
             return self
-                .library()
-                .and_then(|lib| lib.playlist_items(id).ok())
-                .unwrap_or_default()
+                .query(|lib| lib.playlist_items(id))
                 .into_iter()
                 .map(|item| item.path)
                 .filter(|path| path.starts_with('/') && MediaKind::of(Path::new(path)) == Some(MediaKind::Video))
                 .collect();
         }
-        let entries =
-            self.library().and_then(|lib| lib.folder(path, SortOrder::default(), None).ok()).unwrap_or_default();
+        let entries = self.query(|lib| lib.folder(path, SortOrder::default(), None));
         entries
             .iter()
             .filter_map(|entry| match entry {
@@ -522,7 +495,7 @@ impl LibraryBridge {
     fn track_candidates(&mut self, media: String, source: String, kind: String) -> String {
         let kind = attachment(&kind);
         let available = attachable_files(&source, kind);
-        let attached = self.library().and_then(|lib| lib.attached(kind, &media).ok()).unwrap_or_default();
+        let attached = self.query(|lib| lib.attached(kind, &media));
         let mut candidates: Vec<&str> = matching_files(&media, &available);
         candidates.extend(attached.iter().map(String::as_str).filter(|path| !available.iter().any(|a| a == path)));
         serde_json::Value::from_iter(candidates.iter().map(
@@ -541,19 +514,19 @@ impl LibraryBridge {
     /// The files of `kind` ("subtitle" or "audio") attached to `media`.
     #[qslot]
     fn tracks(&mut self, media: String, kind: String) -> Vec<String> {
-        self.library().and_then(|lib| lib.attached(attachment(&kind), &media).ok()).unwrap_or_default()
+        self.query(|lib| lib.attached(attachment(&kind), &media))
     }
 
     /// Length of `path` in seconds; 0 until it has been played once.
     #[qslot]
     fn duration(&mut self, path: String) -> f64 {
-        self.library().and_then(|lib| lib.duration(&path).ok().flatten()).unwrap_or(0.0)
+        self.query(|lib| lib.duration(&path)).unwrap_or(0.0)
     }
 
     /// JSON array of the bookmarks of `media`: `{ id, position, title }`, in playing order.
     #[qslot]
     fn bookmarks(&mut self, media: String) -> String {
-        let bookmarks = self.library().and_then(|lib| lib.bookmarks(&media).ok()).unwrap_or_default();
+        let bookmarks = self.query(|lib| lib.bookmarks(&media));
         serde_json::Value::from_iter(
             bookmarks.iter().map(|b| json!({ "id": b.id, "position": b.position, "title": b.title })),
         )
@@ -582,7 +555,7 @@ impl LibraryBridge {
 
     #[qslot]
     fn mark_watched(&mut self, path: String) {
-        self.update(&path, |lib| lib.mark_watched(&path));
+        self.update(&path, true, |lib| lib.mark_watched(&path));
     }
 
     /// Marks or unmarks `path` (a local file or a stream address) as a favorite.
@@ -595,7 +568,7 @@ impl LibraryBridge {
 
     #[qslot]
     fn is_favorite(&mut self, path: String) -> bool {
-        self.library().and_then(|lib| lib.is_favorite(&path).ok()).unwrap_or(false)
+        self.query(|lib| lib.is_favorite(&path))
     }
 
     #[qslot]
@@ -605,19 +578,23 @@ impl LibraryBridge {
 
     #[qslot]
     fn is_playlist_favorite(&mut self, id: i32) -> bool {
-        self.library().and_then(|lib| lib.is_playlist_favorite(i64::from(id)).ok()).unwrap_or(false)
+        self.query(|lib| lib.is_playlist_favorite(i64::from(id)))
     }
 
     /// Where playback of `path` stopped last time, in seconds; 0 if unknown.
     #[qslot]
     fn resume_position(&mut self, path: String) -> f64 {
-        self.library().and_then(|lib| lib.position(&path).ok().flatten()).unwrap_or(0.0)
+        self.query(|lib| lib.position(&path)).unwrap_or(0.0)
     }
 }
 
 impl LibraryBridge {
-    /// The index, opened on first use; `None` (logged once) if it cannot be opened.
     fn library(&mut self) -> Option<&Library> {
+        self.library_mut().map(|lib| &*lib)
+    }
+
+    /// The index, opened on first use; `None` (logged once) if it cannot be opened.
+    fn library_mut(&mut self) -> Option<&mut Library> {
         if self.library.is_none() {
             let path = database_path()?;
             if let Some(dir) = path.parent() {
@@ -628,7 +605,7 @@ impl LibraryBridge {
                 Err(err) => tracing::error!("cannot open the library at {}: {err}", path.display()),
             }
         }
-        self.library.as_ref()
+        self.library.as_mut()
     }
 
     fn media_json(&mut self, item: &MediaItem) -> serde_json::Value {
@@ -685,17 +662,21 @@ impl LibraryBridge {
         })
     }
 
-    /// Runs a write for a local file and tells QML that the index changed.
-    fn update(&mut self, path: &str, write: impl FnOnce(&Library) -> vlc2_library::Result<()>) {
-        if path.starts_with('/') {
+    /// Runs a write for a local file; with `notify`, tells QML that the index changed.
+    fn update(&mut self, path: &str, notify: bool, write: impl FnOnce(&Library) -> vlc2_library::Result<()>) {
+        if !path.starts_with('/') {
+            return;
+        }
+        if notify {
             self.change(|lib| write(lib));
+        } else if let Some(Err(err)) = self.library().map(write) {
+            tracing::warn!("library update failed: {err}");
         }
     }
 
     /// Runs a write and tells QML that the index changed.
     fn change(&mut self, write: impl FnOnce(&mut Library) -> vlc2_library::Result<()>) {
-        self.library();
-        let Some(library) = self.library.as_mut() else {
+        let Some(library) = self.library_mut() else {
             return;
         };
         match write(library) {
@@ -705,6 +686,23 @@ impl LibraryBridge {
             }
             Err(err) => tracing::warn!("library update failed: {err}"),
         }
+    }
+
+    /// What `read` finds in the index; its default when the index is unavailable or fails.
+    fn query<T: Default>(&mut self, read: impl FnOnce(&Library) -> vlc2_library::Result<T>) -> T {
+        match self.library().map(read) {
+            Some(Ok(found)) => found,
+            Some(Err(err)) => {
+                tracing::warn!("library query failed: {err}");
+                T::default()
+            }
+            None => T::default(),
+        }
+    }
+
+    /// JSON array of `items` as `folder` returns them.
+    fn media_list(&mut self, items: &[MediaItem]) -> String {
+        serde_json::Value::from_iter(items.iter().map(|item| self.media_json(item))).to_string()
     }
 }
 
@@ -852,6 +850,10 @@ fn attachable_files(folder: &str, kind: Attachment) -> Vec<String> {
         .collect();
     files.sort_by_key(|path| path.to_lowercase());
     files
+}
+
+fn folder_json(path: &str) -> serde_json::Value {
+    json!({ "kind": "folder", "path": path, "title": file_name(path), "progress": 0 })
 }
 
 fn playlist_json(list: &Playlist) -> serde_json::Value {
