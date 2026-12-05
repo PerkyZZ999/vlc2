@@ -3,6 +3,7 @@ import QtTest
 import Vlc2.Ui
 import vlc2_app
 import "@UI_IMPORT@" as App
+import @FLOWLIB@ as FlowLib
 
 // Add File, Use the media library and Start in compact mode in the real Main.qml.
 App.Main {
@@ -28,37 +29,18 @@ App.Main {
     property real switchedAt: 0
     readonly property string fileManagerKey: "library/opening-files/apply-to-files-opened-from-the-file-manager"
 
-    function check(value, message) {
-        if (!value) throw Error(message)
-    }
-
-    function nodes(root) {
-        const result = [], pending = [root], seen = new Set()
-        while (pending.length) {
-            const node = pending.shift()
-            if (!node || typeof node !== "object" || seen.has(node)) continue
-            seen.add(node)
-            result.push(node)
-            for (const key of ["children", "data", "contentData"])
-                if (node[key] && typeof node[key].length === "number")
-                    for (let i = 0; i < node[key].length; i++) pending.push(node[key][i])
-            if (node.contentItem) pending.push(node.contentItem)
-        }
-        return result
-    }
-
     function looseTitles() {
         return JSON.parse(LibraryBridge.folder("vlc2:files", "title", "")).map(entry => entry.title)
     }
 
     function addFileRows() {
-        return nodes(app).filter(n => n.actions && n.actions.some && n.actions.some(a => a.label === "Add File"))
+        return FlowLib.nodes(app).filter(n => n.actions && n.actions.some && n.actions.some(a => a.label === "Add File"))
             .map(menu => menu.actions.find(a => a.label === "Add File"))
     }
 
     function capture(name, item) {
         captures++
-        check((item ?? app.library).grabToImage(result => {
+        FlowLib.check((item ?? app.library).grabToImage(result => {
             if (!result.saveToFile(output + "/settings-" + name + ".png"))
                 app.captureError = "Could not save " + name
             app.captures--
@@ -73,49 +55,49 @@ App.Main {
         repeat: false
         onTriggered: {
             try {
-                check(++app.ticks < 480, "timeout at stage " + app.stage)
+                FlowLib.check(++app.ticks < 480, "timeout at stage " + app.stage)
                 // A grab renders later; change nothing until it is saved.
                 if (app.captures) return
                 if (app.stage === 0) {
-                    app.player = app.nodes(app).find(n => n.videoReady !== undefined && n.browseGrid !== undefined)
-                    app.library = app.nodes(app).find(n => typeof n.showPlaylistInfo === "function")
+                    app.player = FlowLib.nodes(app).find(n => n.videoReady !== undefined && n.browseGrid !== undefined)
+                    app.library = FlowLib.nodes(app).find(n => typeof n.showPlaylistInfo === "function")
                     if (!app.player || !app.library || LibraryBridge.scanning) return
                     app.view = "library"
                     if (app.restartCheck) {
                         // D-050: started hidden in the tray; its entries and a click bring it back.
-                        const tray = app.nodes(app).find(n => n.menu !== undefined && n.tooltip !== undefined)
-                        check(tray, "the tray icon exists")
+                        const tray = FlowLib.nodes(app).find(n => n.menu !== undefined && n.tooltip !== undefined)
+                        FlowLib.check(tray, "the tray icon exists")
                         if (tray.available) {
-                            check(tray.visible && !app.visible, "Start minimized to the tray hides the window at start")
+                            FlowLib.check(tray.visible && !app.visible, "Start minimized to the tray hides the window at start")
                         } else {
-                            check(!tray.visible && app.visible, "with no tray available the window starts shown and no icon is made")
+                            FlowLib.check(!tray.visible && app.visible, "with no tray available the window starts shown and no icon is made")
                             console.log("SETTINGS PASS no tray available: window shown, no icon")
                         }
                         const items = tray.menu.items
                         const labels = []
                         for (let i = 0; i < items.length; i++) if (items[i].text) labels.push(items[i].text)
-                        check(labels.slice(1).join(",") === "Play,Previous,Next,Quit", "tray menu entries: " + labels)
+                        FlowLib.check(labels.slice(1).join(",") === "Play,Previous,Next,Quit", "tray menu entries: " + labels)
                         if (!app.visible) {
                             items[0].triggered()
-                            check(app.visible, "Show brings the window back")
+                            FlowLib.check(app.visible, "Show brings the window back")
                         }
-                        check(items[0].text === "Hide", "the first entry hides a shown window")
+                        FlowLib.check(items[0].text === "Hide", "the first entry hides a shown window")
                         items[0].triggered()
-                        check(!app.visible && items[0].text === "Show", "Hide hides it")
+                        FlowLib.check(!app.visible && items[0].text === "Show", "Hide hides it")
                         tray.activated(3) // SystemTrayIcon.Trigger
-                        check(app.visible, "a left click on the icon raises the window")
+                        FlowLib.check(app.visible, "a left click on the icon raises the window")
                         console.log("SETTINGS PASS tray start hidden, menu and click")
-                        check(app.width === app.minimumWidth && app.height === app.minimumHeight,
+                        FlowLib.check(app.width === app.minimumWidth && app.height === app.minimumHeight,
                               "compact start opens at " + app.minimumWidth + " x " + app.minimumHeight + ", not " + app.width + " x " + app.height)
-                        check(!app.library.libraryOn && !app.library.showHome, "library off survives restart")
+                        FlowLib.check(!app.library.libraryOn && !app.library.showHome, "library off survives restart")
                         app.stage = 10
                         return
                     }
-                    check(app.height !== app.minimumHeight, "compact mode is off by default")
-                    check(app.addFileRows().length > 0 && app.addFileRows().every(row => row.run), "Add File is active")
+                    FlowLib.check(app.height !== app.minimumHeight, "compact mode is off by default")
+                    FlowLib.check(app.addFileRows().length > 0 && app.addFileRows().every(row => row.run), "Add File is active")
                     LibraryBridge.addFile("file://" + app.loose + "/Clip.mkv")
                     LibraryBridge.addFile("file://" + app.media + "/Episode.mkv")
-                    check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]),
+                    FlowLib.check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]),
                           "only the file outside the scanned folder joins Files: " + JSON.stringify(app.looseTitles()))
                     app.library.section = "videos"
                     app.stage++
@@ -127,9 +109,9 @@ App.Main {
                     // Album, track and disc orders use the tags read after the scan.
                     if (LibraryBridge.scanning) return
                     const order = key => JSON.parse(LibraryBridge.folder(app.music, key, "audio")).map(entry => entry.title).join(",")
-                    check(order("album") === "Untagged.mp3,One.mp3,Two.mp3,Three.mp3", "album order: " + order("album"))
-                    check(order("track") === "Two.mp3,Three.mp3,One.mp3,Untagged.mp3", "track order: " + order("track"))
-                    check(order("disc-desc") === "Two.mp3,Three.mp3,One.mp3,Untagged.mp3", "disc order: " + order("disc-desc"))
+                    FlowLib.check(order("album") === "Untagged.mp3,One.mp3,Two.mp3,Three.mp3", "album order: " + order("album"))
+                    FlowLib.check(order("track") === "Two.mp3,Three.mp3,One.mp3,Untagged.mp3", "track order: " + order("track"))
+                    FlowLib.check(order("disc-desc") === "Two.mp3,Three.mp3,One.mp3,Untagged.mp3", "disc order: " + order("disc-desc"))
                     app.library.section = "music"
                     app.library.folder = app.music
                     app.library.sortOrder = "album"
@@ -166,13 +148,13 @@ App.Main {
                     SettingsBridge.setValue("audio/effects/spatial-audio", "true")
                     app.stage++
                 } else if (app.stage === 3) {
-                    check(/\b(bs2b|sofalizer)=/.test(PlayerBridge.audioFilters), "Headphone virtualization reaches mpv: " + PlayerBridge.audioFilters)
+                    FlowLib.check(/\b(bs2b|sofalizer)=/.test(PlayerBridge.audioFilters), "Headphone virtualization reaches mpv: " + PlayerBridge.audioFilters)
                     SettingsBridge.setValue("audio/effects/spatial-audio-mode", JSON.stringify("Crossfeed"))
-                    check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home " + [app.library.libraryOn, app.library.section, app.library.showHome])
-                    check(app.addFileRows().every(row => !row.run), "Add File dims with the library off")
+                    FlowLib.check(!app.library.libraryOn && app.library.section !== "home" && !app.library.showHome, "library off leaves Home " + [app.library.libraryOn, app.library.section, app.library.showHome])
+                    FlowLib.check(app.addFileRows().every(row => !row.run), "Add File dims with the library off")
                     LibraryBridge.addFile("file://" + app.loose + "/Other.mkv")
-                    check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]), "Add File does nothing with the library off")
-                    check(app.height !== app.minimumHeight, "compact mode waits for the next launch")
+                    FlowLib.check(JSON.stringify(app.looseTitles()) === JSON.stringify(["Clip.mkv"]), "Add File does nothing with the library off")
+                    FlowLib.check(app.height !== app.minimumHeight, "compact mode waits for the next launch")
                     app.capture("library-off")
                     app.stage++
                 } else if (app.stage === 4) {
@@ -180,7 +162,7 @@ App.Main {
                         SettingsBridge.setValue("audio/effects/spatial-audio", "false")
                         app.spatialChecked = true
                     }
-                    check(app.spatialChecked, "the Crossfeed mode reaches mpv: " + PlayerBridge.audioFilters)
+                    FlowLib.check(app.spatialChecked, "the Crossfeed mode reaches mpv: " + PlayerBridge.audioFilters)
                     app.view = "player"
                     SettingsBridge.setValue("interface/notifications-and-system-tray/show-a-popup-when-the-track-changew", JSON.stringify("Always"))
                     // run.py asks mpv for its filters over IPC while this file plays.
@@ -200,10 +182,10 @@ App.Main {
                 } else if (app.stage === 7) {
                     const panel = app.player.playbackPanel
                     if (panel.opacity < 1) return
-                    const toggle = app.nodes(panel).find(n => n.x === 312 && n.y === 123 && n.checked !== undefined)
-                    check(toggle && toggle.enabled, "Show Statistics is active")
+                    const toggle = FlowLib.nodes(panel).find(n => n.x === 312 && n.y === 123 && n.checked !== undefined)
+                    FlowLib.check(toggle && toggle.enabled, "Show Statistics is active")
                     input.mouseClick(toggle, toggle.width / 2, toggle.height / 2, Qt.LeftButton, Qt.NoModifier, 0)
-                    check(panel.statistics && toggle.checked, "the switch turns statistics on")
+                    FlowLib.check(panel.statistics && toggle.checked, "the switch turns statistics on")
                     app.player.panel = ""
                     app.waitUntil = app.ticks + 8
                     app.stage++
@@ -214,31 +196,31 @@ App.Main {
                 } else if (app.stage === 60) {
                     // "Show thumbnail while scrubbing" (on by default): pointing at the bar asks for a picture.
                     const bar = app.player.controls.seekBar
-                    check(bar.previews, "previews are on by default")
+                    FlowLib.check(bar.previews, "previews are on by default")
                     input.mouseMove(bar, bar.width * 0.6, bar.height / 2, -1)
                     input.mouseMove(bar, bar.width * 0.6 + 1, bar.height / 2, -1)
                     app.stage++
                 } else if (app.stage === 61) {
                     const bar = app.player.controls.seekBar
                     if (PlayerBridge.scrubPicture === "") return
-                    check(PlayerBridge.scrubPicture.endsWith("/060.jpg"), "the picture of 60 %: " + PlayerBridge.scrubPicture)
-                    const preview = app.nodes(bar).find(n => n.sourceSize !== undefined && n.asynchronous === true)
+                    FlowLib.check(PlayerBridge.scrubPicture.endsWith("/060.jpg"), "the picture of 60 %: " + PlayerBridge.scrubPicture)
+                    const preview = FlowLib.nodes(bar).find(n => n.sourceSize !== undefined && n.asynchronous === true)
                     if (preview.status !== Image.Ready) return
-                    check(preview.visible && preview.width === 160 && preview.height === 90, "the bubble shows it at 160 x 90")
+                    FlowLib.check(preview.visible && preview.width === 160 && preview.height === 90, "the bubble shows it at 160 x 90")
                     app.capture("scrub-thumbnail", app.player)
                     app.stage++
                 } else if (app.stage === 62) {
                     SettingsBridge.setValue("playback/seeking/show-thumbnail-while-scrubbing", "false")
                     const bar = app.player.controls.seekBar
-                    check(!bar.previews, "the switch turns previews off")
-                    const preview = app.nodes(bar).find(n => n.sourceSize !== undefined && n.asynchronous === true)
-                    check(!preview.visible, "no picture with previews off")
+                    FlowLib.check(!bar.previews, "the switch turns previews off")
+                    const preview = FlowLib.nodes(bar).find(n => n.sourceSize !== undefined && n.asynchronous === true)
+                    FlowLib.check(!preview.visible, "no picture with previews off")
                     SettingsBridge.setValue("playback/seeking/show-thumbnail-while-scrubbing", "true")
                     input.mouseMove(app.player, 10, 10, -1)
                     app.stage = 70
                 } else if (app.stage === 70) {
                     // "Pause when another app uses audio" (D-041): off by default, then on with run.py's fake pactl.
-                    check(SettingsBridge.value("playback/startup/pause-when-another-app-uses-audio") === "", "the row starts unset (off)")
+                    FlowLib.check(SettingsBridge.value("playback/startup/pause-when-another-app-uses-audio") === "", "the row starts unset (off)")
                     PlayerBridge.open("file://" + app.loose + "/Long.mkv")
                     SettingsBridge.setValue("playback/startup/pause-when-another-app-uses-audio", "true")
                     app.othersStart = Date.now()
@@ -247,22 +229,22 @@ App.Main {
                     const elapsed = (Date.now() - app.othersStart) / 1000
                     if (elapsed < 2) return
                     // A system sound for 4 s and a 1.2 s song blip leave playback alone.
-                    check(!PlayerBridge.paused, "still playing at " + elapsed.toFixed(1) + " s")
+                    FlowLib.check(!PlayerBridge.paused, "still playing at " + elapsed.toFixed(1) + " s")
                     if (elapsed < 9.6) return
                     app.stage++
                 } else if (app.stage === 72) {
                     const elapsed = (Date.now() - app.othersStart) / 1000
                     if (!PlayerBridge.paused) {
-                        check(elapsed < 11, "another app's music pauses within 2 s")
+                        FlowLib.check(elapsed < 11, "another app's music pauses within 2 s")
                         return
                     }
-                    check(elapsed >= 9.6, "paused at " + elapsed.toFixed(1) + " s, before 2 s of music")
+                    FlowLib.check(elapsed >= 9.6, "paused at " + elapsed.toFixed(1) + " s, before 2 s of music")
                     app.capture("paused-for-other-app", app.player)
                     app.stage++
                 } else if (app.stage === 73) {
                     // The other app stops at 11 s; playback stays paused.
                     if ((Date.now() - app.othersStart) / 1000 < 12.5) return
-                    check(PlayerBridge.paused, "playback does not resume by itself")
+                    FlowLib.check(PlayerBridge.paused, "playback does not resume by itself")
                     SettingsBridge.setValue("playback/startup/pause-when-another-app-uses-audio", "false")
                     PlayerBridge.setPaused(false)
                     app.stage = 74
@@ -274,62 +256,62 @@ App.Main {
                     app.othersStart = Date.now()
                     app.stage++
                 } else if (app.stage === 75) {
-                    check(!PlayerBridge.paused, "playback continues while progress is saved")
-                    check(LibraryBridge.revision === app.revisionAtPlay,
+                    FlowLib.check(!PlayerBridge.paused, "playback continues while progress is saved")
+                    FlowLib.check(LibraryBridge.revision === app.revisionAtPlay,
                           "library views refreshed during playback (revision " + app.revisionAtPlay + " -> " + LibraryBridge.revision + ")")
                     if ((Date.now() - app.othersStart) / 1000 < 6.5) return
                     PlayerBridge.setPaused(true)
                     app.stage++
                 } else if (app.stage === 76) {
                     if ((Date.now() - app.othersStart) / 1000 > 9)
-                        check(false, "pausing did not refresh the library views")
+                        FlowLib.check(false, "pausing did not refresh the library views")
                     if (LibraryBridge.revision === app.revisionAtPlay) return
                     console.log("FLOWS PASS progress saves stay quiet while playing and refresh on pause")
                     // The tracks panel inside the player screen lists the playing file's tracks.
-                    app.screen = app.nodes(app).find(n => typeof n.panel === "string" && n.controls !== undefined && n.autoHide !== undefined && n.immersive !== undefined)
-                    check(app.screen, "player screen is present")
+                    app.screen = FlowLib.nodes(app).find(n => typeof n.panel === "string" && n.controls !== undefined && n.autoHide !== undefined && n.immersive !== undefined)
+                    FlowLib.check(app.screen, "player screen is present")
                     app.screen.panel = "video"
                     app.stage = 77
                 } else if (app.stage === 77) {
-                    const panel = app.nodes(app.screen).find(n => n.audioDevices !== undefined && n.tab !== undefined && n.split !== undefined)
-                    check(panel, "tracks panel is present")
+                    const panel = FlowLib.nodes(app.screen).find(n => n.audioDevices !== undefined && n.tab !== undefined && n.split !== undefined)
+                    FlowLib.check(panel, "tracks panel is present")
                     if (panel.tab !== "video") return
                     const embedded = panel.embedded
-                    check(embedded && embedded.length > 0 && embedded.every(track => track.kind === "video"),
+                    FlowLib.check(embedded && embedded.length > 0 && embedded.every(track => track.kind === "video"),
                           "tracks panel lists the video tracks (embedded: " + JSON.stringify(embedded) + ", shown: " + JSON.stringify(panel.shown) + ")")
                     app.screen.panel = ""
                     console.log("FLOWS PASS the player's tracks panel lists the playing file's tracks")
                     app.stage = 20
                 } else if (app.stage === 20) {
-                    const dialog = app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function")
+                    const dialog = FlowLib.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function")
                     dialog.show()
                     app.stage++
                 } else if (app.stage === 21) {
-                    const page = app.nodes(app).find(n => n.category !== undefined && n.live === true)
+                    const page = FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true)
                     if (!page) return
                     page.category = "Interface"
                     app.stage++
                 } else if (app.stage === 22) {
-                    const row = app.nodes(app).find(n => n.row && n.row.key === "interface/window/keep-window-above-other-windows")
+                    const row = FlowLib.nodes(app).find(n => n.row && n.row.key === "interface/window/keep-window-above-other-windows")
                     if (!row) return
-                    check(row.dropped && row.opacity === 0.5, "a dropped row is dimmed")
-                    check(app.nodes(row).some(n => n.sourceComponent !== undefined && !n.enabled), "its control does not react")
-                    const tip = app.nodes(row).find(n => n.delay === 400 && n.text !== undefined)
-                    check(tip.text.includes("Wayland does not let"), "its tip says why: " + tip.text)
-                    check(app.nodes(app).filter(n => n.row && n.row.key === "interface/playback-controls/start-in-compact-mode").every(n => !n.dropped && n.opacity === 1),
+                    FlowLib.check(row.dropped && row.opacity === 0.5, "a dropped row is dimmed")
+                    FlowLib.check(FlowLib.nodes(row).some(n => n.sourceComponent !== undefined && !n.enabled), "its control does not react")
+                    const tip = FlowLib.nodes(row).find(n => n.delay === 400 && n.text !== undefined)
+                    FlowLib.check(tip.text.includes("Wayland does not let"), "its tip says why: " + tip.text)
+                    FlowLib.check(FlowLib.nodes(app).filter(n => n.row && n.row.key === "interface/playback-controls/start-in-compact-mode").every(n => !n.dropped && n.opacity === 1),
                           "working rows stay as they were")
-                    app.capture("dropped-row", app.nodes(app).find(n => n.category !== undefined && n.live === true))
-                    app.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Video"
+                    app.capture("dropped-row", FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Video"
                     app.stage = 30
                 } else if (app.stage === 30) {
-                    app.capture("deinterlacing", app.nodes(app).find(n => n.category !== undefined && n.live === true))
-                    app.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Library"
+                    app.capture("deinterlacing", FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Library"
                     app.stage = 31
                 } else if (app.stage === 31) {
                     // "Apply to files opened from the file manager": Figma dims it; here it is a normal row (D-044).
-                    const row = app.nodes(app).find(n => n.row && n.row.key === app.fileManagerKey && n.dropped !== undefined)
-                    check(row && row.opacity === 1 && row.enabled, "the file-manager row is usable")
-                    app.capture("file-manager-off", app.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    const row = FlowLib.nodes(app).find(n => n.row && n.row.key === app.fileManagerKey && n.dropped !== undefined)
+                    FlowLib.check(row && row.opacity === 1 && row.enabled, "the file-manager row is usable")
+                    app.capture("file-manager-off", FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true))
                     app.stage = 32
                 } else if (app.stage === 32) {
                     if (app.captures > 0) return  // the grab happens on a later frame
@@ -338,19 +320,19 @@ App.Main {
                     app.stage = 33
                 } else if (app.stage === 33) {
                     if (Date.now() - app.switchedAt < 800) return  // the switch finishes its animation
-                    app.capture("file-manager-on", app.nodes(app).find(n => n.category !== undefined && n.live === true))
+                    app.capture("file-manager-on", FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true))
                     app.stage = 34
                 } else if (app.stage === 34) {
                     if (app.captures > 0) return
                     SettingsBridge.setValue(app.fileManagerKey, "false")
                     // W-061: the empty add-ons list says nothing is installed.
-                    app.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Extensions"
+                    FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true).category = "Extensions"
                     app.stage = 35
                 } else if (app.stage === 35) {
-                    const page = app.nodes(app).find(n => n.category !== undefined && n.live === true)
-                    const empty = app.nodes(page).find(n => n.text === "None installed")
+                    const page = FlowLib.nodes(app).find(n => n.category !== undefined && n.live === true)
+                    const empty = FlowLib.nodes(page).find(n => n.text === "None installed")
                     if (!empty) return
-                    check(empty.visible && empty.color.toString() === Theme.fgA2.toString(), "the add-ons list says None installed")
+                    FlowLib.check(empty.visible && empty.color.toString() === Theme.fgA2.toString(), "the add-ons list says None installed")
                     app.capture("add-ons-empty", page)
                     console.log("SETTINGS PASS the empty add-ons list says None installed")
                     app.stage = 36
@@ -358,12 +340,12 @@ App.Main {
                     if (app.captures > 0) return
                     app.stage = 23
                 } else if (app.stage === 23) {
-                    app.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function").close()
+                    FlowLib.nodes(app).find(n => n.title === "Settings" && typeof n.show === "function").close()
                     app.stage = 10
                 } else if (app.stage === 10) {
                     if (app.restartCheck) {
-                        const stats = app.nodes(app).find(n => n.statistics !== undefined && n.sleepTimers !== undefined)
-                        check(stats && stats.statistics, "Collect playback statistics opens the statistics overlay at start")
+                        const stats = FlowLib.nodes(app).find(n => n.statistics !== undefined && n.sleepTimers !== undefined)
+                        FlowLib.check(stats && stats.statistics, "Collect playback statistics opens the statistics overlay at start")
                         app.capture("compact-start")
                         app.stage = 11
                         return
@@ -373,19 +355,19 @@ App.Main {
                     SettingsBridge.setValue("library/metadata-artwork/use-the-media-library", "true")
                     app.stage++
                 } else if (app.stage === 12) {
-                    check(app.library.libraryOn, "library turns back on")
+                    FlowLib.check(app.library.libraryOn, "library turns back on")
                     if (LibraryBridge.scanning) return
                     app.library.section = "home"
-                    check(app.library.showHome, "Home returns with the library")
+                    FlowLib.check(app.library.showHome, "Home returns with the library")
                     app.capture("library-on")
                     app.stage++
                 } else if (app.stage === 13 && app.restartCheck) {
                     // run.py launches the app again with Other.mkv; it plays in this window.
                     if (PlayerBridge.path !== app.loose + "/Other.mkv") return
-                    check(app.view === "player", "the handed file shows the player")
+                    FlowLib.check(app.view === "player", "the handed file shows the player")
                     app.stage = 14
                 } else {
-                    check(app.captureError === "", app.captureError)
+                    FlowLib.check(app.captureError === "", app.captureError)
                     console.log("SETTINGS PASS " + (app.restartCheck ? "compact start, library back on" : "Add File, library off"))
                     console.log("FLOWS COMPLETE")
                     Qt.quit()

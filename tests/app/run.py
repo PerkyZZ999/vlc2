@@ -188,7 +188,8 @@ print(json.dumps(streams))
         output.mkdir(parents=True, exist_ok=True)
         identity = f"vlc2-flows-{os.getpid()}"
         values = {"@MEDIA@": media, "@LOOSE@": loose, "@MUSIC@": music, "@SUBTITLED@": subtitled / "Subtitled.mkv",
-                  "@URL@": f"http://127.0.0.1:{server.server_port}", "@OUTPUT@": output, "@SYSLOG@": identity}
+                  "@URL@": f"http://127.0.0.1:{server.server_port}", "@OUTPUT@": output, "@SYSLOG@": identity,
+                  "@FLOWLIB@": Path(__file__).with_name("flowlib.js").as_uri()}
         for flows in ["Flows.qml", "Settings.qml"]:
             template = (Path(__file__).with_name(flows)).read_text().replace("@UI_IMPORT@", source.as_uri())
             for placeholder, value in values.items():
