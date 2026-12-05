@@ -1,11 +1,11 @@
 # Discovery & feasibility
 
-Feasibility stance: **go with conditions**. Conditions: the device build passes (slice S0), and the mpv video path renders correctly on the maintainer's real GPU.
+Feasibility stance: **go with conditions**. Condition 1: the device build passes (slice S0). Condition 2: the mpv video path renders correctly on the real GPU of the maintainer.
 
 ## Constraints inventory
 | Area | Constraint |
 |---|---|
-| Tech | Rust stable ≥ 1.88; Qt ≥ 6.10 (`qtbridge` 0.3 requirement); libmpv ≥ 0.38 (render API); C++17 toolchain for the video item |
+| Tech | Rust stable ≥ 1.89; Qt ≥ 6.10 (`qtbridge` 0.3 requirement); libmpv ≥ 0.38 (render API); C++17 toolchain for the video item |
 | Platform | MVP: Linux x86_64, KDE Plasma Wayland (the maintainer's CachyOS). Windows next; macOS arm64 later (Qt Bridge marks macOS experimental) |
 | Design | 58 screen frames + 45 component frames, Dark + Light tokens, background blur 50 (see DESIGN_INVENTORY.md) |
 | Legal | libmpv is usually built GPL; Qt and Qt Bridge are LGPL-3.0; "VLC" and the cone are VideoLAN trademarks (Q-2) |
@@ -13,11 +13,11 @@ Feasibility stance: **go with conditions**. Conditions: the device build passes 
 | Budget/time | No deadline given (assumption) |
 
 ## Security, privacy, accessibility, data, ops
-- **Privacy:** local-first, no telemetry, no network calls except user-initiated streams and the opt-in update check from the Settings design.
-- **Security:** parsing untrusted media is delegated to FFmpeg/mpv (memory-unsafe C). Mitigation: track distro security updates; don't add custom parsers in C/C++.
-- **Accessibility:** keyboard operation of all controls; screen-reader names on QML controls. Visible focus states aren't in Figma (a conflict with pixel-perfect), so focus rings appear only during keyboard navigation (Q-1).
-- **Data lifecycle:** library DB and settings live in XDG dirs (`~/.local/share/vlc2`, `~/.config/vlc2`). Deleting them resets the app. The library holds no media copies.
-- **Ops:** desktop app only. Logs go to a file when "Save a log" is on (from the General settings design).
+- **Privacy:** local-first, no telemetry. The app makes no network calls except streams that the user starts and the opt-in update lookup from the Settings design.
+- **Security:** FFmpeg/mpv (memory-unsafe C) parse untrusted media. Mitigation: follow the distro security updates. Do not add custom parsers in C/C++.
+- **Accessibility:** keyboard operation of all controls; screen-reader names on QML controls. Figma has no visible focus states, which conflicts with pixel-perfect. For that reason, focus rings appear only during keyboard navigation (Q-1).
+- **Data lifecycle:** the library DB and the settings are in XDG dirs (`~/.local/share/vlc2`, `~/.config/vlc2`). To reset the app, delete these dirs. The library holds no copies of media.
+- **Ops:** desktop app only. When "Save a log" is on (from the General settings design), the app writes logs to a file.
 
 ## Top risks
 | # | Risk | Likelihood | Impact | Mitigation / stance |
@@ -30,4 +30,4 @@ Feasibility stance: **go with conditions**. Conditions: the device build passes 
 | 6 | mpv/Qt render-thread deadlocks | Medium | High | Found in the spike (see VALIDATION). Rule: no `MPV_RENDER_PARAM_ADVANCED_CONTROL`; property updates go through mpv events, not GUI-thread polling |
 
 ## Spike: Qt Bridge + C++ MpvVideoItem + libmpv (disposable)
-Time-boxed and disposable; it is not evolved into production. Results are in VALIDATION.md (2026-10-12).
+The spike was time-boxed and disposable. The project did not turn the spike into production code. VALIDATION.md holds the results (2026-10-12).
