@@ -83,12 +83,7 @@ impl LibraryBridge {
             let found = vlc2_core::probe(&path).ok().flatten().unwrap_or_default();
             let file = std::fs::metadata(&path).ok();
             let streams = found.streams.iter().map(|s| {
-                let kind = match s.kind {
-                    vlc2_core::TrackKind::Video => "video",
-                    vlc2_core::TrackKind::Audio => "audio",
-                    vlc2_core::TrackKind::Subtitle => "subtitle",
-                };
-                json!({ "kind": kind, "codec": s.codec, "language": s.language, "title": s.title, "width": s.width,
+                json!({ "kind": s.kind.name(), "codec": s.codec, "language": s.language, "title": s.title, "width": s.width,
                     "height": s.height, "fps": s.fps, "channels": s.channels, "sampleRate": s.sample_rate })
             });
             let known = known.as_ref();
@@ -406,13 +401,13 @@ impl LibraryBridge {
     /// JSON array of `{ path, title, file, fileTitle }`; no match leaves the last two empty.
     #[qslot]
     fn track_pairs(&mut self, path: String, source: String, kind: String, target: String) -> String {
-        let available = attachable_files(&source, attachment(&kind));
+        let available = attachable_files(&source, Attachment::from_name(&kind));
         let videos = self.videos_of(&target, &path);
         serde_json::Value::from_iter(videos.iter().map(|video| {
             let file = matching_files(video, &available)
                 .first()
                 .map(|file| (*file).to_owned())
-                .or_else(|| self.query(|lib| lib.attached(attachment(&kind), video)).into_iter().next())
+                .or_else(|| self.query(|lib| lib.attached(Attachment::from_name(&kind), video)).into_iter().next())
                 .unwrap_or_default();
             json!({ "path": video, "title": file_name(video), "file": file, "fileTitle": file_name(&file) })
         }))
@@ -433,7 +428,7 @@ impl LibraryBridge {
         self.link_request += 1;
         let request = self.link_request;
         let videos = self.videos_of(&target, &path);
-        let kind = attachment(&kind);
+        let kind = Attachment::from_name(&kind);
         let notifier = self.notifier();
         std::thread::spawn(move || {
             let file = cache_link(&url, kind);
@@ -481,7 +476,7 @@ impl LibraryBridge {
     /// `{ path, title, attached }`.
     #[qslot]
     fn track_candidates(&mut self, media: String, source: String, kind: String) -> String {
-        let kind = attachment(&kind);
+        let kind = Attachment::from_name(&kind);
         let available = attachable_files(&source, kind);
         let attached = self.query(|lib| lib.attached(kind, &media));
         let mut candidates: Vec<&str> = matching_files(&media, &available);
@@ -496,13 +491,13 @@ impl LibraryBridge {
     #[qslot]
     fn set_tracks(&mut self, media: String, files: String, kind: String) {
         let files: Vec<String> = serde_json::from_str(&files).unwrap_or_default();
-        self.change(|lib| lib.attach(attachment(&kind), &media, &files));
+        self.change(|lib| lib.attach(Attachment::from_name(&kind), &media, &files));
     }
 
     /// The files of `kind` ("subtitle" or "audio") attached to `media`.
     #[qslot]
     fn tracks(&mut self, media: String, kind: String) -> Vec<String> {
-        self.query(|lib| lib.attached(attachment(&kind), &media))
+        self.query(|lib| lib.attached(Attachment::from_name(&kind), &media))
     }
 
     /// Length of `path` in seconds; 0 until it has been played once.
@@ -733,11 +728,6 @@ const THUMBNAIL_WIDTH: u32 = 632;
 fn thumbnail_path(media: &Path, folder: bool) -> Option<PathBuf> {
     let key = crate::paths::file_key(media, if folder { "\0folder" } else { "" })?;
     Some(crate::paths::dirs()?.cache_dir().join("thumbnails").join(format!("{key:016x}.jpg")))
-}
-
-/// "audio" or anything else (subtitles) as the library's attachment kind.
-fn attachment(kind: &str) -> Attachment {
-    if kind == "audio" { Attachment::Audio } else { Attachment::Subtitle }
 }
 
 /// Reads the album, track and disc tags of songs not read yet, for the album / track / disc orders.

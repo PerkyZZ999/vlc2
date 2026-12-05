@@ -22,6 +22,15 @@ pub enum LogDetails {
 }
 
 impl LogDetails {
+    /// The Settings choice "Everything" or "Warnings"; anything else ("Errors only") is errors.
+    pub fn from_name(name: &str) -> Self {
+        match name {
+            "Everything" => Self::Everything,
+            "Warnings" => Self::Warnings,
+            _ => Self::Errors,
+        }
+    }
+
     fn level(self) -> &'static std::ffi::CStr {
         match self {
             Self::Errors => c"error",
@@ -85,6 +94,18 @@ fn request_log_messages(mpv: &Mpv, level: &std::ffi::CStr) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unknown_names_fall_back() {
+        assert_eq!(LogDetails::from_name("Warnings"), LogDetails::Warnings);
+        assert_eq!(LogDetails::from_name("Errors only"), LogDetails::Errors);
+        assert_eq!(crate::TrackKind::from_name("audio"), crate::TrackKind::Audio);
+        assert_eq!(crate::TrackKind::from_name("sub"), crate::TrackKind::Subtitle);
+        assert_eq!(crate::StereoMode::from_name("left"), crate::StereoMode::Left);
+        assert_eq!(crate::StereoMode::from_name(""), crate::StereoMode::Stereo);
+        assert_eq!(crate::Visualizer::from_name("Spectometer"), Some(crate::Visualizer::Spectrometer));
+        assert_eq!(crate::Visualizer::from_name("Disabled"), None);
+    }
 
     #[test]
     fn a_json_log_line_is_one_object() {

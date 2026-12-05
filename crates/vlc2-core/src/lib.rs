@@ -77,6 +77,24 @@ impl TrackKind {
         }
     }
 
+    /// The kind's name in the UI: "video", "audio" or "subtitle".
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Video => "video",
+            Self::Audio => "audio",
+            Self::Subtitle => "subtitle",
+        }
+    }
+
+    /// The kind [`name`](Self::name) gives; anything else is a subtitle.
+    pub fn from_name(name: &str) -> Self {
+        match name {
+            "video" => Self::Video,
+            "audio" => Self::Audio,
+            _ => Self::Subtitle,
+        }
+    }
+
     /// mpv property that selects the track of this kind.
     fn selector(self) -> &'static str {
         match self {

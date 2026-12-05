@@ -25,6 +25,17 @@ pub enum StereoMode {
 }
 
 impl StereoMode {
+    /// The mode named "mono", "left", "right" or "reverse"; anything else is plain stereo.
+    pub fn from_name(name: &str) -> Self {
+        match name {
+            "mono" => Self::Mono,
+            "left" => Self::Left,
+            "right" => Self::Right,
+            "reverse" => Self::Reverse,
+            _ => Self::Stereo,
+        }
+    }
+
     /// The lavfi `pan` filter for the mode; none for plain stereo.
     fn pan(self) -> Option<&'static str> {
         match self {

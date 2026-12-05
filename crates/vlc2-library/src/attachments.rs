@@ -16,6 +16,11 @@ pub enum Attachment {
 }
 
 impl Attachment {
+    /// "audio" is an audio track; anything else a subtitle.
+    pub fn from_name(name: &str) -> Self {
+        if name == "audio" { Self::Audio } else { Self::Subtitle }
+    }
+
     fn table(self) -> &'static str {
         match self {
             Self::Subtitle => "subtitles",

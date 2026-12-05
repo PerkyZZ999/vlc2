@@ -400,13 +400,8 @@ impl PlayerBridge {
     #[qslot]
     fn set_log(&mut self, path: String, json: bool, details: String) {
         let format = if json { vlc2_core::LogFormat::Json } else { vlc2_core::LogFormat::Plain };
-        let details = match details.as_str() {
-            "Everything" => vlc2_core::LogDetails::Everything,
-            "Warnings" => vlc2_core::LogDetails::Warnings,
-            _ => vlc2_core::LogDetails::Errors,
-        };
         if let Some(p) = &self.player {
-            p.set_log(&path, format, details);
+            p.set_log(&path, format, vlc2_core::LogDetails::from_name(&details));
         }
     }
 
@@ -419,13 +414,9 @@ impl PlayerBridge {
     fn set_audio_filters(&mut self, effects: String, equalizer: String) {
         let effects = serde_json::from_str::<serde_json::Value>(&effects).unwrap_or_default();
         let on = |name: &str| effects.get(name).and_then(serde_json::Value::as_bool).unwrap_or(false);
-        let stereo_mode = match effects.get("stereoMode").and_then(serde_json::Value::as_str) {
-            Some("mono") => vlc2_core::StereoMode::Mono,
-            Some("left") => vlc2_core::StereoMode::Left,
-            Some("right") => vlc2_core::StereoMode::Right,
-            Some("reverse") => vlc2_core::StereoMode::Reverse,
-            _ => vlc2_core::StereoMode::Stereo,
-        };
+        let stereo_mode = vlc2_core::StereoMode::from_name(
+            effects.get("stereoMode").and_then(serde_json::Value::as_str).unwrap_or_default(),
+        );
         let effects = vlc2_core::AudioEffects {
             stereo_mode,
             normalize: on("normalize"),
@@ -473,13 +464,7 @@ impl PlayerBridge {
     /// "Small", "Large" or anything else for the window's default.
     #[qslot]
     fn set_visualizer(&mut self, name: String, size: String) {
-        let visualizer = match name.as_str() {
-            "Spectometer" | "Spectrometer" => Some(vlc2_core::Visualizer::Spectrometer),
-            "Scope" => Some(vlc2_core::Visualizer::Scope),
-            "Spectrum" => Some(vlc2_core::Visualizer::Spectrum),
-            "Waveform" => Some(vlc2_core::Visualizer::Waveform),
-            _ => None,
-        };
+        let visualizer = vlc2_core::Visualizer::from_name(&name);
         let (width, height) = match size.as_str() {
             "Small" => (640, 360),
             "Large" => (1920, 1080),
@@ -641,7 +626,7 @@ impl PlayerBridge {
     #[qslot]
     fn cycle_track(&mut self, kind: String) {
         if let Some(p) = &self.player {
-            p.cycle_track(if kind == "audio" { TrackKind::Audio } else { TrackKind::Subtitle });
+            p.cycle_track(TrackKind::from_name(&kind));
         }
     }
 
@@ -656,13 +641,8 @@ impl PlayerBridge {
     /// Selects a track by `kind` ("video", "audio", "subtitle"); a negative id turns that kind off.
     #[qslot]
     fn select_track(&mut self, kind: String, id: i64) {
-        let kind = match kind.as_str() {
-            "video" => TrackKind::Video,
-            "audio" => TrackKind::Audio,
-            _ => TrackKind::Subtitle,
-        };
         if let Some(p) = &self.player {
-            p.select_track(kind, (id >= 0).then_some(id));
+            p.select_track(TrackKind::from_name(&kind), (id >= 0).then_some(id));
         }
     }
 
@@ -999,13 +979,8 @@ impl PlayerBridge {
                 self.media_changed();
             }
             PlayerEvent::Tracks(tracks) => {
-                let kind = |kind| match kind {
-                    TrackKind::Video => "video",
-                    TrackKind::Audio => "audio",
-                    TrackKind::Subtitle => "subtitle",
-                };
                 self.tracks = serde_json::Value::from_iter(tracks.iter().map(|t| {
-                    json!({ "id": t.id, "kind": kind(t.kind), "title": t.title, "selected": t.selected, "secondary": t.secondary, "external": t.external })
+                    json!({ "id": t.id, "kind": t.kind.name(), "title": t.title, "selected": t.selected, "secondary": t.secondary, "external": t.external })
                 }))
                 .to_string();
                 self.tracks_changed();

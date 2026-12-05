@@ -17,6 +17,17 @@ pub enum Visualizer {
 }
 
 impl Visualizer {
+    /// The visualizer named in Settings ("Spectometer" is Figma's spelling); `None` for any other name.
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "Spectometer" | "Spectrometer" => Some(Self::Spectrometer),
+            "Scope" => Some(Self::Scope),
+            "Spectrum" => Some(Self::Spectrum),
+            "Waveform" => Some(Self::Waveform),
+            _ => None,
+        }
+    }
+
     /// The `lavfi-complex` graph at `width` x `height` pixels: the first audio
     /// track goes on to the speakers and, split off, becomes the video.
     /// `None` when the linked libavfilter can draw none of them.
