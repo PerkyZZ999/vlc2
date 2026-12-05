@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtCore
 import QtQuick
 import QtQuick.Dialogs
@@ -28,8 +30,8 @@ LibraryScreen {
     readonly property var shelves: LibraryBridge.revision >= 0 ? JSON.parse(LibraryBridge.home()) : ({})
     // Current folder; "" lists the library folders themselves.
     property string folder
-    property var backStack: []
-    property var forwardStack: []
+    property list<string> backStack
+    property list<string> forwardStack
     // Library folder that contains `folder`.
     readonly property string root: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => folder === r || folder.startsWith(r + "/")) ?? "") : ""
     // Name of a `SortOrder` of the index.

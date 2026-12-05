@@ -19,7 +19,10 @@ PlayerScreen {
     // mpv accepts media only once the video item has its render context.
     property bool videoReady: false
     // Files given on the command line, with the mpv options of `--start-time` and the like.
-    property var pending: AppContext.startMedia().map(url => AppContext.startOptions() !== "" ? { url: url, options: AppContext.startOptions() } : url)
+    property var pending: {
+        const options = AppContext.startOptions()
+        return AppContext.startMedia().map(url => options !== "" ? { url, options } : url)
+    }
     // Another place to show the video in (the mini-player); null keeps it in this screen.
     property Item videoHost: null
     // Percent per press of the volume shortcuts.
@@ -304,8 +307,8 @@ PlayerScreen {
     property var browsePlaylist: null
     // Network lists the playlists of streams (D-027), Playlists the others.
     readonly property bool browseLists: browseSection === "playlists" || browseSection === "network"
-    property var browseBack: []
-    property var browseForward: []
+    property list<string> browseBack
+    property list<string> browseForward
     // Name of a `SortOrder` of the index.
     property string browseSort: "title"
     readonly property bool browseGrid: setting("library/browser/grid", false)
@@ -436,8 +439,13 @@ PlayerScreen {
         browser.searchText = ""
     }
     browser.onOpenRequested: view.libraryRequested()
-    browser.onMoreRequested: position => browseFolderMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
-    browser.onViewRequested: position => browseViewMenu.openAt(Qt.point(position.x - 265 + 24, position.y))
+    browser.onMoreRequested: position => browseFolderMenu.openAt(browserMenuPoint(position))
+    browser.onViewRequested: position => browseViewMenu.openAt(browserMenuPoint(position))
+
+    // The browser's menus open left of the button they come from, by the menu width less the button.
+    function browserMenuPoint(position) {
+        return Qt.point(position.x - 265 + 24, position.y)
+    }
     browser.home: libraryOn
     browser.grid: browseGrid
     browser.onAddRequested: browseSection === "playlists" ? view.newPlaylistRequested() : browseSection === "network" ? view.networkStreamRequested() : libraryOn ? addFolder.open() : undefined
