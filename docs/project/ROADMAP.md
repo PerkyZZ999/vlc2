@@ -45,7 +45,7 @@ Every slice ends with 4 items. The slice demonstrates its acceptance and has a v
 ## Slice S8 — Remaining dialogs + subtitle flow
 - **Acceptance:** the Add Subtitles to Playlist/Folder 4-step flow; the dialogs that are not done yet.
 - **Requirements:** R-013, R-032
-- **Status:** done (2026-10-14) with leftovers in W-027, W-082, W-083. Done: Add Subtitles, Keyboard Shortcuts, app and player menus, and queue / bookmarks / chapters. The playback panel and the video / audio / subtitle settings panels are also done. Open: profiles and menu submenus.
+- **Status:** done (2026-10-14) with leftovers in W-027. Done: Add Subtitles, Keyboard Shortcuts, app and player menus, and queue / bookmarks / chapters. The playback panel and the video / audio / subtitle settings panels are also done. Profiles and the Open Recent submenu followed in W-083, and Add Subtitles in W-082.
 
 ## Slice S9 — MVP hardening
 - **Acceptance:** full visual-diff sweep of all MVP screens; fixture corpus without crashes; N-001 performance checks; one-week daily-use trial starts.

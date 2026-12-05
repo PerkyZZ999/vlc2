@@ -1,7 +1,7 @@
 # Work items (current slice)
 
 ## Current slice
-S9 — MVP hardening. Open from earlier slices: W-027, W-045, W-061, W-063, W-071, W-072, W-083.
+S9 — MVP hardening. Open from earlier slices: W-027, W-045, W-061, W-063, W-072.
 
 ## Latest continuation (2026-10-20)
 - The inherited third batch of quick wins is done. The batch adds About (`Shift+F1`), folder Info and playlist Properties. Folder Info opens from the library and from the library beside the player. Queue sorting works from the full player and from the mini-player. The 4 features share read-only sheets and 1 sort menu. D-031 and VALIDATION.md record the scope and the tests.

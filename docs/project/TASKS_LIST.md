@@ -6,11 +6,11 @@ This file was last aligned with the docs on 2026-12-05. `docs/project/STATE.md` 
 
 The work has 3 horizons:
 
-1. **Close the MVP** (slice S9). The player, library, settings, onboarding and dialogs are built. What is left is 1 export, the unfinished rows of section 2, and your acceptance.
+1. **Close the MVP** (slice S9). The player, library, settings, onboarding and dialogs are built. What is left is the unfinished rows of section 2 and your acceptance.
 2. **Public release** (phase 7). License, rename, packaging and the GitHub publish. Each of these needs you.
 3. **Full product after the MVP.** `L-001` to `L-007` and the VLC 3 gaps that still need a Figma frame or a choice from you. These items are not part of the MVP success signal.
 
-Suggested order: finish the export, you review and run the trial, file the upstream crash report, then lock the release decisions. Start `L-001` only after you accept the MVP.
+Suggested order: you review and run the trial, file the upstream crash report, then lock the release decisions. Start `L-001` only after you accept the MVP.
 
 ## Where it stands
 
