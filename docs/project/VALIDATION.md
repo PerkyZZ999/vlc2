@@ -1641,3 +1641,10 @@
 - `rust-tc doctor`: passes (fmt, clippy, 152 nextest tests, doctests, cargo-deny, cargo-shear, cargo-hack).
 - `tests/qml/run.sh`: 58 pass. `tests/visual/run.sh`: 67 of 67 pass. `python tests/app/run.py`: 29 PASS lines and FLOWS COMPLETE. Earlier in the pass: soak (75 opens), corpus, cli, mpris and a11y pass.
 - `tools/qmllint.sh`: fails only on `prefer-typed-properties`, 132 against a baseline of 121 (see STATE.md).
+
+## Dependencies at their latest versions (D-073), 2026-12-05
+- Commits 0462fa6 (libmpv2 7.0.1, anyhow, cc, clap, libc 0.2.191, roxmltree, toml 1.2, walkdir, zbus 6.6, lockfile) and 17d8e82 (qtbridge 0.4.1 with the D-050 patch carried over; `QThreadHandle` in place of `QmlMethodInvoker`).
+- `rust-tc doctor`: passes. 152 tests; advisories, bans, licenses and sources ok. Left: the upstream duplicate-crate warnings, libmpv2's deprecated SPDX id, and "unused workspace dependency `tempfile`", which only appears while `cargo hack --no-dev-deps` strips the dev-dependencies.
+- `tools/qmllint.sh` passes. `tests/qml/run.sh` 58 pass, `tests/visual/run.sh` 67 of 67, `python tests/app/run.py` 29 PASS and FLOWS COMPLETE, MPRIS, CLI, corpus and a11y pass.
+- Soak (`tests/soak/run.sh 150`): the D-062 driver crash (SIGSEGV in `iHD_drv_video.so` `vaSyncSurface`, under `mpv_render_context_render` on `QSGRenderThread`) showed up in 6 of 8 runs of the new build while the host load was 15 to 30. A pre-update build (8209361, in a worktree) crashes in the same place. With the runs interleaved under the same load: pre-update 1 crash in 6 runs, new build 0 in 6. No regression shown; the crash looks more frequent under heavy host load.
+- Earlier the same day, the typed-property batch (8209361): 132 → 121 `prefer-typed-properties`, visual 67 of 67, QML tests 58. The app flows timed out twice under load 30 at different stages, with no QML error, and passed in this run.
