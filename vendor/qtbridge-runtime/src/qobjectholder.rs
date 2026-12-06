@@ -6,6 +6,7 @@ use std::ptr::NonNull;
 use std::rc::Rc;
 
 use qtbridge_type_lib::{QMetaType, QObject};
+use qtbridge_type_lib::core::qobject;
 use crate::qproxies::{QCppProxy, QRustProxy, PlacementAddress, AdapterUpcast};
 use crate::registry::Owner;
 use crate::rustobjectgetter::get_rust_proxy;
@@ -16,7 +17,7 @@ pub type CppProxyOf<T> = <<T as QObjectHolder>::ProxyRust as QRustProxy>::ProxyC
 
 /// Bridge proxy selection and connector behind every `#[qobject]` type.
 #[doc(hidden)]
-pub trait QObjectHolder : DispatchMetaCall + QMetaInfo + Sized + 'static
+pub unsafe trait QObjectHolder : DispatchMetaCall + QMetaInfo + Sized + 'static
 where
     Self::ProxyRust: AdapterUpcast<Self>,
     Self::ProxyRust: QRustProxy,
@@ -54,7 +55,7 @@ where
     /// default serves generic types and hand-written impls.
     fn get_qobject_ptr_qmetatype() -> QMetaType {
         let iface = crate::qmetatypeforqobject::ptr_interface_for_generic::<Self>();
-        QMetaType::new_with_interface(iface as *const _)
+        QMetaType::new_with_interface(iface)
     }
 
     /// Return a pointer to the Rust proxy associated with the specified object,
@@ -85,7 +86,7 @@ where
     fn rc_ref_cell_to_qobject(self_obj: &Rc<RefCell<Self>>) -> *const QObject {
         let proxy_ptr = Self::try_get_rust_proxy_ptr_from_ptr(self_obj.as_ptr())
             .unwrap_or_else( || {
-                Self::register_instance(self_obj.clone(), Owner::RustRegistry, None);
+                Self::register_instance(self_obj.clone(), Owner::RustRegistry);
                 Self::try_get_rust_proxy_ptr_from_ptr(self_obj.as_ptr())
                     .expect("Failed to attach and register a proxy")
             }
@@ -109,7 +110,7 @@ where
         // that is not identical to `Self`'s dynamic meta-object, yet the
         // underlying proxy/object is still a `Self` (QML only layers a
         // meta-object on top, it does not change the Rust type).
-        let qobj_meta_obj = unsafe { qobj_ref.get_qmeta_object().as_ref() };
+        let qobj_meta_obj = unsafe { qobject::meta_object(qobj_ref).as_ref() };
         let self_meta_obj = unsafe {
             Self::get_shared_dynamic_meta_object_data().get_meta_object().as_ref()
         };
@@ -144,10 +145,27 @@ where
 
     /// Creates the proxy pair for the given Rust object instance, links
     /// them together and registers the object in `crate::registry`.
-    /// The C++ proxy is created with placement new at `at_address` if
-    /// given (QML-created elements), on the heap otherwise.
+    /// The C++ proxy is created on the heap.
     #[doc(hidden)]
-    fn register_instance(
+    fn register_instance(rust_obj_rc: Rc<RefCell<Self>>, owner: Owner) {
+        // SAFETY: Passing no placement address is always safe.
+        unsafe { Self::register_instance_at(rust_obj_rc, owner, None) }
+    }
+
+    /// Like [`register_instance`](Self::register_instance), but the C++
+    /// proxy is created with placement new at `at_address` if
+    /// given (QML-created elements), on the heap otherwise.
+    ///
+    /// # Safety
+    ///
+    /// If `at_address` is `Some(addr)`, `addr` must point to uninitialized
+    /// memory that is valid for writes of a `QCppProxy`. Ownership of that
+    /// storage remains with the caller (in practice the QML engine), which
+    /// must destruct the proxy in place.
+    ///
+    /// Passing `None` is always safe.
+    #[doc(hidden)]
+    unsafe fn register_instance_at(
         rust_obj_rc: Rc<RefCell<Self>>, owner: Owner, at_address: Option<PlacementAddress>,
     ) {
         let key = (*rust_obj_rc).as_ptr() as *const u8;

@@ -290,7 +290,7 @@ Owner of all decisions: The maintainer.
 
 ## D-050 — System tray icon (2026-10-22)
 - **Status:** decided (the maintainer, 2026-10-22)
-- **Decision:** the app object is a `QApplication` (Qt Widgets), so Qt.labs.platform's `SystemTrayIcon` can use its widget fallback. The project vendors `qtbridge-runtime` 0.3.0 under `vendor/` with that one change (`QApp::new`) and patches it in through `[patch.crates-io]`.
+- **Decision:** the app object is a `QApplication` (Qt Widgets), so Qt.labs.platform's `SystemTrayIcon` can use its widget fallback. The project vendors `qtbridge-runtime` (0.4.1 since D-073) under `vendor/` with that one change (`QApp::new`) and patches it in through `[patch.crates-io]`.
 - **Decision:** the tray icon needs 2 conditions: "Show a system tray icon" is on (the default), and the desktop has a tray (`SystemTrayIcon.available`). The icon (`vlc` theme icon) carries the desktop's native menu: Show/Hide, Play/Pause, Previous, Next, Quit. With nothing loaded, Play, Previous and Next are disabled. A left click raises the window. "Start minimized to the tray" hides the window at start only while the icon is really there. So with no tray, the window starts shown and the app makes no icon. Closing the window still quits the app.
 - **Reopen criteria:** qtbridge gains a way to choose the application class (drop the vendored copy), or the maintainer wants closing to hide to the tray.
 
@@ -467,3 +467,9 @@ Owner of all decisions: The maintainer.
 - **Evidence:** RUNE_EVALUATION.md (RUNE `dev` at `ab1a2a6`).
 - **Spike result (2026-12-05):** the video path works: VA-API, OpenGL into linear dmabufs and Vulkan import. Blur, mini-player swap, AT-SPI (Assistive Technology Service Provider Interface) and 125 % scaling pass. The gate fails for 2 reasons. RUNE drops unread frames without telling mpv, so mpv cannot count drops or sync to the display. The GPU render load at 4K is 2.5 times Qt's. Recommendation: reject. Evidence: RUNE_EVALUATION.md, Phase 0 result; VALIDATION.md.
 - **Reopen criteria:** RUNE tells a native-surface producer when each frame is shown or skipped. Or RUNE ships a release with an OpenGL interop or YUV dmabuf import (issue #23 closed).
+
+## D-073 — Dependencies at their latest versions (2026-12-05)
+- **Status:** decided (agent, stack-local under D-013; The maintainer asked for the update)
+- **Decision:** every dependency is at its latest release that builds with `rust-version` 1.89. The majors: qtbridge 0.3 → 0.4.1, libmpv2 6 → 7.0.1, rusqlite 0.40 → 0.43. `libc` stays on 0.2 (1.0 is an alpha).
+- **Migration:** qtbridge 0.4 drops `QmlMethodInvoker`. Workers now reach a bridge through `QThreadHandle::invoke_mut` with a typed drain method (`Notifier` in `notifier.rs`), so `pumpEvents` and `handOver` are no longer slots. A closure for a bridge that is gone is discarded. The D-050 patch is applied again to the vendored `qtbridge-runtime` 0.4.1, which still cannot choose the application class. libmpv2 7 reports an unavailable property as `PropertyData::None` where 6 dropped the event; `watch_event` drops it, so the behavior is unchanged.
+- **Reopen criteria:** a dependency needs a newer `rust-version`, or a release breaks a gate.

@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::any::TypeId;
 use std::collections::HashMap;
 use qtbridge_type_lib::{QMetaTypeInterface, QMetaTypeFlag, QMetaObject, QObject};
+use qtbridge_type_lib::core::{qmetatypeinterface, qobject};
 use crate::qproxies::QCppProxy;
 use crate::QObjectHolder;
 use crate::qobjectholder::CppProxyOf;
@@ -24,16 +25,13 @@ fn monomorphize_default_ctor<T: QObjectHolder + Default>() -> extern "C" fn(*con
     extern "C" fn default_ctor<T: QObjectHolder + Default>(_iface: *const QMetaTypeInterface, addr: *mut u8) {
         let instance =
         Rc::new(RefCell::new(<T as Default>::default()));
-        <T as QObjectHolder>::register_instance(instance, Owner::Engine, Some(addr));
+        unsafe { <T as QObjectHolder>::register_instance_at(instance, Owner::Engine, Some(addr)) };
     }
     default_ctor::<T>
 }
 
-fn monomorphize_dtor<T: QObjectHolder>() -> extern "C" fn (*const QMetaTypeInterface, *mut u8)  {
-    extern "C" fn dtor<T: QObjectHolder>(_iface: *const QMetaTypeInterface, obj: *mut u8) {
-        QObject::destruct(obj.cast());
-    }
-    dtor::<T>
+extern "C" fn dtor(_iface: *const QMetaTypeInterface, obj: *mut u8) {
+    unsafe { qobject::destruct(obj.cast()) };
 }
 
 /// Builds the [`QMetaTypeInterface`] describing `T`.
@@ -45,20 +43,15 @@ pub fn init_interface_for<T: QObjectHolder + Default>()-> QMetaTypeInterface {
         | (QMetaTypeFlag::NeedsMoveConstruction as u32)
         | (QMetaTypeFlag::PointerToQObject as u32);
 
-    let class_name = std::ffi::CString::new(std::any::type_name::<T>())
-        .expect("CString::new failed")
-        .into_bytes_with_nul()
-        .leak();
-
-    QMetaTypeInterface::fill_fields(
+    qmetatypeinterface::fill_fields(
         <CppProxyOf<T> as QCppProxy>::get_align(),
         <CppProxyOf<T> as QCppProxy>::get_size(),
         flags,
-        class_name,
+        std::any::type_name::<T>(),
         monomorphize_meta_object_fn::<T>() as usize,
         monomorphize_default_ctor::<T>() as usize,
         0,
-        monomorphize_dtor::<T>() as usize,
+        dtor as *const () as usize,
     )
 }
 
@@ -70,16 +63,11 @@ pub fn init_ptr_interface_for<T: QObjectHolder>() -> QMetaTypeInterface {
         | (QMetaTypeFlag::PointerToQObject as u32)
         | (QMetaTypeFlag::RelocatableType as u32);
 
-    let name = std::ffi::CString::new(format!("{}*", std::any::type_name::<T>()))
-        .expect("CString::new failed")
-        .into_bytes_with_nul()
-        .leak();
-
-    QMetaTypeInterface::fill_fields(
+    qmetatypeinterface::fill_fields(
         std::mem::align_of::<*mut QObject>(),
         std::mem::size_of::<*mut QObject>(),
         flags,
-        name,
+        &format!("{}*", std::any::type_name::<T>()),
         monomorphize_meta_object_fn::<T>() as usize,
         0,
         0,

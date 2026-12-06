@@ -21,16 +21,15 @@ impl AppContext {
         let Some(listener) = crate::single::take_listener() else {
             return;
         };
-        let invoker = self.get_qml_method_invoker();
+        let bridge = self.get_thread_handle();
         std::thread::spawn(move || {
             for stream in listener.incoming().map_while(Result::ok) {
                 HANDED.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push(crate::single::read(stream));
-                invoker.invoke_method("handOver");
+                bridge.invoke_mut(Self::hand_over);
             }
         });
     }
 
-    #[qslot]
     fn hand_over(&mut self) {
         let handed = std::mem::take(&mut *HANDED.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
         for media in handed {

@@ -27,7 +27,7 @@ libmpv2 = "7.0.1"
 libmpv2-sys = "4.0.1"
 palette = "0.7.7"
 qt-build-utils = "0.10.0"
-qtbridge = "0.3.0"
+qtbridge = "0.4.1"
 roxmltree = "0.21.2"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0.229", features = ["derive"] }
@@ -43,7 +43,7 @@ zbus = { version = "6.6.0", default-features = false, features = ["default-rt", 
 [profile.dev.package."*"]
 opt-level = 2
 
-# D-050: qtbridge-runtime 0.3.0 with a QApplication (Qt Widgets) instead of a
+# D-050: qtbridge-runtime 0.4.1 with a QApplication (Qt Widgets) instead of a
 # QGuiApplication, so Qt.labs.platform's tray icon can fall back to widgets.
 [patch.crates-io]
 qtbridge-runtime = { path = "vendor/qtbridge-runtime" }

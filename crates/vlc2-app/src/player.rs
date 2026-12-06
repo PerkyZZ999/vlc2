@@ -56,8 +56,8 @@ struct CueSource {
 /// The playback engine as the `PlayerBridge` QML singleton.
 ///
 /// mpv events arrive on the core's event thread; they are queued on a channel
-/// and drained on the Qt thread by `pumpEvents`, which the event thread
-/// schedules through a `QmlMethodInvoker`.
+/// and drained on the Qt thread by `pump_events`, which the event thread
+/// schedules through a `QThreadHandle`.
 #[derive(Default)]
 pub struct PlayerBridge {
     player: Option<Player>,
@@ -676,7 +676,6 @@ impl PlayerBridge {
     }
 
     /// Applies queued mpv events. Scheduled by the event thread.
-    #[qslot]
     fn pump_events(&mut self) {
         let Some((_, rx)) = self.events.clone() else {
             return;
@@ -775,8 +774,8 @@ impl PlayerBridge {
             ..PlayerConfig::default()
         };
         let (tx, rx) = unbounded();
-        let events = Notifier::new(tx.clone(), self.get_qml_method_invoker());
-        let commands = Notifier::new(tx.clone(), self.get_qml_method_invoker());
+        let events = Notifier::new(tx.clone(), self.get_thread_handle(), Self::pump_events);
+        let commands = Notifier::new(tx.clone(), self.get_thread_handle(), Self::pump_events);
         self.hwdec = config.hwdec.clone();
         self.speed = 1.0;
         match vlc2_desktop::mpris::Mpris::start(None, move |command| commands.send(Message::Mpris(command))) {
@@ -805,7 +804,7 @@ impl PlayerBridge {
     /// A way back to the Qt thread for a worker; `None` until the player runs.
     fn notifier(&mut self) -> Option<Notifier<Message>> {
         let tx = self.events.as_ref()?.0.clone();
-        Some(Notifier::new(tx, self.get_qml_method_invoker()))
+        Some(Notifier::new(tx, self.get_thread_handle(), Self::pump_events))
     }
 
     /// Decodes the current file on a worker thread; the result arrives as a `Message::Waveform`.

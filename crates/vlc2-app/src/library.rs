@@ -100,7 +100,6 @@ impl LibraryBridge {
     }
 
     /// Applies what the workers handed over.
-    #[qslot]
     fn pump_events(&mut self) {
         let Some((_, rx)) = self.mailbox.clone() else {
             return;
@@ -655,7 +654,7 @@ impl LibraryBridge {
     /// A way back to the Qt thread for a worker.
     fn notifier(&mut self) -> Notifier<Message> {
         let tx = self.mailbox.get_or_insert_with(unbounded).0.clone();
-        Notifier::new(tx, self.get_qml_method_invoker())
+        Notifier::new(tx, self.get_thread_handle(), Self::pump_events)
     }
 
     /// Attaches a finished download, unless its request was canceled, and reports it with `linkFinished`.

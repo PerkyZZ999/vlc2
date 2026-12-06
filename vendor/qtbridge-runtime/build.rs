@@ -18,18 +18,12 @@ fn main() {
         "dynamicmetaobjectdata",
         "qmetatypeget",
         "qmlprivate",
+        "qqmllistproperty",
         "qresource",
         "registry",
         "rustobjectgetter",
-        "qml_method_invoker",
+        "qthreadhandle",
     ];
-
-    let other_rust_files: Vec<&str> = vec!(
-    );
-
-    let other_cpp_files: Vec<&str> = vec!(
-        "widgetsapp.cpp",
-    );
 
     let qt_modules = [
         "Core",
@@ -54,16 +48,9 @@ fn main() {
         }
     }
 
-    for rust_file in other_rust_files {
-        let rust_file = format!("src/{rust_file}");
-        println!("cargo::rerun-if-changed={rust_file}");
-    }
-
-    for cpp_file in other_cpp_files {
-        let cpp_file = format!("src/cpp/{cpp_file}");
-        cpp_files.push(cpp_file);
-    }
-
+    // VLC2 patch (D-050): the QApplication factory.
+    println!("cargo::rerun-if-changed=src/cpp/widgetsapp.cpp");
+    cpp_files.push("src/cpp/widgetsapp.cpp".to_string());
 
     let type_lib_include = std::env::var("DEP_QTBRIDGE_TYPE_LIB_INCLUDE")
     .expect("DEP_QTBRIDGE_TYPE_LIB_INCLUDE not set. This variable should have been set by qtbridge-type-lib");

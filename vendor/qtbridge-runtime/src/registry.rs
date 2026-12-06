@@ -44,18 +44,19 @@ use std::collections::HashMap;
 use std::rc::Weak;
 
 use qtbridge_type_lib::QObject;
+use qtbridge_type_lib::core::qobject;
 
 #[cxx::bridge]
 mod ffi {
     unsafe extern "C++" {
-        include!("qtbridge-type-lib/src/generated/core/qobject/cpp/qobject.h");
+        include!("qtbridge-type-lib/src/core/qobject/cpp/qobject.h");
         type QObject = qtbridge_type_lib::QObject;
 
         include!("cpp/registry.h");
     }
 
     unsafe extern "C++" {
-        include!("qtbridge-type-lib/src/generated/qml/qqmlapplicationengine/cpp/qqmlapplicationengine.h");
+        include!("qtbridge-type-lib/src/qml/qqmlapplicationengine/cpp/qqmlapplicationengine.h");
         type QQmlApplicationEngine = qtbridge_type_lib::QQmlApplicationEngine;
     }
 
@@ -131,7 +132,7 @@ impl Drop for Entries {
     fn drop(&mut self) {
         for (_, entry) in self.map.drain() {
             if entry.owner == Owner::RustRegistry {
-                QObject::delete(entry.qobject);  // Deletes both proxies
+                unsafe { qobject::delete(entry.qobject) };  // Deletes both proxies
             }
         }
     }
@@ -173,10 +174,9 @@ pub(crate) fn register(
 /// Takes ownership back when a handed-over object re-enters Rust.
 pub(crate) fn repin(key: *const u8) {
     REGISTRY.with_borrow(|entries| {
-        if let Some(entry) = entries.map.get(&key) {
-            if entry.owner == Owner::RustRegistry {
-                unsafe { ffi::set_cpp_ownership(entry.qobject) };
-            }
+        if let Some(entry) = entries.map.get(&key)
+            && entry.owner == Owner::RustRegistry {
+            unsafe { ffi::set_cpp_ownership(entry.qobject) };
         }
     });
 }
@@ -268,10 +268,10 @@ pub fn collect_garbage() {
         for (value, qobject) in doomed {
             // Ensure that the Rust object is alive for the whole destructor
             let keep_alive = value.upgrade();
-            assert!(!keep_alive.is_none());
+            assert!(keep_alive.is_some());
             // Tears down the proxy pair; its on_drop removes the registry
             // entry.
-            QObject::delete(qobject);
+            unsafe { qobject::delete(qobject) };
             // Ours is the last reference: this frees the Rust object,
             // running a user-provided Drop if there is one.
             drop(keep_alive);

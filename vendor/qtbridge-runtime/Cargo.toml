@@ -13,7 +13,7 @@
 edition = "2024"
 rust-version = "1.88.0"
 name = "qtbridge-runtime"
-version = "0.3.0"
+version = "0.4.1"
 build = "build.rs"
 links = "qtbridge-runtime"
 autolib = false
@@ -34,6 +34,11 @@ serde_json = ["dep:serde_json"]
 [lib]
 name = "qtbridge_runtime"
 path = "src/lib.rs"
+
+[[test]]
+name = "qapp_tests"
+path = "tests/qapp_tests.rs"
+harness = false
 
 [dependencies.cxx]
 version = "1.0.158"
@@ -57,7 +62,7 @@ version = "0.3"
 optional = true
 
 [dependencies.qtbridge-type-lib]
-version = "0.3.0"
+version = "0.4.1"
 
 [dependencies.serde_json]
 version = "1"
@@ -70,4 +75,4 @@ version = "1.0.158"
 features = ["parallel"]
 
 [build-dependencies.qtbridge-build-utils]
-version = "0.3.0"
+version = "0.4.1"

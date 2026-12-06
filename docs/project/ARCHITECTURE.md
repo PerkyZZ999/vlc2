@@ -14,7 +14,7 @@ VLC2 is a single desktop process. The Rust crates own all state and behavior. QM
                │ qtbridge #[qobject] properties/slots   │ mpv_handle*
 ┌──────────────┴──────────── vlc2-app (Rust) ──────────┴────────────┐
 │ PlayerBridge · LibraryBridge · SettingsBridge · AppContext        │
-│                ← QmlMethodInvoker (cross-thread)                  │
+│                ← QThreadHandle (cross-thread)                     │
 └──────▲────────────────▲──────────────────▲────────────────────────┘
        │                │                  │
   vlc2-core        vlc2-library        vlc2-settings
@@ -53,16 +53,16 @@ VLC2/
 |---|---|---|
 | vlc2-core | Own the `Mpv`; expose typed commands (open, play/pause, seek, volume, tracks, sub-add, speed) and a stream of `PlayerEvent`s (time, duration, pause, tracks, eof, errors) | The event thread runs `wait_event` and observes properties; no GUI-thread polling (lesson from the spike) |
 | vlc2-video | Draw frames from the mpv render API into a QQuickFramebufferObject | Lazy render context; emits `ready()`; no ADVANCED_CONTROL; forces the OpenGL backend (D-009) |
-| vlc2-library | Index media folders, keep the DB current, provide queries for Home rows, folders, search, recents, playlists | Background thread; QmlMethodInvoker posts the results to Qt |
+| vlc2-library | Index media folders, keep the DB current, provide queries for Home rows, folders, search, recents, playlists | Background thread; a `QThreadHandle` posts the results to Qt |
 | vlc2-settings | Load and save settings; map settings to mpv options | Pure Rust, unit-tested |
 | vlc2-app | Bridge everything to QML; window and shortcuts; CLI | Only crate that depends on `qtbridge` (risk 1 isolation) |
 | QML Theme/Components/Screens | Pixel-perfect views; no business logic | Colors only from Theme tokens (R-001) |
 
 ## Data flow
 - **User action:** QML calls a slot on PlayerBridge. PlayerBridge calls vlc2-core. vlc2-core sends an mpv command (thread-safe client API).
-- **Player state:** the mpv event thread turns events into `PlayerEvent`s and queues them on a channel. The thread then calls `invoker.invoke_method("pumpEvents")`. On the Qt thread, `PlayerBridge` drains the channel, updates its properties and emits notify signals. QML then rebinds.
+- **Player state:** the mpv event thread turns events into `PlayerEvent`s and queues them on a channel. Through a `Notifier` (`notifier.rs`), the thread then posts `PlayerBridge::pump_events` with a `QThreadHandle`. On the Qt thread, `PlayerBridge` drains the channel, updates its properties and emits notify signals. QML then rebinds.
 - **Video:** the mpv update callback queues `update()` on the video item through the application object, guarded by a `QPointer`, since the threaded render loop may free the renderer after the item. The renderer copies the mpv handle and the window in `synchronize()`. The render thread then calls `mpv_render_context_render` into the FBO.
-- **Library:** the scanner thread writes to SQLite with its own connection, then calls `invoke_method("scanFinished")`. The thumbnail worker calls `invoke_method("thumbnailsReady")` in batches. On the Qt thread, `LibraryBridge` raises its `revision`, and the QML bindings that read `revision` run their queries again.
+- **Library:** the scanner thread writes to SQLite with its own connection, then sends `Scanned` through a `Notifier`. The thumbnail worker sends `Thumbnails` in batches. On the Qt thread, `LibraryBridge::pump_events` raises its `revision`, and the QML bindings that read `revision` run their queries again.
 
 ## Trust & boundaries
 - **Authn/z:** none (local single-user app).

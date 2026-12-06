@@ -3,10 +3,13 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::pin::Pin;
 
 use cxx::UniquePtr;
-use cxx_qt_lib::QObjectMutPtr;
-use qtbridge_type_lib::{QGuiApplication, QQmlApplicationEngine, QString, QVariant, QVariantMap};
+use cxx_qt::casting::Upcast;
+use qtbridge_type_lib::{
+    QGuiApplication, QObjectMutPtr, QQmlApplicationEngine, QQmlEngine, QUrl, QString, QVariant, QVariantMap,
+};
 use crate::qmlelement::QmlElement;
 use crate::qobjectholder::QObjectHolder;
 
@@ -40,6 +43,8 @@ pub struct QApp {
     engine: UniquePtr<QQmlApplicationEngine>,
     #[allow(dead_code)]
     app: UniquePtr<QGuiApplication>,
+    #[allow(dead_code)]
+    quit_connection: cxx_qt::QMetaObjectConnectionGuard,
     // create QVariant at load time to avoid storing raw QObject pointers.
     initial_properties: Vec<(QString, Box<dyn FnOnce() -> QVariant>)>,
 }
@@ -54,6 +59,8 @@ impl Drop for QApp {
     }
 }
 
+// Not Default: New needs to be in main thread. Once per process.
+#[allow(clippy::new_without_default)]
 impl QApp {
     /// Creates the Qt application and QML engine.
     ///
@@ -65,9 +72,17 @@ impl QApp {
         // Clean up the registry in sync with the QML
         // garbage collection (see `registry::install_gc_sentinel`).
         crate::registry::install_gc_sentinel(engine.pin_mut());
+
+        let quit_connection = engine.as_mut().unwrap().on_object_creation_failed(
+            |engine: Pin::<&mut QQmlApplicationEngine>, _: &QUrl| {
+                let engine: Pin<&mut QQmlEngine> = engine.upcast_pin();
+                engine.quit();
+            });
+
         Self {
-            engine: engine,
-            app: app,
+            engine,
+            app,
+            quit_connection,
             initial_properties: Vec::new(),
         }
     }
@@ -248,6 +263,11 @@ impl QApp {
     pub fn application_name(&mut self, name: &str) -> &mut Self {
         self.app.pin_mut().set_application_name(&name.into());
         self
+    }
+
+    #[doc(hidden)]
+    pub fn qml_engine(&mut self) -> std::pin::Pin<&mut QQmlEngine> {
+        self.engine.pin_mut().upcast_pin()
     }
 }
 
