@@ -34,6 +34,11 @@ App.Main {
         const key = "audio/footer/default-preset"
         const row = "audio/filters/2-pass"
         if (!restartCheck) {
+            const revision = SettingsBridge.revision
+            panel.set("audio/filters/equalizer", "Rock")
+            FlowLib.check(SettingsBridge.revision === revision + 1, "one settings update for all bands")
+            FlowLib.check(panel.values["audio/equalizer/60-hz"] === 0.7, "the panel reflects the Rock curve")
+            panel.set("audio/filters/equalizer", "None")
             panel.set(row, true)
             player.savePreset("audio", "Studio")
             panel.set(row, false)

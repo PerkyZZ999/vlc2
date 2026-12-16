@@ -2,46 +2,67 @@
 
 use std::path::PathBuf;
 
-/// The audio effects as the Settings window sends them (see `setAudioFilters`).
-#[derive(Debug, Default, serde::Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub(super) struct EffectsJson {
-    stereo_mode: Option<String>,
-    normalize: bool,
-    loudness_target: Option<f64>,
-    night_mode: bool,
-    compressor: bool,
-    compressor_params: Option<String>,
-    stereo_widening: bool,
-    karaoke: bool,
-    chorus: bool,
-    pitch: Option<f64>,
-    two_pass: bool,
-    spatial: Option<String>,
+use crate::settings::Rows;
+
+// Slider position and displayed value at the Figma reference point.
+const COMPRESSOR: [(&str, f64, f64); 7] = [
+    ("fm5-peak", 0.1424, 0.2),
+    ("attack", 0.0696, 25.),
+    ("release", 0.1519, 100.),
+    ("threshold", 0.6297, -11.),
+    ("ratio", 0.3038, 4.),
+    ("knee-radius", 0.4873, 5.),
+    ("makeup-gain", 0.3228, 7.),
+];
+
+pub(super) fn compressor_bands() -> Vec<String> {
+    COMPRESSOR.iter().map(|(name, _, _)| name.to_string()).collect()
 }
 
-impl EffectsJson {
-    pub(super) fn effects(self) -> vlc2_core::AudioEffects {
+pub(super) fn compressor_value(band: &str, position: f64) -> f64 {
+    COMPRESSOR.iter().find(|(name, _, _)| *name == band).map_or(0., |(_, anchor, value)| position / anchor * value)
+}
+
+impl Rows {
+    fn compressor_params(&self) -> Option<String> {
+        let mut touched = false;
+        let [peak, attack, release, threshold, ratio, knee, makeup] = COMPRESSOR.map(|(name, anchor, value)| {
+            let level = self.number(&format!("audio/compressor/{name}"));
+            touched |= level.is_some();
+            level.unwrap_or(anchor) / anchor * value
+        });
+        if !touched {
+            return None;
+        }
+        let threshold = 10_f64.powf(threshold / 20.);
+        let detection = if peak >= 0.1 { "peak" } else { "rms" };
+        Some(format!(
+            "acompressor=threshold={threshold:.4}:ratio={ratio:.2}:attack={attack:.1}:release={release:.1}:knee={knee:.2}:makeup={makeup:.2}:detection={detection}"
+        ))
+    }
+
+    pub(super) fn effects(&self) -> vlc2_core::AudioEffects {
+        let compressor_params = self.compressor_params();
+        let spatial = self.on("audio/effects/spatial-audio", false).then(|| {
+            match self.text("audio/effects/spatial-audio-mode", "") {
+                "Crossfeed" => vlc2_core::Spatial::Crossfeed,
+                "Speakers (5.1 upmix)" => vlc2_core::Spatial::Speakers,
+                _ => vlc2_core::Spatial::Headphones { sofa: hrtf_file("sofa"), hrir: hrtf_file("wav") },
+            }
+        });
         vlc2_core::AudioEffects {
-            stereo_mode: vlc2_core::StereoMode::from_name(self.stereo_mode.as_deref().unwrap_or_default()),
-            normalize: self.normalize,
-            loudness_target: self.loudness_target,
-            night_mode: self.night_mode,
-            compressor: self.compressor,
-            compressor_params: self.compressor_params.filter(|text| !text.is_empty()),
-            stereo_widening: self.stereo_widening,
-            karaoke: self.karaoke,
-            chorus: self.chorus,
-            pitch: self.pitch.unwrap_or(0.0),
-            two_pass: self.two_pass,
-            spatial: match self.spatial.as_deref() {
-                Some("headphones") => {
-                    Some(vlc2_core::Spatial::Headphones { sofa: hrtf_file("sofa"), hrir: hrtf_file("wav") })
-                }
-                Some("crossfeed") => Some(vlc2_core::Spatial::Crossfeed),
-                Some("speakers") => Some(vlc2_core::Spatial::Speakers),
-                _ => None,
-            },
+            stereo_mode: vlc2_core::StereoMode::from_name(&self.text("audio/stereo-mode", "Stereo").to_lowercase()),
+            normalize: self.on("audio/loudness/normalize-loudness", false),
+            loudness_target: self.number("audio/loudness/target-level"),
+            night_mode: self.on("audio/loudness/night-mode", false),
+            compressor: self.on("audio/effects/compressor", false) || compressor_params.is_some(),
+            compressor_params,
+            stereo_widening: self.on("audio/effects/stereo-widening", false),
+            karaoke: self.on("audio/effects/karaoke", false),
+            chorus: self.on("audio/effects/chorus-flanger", false),
+            pitch: self.number("audio/effects/pitch-shift").unwrap_or_default(),
+            two_pass: self.on("audio/effects/two-pass", false),
+            spatial,
         }
     }
 }
@@ -74,14 +95,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn effects_json_reads_the_settings_windows_fields() {
-        let json = r#"{"stereoMode":"left","normalize":true,"loudnessTarget":null,"compressorParams":"","pitch":2,"spatial":"crossfeed"}"#;
-        let effects = serde_json::from_str::<EffectsJson>(json).unwrap().effects();
+    fn settings_drive_audio_effects_and_optional_bands() {
+        let rows: Rows = serde_json::from_value(serde_json::json!({
+            "audio/stereo-mode":"Left","audio/loudness/normalize-loudness":true,"audio/effects/pitch-shift":"2",
+            "audio/effects/spatial-audio":true,"audio/effects/spatial-audio-mode":"Crossfeed",
+            "audio/effects/equalizer":true,"audio/effects/equalizer/preamp":0.75,"audio/effects/equalizer/6-khz":0.333,
+            "audio/compressor/fm5-peak":0.0,
+        }))
+        .unwrap();
+        let effects = rows.effects();
         assert_eq!(effects.stereo_mode, vlc2_core::StereoMode::Left);
-        assert!(effects.normalize && !effects.karaoke);
-        assert_eq!((effects.loudness_target, effects.compressor_params, effects.pitch), (None, None, 2.0));
+        assert!(effects.normalize && effects.compressor && !effects.karaoke);
+        assert_eq!((effects.loudness_target, effects.pitch), (None, 2.0));
         assert_eq!(effects.spatial, Some(vlc2_core::Spatial::Crossfeed));
-        assert_eq!(EffectsJson::default().effects(), vlc2_core::AudioEffects::default());
+        assert_eq!(
+            effects.compressor_params.unwrap(),
+            "acompressor=threshold=0.2818:ratio=4.00:attack=25.0:release=100.0:knee=5.00:makeup=7.00:detection=rms"
+        );
+        let eq = rows.equalizer().unwrap();
+        assert_eq!(eq.preamp, 10.);
+        assert_eq!(eq.bands.len(), 10);
+        assert_eq!(eq.bands[6], (6000., -6.7));
+        assert_eq!(eq.bands[9], (16000., 0.));
+        assert_eq!(Rows::default().effects(), vlc2_core::AudioEffects::default());
+        assert!(Rows::default().equalizer().is_none());
     }
 
     #[test]

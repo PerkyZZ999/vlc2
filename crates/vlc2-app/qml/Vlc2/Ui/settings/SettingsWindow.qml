@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Vlc2.Ui
 import vlc2_app
-import "Equalizer.js" as Equalizer
 import "SettingsData.js" as SettingsData
 import "SettingsRows.js" as SettingsRows
 
@@ -77,11 +76,6 @@ Item {
         "controls/keyboard-shortcuts/reset-all-shortcuts": () => SettingsBridge.resetShortcuts(),
         "controls/keyboard-shortcuts/defaults": () => root.shortcutsRequested(),
     })
-
-    function equalizerLabels() {
-        const editor = Object.values(SettingsData.frames).map(frame => frame.items.find(item => item.type === "equalizer" && item.open)).find(item => item)
-        return editor.bands.map(band => band.label)
-    }
 
     implicitWidth: 1048
     implicitHeight: 865
@@ -261,11 +255,10 @@ Item {
         onChanged: (row, value) => {
             if (!root.live)
                 return
-            SettingsBridge.setValue(row.key, JSON.stringify(value))
-            if (row.key === Equalizer.presetKey) {
-                for (const [key, level] of Equalizer.presetLevels(value, root.equalizerLabels()))
-                    SettingsBridge.setValue(key, JSON.stringify(level))
-            }
+            if (row.key === "audio/effects/equalizer-preset")
+                SettingsBridge.selectEqualizer(value, false)
+            else
+                SettingsBridge.setValue(row.key, JSON.stringify(value))
         }
     }
 }

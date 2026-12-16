@@ -464,16 +464,9 @@ PlayerScreen {
         "audio/filters/adjust-pitch": Object.assign(settingRow("audio/effects/pitch-shift",
             text => (parseFloat(text) || 0) / 24 + 0.5, position => String(Math.round((position * 2 - 1) * 12))), { start: 0.5 }),
         "audio/filters/equalizer": {
-            options: [qsTr("None")].concat(Object.keys(Equalizer.presets)),
-            stored: () => setting("audio/effects/equalizer", false) ? setting(Equalizer.presetKey, "Flat") : qsTr("None"),
-            store: choice => {
-                SettingsBridge.setValue("audio/effects/equalizer", JSON.stringify(choice !== qsTr("None")))
-                if (choice === qsTr("None"))
-                    return
-                SettingsBridge.setValue(Equalizer.presetKey, JSON.stringify(choice))
-                for (const [key, level] of Equalizer.presetLevels(choice, Equalizer.labels()))
-                    SettingsBridge.setValue(key, JSON.stringify(level))
-            },
+            options: [qsTr("None")].concat(SettingsOptions.options["audio/effects/equalizer-preset"].slice(2)),
+            stored: () => setting("audio/effects/equalizer", false) ? setting("audio/effects/equalizer-preset", "Flat") : qsTr("None"),
+            store: choice => SettingsBridge.selectEqualizer(choice === qsTr("None") ? "None" : choice, true),
         },
         "audio/defaults/stereo-mode#2": Object.assign(settingRow("audio/stereo-mode"), {
             options: [qsTr("Stereo"), qsTr("Mono"), qsTr("Left"), qsTr("Right"), qsTr("Reverse")],
@@ -555,8 +548,9 @@ PlayerScreen {
     // Equalizer bands and the compressor bars of the opened audio sections.
     function sectionRows() {
         const rows = {}
-        for (const band of ["preamp", "60-hz", "170-hz", "310-hz", "600-hz", "1-khz", "3-khz", "6-khz", "12-khz", "14-khz", "16-khz"]) {
-            const storedKey = Equalizer.prefix + band
+        for (const label of Equalizer.labels()) {
+            const storedKey = Equalizer.key(label)
+            const band = storedKey.slice(Equalizer.prefix.length)
             const row = settingRow(storedKey)
             const write = row.store
             row.store = value => {
@@ -566,7 +560,7 @@ PlayerScreen {
             row.text = value => qsTr("%1 dB").arg(Equalizer.gain(value).toFixed(1))
             rows["audio/equalizer/" + band] = row
         }
-        for (const band in Compressor.anchors) {
+        for (const band of PlayerBridge.compressorBands()) {
             const key = "audio/compressor/" + band
             const row = settingRow(key)
             const write = row.store
@@ -574,7 +568,7 @@ PlayerScreen {
                 write(value)
                 SettingsBridge.setValue("audio/effects/compressor", JSON.stringify(true))
             }
-            row.text = value => Compressor.text(band, value)
+            row.text = value => Compressor.text(band, PlayerBridge.compressorValue(band, value))
             rows[key] = row
         }
         return rows

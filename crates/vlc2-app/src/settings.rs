@@ -1,8 +1,42 @@
+mod equalizer;
 mod presets;
+use std::collections::BTreeMap;
 
 use presets::Presets;
 use qtbridge::qobject;
 use vlc2_settings::{Settings, Value};
+
+#[derive(Default, serde::Deserialize)]
+#[serde(transparent)]
+pub(crate) struct Rows(BTreeMap<String, Value>);
+
+impl Rows {
+    pub(crate) fn has(&self, key: &str) -> bool {
+        self.0.contains_key(key)
+    }
+    pub(crate) fn on(&self, key: &str, fallback: bool) -> bool {
+        match self.0.get(key) {
+            Some(Value::Bool(value)) => *value,
+            _ => fallback,
+        }
+    }
+    pub(crate) fn number(&self, key: &str) -> Option<f64> {
+        match self.0.get(key) {
+            Some(Value::Number(n)) => Some(*n),
+            Some(Value::Text(text)) => text.trim().parse().ok().filter(|n: &f64| n.is_finite()),
+            _ => None,
+        }
+    }
+    pub(crate) fn choice(&self, key: &str) -> Option<&str> {
+        match self.0.get(key) {
+            Some(Value::Text(text)) => Some(text),
+            _ => None,
+        }
+    }
+    pub(crate) fn text<'a>(&'a self, key: &str, fallback: &'a str) -> &'a str {
+        self.choice(key).unwrap_or(fallback)
+    }
+}
 
 /// The Settings window's store, exposed to QML as the `SettingsBridge`
 /// singleton: one value per row key, written to the settings file on change.
@@ -16,6 +50,40 @@ pub struct SettingsBridge {
 #[qobject(Singleton, ConvertToCamelCase)]
 impl SettingsBridge {
     qproperty!("revision", Member = revision, Notify = changed);
+
+    /// Send only playback and library rows. Preset books can contain many copies of these values.
+    #[qslot]
+    fn playback_settings(&mut self) -> String {
+        let rows: BTreeMap<_, _> = self
+            .settings()
+            .values
+            .iter()
+            .filter(|(key, _)| {
+                matches!(
+                    key.split('/').next(),
+                    Some(
+                        "audio"
+                            | "video"
+                            | "playback"
+                            | "subtitles"
+                            | "performance"
+                            | "network"
+                            | "library"
+                            | "privacy"
+                    )
+                ) || key.starts_with("general/diagnostics/")
+                    || key.starts_with("player/playback/")
+            })
+            .collect();
+        serde_json::to_string(&rows).expect("settings contain only scalar values")
+    }
+
+    #[qslot]
+    fn select_equalizer(&mut self, name: String, from_panel: bool) {
+        if equalizer::select(self.settings(), name, from_panel) {
+            self.notify();
+        }
+    }
 
     #[qslot]
     fn preset_names(&mut self, kind: String) -> Vec<String> {

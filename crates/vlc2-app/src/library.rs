@@ -128,14 +128,29 @@ impl LibraryBridge {
     #[qsignal]
     fn changed(&mut self);
 
-    /// Whether later scans include files and folders whose names start with a dot.
     #[qslot]
-    fn set_include_hidden(&mut self, hidden: bool) {
-        self.include_hidden = hidden;
+    fn apply_library_settings(&mut self, snapshot: String) {
+        let rows = match serde_json::from_str::<crate::settings::Rows>(&snapshot) {
+            Ok(rows) => rows,
+            Err(err) => {
+                tracing::warn!("invalid library settings: {err}");
+                return;
+            }
+        };
+        self.include_hidden = rows.on("library/opening-files/show-hidden-files", false);
+        self.set_folder_artwork(
+            rows.text("library/metadata-artwork/fetch-titles-and-artwork", "") == "From the file and its folder",
+        );
+        self.history = History::new(
+            rows.on("privacy/history/save-recently-played-items", true),
+            rows.text("privacy/history/never-remember-items-matching", ""),
+            rows.on("privacy/history/remember-the-playback-position", true)
+                && rows.text("playback/startup/continue-where-you-left-off", "Always") != "Never",
+        );
+        self.set_library_enabled(rows.on("library/metadata-artwork/use-the-media-library", true));
     }
 
     /// Whether music without cover art takes the picture in its folder.
-    #[qslot]
     fn set_folder_artwork(&mut self, on: bool) {
         if self.folder_artwork != on {
             self.folder_artwork = on;
@@ -144,9 +159,11 @@ impl LibraryBridge {
     }
 
     /// "Use the media library". Turning it back on scans the folders already stored.
-    #[qslot]
     fn set_library_enabled(&mut self, on: bool) {
-        let resume = on && self.library_off;
+        if on != self.library_off {
+            return;
+        }
+        let resume = on;
         self.library_off = !on;
         self.changed();
         if resume {
@@ -291,13 +308,6 @@ impl LibraryBridge {
             }
             notifier.send(Message::Scanned);
         });
-    }
-
-    /// The Privacy rows: whether played files are remembered, the comma-separated words of
-    /// paths never remembered, and whether playback resumes where it stopped.
-    #[qslot]
-    fn set_history(&mut self, save: bool, never: String, resume: bool) {
-        self.history = History::new(save, &never, resume);
     }
 
     /// A file started: counts the play unless the Privacy rows keep it out of the history,

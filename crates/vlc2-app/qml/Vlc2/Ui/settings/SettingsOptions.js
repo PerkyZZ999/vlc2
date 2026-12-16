@@ -5,7 +5,7 @@
 // A dropdown without a list here does not open. The output devices are mpv's, the screens Qt's.
 .pragma library
 
-// The languages SettingsEffects.languageCodes knows.
+// Languages mapped to mpv codes in player/preferences/options.rs.
 const languages = ["System language", "English", "French", "German", "Spanish", "Italian", "Portuguese", "Russian", "Japanese", "Korean", "Chinese"]
 
 const options = {

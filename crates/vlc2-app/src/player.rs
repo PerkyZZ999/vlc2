@@ -3,12 +3,12 @@ use qtbridge::{QmlObject, qobject};
 use vlc2_core::{Player, PlayerConfig, PlayerEvent, TrackKind};
 
 use crate::notifier::Notifier;
-use audio::EffectsJson;
 use files::{Recording, notification, numbered_file};
 
 mod audio;
 mod events;
 mod files;
+mod preferences;
 mod queue;
 
 /// Number of loudness samples computed per music file; the seek bar resamples them.
@@ -100,6 +100,7 @@ pub struct PlayerBridge {
     recording_file: String,
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
+    preferences: preferences::Applied,
     /// The configured hardware decoding mode.
     hwdec: String,
     /// The video panel's filters, all in `vf`.
@@ -203,14 +204,12 @@ impl PlayerBridge {
 
     /// "Stop the screensaver during playback" (D-067): keep the screen on while a video
     /// plays, and the computer from sleeping while anything plays.
-    #[qslot]
     fn set_keep_awake(&mut self, on: bool) {
         self.sleep_allowed = !on;
         self.publish();
     }
 
     /// "Show Subtitle Timeline on Seekbar" (D-059): while on, `subtitleCues` follows the selected subtitle track.
-    #[qslot]
     fn set_subtitle_timeline(&mut self, on: bool) {
         self.subtitle_timeline = on;
         self.refresh_cues();
@@ -218,7 +217,6 @@ impl PlayerBridge {
 
     /// "Pause when another app uses audio" (D-041): while on, playback pauses once
     /// another app has played sound for 2 s; it never resumes by itself.
-    #[qslot]
     fn set_pause_for_others(&mut self, on: bool) {
         let notifier = self.notifier().filter(|_| on);
         let watcher = self.others.get_or_insert_with(crate::others::Watcher::default);
@@ -441,23 +439,32 @@ impl PlayerBridge {
 
     /// Writes mpv's log to `path` ("" for none): `json` one object per line, otherwise text;
     /// `details` is "Errors only", "Warnings" or "Everything".
-    #[qslot]
     fn set_log(&mut self, path: String, json: bool, details: String) {
         let format = if json { vlc2_core::LogFormat::Json } else { vlc2_core::LogFormat::Plain };
         self.with(|p| p.set_log(&path, format, vlc2_core::LogDetails::from_name(&details)));
     }
 
-    /// Applies the audio effects and the equalizer. `effects` is a JSON object of
-    /// `vlc2_core::AudioEffects`' fields in camelCase (missing ones are off or default; `stereoMode`
-    /// is "mono", "left", "right" or "reverse", anything else plain stereo; `spatial` is
-    /// "headphones", "crossfeed", "speakers" or absent, D-051); `equalizer`
-    /// is JSON `[preamp, [[frequency, gain], …]]` in Hz and dB, or empty when it is off.
     #[qslot]
-    fn set_audio_filters(&mut self, effects: String, equalizer: String) {
-        let effects = serde_json::from_str::<EffectsJson>(&effects).unwrap_or_default().effects();
-        let equalizer = serde_json::from_str::<(f64, Vec<(f64, f64)>)>(&equalizer)
-            .ok()
-            .map(|(preamp, bands)| vlc2_core::Equalizer { preamp, bands });
+    fn apply_playback(&mut self, snapshot: String, language: String, font: String) {
+        match serde_json::from_str::<crate::settings::Rows>(&snapshot) {
+            Ok(rows) => self.apply_preferences(&rows, &language, font),
+            Err(err) => tracing::warn!("invalid playback settings: {err}"),
+        }
+    }
+
+    #[qslot]
+    fn compressor_bands(&self) -> Vec<String> {
+        audio::compressor_bands()
+    }
+
+    #[qslot]
+    fn compressor_value(&self, band: String, position: f64) -> f64 {
+        audio::compressor_value(&band, position)
+    }
+
+    fn apply_audio(&mut self, rows: &crate::settings::Rows) {
+        let effects = rows.effects();
+        let equalizer = rows.equalizer();
         self.audio_filters = vlc2_core::audio_filters(&effects, equalizer.as_ref());
         // Said once per pitch asked for, not on every other effect change.
         let unavailable = vlc2_core::pitch_unavailable(&effects).then_some(effects.pitch);
@@ -472,7 +479,6 @@ impl PlayerBridge {
     /// "Visualizer" and "Visualization size" (D-052): `name` is "Spectometer" (Figma's
     /// spelling), "Scope", "Spectrum" or "Waveform", anything else none; `size` is
     /// "Small", "Large" or anything else for the window's default.
-    #[qslot]
     fn set_visualizer(&mut self, name: String, size: String) {
         let visualizer = vlc2_core::Visualizer::from_name(&name);
         let (width, height) = match size.as_str() {
@@ -575,7 +581,6 @@ impl PlayerBridge {
     }
 
     /// Overlay text and Advanced noise reduction. `font` is the bundled face drawtext should use.
-    #[qslot]
     fn set_video_extras(&mut self, text: String, place: String, denoise: f64, font: String) {
         self.video_filters.set_extras(&text, &place, denoise, &font);
         self.apply_video_filters();
@@ -590,7 +595,6 @@ impl PlayerBridge {
     }
 
     /// "Deinterlacing" (`mode`: Automatic, On, Off) and its "Method" (Automatic is mpv's own choice).
-    #[qslot]
     fn set_deinterlace(&mut self, mode: String, method: String) {
         let (option, filter) = vlc2_core::deinterlacing(&mode, &method);
         self.video_filters.deinterlacer = filter;

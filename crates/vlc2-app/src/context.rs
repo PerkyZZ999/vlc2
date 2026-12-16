@@ -48,13 +48,6 @@ impl AppContext {
         args::get().file_options()
     }
 
-    /// mpv options of `-L`, `-R` and `-Z`, as a JSON array of `[name, value]`.
-    #[qslot]
-    fn session_options(&self) -> String {
-        serde_json::Value::from_iter(args::get().session_options().into_iter().map(|(name, value)| [name, value]))
-            .to_string()
-    }
-
     /// `--fullscreen` was given.
     #[qslot]
     fn start_fullscreen(&self) -> bool {

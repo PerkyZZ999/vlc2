@@ -192,6 +192,7 @@ impl PlayerBridge {
                         .map(|d| json!({ "name": d.name, "description": d.description, "selected": d.selected })),
                 )
                 .to_string();
+                self.audio_devices_changed(devices);
                 self.tracks_changed();
             }
             PlayerEvent::EndFile { error: Some(e) } => {
