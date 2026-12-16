@@ -29,6 +29,23 @@ App.Main {
     property real switchedAt: 0
     readonly property string fileManagerKey: "library/opening-files/apply-to-files-opened-from-the-file-manager"
 
+    function checkPreset() {
+        const panel = player.settingsPanel
+        const key = "audio/footer/default-preset"
+        const row = "audio/filters/2-pass"
+        if (!restartCheck) {
+            panel.set(row, true)
+            player.savePreset("audio", "Studio")
+            panel.set(row, false)
+        }
+        FlowLib.check(panel.optionsOf(key).includes("Studio"), "saved audio preset is listed")
+        panel.set(key, "Studio")
+        FlowLib.check(SettingsBridge.value("audio/effects/two-pass") === "true", "preset restores the backing setting")
+        panel.set(key, "Default")
+        FlowLib.check(SettingsBridge.value("audio/effects/two-pass") === "", "Default clears the backing setting")
+        console.log("SETTINGS PASS audio preset " + (restartCheck ? "after restart" : "save and restore"))
+    }
+
     function looseTitles() {
         return JSON.parse(LibraryBridge.folder("vlc2:files", "title", "")).map(entry => entry.title)
     }
@@ -63,6 +80,7 @@ App.Main {
                     app.library = FlowLib.nodes(app).find(n => typeof n.showPlaylistInfo === "function")
                     if (!app.player || !app.library || LibraryBridge.scanning) return
                     app.view = "library"
+                    app.checkPreset()
                     if (app.restartCheck) {
                         // D-050: started hidden in the tray; its entries and a click bring it back.
                         const tray = FlowLib.nodes(app).find(n => n.menu !== undefined && n.tooltip !== undefined)

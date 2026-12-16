@@ -675,40 +675,9 @@ PlayerScreen {
     signal overlayTextRequested(string text)
     signal bookmarkRenameRequested(var id, string title)
 
-    function presetBook(kind) {
-        const book = setting("player/presets/" + kind, null)
-        return book && typeof book === "object" ? book : {}
-    }
-
-    // `name` empty restores the panel's rows to their defaults.
-    function applyPreset(kind, name) {
-        const book = presetBook(kind)
-        const chosen = name ? book[name] : null
-        const keys = {}
-        for (const saved of Object.values(book))
-            for (const key in saved)
-                keys[key] = true
-        for (const key in keys) {
-            const value = chosen ? chosen[key] : undefined
-            if (value === undefined)
-                SettingsBridge.removeValue(key)
-            else if (panelRows[key]?.store)
-                panelRows[key].store(value)
-        }
-    }
-
     function savePreset(kind, name) {
-        const book = presetBook(kind)
-        const values = {}
-        for (const key in panelRows) {
-            if (!key.startsWith(kind + "/"))
-                continue
-            const value = panelRows[key].stored?.() ?? panelChoices[key]
-            if (value !== undefined)
-                values[key] = value
-        }
-        book[name] = values
-        SettingsBridge.setValue("player/presets/" + kind, JSON.stringify(book))
+        if (name !== qsTr("Default") && name !== qsTr("Save preset…"))
+            SettingsBridge.savePreset(kind, name)
     }
 
     function applyEdgeCrop() {
@@ -725,7 +694,7 @@ PlayerScreen {
     settingsPanel.optionsOf: key => {
         if (!key.endsWith("/default-preset"))
             return panelRows[key]?.options ?? []
-        return [qsTr("Default")].concat(Object.keys(presetBook(key.split("/")[0]))).concat([qsTr("Save preset…")])
+        return [qsTr("Default")].concat(Array.from(SettingsBridge.presetNames(key.split("/")[0]))).concat([qsTr("Save preset…")])
     }
     settingsPanel.enabledOf: key => key !== "audio/defaults/stereo-mode" || !PlayerBridge.speakerTesting
     // Fields show their row's value; the track fields name the selected track.
@@ -757,7 +726,7 @@ PlayerScreen {
             if (value === qsTr("Save preset…"))
                 view.presetSaveRequested(kind)
             else
-                view.applyPreset(kind, value === qsTr("Default") ? "" : value)
+                SettingsBridge.applyPreset(kind, value === qsTr("Default") ? "" : value)
             return
         }
         if (key.startsWith("video/crop/") && !key.includes("link")) {

@@ -1,3 +1,6 @@
+mod presets;
+
+use presets::Presets;
 use qtbridge::qobject;
 use vlc2_settings::{Settings, Value};
 
@@ -13,6 +16,29 @@ pub struct SettingsBridge {
 #[qobject(Singleton, ConvertToCamelCase)]
 impl SettingsBridge {
     qproperty!("revision", Member = revision, Notify = changed);
+
+    #[qslot]
+    fn preset_names(&mut self, kind: String) -> Vec<String> {
+        Presets::read(self.settings(), &kind).map(Presets::names).unwrap_or_default()
+    }
+
+    #[qslot]
+    fn save_preset(&mut self, kind: String, name: String) {
+        if let Some(book) = Presets::read(self.settings(), &kind)
+            && book.save(self.settings(), name)
+        {
+            self.notify();
+        }
+    }
+
+    #[qslot]
+    fn apply_preset(&mut self, kind: String, name: String) {
+        if let Some(book) = Presets::read(self.settings(), &kind)
+            && book.apply(self.settings(), &name)
+        {
+            self.notify();
+        }
+    }
 
     /// Whether the first-run pages were completed (or skipped with `--no-onboarding`).
     #[qslot]
