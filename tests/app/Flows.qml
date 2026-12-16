@@ -203,8 +203,26 @@ App.Main {
                     console.log("FLOWS PASS playlist links, failure/retry, cancellation and audio links")
                     app.view = "player"
                     app.player.browserOpen = true
-                    app.player.browseSection = "videos"
-                    app.player.browseFolder = app.media
+                    const browser = app.player.browser
+                    browser.sectionRequested("playlists")
+                    app.player.browsePlaylist = app.playlist
+                    SettingsBridge.setValue("library/view/playlist-tree", "true")
+                    FlowLib.check(browser.rows.length === 3 && browser.rows[0].header, "two videos grouped by folder")
+                    browser.rowActivated(0)
+                    FlowLib.check(browser.rows.length === 1, "collapse the folder")
+                    browser.rowActivated(0)
+                    FlowLib.check(browser.rows.length === 3, "expand the folder")
+                    SettingsBridge.removeValue("library/view/playlist-tree")
+                    browser.sectionRequested("videos")
+                    const at = browser.rows.findIndex(row => row.path === app.media)
+                    FlowLib.check(at >= 0, "video root listed")
+                    browser.rowActivated(at)
+                    FlowLib.check(browser.canGoBack && app.player.browseFolder === app.media, "enter video folder")
+                    browser.backRequested()
+                    FlowLib.check(browser.canGoForward && !app.player.browseFolder, "back to video roots")
+                    browser.forwardRequested()
+                    FlowLib.check(app.player.browseFolder === app.media, "forward to video folder")
+                    console.log("FLOWS PASS playlist expansion and folder history")
                     app.player.browser.viewRequested(Qt.point(400, 100))
                     const menu = FlowLib.nodes(app.player).find(n => n.options && n.options.some(o => o.label === "Grid View"))
                     FlowLib.check(menu.visible, "view action opens menu")
