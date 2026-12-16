@@ -123,9 +123,15 @@ impl Library {
             .optional()?)
     }
 
+    /// Playback order without reading metadata or changing the saved playlist.
+    pub fn playlist_paths(&self, id: i64, shuffle: bool) -> Result<Vec<String>> {
+        let order = if shuffle { "random()" } else { "position" };
+        self.strings(&format!("SELECT path FROM playlist_items WHERE playlist = ?1 ORDER BY {order}"), [id])
+    }
+
     /// The entries of a playlist in order, with what the index knows about each.
     pub fn playlist_items(&self, id: i64) -> Result<Vec<MediaItem>> {
-        let paths = self.strings("SELECT path FROM playlist_items WHERE playlist = ?1 ORDER BY position", [id])?;
+        let paths = self.playlist_paths(id, false)?;
         paths
             .into_iter()
             .map(|path| Ok(self.media_item(&path)?.unwrap_or_else(|| MediaItem::unindexed(path))))

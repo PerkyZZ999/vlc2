@@ -10,6 +10,7 @@ use vlc2_library::{Attachment, Entry, Library, MediaItem, MediaKind, Playlist, S
 use crate::notifier::Notifier;
 use links::{LinkDownload, cache_link};
 
+mod browser;
 mod links;
 mod thumbnails;
 
@@ -159,6 +160,36 @@ impl LibraryBridge {
     #[qslot]
     fn roots(&mut self) -> Vec<String> {
         self.query(|lib| lib.roots())
+    }
+
+    #[qslot]
+    fn roots_for_kind(&mut self, kind: String) -> Vec<String> {
+        match MediaKind::from_name(&kind) {
+            Some(kind) => self.query(|lib| lib.roots_for_kind(kind)),
+            None => self.roots(),
+        }
+    }
+
+    #[qslot]
+    fn holds_kind(&mut self, folder: String, kind: String) -> bool {
+        MediaKind::from_name(&kind).is_none_or(|kind| self.query(|lib| lib.holds_kind(&folder, kind)))
+    }
+
+    #[qslot]
+    fn playlist_paths(&mut self, id: i32, shuffle: bool) -> Vec<String> {
+        self.query(|lib| lib.playlist_paths(id.into(), shuffle))
+    }
+
+    #[qslot]
+    fn playlist_tree(&mut self, id: i32, collapsed: Vec<String>) -> String {
+        let items = self.query(|lib| lib.playlist_items(id.into()));
+        browser::tree(&items, &collapsed, |item| self.media_json(item)).to_string()
+    }
+
+    #[qslot]
+    fn playlists_for_section(&mut self, streams: bool) -> String {
+        let lists = self.query(|lib| lib.playlists());
+        serde_json::Value::from_iter(lists.iter().filter(|list| list.streams == streams).map(playlist_json)).to_string()
     }
 
     /// JSON array of the entries of `folder`:

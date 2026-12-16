@@ -249,68 +249,38 @@ PlayerScreen {
     topBar.onSidebarRequested: browserOpen = !browserOpen
 
     // The library beside the player: where it is, then what it lists.
-    property string browseSection: "videos"
+    LibraryNavigation { id: navigation }
+    property alias browseSection: navigation.section
+    property alias browseFolder: navigation.folder
+    property alias browsePlaylist: navigation.playlist
+    readonly property bool browseLists: navigation.lists
     readonly property bool libraryOn: setting("library/metadata-artwork/use-the-media-library", true)
     onLibraryOnChanged: if (!libraryOn && browseSection === "home") showSection("videos")
-    property string browseFolder
-    // `{ id, title }` of the playlist open in the Playlists or Network section.
-    property var browsePlaylist: null
-    // Network lists the playlists of streams (D-027), Playlists the others.
-    readonly property bool browseLists: browseSection === "playlists" || browseSection === "network"
-    property list<string> browseBack
-    property list<string> browseForward
     // Name of a `SortOrder` of the index.
     property string browseSort: "title"
     readonly property bool browseGrid: setting("library/browser/grid", false)
-    readonly property bool playlistTree: setting("library/view/playlist-tree", false)
-    property var browseCollapsed: ({})
-
-    function treeOf(items) {
-        const closed = browseCollapsed
-        const groups = new Map()
-        for (const item of items) {
-            const folder = item.path.includes("://") ? "" : item.path.substring(0, item.path.lastIndexOf("/"))
-            if (!groups.has(folder))
-                groups.set(folder, [])
-            groups.get(folder).push(item)
-        }
-        const out = []
-        for (const [folder, files] of groups) {
-            if (folder !== "")
-                out.push({ kind: "folder", path: folder, title: LibrarySections.title(folder), header: true })
-            if (folder === "" || !closed[folder])
-                files.forEach(file => out.push(file))
-        }
-        return out
-    }
-    readonly property string browseKind: browseSection === "videos" ? "video" : browseSection === "music" ? "audio" : ""
-    readonly property string browseRoot: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => browseFolder === r || browseFolder.startsWith(r + "/")) ?? "") : ""
+    readonly property bool playlistTree: navigation.tree
     readonly property var browseEntries: {
         // Re-evaluate when the library changes (a dependency, not a value).
         LibraryBridge.revision // qmllint disable confusing-expression-statement
         if (!browserOpen)
             return []
-        const name = path => LibrarySections.title(path)
         if (browseLists) {
-            const streams = browseSection === "network"
-            if (!browsePlaylist)
-                return [{ kind: "add", title: streams ? qsTr("Add Network Stream") : qsTr("Create playlist") }]
-                    .concat(JSON.parse(LibraryBridge.playlists()).filter(list => list.streams === streams))
-            const items = JSON.parse(LibraryBridge.playlist(browsePlaylist.id))
-            return playlistTree ? treeOf(items) : items
+            const rows = navigation.playlistRows()
+            if (browsePlaylist)
+                return rows
+            const label = browseSection === "network" ? qsTr("Add Network Stream") : qsTr("Create playlist")
+            return [{ kind: "add", title: label }].concat(rows)
         }
         if (browser.searching && browser.searchText !== "")
-            return JSON.parse(LibraryBridge.search(browser.searchText, browseSort)).filter(entry => browseKind === "" || entry.kind === browseKind)
+            return JSON.parse(LibraryBridge.search(browser.searchText, browseSort)).filter(entry => navigation.kind === "" || entry.kind === navigation.kind)
         if (browseSection === "recent")
             return JSON.parse(LibraryBridge.recent())
         if (browseSection === "favorites")
             return JSON.parse(LibraryBridge.favoriteItems())
         if (browseHome)
             return homeEntries(browseHome)
-        const rows = browseFolder === ""
-            ? LibraryBridge.roots().filter(path => browseKind === "" || JSON.parse(LibraryBridge.folder(path, "title", browseKind)).length > 0)
-                .map(path => ({ kind: "folder", path: path, title: name(path) }))
-            : JSON.parse(LibraryBridge.folder(browseFolder, browseSort, browseKind))
+        const rows = navigation.folderRows(browseSort)
         return browseFolder === "" ? [{ kind: "add", title: qsTr("Add") }].concat(rows) : rows
     }
 
@@ -339,49 +309,20 @@ PlayerScreen {
 
     function showSection(section) {
         browseSection = section
-        browseFolder = ""
-        browsePlaylist = null
-        browseBack = []
-        browseForward = []
-    }
-
-    function browseTo(folder) {
-        browseBack = browseBack.concat([browseFolder])
-        browseForward = []
-        browseFolder = folder
+        navigation.reset()
     }
 
     browser.section: browseSection
     browser.atRoot: browseSection === "favorites" || (browseLists ? !browsePlaylist : browseFolder === "")
-    browser.crumbs: {
-        const title = ({ home: qsTr("Home"), videos: qsTr("Videos"), music: qsTr("Music"), network: qsTr("Network"), playlists: qsTr("Playlists"), recent: qsTr("Recent"), favorites: qsTr("Favorites") })[browseSection]
-        if (browseLists)
-            return browsePlaylist ? [title, browsePlaylist.title] : [title]
-        if (browseFolder === "")
-            return [title]
-        const root = browseRoot
-        return [title, LibrarySections.title(root)].concat(browseFolder.substring(root.length).split("/").filter(part => part !== ""))
-    }
-    browser.canGoBack: browseLists ? !!browsePlaylist : browseBack.length > 0
-    browser.canGoForward: browseForward.length > 0
+    browser.crumbs: navigation.crumbs
+    browser.canGoBack: browseLists ? !!browsePlaylist : navigation.backStack.length > 0
+    browser.canGoForward: navigation.forwardStack.length > 0
     browser.rows: browseEntries.map(entry => Object.assign({}, entry, { watched: entry.progress >= 1, thumbnail: entry.thumbnail || "" }))
     browser.onSectionRequested: section => showSection(section)
     browser.itemCount: browseHome && !(browser.searching && browser.searchText !== "") ? browseHome.count
         : browseEntries.filter(entry => entry.kind !== "add").length
-    browser.onBackRequested: {
-        if (browseLists) {
-            browsePlaylist = null
-            return
-        }
-        browseForward = [browseFolder].concat(browseForward)
-        browseFolder = browseBack[browseBack.length - 1]
-        browseBack = browseBack.slice(0, -1)
-    }
-    browser.onForwardRequested: {
-        browseBack = browseBack.concat([browseFolder])
-        browseFolder = browseForward[0]
-        browseForward = browseForward.slice(1)
-    }
+    browser.onBackRequested: navigation.back()
+    browser.onForwardRequested: navigation.forward()
     browser.sorted: browseSort !== "title"
     browser.onSortRequested: position => browseSortMenu.openAt(position)
     browser.onSearchRequested: {
@@ -402,13 +343,11 @@ PlayerScreen {
     browser.onRowActivated: index => {
         const entry = browseEntries[index]
         if (entry.header) {
-            const next = Object.assign({}, browseCollapsed)
-            next[entry.path] = !next[entry.path]
-            browseCollapsed = next
+            navigation.toggleGroup(entry.path)
         } else if (entry.kind === "heading")
             showSection(homeSections[entry.shelf])
         else if (entry.kind === "folder")
-            browseTo(entry.path)
+            navigation.open(entry.path)
         else if (entry.kind === "playlist") {
             const section = entry.streams ? "network" : "playlists"
             if (browseSection !== section)
@@ -427,14 +366,7 @@ PlayerScreen {
     OptionMenu {
         id: browseSortMenu
 
-        readonly property var orders: [
-            { order: "unwatched", label: qsTr("Unwatched First") },
-            { order: "watched", label: qsTr("Watched First") },
-            { order: "newest", label: qsTr("Newest First") },
-            { order: "oldest", label: qsTr("Oldest First") },
-            { order: "title", label: qsTr("Title A-Z") },
-            { order: "title-desc", label: qsTr("Title Z-A") },
-        ]
+        readonly property var orders: LibrarySections.sortOrders()
 
         options: orders.map(option => ({ label: option.label, checked: option.order === view.browseSort }))
         onChosen: index => view.browseSort = orders[index].order

@@ -95,6 +95,26 @@ impl Library {
         self.strings("SELECT path FROM roots ORDER BY path", [])
     }
 
+    /// Whether this folder or a descendant contains indexed media of the requested kind.
+    pub fn holds_kind(&self, folder: &str, kind: MediaKind) -> Result<bool> {
+        self.holds(
+            "SELECT EXISTS(SELECT 1 FROM media WHERE indexed = 1 AND kind = ?2
+             AND (folder = ?1 OR substr(folder, 1, length(?1) + 1) = ?1 || '/'))",
+            params![folder.trim_end_matches('/'), kind],
+        )
+    }
+
+    /// Filter all roots in one query without fetching media rows or triggering thumbnails.
+    pub fn roots_for_kind(&self, kind: MediaKind) -> Result<Vec<String>> {
+        self.strings(
+            "SELECT path FROM roots r WHERE EXISTS (
+                SELECT 1 FROM media WHERE indexed = 1 AND kind = ?1
+                AND (folder = r.path OR substr(folder, 1, length(r.path) + 1) = r.path || '/')
+             ) ORDER BY path",
+            [kind],
+        )
+    }
+
     /// Sub-folders with media below them by name, then the media directly in `folder` in `order`;
     /// with a `kind`, only that kind of media counts.
     pub fn folder(&self, folder: &str, order: SortOrder, kind: Option<MediaKind>) -> Result<Vec<Entry>> {

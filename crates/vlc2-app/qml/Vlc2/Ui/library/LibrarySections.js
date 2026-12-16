@@ -12,3 +12,15 @@ function visible(rows, home) {
 function title(path) {
     return path === loose ? qsTr("Files") : path.substring(path.lastIndexOf("/") + 1)
 }
+
+// Both sorting menus start with these orders.
+function sortOrders() {
+    return [
+        { order: "unwatched", label: qsTr("Unwatched First") },
+        { order: "watched", label: qsTr("Watched First") },
+        { order: "newest", label: qsTr("Newest First") },
+        { order: "oldest", label: qsTr("Oldest First") },
+        { order: "title", label: qsTr("Title A-Z") },
+        { order: "title-desc", label: qsTr("Title Z-A") },
+    ]
+}

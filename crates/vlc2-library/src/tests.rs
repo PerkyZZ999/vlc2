@@ -635,3 +635,19 @@ fn folder_artwork_takes_vlcs_names_in_its_order_whatever_the_case() {
     std::fs::write(dir.path().join("Cover.jpg"), b"").unwrap();
     assert_eq!(folder_artwork(&song), Some(dir.path().join("Cover.jpg")));
 }
+
+#[test]
+fn filtering_roots_respects_nested_paths_kind_and_removed_files() {
+    let tree = sample_tree();
+    let mut lib = Library::open_in_memory().unwrap();
+    let root = tree.path().to_str().unwrap();
+    lib.scan(tree.path(), false).unwrap();
+    assert_eq!(lib.roots_for_kind(MediaKind::Audio).unwrap(), [root]);
+    assert!(lib.holds_kind(&format!("{root}/Shows/"), MediaKind::Video).unwrap());
+    assert!(!lib.holds_kind(&format!("{root}/Show"), MediaKind::Video).unwrap());
+    assert!(!lib.holds_kind(&format!("{root}/Shows"), MediaKind::Audio).unwrap());
+    std::fs::remove_file(tree.path().join("Music/a.flac")).unwrap();
+    lib.scan(tree.path(), false).unwrap();
+    assert!(lib.roots_for_kind(MediaKind::Audio).unwrap().is_empty());
+    assert_eq!(lib.roots_for_kind(MediaKind::Video).unwrap(), [root]);
+}

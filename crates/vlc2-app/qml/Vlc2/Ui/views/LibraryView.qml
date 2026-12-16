@@ -13,27 +13,13 @@ import "../library/LibrarySections.js" as LibrarySections
 LibraryScreen {
     id: view
 
-    // Sidebar section. "videos" and "music" browse the folders for that kind of media, "network" for both.
-    // Home comes first once there is something on it.
-    property string section: "videos"
-    // Playlist entries grouped by folder. No Figma frame: folder rows are the library's own.
-    readonly property bool tree: {
-        SettingsBridge.revision // qmllint disable confusing-expression-statement
-        return stored("library/view/playlist-tree", false)
-    }
-    property var collapsedGroups: ({})
-    readonly property string mediaKind: section === "videos" ? "video" : section === "music" ? "audio" : ""
-    // The open playlist `{ id, title }` of the "playlists" section; null lists them all.
-    property var playlist: null
-    // Network lists the playlists of streams (D-027), Playlists the others.
-    readonly property bool inPlaylists: section === "playlists" || section === "network"
+    LibraryNavigation { id: navigation }
+    property alias section: navigation.section
+    property alias folder: navigation.folder
+    property alias playlist: navigation.playlist
+    readonly property bool inPlaylists: navigation.lists
+    readonly property bool tree: navigation.tree
     readonly property var shelves: LibraryBridge.revision >= 0 ? JSON.parse(LibraryBridge.home()) : ({})
-    // Current folder; "" lists the library folders themselves.
-    property string folder
-    property list<string> backStack
-    property list<string> forwardStack
-    // Library folder that contains `folder`.
-    readonly property string root: LibraryBridge.revision >= 0 ? (LibraryBridge.roots().find(r => folder === r || folder.startsWith(r + "/")) ?? "") : ""
     // Name of a `SortOrder` of the index.
     property string sortOrder: stored("library/view/sort-order", "title")
     onSortOrderChanged: SettingsBridge.setValue("library/view/sort-order", JSON.stringify(sortOrder))
@@ -41,13 +27,7 @@ LibraryScreen {
     onListViewChanged: SettingsBridge.setValue("library/view/list", JSON.stringify(listView))
     miniPlayerOnLeft: stored("library/mini-player/left", false)
     onMiniPlayerOnLeftChanged: SettingsBridge.setValue("library/mini-player/left", JSON.stringify(miniPlayerOnLeft))
-    readonly property var sortOrders: [
-        { order: "unwatched", label: qsTr("Unwatched First") },
-        { order: "watched", label: qsTr("Watched First") },
-        { order: "newest", label: qsTr("Newest First") },
-        { order: "oldest", label: qsTr("Oldest First") },
-        { order: "title", label: qsTr("Title A-Z") },
-        { order: "title-desc", label: qsTr("Title Z-A") },
+    readonly property var sortOrders: LibrarySections.sortOrders().concat([
         { order: "artist", label: qsTr("Artist A-Z") },
         { order: "artist-desc", label: qsTr("Artist Z-A") },
         { order: "album", label: qsTr("Album A-Z") },
@@ -58,46 +38,22 @@ LibraryScreen {
         { order: "title-desc", label: qsTr("URI Descending") },
         { order: "disc", label: qsTr("Disc Number Ascending") },
         { order: "disc-desc", label: qsTr("Disc Number Descending") },
-    ]
+    ])
     readonly property var entries: {
         LibraryBridge.revision // qmllint disable confusing-expression-statement
         let found
         if (toolbar.searchText !== "")
             found = JSON.parse(LibraryBridge.search(toolbar.searchText, sortOrder))
         else if (inPlaylists)
-            found = playlist ? (tree ? treeOf(JSON.parse(LibraryBridge.playlist(playlist.id))) : JSON.parse(LibraryBridge.playlist(playlist.id)))
-                : JSON.parse(LibraryBridge.playlists()).filter(list => list.streams === (section === "network"))
+            found = navigation.playlistRows()
         else if (section === "favorites")
             found = JSON.parse(LibraryBridge.favoriteItems())
         else if (section === "recent")
             found = JSON.parse(LibraryBridge.recent())
-        else if (folder === "")
-            found = LibraryBridge.roots().filter(path => holds(path, mediaKind)).map(path => ({ kind: "folder", path: path, title: name(path), progress: 0 }))
         else
-            found = JSON.parse(LibraryBridge.folder(folder, sortOrder, mediaKind))
+            found = navigation.folderRows(sortOrder)
         found.forEach(entry => entry.playing = entry.path === PlayerBridge.path)
         return found
-    }
-
-    readonly property string sectionTitle: ({ videos: qsTr("Videos"), music: qsTr("Music"), network: qsTr("Network"), playlists: qsTr("Playlists"), favorites: qsTr("Favorites") })[section] ?? qsTr("Library")
-
-    // Playlist entries under their folder, using the library's folder rows. A closed folder hides its files.
-    function treeOf(items) {
-        const groups = new Map()
-        for (const item of items) {
-            const folder = item.path.includes("://") ? "" : item.path.substring(0, item.path.lastIndexOf("/"))
-            if (!groups.has(folder))
-                groups.set(folder, [])
-            groups.get(folder).push(item)
-        }
-        const out = []
-        for (const [folder, files] of groups) {
-            if (folder !== "")
-                out.push({ kind: "folder", path: folder, title: name(folder), header: true, progress: 0 })
-            if (folder === "" || !collapsedGroups[folder])
-                files.forEach(file => out.push(file))
-        }
-        return out
     }
 
     signal playerRequested()
@@ -121,11 +77,6 @@ LibraryScreen {
         return Stored.once(key, fallback)
     }
 
-    // Whether a folder has media of a kind ("" for any) in or below it.
-    function holds(path, kind) {
-        return kind === "" || JSON.parse(LibraryBridge.folder(path, "title", kind)).length > 0
-    }
-
     function name(path) {
         return LibrarySections.title(path)
     }
@@ -140,42 +91,10 @@ LibraryScreen {
             folderDialog.open()
     }
 
-    function playlistPaths(id) {
-        return JSON.parse(LibraryBridge.playlist(id)).map(entry => entry.path)
-    }
-
-    function shuffled(list) {
-        for (let i = list.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [list[i], list[j]] = [list[j], list[i]]
-        }
-        return list
-    }
-
-    function show(path) {
-        if (path === folder)
-            return
-        backStack = backStack.concat([folder])
-        forwardStack = []
-        folder = path
-    }
-
-    // Moves one step through the history; `from` and `to` are the two stacks.
-    function step(from, to) {
-        if (from.length === 0)
-            return [from, to]
-        const target = from[from.length - 1]
-        const result = [from.slice(0, -1), to.concat([folder])]
-        folder = target
-        return result
-    }
-
     // Opens a folder, or plays a file followed by the rest of `siblings`.
     function activate(entry, siblings) {
         if (entry.header) {
-            const next = Object.assign({}, collapsedGroups)
-            next[entry.path] = !next[entry.path]
-            collapsedGroups = next
+            navigation.toggleGroup(entry.path)
             return
         }
         if (entry.kind === "playlist") {
@@ -186,10 +105,10 @@ LibraryScreen {
         }
         if (entry.kind === "folder") {
             toolbar.searchText = ""
-            if (!holds(entry.path, mediaKind) || ["home", "recent", "playlists", "network"].includes(section))
-                section = holds(entry.path, "video") ? "videos" : "music"
+            if (!LibraryBridge.holdsKind(entry.path, navigation.kind) || ["home", "recent", "playlists", "network"].includes(section))
+                section = LibraryBridge.holdsKind(entry.path, "video") ? "videos" : "music"
             playlist = null
-            show(entry.path)
+            navigation.open(entry.path)
             return
         }
         const media = siblings.filter(e => e.kind !== "folder")
@@ -232,25 +151,20 @@ LibraryScreen {
         section = name
         playlist = null
         if (name !== "home")
-            show("")
+            navigation.open("")
     }
     sidebar.onAddRequested: add()
 
-    toolbar.crumbs: showHome ? [qsTr("Home")] : inPlaylists ? [sectionTitle].concat(playlist ? [playlist.title] : []) : section === "recent" ? [qsTr("Recent")] : section === "favorites" ? [qsTr("Favorites")] : folder === "" ? [sectionTitle] : [sectionTitle, name(root)].concat(folder.substring(root.length).split("/").filter(part => part !== ""))
-    toolbar.canGoBack: inPlaylists ? !!playlist : section !== "recent" && section !== "favorites" && backStack.length > 0
-    toolbar.canGoForward: !inPlaylists && section !== "recent" && section !== "favorites" && forwardStack.length > 0
-    toolbar.onBackRequested: {
-        if (inPlaylists)
-            playlist = null
-        else
-            [backStack, forwardStack] = step(backStack, forwardStack)
-    }
-    toolbar.onForwardRequested: [forwardStack, backStack] = step(forwardStack, backStack)
+    toolbar.crumbs: showHome || section === "recent" || section === "favorites" ? [navigation.title] : navigation.crumbs
+    toolbar.canGoBack: inPlaylists ? !!playlist : section !== "recent" && section !== "favorites" && navigation.backStack.length > 0
+    toolbar.canGoForward: !inPlaylists && section !== "recent" && section !== "favorites" && navigation.forwardStack.length > 0
+    toolbar.onBackRequested: navigation.back()
+    toolbar.onForwardRequested: navigation.forward()
     toolbar.onCrumbSelected: index => {
         if (inPlaylists && index === 0)
             playlist = null
         else if (!inPlaylists && !showHome && section !== "recent")
-            show(index === 0 ? "" : root + folder.substring(root.length).split("/").slice(0, index).join("/"))
+            navigation.open(index === 0 ? "" : navigation.root + folder.substring(navigation.root.length).split("/").slice(0, index).join("/"))
     }
     toolbar.onAddRequested: add()
     toolbar.canAdd: !showHome && section !== "recent" && (libraryOn || inPlaylists || section === "network")
@@ -360,11 +274,11 @@ LibraryScreen {
         readonly property bool favorite: LibraryBridge.revision >= 0 && entry.id !== undefined && LibraryBridge.isPlaylistFavorite(entry.id)
 
         readonly property var actions: [
-            { label: qsTr("Play"), icon: "playback-twotone", run: () => view.playRequested(view.playlistPaths(entry.id)) },
+            { label: qsTr("Play"), icon: "playback-twotone", run: () => view.playRequested(LibraryBridge.playlistPaths(entry.id, false)) },
             { label: qsTr("Favorite"), icon: favorite ? "favorite-active" : "favorite-twotone", run: () => LibraryBridge.setPlaylistFavorite(entry.id, !favorite) },
-            { label: qsTr("Shuffle"), icon: "shuffle-right-twotone", run: () => view.playRequested(view.shuffled(view.playlistPaths(entry.id))) },
+            { label: qsTr("Shuffle"), icon: "shuffle-right-twotone", run: () => view.playRequested(LibraryBridge.playlistPaths(entry.id, true)) },
             { label: qsTr("Export Playlist"), icon: "save-twotone", run: () => exportDialog.open() },
-            { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => view.playlistPaths(entry.id).forEach(path => PlayerBridge.enqueue(path)) },
+            { label: qsTr("Add to Queue"), icon: "queue-twotone", run: () => LibraryBridge.playlistPaths(entry.id, false).forEach(path => PlayerBridge.enqueue(path)) },
             { label: qsTr("Add Subtitle Tracks"), icon: "subtitles-twotone", run: () => view.tracksRequested("subtitle", "playlist", String(entry.id)) },
             { label: qsTr("Add Audio Tracks"), icon: "audio-twotone", run: () => view.tracksRequested("audio", "playlist", String(entry.id)) },
             { label: qsTr("Properties & Metadata"), icon: "info-twotone", run: () => view.showPlaylistInfo(entry) },
