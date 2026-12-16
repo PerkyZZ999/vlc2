@@ -17,7 +17,7 @@ vlc2-video = { path = "crates/vlc2-video" }
 vlc2-desktop = { path = "crates/vlc2-desktop" }
 
 anyhow = "1.0.105"
-cc = "1.13.0"
+cc = "1.14.0"
 clap = { version = "4.6.10", features = ["derive", "env"] }
 crossbeam-channel = "0.5.17"
 directories = "6.0.0"
@@ -28,16 +28,16 @@ libmpv2-sys = "4.0.1"
 palette = "0.7.7"
 qt-build-utils = "0.10.0"
 qtbridge = "0.4.1"
-roxmltree = "0.21.2"
-rusqlite = { version = "0.43.0", features = ["bundled"] }
+roxmltree = "0.21.3"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 tempfile = "3.27.0"
 thiserror = "2.0.21"
 toml = "1.2.3"
-tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
-walkdir = "2.5.1"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+walkdir = "3.1.1"
 zbus = { version = "6.6.0", default-features = false, features = ["default-rt", "service", "proxy"] }
 
 [profile.dev.package."*"]
