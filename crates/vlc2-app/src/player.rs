@@ -9,6 +9,7 @@ use files::{Recording, notification, numbered_file};
 mod audio;
 mod events;
 mod files;
+mod queue;
 
 /// Number of loudness samples computed per music file; the seek bar resamples them.
 const WAVEFORM_BARS: usize = 1024;
@@ -508,6 +509,19 @@ impl PlayerBridge {
         if let (Some(p), Ok(from), Ok(to)) = (&self.player, usize::try_from(from), usize::try_from(to)) {
             p.move_queued(from, to);
         }
+    }
+
+    #[qslot]
+    fn sort_queue(&self, entries: String, order: String) {
+        let Ok(entries) = serde_json::from_str::<Vec<queue::Entry>>(&entries) else {
+            tracing::warn!("invalid queue for sorting");
+            return;
+        };
+        self.with(|player| {
+            for (from, to) in queue::moves(&entries, &order) {
+                player.move_queued(from, to);
+            }
+        });
     }
 
     #[qslot]

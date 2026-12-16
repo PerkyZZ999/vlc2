@@ -443,10 +443,7 @@ PlayerScreen {
     // The queue; lengths come from the library once a file has been played.
     property bool queueShuffled: false
     property bool queueRepeating: false
-    queuePanel.queue.entries: {
-        LibraryBridge.revision
-        return JSON.parse(PlayerBridge.queue || "[]").map(entry => Object.assign(entry, { duration: LibraryBridge.duration(entry.path) }))
-    }
+    queuePanel.queue.entries: queueSortMenu.entries
     queuePanel.queue.shuffled: queueShuffled
     queuePanel.queue.repeating: queueRepeating
     queuePanel.bookmarks.bookmarks: LibraryBridge.revision >= 0 && PlayerBridge.path ? JSON.parse(LibraryBridge.bookmarks(PlayerBridge.path)) : []
@@ -891,8 +888,7 @@ PlayerScreen {
     QueueSortMenu {
         id: queueSortMenu
 
-        entries: view.queuePanel.queue.entries
-        onMoveRequested: (from, to) => PlayerBridge.moveQueued(from, to)
+        queueVisible: view.queuePanel.visible
     }
 
     // Figma `right-click menu` 6065:13616; rows without an action wait for their feature.
