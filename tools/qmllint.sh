@@ -7,7 +7,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 qmllint="${QMLLINT:-/usr/lib/qt6/bin/qmllint}"
-plugin="${QML_BEST_PRACTICES:-../QtQmlBestPractices/build}"
+plugin="${QML_BEST_PRACTICES:-$root/../QtQmlBestPractices/build}"
 baseline="$root/tests/qmllint-baseline.txt"
 # Lint-only type descriptions of the Rust bridges and Vlc2.Video (not used by the app).
 python3 "$root/tools/qmllint-types.py" "$root/target/qmllint-types" > /dev/null
