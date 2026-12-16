@@ -46,6 +46,7 @@ PlayerBrowser 1.0 player/PlayerBrowser.qml
 PanelTabs 1.0 player/PanelTabs.qml
 SettingsPanel 1.0 player/SettingsPanel.qml
 PanelItems 1.0 player/PanelItems.qml
+PanelRows 1.0 player/PanelRows.qml
 BookmarkList 1.0 player/BookmarkList.qml
 NewPlaylist 1.0 dialogs/NewPlaylist.qml
 NameDialog 1.0 dialogs/NameDialog.qml

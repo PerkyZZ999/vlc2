@@ -35,6 +35,10 @@ Item {
         changed(key, value)
     }
 
+    function valueLabel(key, value) {
+        return textOf(key, value)
+    }
+
     // Which "Expand Settings" rows are open, by section slug.
     property var openSections: ({})
 

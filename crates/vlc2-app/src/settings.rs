@@ -78,6 +78,35 @@ impl SettingsBridge {
         serde_json::to_string(&rows).expect("settings contain only scalar values")
     }
 
+    /// A panel slider can enable its effect. Save both rows together, including on drag.
+    #[qslot]
+    fn set_panel_level(&mut self, key: String, level: f64) {
+        if !level.is_finite() {
+            return;
+        }
+        let values = &mut self.settings().values;
+        let (effect, enabled) = match key.as_str() {
+            "subtitles/appearance/background-opacity" => {
+                let background = "subtitles/appearance/background";
+                let mode = match values.get(background) {
+                    _ if level == 0. => "None",
+                    Some(Value::Text(mode)) if mode != "None" => mode.as_str(),
+                    _ => "Translucent",
+                };
+                (background, Value::Text(mode.into()))
+            }
+            key if key.starts_with("audio/effects/equalizer/") => ("audio/effects/equalizer", Value::Bool(true)),
+            key if key.starts_with("audio/compressor/") => ("audio/effects/compressor", Value::Bool(true)),
+            _ => return,
+        };
+        if values.get(effect) == Some(&enabled) && values.get(&key) == Some(&Value::Number(level)) {
+            return;
+        }
+        values.insert(key, Value::Number(level));
+        values.insert(effect.into(), enabled);
+        self.notify();
+    }
+
     #[qslot]
     fn select_equalizer(&mut self, name: String, from_panel: bool) {
         if equalizer::select(self.settings(), name, from_panel) {

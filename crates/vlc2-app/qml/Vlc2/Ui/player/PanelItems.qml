@@ -77,7 +77,7 @@ Repeater {
             RoundRect {
                 id: box
 
-                readonly property string shown: list.panel.textOf(slot.modelData.key, list.panel.values[slot.modelData.key.split("#")[0]]) ?? slot.modelData.text.text
+                readonly property string shown: list.panel.valueLabel(slot.modelData.key, list.panel.values[slot.modelData.key.split("#")[0]]) ?? slot.modelData.text.text
 
                 radius: 6
                 color: Theme.bgB2

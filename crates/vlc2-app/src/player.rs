@@ -453,6 +453,20 @@ impl PlayerBridge {
     }
 
     #[qslot]
+    fn change_panel_row(&mut self, key: String, json: String, index: i32) {
+        match serde_json::from_str(&json) {
+            Ok(value) => self.panel_change(&key, value, index),
+            Err(err) => tracing::warn!("invalid value for panel row {key}: {err}"),
+        }
+    }
+
+    #[qslot]
+    fn crop_edges(&mut self, top: u32, bottom: u32, left: u32, right: u32) {
+        let crop = preferences::panel::edge_crop(self.video_width, self.video_height, top, bottom, left, right);
+        self.set_option("video-crop".into(), crop);
+    }
+
+    #[qslot]
     fn compressor_bands(&self) -> Vec<String> {
         audio::compressor_bands()
     }
@@ -588,7 +602,6 @@ impl PlayerBridge {
 
     /// Mirrors the picture: "hflip", "vflip" or "" for none. The filter works on
     /// frames in system memory, so hardware decoding copies its frames back while it is on.
-    #[qslot]
     fn set_flip(&mut self, filter: String) {
         self.video_filters.flip = filter;
         self.apply_video_filters();
@@ -652,7 +665,6 @@ impl PlayerBridge {
     }
 
     /// Crops the picture's centre to `aspect` (width / height), also for the next files; 0 shows it whole.
-    #[qslot]
     fn crop_to(&mut self, aspect: f64) {
         self.with(|p| p.crop_to((aspect > 0.0).then_some(aspect)));
     }

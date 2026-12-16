@@ -29,11 +29,18 @@ App.Main {
     property real switchedAt: 0
     readonly property string fileManagerKey: "library/opening-files/apply-to-files-opened-from-the-file-manager"
 
+    readonly property var audioPresets: player ? player.settingsPanel.optionsOf("audio/footer/default-preset") : []
+
     function checkPreset() {
         const panel = player.settingsPanel
         const key = "audio/footer/default-preset"
         const row = "audio/filters/2-pass"
         if (!restartCheck) {
+            FlowLib.check(!audioPresets.includes("Studio"), "preset list starts empty")
+            panel.set("subtitle/appearance/background-opacity", 0.6)
+            FlowLib.check(panel.values["subtitle/appearance/background-opacity"] === 0.6, "opacity turns the box on")
+            panel.set("subtitle/footer/default-preset", "Default")
+            FlowLib.check(panel.values["subtitle/appearance/background-opacity"] === 0, "reset restores the default box")
             const revision = SettingsBridge.revision
             panel.set("audio/filters/equalizer", "Rock")
             FlowLib.check(SettingsBridge.revision === revision + 1, "one settings update for all bands")
@@ -43,7 +50,7 @@ App.Main {
             player.savePreset("audio", "Studio")
             panel.set(row, false)
         }
-        FlowLib.check(panel.optionsOf(key).includes("Studio"), "saved audio preset is listed")
+        FlowLib.check(audioPresets.includes("Studio"), "saved audio preset is listed")
         panel.set(key, "Studio")
         FlowLib.check(SettingsBridge.value("audio/effects/two-pass") === "true", "preset restores the backing setting")
         panel.set(key, "Default")

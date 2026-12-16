@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 use super::PlayerBridge;
 
 mod options;
+pub(super) mod panel;
 
 use crate::settings::Rows;
 
@@ -24,7 +25,7 @@ impl Rows {
 #[derive(Default)]
 pub(super) struct Applied {
     options: BTreeSet<String>,
-    crop: bool,
+    crop: Option<f64>,
     device: Option<String>,
     devices: Vec<vlc2_core::AudioDevice>,
     started: bool,
@@ -93,13 +94,11 @@ impl PlayerBridge {
         if self.player.is_none() {
             return;
         }
-        if let Some(ratio) = rows.choice("video/framing/crop") {
-            self.crop_to(options::aspect(ratio));
-            self.preferences.crop = true;
-        } else if self.preferences.crop {
-            self.crop_to(0.);
-            self.preferences.crop = false;
+        let crop = rows.choice("video/framing/crop").map(options::aspect);
+        if crop.is_some() || self.preferences.crop.is_some() {
+            self.crop_to(crop.unwrap_or_default());
         }
+        self.preferences.crop = crop;
         self.apply_audio(rows);
         self.preferences.device = rows.choice("audio/output/output-device").map(str::to_owned);
         self.apply_audio_device();

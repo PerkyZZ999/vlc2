@@ -1,20 +1,19 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Dialogs
 import Vlc2.Ui
 import Vlc2.Video
 import vlc2_app
-import "../settings/Equalizer.js" as Equalizer
-import "../settings/SettingsOptions.js" as SettingsOptions
 import "../player/Clock.js" as Clock
 import "../player/Steps.js" as Steps
-import "../player/Compressor.js" as Compressor
 import "../library/LibrarySections.js" as LibrarySections
 
 // The player screen bound to the playback engine, with its shortcuts.
 PlayerScreen {
     id: view
 
-    readonly property Window window: Window.window
+    readonly property Window window: Window.window as Window
 
     // mpv accepts media only once the video item has its render context.
     property bool videoReady: false
@@ -50,7 +49,7 @@ PlayerScreen {
 
     // The picture as shown, at the window's size: for streams, or "Same as window".
     function grabSnapshot(file) {
-        video.grabToImage(result => {
+        mpvItem.grabToImage(result => {
             if (result.saveToFile(file))
                 view.snapshotSaved(file)
             else
@@ -377,7 +376,7 @@ PlayerScreen {
 
         scanning: view.libraryOn
 
-        folder: browseFolder
+        folder: view.browseFolder
         onAddFolderRequested: addFolder.open()
         onAddFileRequested: addFileDialog.open()
         onTracksRequested: (kind, folder) => view.tracksRequested(kind, "folder", folder)
@@ -451,136 +450,9 @@ PlayerScreen {
     queuePanel.bookmarks.onRenameRequested: (id, title) => view.bookmarkRenameRequested(id, title)
     queuePanel.bookmarks.onRemoveRequested: id => LibraryBridge.removeBookmark(id)
     queuePanel.bookmarks.onChosen: position => PlayerBridge.seek(position)
-    // What the panels' rows do, by key: `to` turns the row's value into mpv options,
-    // `text` shows it in the row's field, `options` fill a dropdown, `next` is the value a tap moves to.
-    // Rows with `stored` / `store` are settings of the settings window too: they show and change
-    // the stored value, and `SettingsEffects` applies it.
-    readonly property var panelRows: Object.assign({
-        "audio/filters/2-pass": settingRow("audio/effects/two-pass"),
-        "audio/filters/compressor": settingRow("audio/effects/compressor"),
-        "audio/filters/spatializer": settingRow("audio/effects/spatial-audio"),
-        "audio/filters/stereo-widener": settingRow("audio/effects/stereo-widening"),
-        // Semitones, -12 to +12 across the slider.
-        "audio/filters/adjust-pitch": Object.assign(settingRow("audio/effects/pitch-shift",
-            text => (parseFloat(text) || 0) / 24 + 0.5, position => String(Math.round((position * 2 - 1) * 12))), { start: 0.5 }),
-        "audio/filters/equalizer": {
-            options: [qsTr("None")].concat(SettingsOptions.options["audio/effects/equalizer-preset"].slice(2)),
-            stored: () => setting("audio/effects/equalizer", false) ? setting("audio/effects/equalizer-preset", "Flat") : qsTr("None"),
-            store: choice => SettingsBridge.selectEqualizer(choice === qsTr("None") ? "None" : choice, true),
-        },
-        "audio/defaults/stereo-mode#2": Object.assign(settingRow("audio/stereo-mode"), {
-            options: [qsTr("Stereo"), qsTr("Mono"), qsTr("Left"), qsTr("Right"), qsTr("Reverse")],
-            start: qsTr("Stereo"),
-        }),
-        // The settings window's subtitle font and colours; a tap on a colour opens the colour dialog.
-        "subtitle/appearance/subtitle-font": Object.assign(settingRow("subtitles/appearance/font"), { text: v => v }),
-        "subtitle/appearance/text-color": Object.assign(settingRow("subtitles/appearance/text-color"), { text: v => v, color: true }),
-        "subtitle/appearance/outline-color": Object.assign(settingRow("subtitles/appearance/outline-color"), { text: v => v, color: true }),
-        // For this session; the settings' "Crop" is the default.
-        "video/defaults/crop": { options: SettingsOptions.withRatios([qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.35:1", "2.39:1"], setting("video/snapshots/custom-crop-ratios", "")) },
-        "video/defaults/hdr": {
-            options: [qsTr("Auto"), qsTr("On"), qsTr("Off")],
-            to: v => ({ "target-colorspace-hint": v === qsTr("On") ? "yes" : v === qsTr("Off") ? "no" : "auto" }),
-        },
-        // Streams opened through yt-dlp, as "Preferred video quality" in the settings.
-        "video/defaults/resolution": {
-            options: [qsTr("Best Available"), "2160p", "1440p", "1080p", "720p", "480p"],
-            to: v => ({ "ytdl-format": v === qsTr("Best Available") ? "" : "bestvideo[height<=?%1]+bestaudio/best[height<=?%1]".arg(parseInt(v)) }),
-        },
-        "subtitle/synchronization/subtitle-track-delay": { start: 0.5, to: v => ({ "sub-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
-        // Half to twice the speed, neutral in the middle (Figma's thumb sits at the start).
-        "subtitle/synchronization/subtitle-speed": {
-            start: 0.5, to: v => ({ "sub-speed": Math.pow(2, v * 2 - 1).toFixed(3) }), text: v => qsTr("%1 fps").arg(Math.pow(2, v * 2 - 1).toFixed(3)),
-        },
-        // Relative sizes follow the window, pixel sizes do not.
-        "subtitle/appearance/size-values": { to: v => ({ "sub-scale-by-window": v === 1 ? "no" : "yes" }) },
-        "audio/synchronization/audio-track-delay": { start: 0.5, to: v => ({ "audio-delay": (v * 2 - 1) * 10 }), text: v => qsTr("%1 s").arg(((v * 2 - 1) * 10).toFixed(3)) },
-        // Figma's thumbs mark the neutral size and thickness.
-        "subtitle/appearance/font-size": { to: v => ({ "sub-scale": v / 0.6023 }) },
-        "subtitle/appearance/outline-thickness": { to: v => ({ "sub-outline-size": 3 * v / 0.6676 }) },
-        // The settings' "Background" and "Background opacity": at 0 there is no box.
-        "subtitle/appearance/background-opacity": {
-            stored: () => {
-                const choice = setting("subtitles/appearance/background", "None")
-                return choice === "None" ? 0 : setting("subtitles/appearance/background-opacity", choice === "Opaque" ? 1 : 0.5)
-            },
-            store: opacity => {
-                const choice = setting("subtitles/appearance/background", "None")
-                SettingsBridge.setValue("subtitles/appearance/background-opacity", JSON.stringify(opacity))
-                SettingsBridge.setValue("subtitles/appearance/background", JSON.stringify(opacity === 0 ? "None" : choice === "None" ? "Translucent" : choice))
-            },
-        },
-        // Pixels above mpv's own 22 px margin under the subtitles; a tap raises them by 20, up to 100.
-        "subtitle/appearance/subtitle-offset": {
-            start: 0,
-            next: v => (v + 20) % 120,
-            to: v => ({ "sub-margin-y": 22 + v }),
-            text: v => qsTr("%1px").arg(v),
-        },
-        "subtitle/appearance/embedded-sub-format": { start: true, to: on => ({ "sub-ass-override": on ? "scale" : "force" }) },
-        "video/defaults/rotate": { start: 0, next: v => (v + 90) % 360, to: v => ({ "video-rotate": v }), text: v => qsTr("%1 deg").arg(v) },
-        "video/defaults/zoom": {
-            options: [qsTr("1:4 Quarter"), qsTr("1:2 Half"), qsTr("1:1 Original"), qsTr("2:1 Double")],
-            to: v => ({ "video-zoom": [-2, -1, 0, 1][[qsTr("1:4 Quarter"), qsTr("1:2 Half"), qsTr("1:1 Original"), qsTr("2:1 Double")].indexOf(v)] }),
-        },
-        "video/defaults/aspect-ratio": {
-            options: SettingsOptions.withRatios([qsTr("Default"), "16:9", "16:10", "4:3", "5:4", "1:1", "2.21:1", "2.35:1", "2.39:1"], setting("video/snapshots/custom-aspect-ratios", "")),
-            to: v => ({ "video-aspect-override": v === qsTr("Default") ? "-1" : v }),
-        },
-        "video/essential/hue": settingRow("video/picture/hue"),
-        "video/essential/brightness": settingRow("video/picture/brightness"),
-        "video/essential/contrast": settingRow("video/picture/contrast"),
-        "video/essential/saturation": settingRow("video/picture/saturation"),
-        "video/essential/gamma": settingRow("video/picture/gamma"),
-        "video/essential/sharpen-sigma": settingRow("video/effects/sharpen"),
-        "video/overlay/text": Object.assign(settingRow("video/overlay/text"), { text: v => v || qsTr("None") }),
-        "video/overlay/position": Object.assign(settingRow("video/overlay/position"), {
-            options: [qsTr("Bottom"), qsTr("Center"), qsTr("Top")],
-            start: qsTr("Bottom"),
-        }),
-        "video/advanced/denoise": Object.assign(settingRow("video/advanced/denoise"), { start: 0 }),
-        "video/crop/top": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
-        "video/crop/bottom": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
-        "video/crop/left": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
-        "video/crop/right": { start: 0, next: v => (v || 0) + 8, text: v => qsTr("%1 px").arg(v || 0) },
-    }, sectionRows())
 
-    // Equalizer bands and the compressor bars of the opened audio sections.
-    function sectionRows() {
-        const rows = {}
-        for (const label of Equalizer.labels()) {
-            const storedKey = Equalizer.key(label)
-            const band = storedKey.slice(Equalizer.prefix.length)
-            const row = settingRow(storedKey)
-            const write = row.store
-            row.store = value => {
-                write(value)
-                SettingsBridge.setValue("audio/effects/equalizer", JSON.stringify(true))
-            }
-            row.text = value => qsTr("%1 dB").arg(Equalizer.gain(value).toFixed(1))
-            rows["audio/equalizer/" + band] = row
-        }
-        for (const band of PlayerBridge.compressorBands()) {
-            const key = "audio/compressor/" + band
-            const row = settingRow(key)
-            const write = row.store
-            row.store = value => {
-                write(value)
-                SettingsBridge.setValue("audio/effects/compressor", JSON.stringify(true))
-            }
-            row.text = value => Compressor.text(band, PlayerBridge.compressorValue(band, value))
-            rows[key] = row
-        }
-        return rows
-    }
-
-    // A panel row that is the settings row `key`, with `read` / `write` between the stored and the shown value.
-    function settingRow(key, read = v => v, write = v => v) {
-        return {
-            stored: () => { const value = setting(key, undefined); return value === undefined ? undefined : read(value) },
-            store: value => SettingsBridge.setValue(key, JSON.stringify(write(value))),
-        }
-    }
+    PanelRows { id: panelModel }
+    readonly property alias panelRows: panelModel.rows
 
     // What the panels' rows were set to in this session, by key.
     property var panelChoices: ({})
@@ -605,18 +477,13 @@ PlayerScreen {
 
     function applyEdgeCrop() {
         const edge = name => panelChoices["video/crop/" + name] || 0
-        const top = edge("top"), bottom = edge("bottom"), left = edge("left"), right = edge("right")
-        const width = PlayerBridge.videoWidth, height = PlayerBridge.videoHeight
-        if (top + bottom + left + right === 0 || width < 2 || height < 2) {
-            PlayerBridge.setOption("video-crop", "")
-            return
-        }
-        PlayerBridge.setOption("video-crop", Math.max(2, width - left - right) + ":" + Math.max(2, height - top - bottom) + ":" + left + ":" + top)
+        PlayerBridge.cropEdges(edge("top"), edge("bottom"), edge("left"), edge("right"))
     }
 
     settingsPanel.optionsOf: key => {
         if (!key.endsWith("/default-preset"))
             return panelRows[key]?.options ?? []
+        SettingsBridge.revision
         return [qsTr("Default")].concat(Array.from(SettingsBridge.presetNames(key.split("/")[0]))).concat([qsTr("Save preset…")])
     }
     settingsPanel.enabledOf: key => key !== "audio/defaults/stereo-mode" || !PlayerBridge.speakerTesting
@@ -673,21 +540,7 @@ PlayerScreen {
             return
         }
         panelChoices = Object.assign({}, panelChoices, { [key]: value })
-        if (key === "video/defaults/crop") {
-            // "Default" goes back to the settings' crop.
-            const ratio = value === qsTr("Default") ? setting("video/framing/crop", "None") : value
-            const [w, h] = ratio.split(":").map(Number)
-            PlayerBridge.cropTo(w > 0 && h > 0 ? w / h : 0)
-            return
-        }
-        if (key === "video/defaults/flip") {
-            PlayerBridge.setFlip(["", "hflip", "vflip"][value])
-            return
-        }
-        const row = panelRows[key]
-        const options = row ? row.to(value) : {}
-        for (const name in options)
-            PlayerBridge.setOption(name, String(options[name]))
+        PlayerBridge.changePanelRow(key, JSON.stringify(value), panelRows[key]?.options?.indexOf(value) ?? -1)
     }
     settingsPanel.onPressed: key => {
         const [kind, section, field] = key.split("/")
@@ -704,7 +557,7 @@ PlayerScreen {
             view.overlayTextRequested(setting("video/overlay/text", ""))
         else if (panelRows[key]?.color) {
             panelColorDialog.key = key
-            panelColorDialog.selectedColor = settingsPanel.textOf(key, settingsPanel.values[key]) ?? "#FFFFFF"
+            panelColorDialog.selectedColor = settingsPanel.values[key] ?? "#FFFFFF"
             panelColorDialog.open()
         }
         else if (panelRows[key]?.next)
@@ -759,7 +612,7 @@ PlayerScreen {
     }
 
     MpvVideoItem {
-        id: video
+        id: mpvItem
 
         parent: view.videoHost ?? view.videoFrame
         anchors.fill: parent
@@ -810,9 +663,9 @@ PlayerScreen {
         property bool shown: false
 
         // Beside the video rather than in it, so a grabbed snapshot never shows it.
-        parent: video.parent
-        anchors.top: video.top
-        anchors.right: video.right
+        parent: mpvItem.parent
+        anchors.top: mpvItem.top
+        anchors.right: mpvItem.right
         anchors.margins: 16
         width: 248
         height: previewImage.height + 8
