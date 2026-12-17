@@ -242,7 +242,11 @@ impl Settings {
 
     /// `~/.config/vlc2/settings.toml` (or the platform equivalent).
     pub fn default_path() -> Option<PathBuf> {
-        directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|d| d.config_dir().join("settings.toml"))
+        static PATH: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+        PATH.get_or_init(|| {
+            directories::ProjectDirs::from("org", "vlc2", "vlc2").map(|d| d.config_dir().join("settings.toml"))
+        })
+        .clone()
     }
 
     /// Loads settings; a missing file yields defaults. A file that fails to

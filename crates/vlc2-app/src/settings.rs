@@ -158,6 +158,9 @@ impl SettingsBridge {
     /// Rebinds an action and saves; QML shortcuts follow through `revision`.
     #[qslot]
     fn set_shortcut(&mut self, action: String, keys: String) {
+        if self.settings().shortcuts.get(&action) == Some(keys.as_str()) {
+            return;
+        }
         if self.settings().shortcuts.set(&action, &keys) {
             self.notify();
         }
@@ -223,21 +226,27 @@ impl SettingsBridge {
     /// Forgets one stored row.
     #[qslot]
     fn remove_value(&mut self, key: String) {
-        self.settings().values.remove(&key);
-        self.notify();
+        if self.settings().values.remove(&key).is_some() {
+            self.notify();
+        }
     }
 
     /// Drops every stored row value: the settings pages show their defaults again.
     #[qslot]
     fn reset_values(&mut self) {
-        self.settings().values.clear();
-        self.notify();
+        if !self.settings().values.is_empty() {
+            self.settings().values.clear();
+            self.notify();
+        }
     }
 
     #[qslot]
     fn reset_shortcuts(&mut self) {
-        self.settings().shortcuts = Default::default();
-        self.notify();
+        let defaults = Default::default();
+        if self.settings().shortcuts != defaults {
+            self.settings().shortcuts = defaults;
+            self.notify();
+        }
     }
 
     /// The folder of the settings file, as a `file://` URL.
@@ -272,6 +281,9 @@ impl SettingsBridge {
                 return;
             }
         };
+        if self.settings().values.get(&key) == Some(&value) {
+            return;
+        }
         if key == crate::priority::KEY {
             crate::priority::apply(Some(&value));
         }

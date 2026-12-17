@@ -30,7 +30,8 @@ fn unpack_to(dir: &Path) -> io::Result<()> {
     fs::create_dir_all(dir)?;
     for (name, bytes) in FONTS {
         let path = dir.join(name);
-        if fs::read(&path).ok().as_deref() != Some(*bytes) {
+        let same_size = fs::metadata(&path).is_ok_and(|meta| meta.len() == bytes.len() as u64);
+        if !same_size || fs::read(&path).ok().as_deref() != Some(*bytes) {
             fs::write(path, bytes)?;
         }
     }

@@ -53,8 +53,14 @@ App.Main {
         FlowLib.check(audioPresets.includes("Studio"), "saved audio preset is listed")
         panel.set(key, "Studio")
         FlowLib.check(SettingsBridge.value("audio/effects/two-pass") === "true", "preset restores the backing setting")
+        const restoredRevision = SettingsBridge.revision
+        SettingsBridge.setValue("audio/effects/two-pass", "true")
+        FlowLib.check(SettingsBridge.revision === restoredRevision, "an unchanged value does not reapply settings")
         panel.set(key, "Default")
         FlowLib.check(SettingsBridge.value("audio/effects/two-pass") === "", "Default clears the backing setting")
+        const defaultRevision = SettingsBridge.revision
+        SettingsBridge.removeValue("audio/effects/two-pass")
+        FlowLib.check(SettingsBridge.revision === defaultRevision, "removing an absent value does not reapply settings")
         console.log("SETTINGS PASS audio preset " + (restartCheck ? "after restart" : "save and restore"))
     }
 
