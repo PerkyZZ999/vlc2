@@ -6,7 +6,7 @@
 - **Current phase:** phase 6 Implement, slice S9 (hardening)
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-12-17 (Rust playback logic, presets and dependency updates)
+- **Last updated:** 2026-12-17 (backend optimization and onboarding verification)
 
 ## Authority boundaries
 - The agent may decide: stack-local, reversible details that agree with the locked decisions (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,7 +14,7 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: "Rust playback logic, presets and visual parity", 2026-12-17
+- Latest validation entry: "Backend performance and onboarding parity", 2026-12-17
 
 ## Open loops
 - Q-3 license (D-010): decide before the project goes public.
@@ -29,8 +29,9 @@
 - None open. D-062: zero-copy decoding stays. The draft of the upstream report waits for the maintainer to file it.
 
 ## Next action
-Earlier decisions and checks are in DECISIONS.md (through D-074) and VALIDATION.md.
-- The 2026-12-17 pass covered the workspace, QML, app flows, visuals, CLI and MPRIS. Repeat the corpus and accessibility suites before the trial.
+Earlier decisions and checks are in DECISIONS.md (through D-075) and VALIDATION.md.
+- The 2026-12-17 pass covered the workspace, QML, app flows, visuals, CLI and MPRIS. The generated corpus also passed. Repeat the accessibility suite before the trial.
+- The backend pass (D-075) preserved the application QML and C++ renderer. The local scan benchmark covers metadata probes. N-001 and the daily-use trial remain open.
 - The following changes arrived after the October sweep.
   - The effect sections, presets and leftovers (D-068).
   - Favorites, the collapsed sidebar and the playlist tree (D-069).

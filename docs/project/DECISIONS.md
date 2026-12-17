@@ -479,3 +479,9 @@ Owner of all decisions: The maintainer.
 - **Decision** — Rust maps stored preferences and session controls to player operations. QML handles bindings, gestures, layout and display. A single settings snapshot prevents calls back into the settings bridge while a mutable slot runs.
 - **Persistence** — Each panel saves named sets of its backing settings as JSON text in the existing scalar `player/presets/<panel>` entry. The previous object value was rejected. Restoring a preset replaces just that panel's stored rows. Default clears those rows. Session-only controls stay out of the profile.
 - **Reopen if** the settings format gains structured values or the set of controls that should persist changes.
+
+## D-075 — Backend optimizations with unchanged screens (2026-12-17)
+- **Status** — Decided under D-003 and D-007 at the maintainer's request.
+- **Scope** — Keep the QML, JavaScript and video renderer from `b572c04`. The unfinished seek bar substituted a different shape renderer, changing both onboarding previews. Leave the render path and the reference images intact.
+- **Decision** — Reuse the scanner's private mpv only after a completed probe. Read mpv lists in bulk where supported, with per-field fallback. Read frame rates and chapter times as doubles because mpv rounds them in JSON. Share queued Qt wakeups while preserving event order. Keep MPRIS position reads independent of full metadata publication. Connect desktop services in their workers and log connection failures there.
+- **Reopen if** a supported mpv returns inconsistent list data, a desktop update is lost or a measured regression outweighs the savings.

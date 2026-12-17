@@ -1649,6 +1649,14 @@
 - Soak (`tests/soak/run.sh 150`): the D-062 driver crash (SIGSEGV in `iHD_drv_video.so` `vaSyncSurface`, under `mpv_render_context_render` on `QSGRenderThread`) showed up in 6 of 8 runs of the new build while the host load was 15 to 30. A pre-update build (8209361, in a worktree) crashes in the same place. With the runs interleaved under the same load: pre-update 1 crash in 6 runs, new build 0 in 6. No regression shown; the crash looks more frequent under heavy host load.
 - Earlier the same day, the typed-property batch (8209361): 132 → 121 `prefer-typed-properties`, visual 67 of 67, QML tests 58. The app flows timed out twice under load 30 at different stages, with no QML error, and passed in this run.
 
+## Local build repair and preset check, 2026-12-16
+
+- Published baseline `8ea30be` built in a temporary directory. All 152 Rust tests and 58 QML tests passed. GitHub counted 539,448 QML bytes including 83,821 in tests and 20,849 in visual scenes. The 438,455 Rust bytes include tests, the visual diff tool and the RUNE spike.
+- In a private KWin session on that build, an isolated QML harness set `audio/effects/two-pass` to true, then called `playerView.savePreset("audio", "Review")`. The scalar persisted. The bridge rejected the object at `player/presets/audio` as an unsupported value. The preset book read back as `{}`. The 2026-12-17 entry records the fix.
+- Local optimization work based on `1288786` failed to compile. The metadata reader requires a mutable callback and the notifier needs to clone its channel and wake state without requiring messages to implement Clone. With only the callback corrected in a temporary copy, both media probe tests failed. Removing the forced disabling of audio and video tracks while retaining null outputs restored all 66 core tests.
+- The first dependency check rejected yanked Serde packages and flagged RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659. Serde, serde_core and serde_derive moved to 1.0.230 and serde_json to 1.0.157. `cargo deny check advisories` passed. No other lockfile packages changed.
+- On the repaired working tree with the dependency update in `30ac50c`, `cargo build --workspace --locked`, `rust-tc quick` and `rust-tc doctor` passed. Nextest ran 152 tests. The manifest and lockfile checksums matched after doctor. QML unit tests passed 59/59 and lint passed at baseline. Private KWin runs passed 67/67 visual comparisons, 29 app checks with FLOWS COMPLETE and 12 MPRIS checks. At the time of this check the optimization edits and their build repairs were uncommitted. These checks do not measure performance or replace the real desktop trial.
+
 ## Rust playback logic, presets and visual parity, 2026-12-17
 
 - The old bridge rejected the object sent by Save. Presets now store the actual panel settings within the active profile (D-074). Rust tests cover replacement, reset, panel isolation and reload. The app saved and restored an audio preset, reset it and restored it again after restart. The library tests exercised playlist expansion and folder history.
@@ -1659,3 +1667,32 @@
 - Direct comparison against `30ac50c` in private KWin used the same fixtures, `QT_HASH_SEED=0`, the basic render loop, each case's background and blur, no masks and zero allowed pixels over ΔE00 2.3. The refactor alone passed all 67 scenes with 0 of 57,957,521 pixels over the threshold. Unblurred renders matched exactly in 41 scenes. Repeating four original scenes also produced small rendering differences in three.
 - With the separate local optimization edits, 1 pixel in Onboarding theme 3 and 44 in theme 7 exceeded the direct comparison threshold. Loading both QML trees with each binary reproduced the difference only with the uncommitted QML. Both scenes passed the Figma comparison at 0.168% against a 0.5% limit. This covers the fixture scenes only.
 - From `30ac50c` to `6607e86`, tracked QML fell from 539,771 to 504,885 bytes. Rust outside `vendor/` rose from 438,455 to 505,956 bytes. These local file totals include tests and tools. GitHub has its own classification rules.
+
+## Backend performance and onboarding parity, 2026-12-17
+
+### Scope and correctness
+
+- Compared local baseline `b572c04` with `6db5917`. The app QML and JavaScript, video renderer, visual fixtures, masks and thresholds are unchanged. The test harness checks that storing the same value and removing a missing value leave the settings revision unchanged.
+- Reproduced the previous patch's onboarding differences in private KWin. Applying just its `SeekBar.qml` change to the old UI reproduced 1 pixel over ΔE00 2.3 in theme 3 and 44 in theme 7. The fill had switched from the original curve-rendered `RoundRect` to `Rectangle`. Both previews now use the original component.
+- The scan worker reuses its private mpv after a successful read and drops it after a failed load. A regression test covers two different artists, a failed load and a subsequent file without an artist. Compared the full probe records for the 18 corpus cases plus one tagged FLAC. Four video rates were initially rounded by mpv's JSON. After reading frame rates and chapter times as doubles, all 19 records matched the original. The fractional-rate test uses 30000/1001 fps.
+- Waveform processing now reads PCM bytes directly and normalizes in place. Tests caught both reciprocal rounding during normalization and the effect of serializing a float directly instead of preserving its value as a QML double. Subtitle packets with equal timestamps keep their original order.
+- Worker messages share a Qt wakeup and retain their ordering. The desktop position test checks normal progress, the position after a seek, the seek signal and the absence of position announcements.
+
+### Measurements
+
+A temporary Rust harness linked each debug build of `vlc2-core`. Each run opened 100 separate local copies of a tagged 0.2-second FLAC generated with FFmpeg. The baseline called `probe` per path. The new path used one `Prober` for the batch. Every read had to return the expected artist, album, track, disc and stream count. Seven paired runs alternated which build went first.
+
+| Time per 100 probes | Baseline | Optimized |
+|---|---:|---:|
+| Median | 628.511 ms | 133.604 ms |
+| Range | 617.844–639.277 ms | 131.644–141.831 ms |
+
+Median elapsed time fell 78.7% for this workload. The measurement excludes database writes, traversal and thumbnails. It does not measure playback CPU, 4K decoding or the N-001 desktop target.
+
+### Checks
+
+- `cargo build --workspace --locked`, `rust-tc quick` and `rust-tc doctor` passed with 175 Rust tests. The manifests and lockfile matched their checksums after doctor. QML passed 45/45. The previous optimization patch's extra test for hardcoded equalizer labels left with that change. The qmllint baseline stayed at 114 typed-property and 10 missing-property findings.
+- Private KWin checks during this pass covered 32 app checks over four launches, 11 CLI checks, 12 MPRIS checks, the 18-case media corpus and all 67 Figma comparisons.
+- Rechecked the final build against all 67 Figma references with the published case settings. All passed. A separate unmasked comparison with `b572c04` used the same fixtures, `QT_HASH_SEED=0`, the basic render loop, each case's background and blur and zero allowance over ΔE00 2.3. Zero of 57,957,521 pixels exceeded the threshold, including both affected previews.
+- The unblurred images matched exactly in 39 of 67 cases. In total 29,480 raw pixels differed. Rendering the original build twice gave 40 exact cases and 30,025 differing raw pixels, also with zero over threshold. The checks cover these fixtures and do not establish bitwise repeatability of every Qt render.
+- For themes 3 and 7, alternated the original and final builds four times each. Each theme produced two distinct PNG hashes per build. The SHA-256 sets were identical between builds for each theme. All 16 captures stayed within the strict threshold.
