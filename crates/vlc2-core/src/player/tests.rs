@@ -223,8 +223,15 @@ fn seek_moves_position() {
     player.open("av://lavfi:sine=duration=30");
     assert!(wait_for(&rx, |e| *e == PlayerEvent::FileLoaded));
     player.set_paused(true);
+    assert!(wait_for(&rx, |e| *e == PlayerEvent::Paused(true)));
     player.seek_to(20.0);
     assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if (*t - 20.0).abs() < 0.5)));
+    // mpv can report the requested timestamp before the absolute seek has settled.
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while player.mpv.get_property::<bool>("seeking").unwrap() {
+        assert!(Instant::now() < deadline, "absolute seek did not finish");
+        std::thread::sleep(Duration::from_millis(5));
+    }
     player.seek_by(-5.0);
     assert!(wait_for(&rx, |e| matches!(e, PlayerEvent::TimePos(t) if (*t - 15.0).abs() < 0.5)));
 }
