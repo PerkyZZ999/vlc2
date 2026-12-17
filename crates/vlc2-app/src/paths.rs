@@ -2,11 +2,13 @@
 //! folders, and stable cache keys for files.
 
 use std::path::Path;
+use std::sync::OnceLock;
 use std::time::UNIX_EPOCH;
 
 /// The app's folders (`~/.cache/vlc2`, `~/.local/share/vlc2`, …); `None` without a home directory.
-pub fn dirs() -> Option<directories::ProjectDirs> {
-    directories::ProjectDirs::from("org", "vlc2", "vlc2")
+pub fn dirs() -> Option<&'static directories::ProjectDirs> {
+    static DIRS: OnceLock<Option<directories::ProjectDirs>> = OnceLock::new();
+    DIRS.get_or_init(|| directories::ProjectDirs::from("org", "vlc2", "vlc2")).as_ref()
 }
 
 /// The `file://` URL of a local path, for QML `Image` sources and the like.

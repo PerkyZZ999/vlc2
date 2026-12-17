@@ -3,6 +3,7 @@
 //! [`Mpris::update`] and gets [`Command`]s back through the callback given to [`Mpris::start`].
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crossbeam_channel::{Receiver, Sender, unbounded};
@@ -106,34 +107,53 @@ enum Update {
 /// The MPRIS service; it runs on its own thread until dropped.
 pub struct Mpris {
     updates: Sender<Update>,
+    position: Arc<AtomicI64>,
 }
 
 impl Mpris {
-    /// Serves MPRIS on the session bus, or on the bus at `address`. `on_command` runs on a
-    /// D-Bus thread. With another instance already on the bus, this one takes a name with its pid.
+    /// Starts the worker. Updates queue until D-Bus connects. A second instance
+    /// takes a name with its pid. `on_command` runs on a D-Bus thread.
     pub fn start(address: Option<String>, on_command: impl Fn(Command) + Send + 'static) -> zbus::Result<Self> {
-        let state = Arc::new(Mutex::new(State::default()));
-        let commands = Commands(Arc::new(Mutex::new(Box::new(on_command))));
-        let connection = zbus::block_on(connect(address, Arc::clone(&state), commands))?;
         let (updates, queue) = unbounded();
-        crate::spawn("mpris", move || serve(&connection, &state, &queue))?;
-        Ok(Mpris { updates })
+        let position = Arc::new(AtomicI64::new(0));
+        let shared_position = Arc::clone(&position);
+        crate::spawn("mpris", move || {
+            let state = Arc::new(Mutex::new(State::default()));
+            let commands = Commands(Arc::new(Mutex::new(Box::new(on_command))));
+            match zbus::block_on(connect(address, Arc::clone(&state), shared_position, commands)) {
+                Ok(connection) => serve(&connection, &state, &queue),
+                Err(err) => tracing::info!("no MPRIS (desktop media controls): {err}"),
+            }
+        })?;
+        Ok(Self { updates, position })
     }
 
     pub fn update(&self, state: State) {
+        self.set_position(state.position);
         let _ = self.updates.send(Update::State(state));
+    }
+
+    /// Updates only the playback position without waking the D-Bus thread (MPRIS does not announce position).
+    pub fn set_position(&self, position: f64) {
+        self.position.store(micros(position), Ordering::Relaxed);
     }
 
     /// The position jumped (a seek), not just moved on.
     pub fn seeked(&self, position: f64) {
+        self.set_position(position);
         let _ = self.updates.send(Update::Seeked(position));
     }
 }
 
-async fn connect(address: Option<String>, state: Arc<Mutex<State>>, commands: Commands) -> zbus::Result<Connection> {
+async fn connect(
+    address: Option<String>,
+    state: Arc<Mutex<State>>,
+    position: Arc<AtomicI64>,
+    commands: Commands,
+) -> zbus::Result<Connection> {
     let connection = crate::bus(address.as_deref())
         .serve_at(PATH, Root { commands: commands.clone() })
-        .serve_at(PATH, Player { state, commands })
+        .serve_at(PATH, Player { state, position, commands })
         .build()
         .await?;
     let flags = zbus::fdo::RequestNameFlags::DO_NOT_QUEUE;
@@ -277,6 +297,7 @@ impl Root {
 
 struct Player {
     state: Arc<Mutex<State>>,
+    position: Arc<AtomicI64>,
     commands: Commands,
 }
 
@@ -363,7 +384,7 @@ impl Player {
 
     #[zbus(property(emits_changed_signal = "false"))]
     fn position(&self) -> i64 {
-        micros(self.state().position)
+        self.position.load(Ordering::Relaxed)
     }
 
     #[zbus(property)]
@@ -448,6 +469,8 @@ mod tests {
             let _ = tx.send(command);
         })
         .unwrap();
+        let client = client(bus);
+        eventually("MPRIS registration", || names(&client).contains(&NAME.to_owned()));
         (mpris, rx)
     }
 
@@ -569,10 +592,12 @@ mod tests {
         }
 
         // Moving on does not announce anything; a seek does, with Seeked.
-        mpris.update(State { position: 13.0, ..playing.clone() });
+        mpris.set_position(13.0);
+        assert_eq!(property(&client, "Position").to_string(), "int64 13000000");
         mpris.seeked(40.0);
         let seek = seeks.recv_timeout(Duration::from_secs(3)).unwrap();
         assert_eq!(seek.body().deserialize::<i64>().unwrap(), 40_000_000);
+        assert_eq!(property(&client, "Position").to_string(), "int64 40000000");
         assert!(changes.recv_timeout(Duration::from_millis(300)).is_err(), "the position is not announced");
     }
 
@@ -588,6 +613,12 @@ mod tests {
         let (_first, _) = served(&bus);
         let (_second, _) = served(&bus);
         let client = client(&bus);
+        let second = format!("{NAME}.instance{}", std::process::id());
+        eventually("second MPRIS registration", || names(&client).contains(&second));
+        assert!(names(&client).contains(&NAME.to_owned()));
+    }
+
+    fn names(client: &Connection) -> Vec<String> {
         let reply = zbus::block_on(client.call_method(
             Some("org.freedesktop.DBus"),
             "/org/freedesktop/DBus",
@@ -596,8 +627,6 @@ mod tests {
             &(),
         ))
         .unwrap();
-        let names = reply.body().deserialize::<Vec<String>>().unwrap();
-        assert!(names.contains(&NAME.to_owned()), "{names:?}");
-        assert!(names.contains(&format!("{NAME}.instance{}", std::process::id())), "{names:?}");
+        reply.body().deserialize().unwrap()
     }
 }

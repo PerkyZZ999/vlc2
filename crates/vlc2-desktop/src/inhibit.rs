@@ -30,12 +30,14 @@ pub struct Inhibitor {
 }
 
 impl Inhibitor {
-    /// Talks to the session bus, or to the bus at `address`.
+    /// Starts the worker. Requests queue while it connects to the session bus.
     pub fn start(address: Option<String>) -> zbus::Result<Self> {
-        let connection = zbus::block_on(crate::bus(address.as_deref()).build())?;
         let (wanted, queue) = unbounded();
-        crate::spawn("inhibit", move || serve(&connection, &queue))?;
-        Ok(Inhibitor { wanted })
+        crate::spawn("inhibit", move || match zbus::block_on(crate::bus(address.as_deref()).build()) {
+            Ok(connection) => serve(&connection, &queue),
+            Err(err) => tracing::info!("no sleep inhibition: {err}"),
+        })?;
+        Ok(Self { wanted })
     }
 
     pub fn set(&self, keep: Keep) {

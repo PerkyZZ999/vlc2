@@ -1,4 +1,4 @@
-use crossbeam_channel::{Receiver, Sender, unbounded};
+use crossbeam_channel::{Receiver, unbounded};
 use qtbridge::{QmlObject, qobject};
 use vlc2_core::{Player, PlayerConfig, PlayerEvent, TrackKind};
 
@@ -63,7 +63,7 @@ struct CueSource {
 #[derive(Default)]
 pub struct PlayerBridge {
     player: Option<Player>,
-    events: Option<(Sender<Message>, Receiver<Message>)>,
+    events: Option<(Notifier<Message>, Receiver<Message>)>,
     /// mpv path of the current file.
     path: String,
     position: f64,
@@ -145,8 +145,12 @@ pub struct PlayerBridge {
     queue_place: (usize, usize),
     /// Keeps the screen awake and the computer from sleeping while playing (D-067).
     inhibitor: Option<vlc2_desktop::inhibit::Inhibitor>,
+    /// Last inhibition state sent to `inhibitor`, to avoid waking its thread when unchanged.
+    last_keep: vlc2_desktop::inhibit::Keep,
     /// "Stop the screensaver during playback" is off (on as Figma draws it).
     sleep_allowed: bool,
+    /// Hardware decoding follows the filter chain unless explicitly overridden.
+    sent_video_filters: Option<String>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -208,12 +212,18 @@ impl PlayerBridge {
     /// "Stop the screensaver during playback" (D-067): keep the screen on while a video
     /// plays, and the computer from sleeping while anything plays.
     fn set_keep_awake(&mut self, on: bool) {
-        self.sleep_allowed = !on;
-        self.publish();
+        let allow_sleep = !on;
+        if self.sleep_allowed != allow_sleep {
+            self.sleep_allowed = allow_sleep;
+            self.publish();
+        }
     }
 
     /// "Show Subtitle Timeline on Seekbar" (D-059): while on, `subtitleCues` follows the selected subtitle track.
     fn set_subtitle_timeline(&mut self, on: bool) {
+        if self.subtitle_timeline == on {
+            return;
+        }
         self.subtitle_timeline = on;
         self.refresh_cues();
     }
@@ -239,10 +249,10 @@ impl PlayerBridge {
         if self.scrub_wanted.as_ref().is_some_and(|(path, wanted)| *path == self.path && *wanted == step) {
             return;
         }
-        let cache = crate::paths::dirs().map(|dirs| dirs.cache_dir().to_owned());
-        let target = cache
+        let target = crate::paths::dirs()
+            .map(|dirs| dirs.cache_dir())
             .filter(|_| !self.music && self.duration > 0.0)
-            .and_then(|cache| crate::scrub::picture_path(&cache, std::path::Path::new(&self.path), step));
+            .and_then(|cache| crate::scrub::picture_path(cache, std::path::Path::new(&self.path), step));
         self.scrub_wanted = Some((self.path.clone(), step));
         let Some(target) = target else {
             self.show_scrub_picture(String::new());
@@ -493,6 +503,10 @@ impl PlayerBridge {
     }
 
     fn set_option(&mut self, name: String, value: String) {
+        if name == "hwdec" {
+            // An explicit decoding preference supersedes the mode set with the filter chain.
+            self.sent_video_filters = None;
+        }
         if name == "speed" {
             self.speed = value.parse().unwrap_or(1.0);
             self.publish();
@@ -542,13 +556,17 @@ impl PlayerBridge {
     fn apply_audio(&mut self, rows: &crate::settings::Rows) {
         let effects = rows.effects();
         let equalizer = rows.equalizer();
-        self.audio_filters = vlc2_core::audio_filters(&effects, equalizer.as_ref());
+        let af = vlc2_core::audio_filters(&effects, equalizer.as_ref());
         // Said once per pitch asked for, not on every other effect change.
         let unavailable = vlc2_core::pitch_unavailable(&effects).then_some(effects.pitch);
         if unavailable.is_some() && unavailable != self.pitch_noted {
             self.show_text("Pitch shift unavailable: this FFmpeg has no rubberband".to_owned(), 3000);
         }
         self.pitch_noted = unavailable;
+        if self.audio_filters == af {
+            return;
+        }
+        self.audio_filters = af;
         self.with(|p| p.set_option("af", &self.audio_filters));
         self.audio_changed();
     }
@@ -678,10 +696,15 @@ impl PlayerBridge {
         self.apply_video_filters();
     }
 
-    fn apply_video_filters(&self) {
+    fn apply_video_filters(&mut self) {
+        let chain = self.video_filters.chain();
+        if self.sent_video_filters.as_ref() == Some(&chain) {
+            return;
+        }
         if let Some(p) = &self.player {
             p.set_option("hwdec", self.video_filters.hwdec(&self.hwdec));
-            p.set_option("vf", &self.video_filters.chain());
+            p.set_option("vf", &chain);
+            self.sent_video_filters = Some(chain);
         }
     }
 
@@ -770,14 +793,16 @@ impl PlayerBridge {
 
     /// Applies queued mpv events. Scheduled by the event thread.
     fn pump_events(&mut self) {
-        let Some((_, rx)) = self.events.clone() else {
+        let Some((_, rx)) = &self.events else {
             return;
         };
+        let rx = rx.clone();
+        let mut publish_needed = false;
         for message in rx.try_iter() {
             match message {
-                Message::Player(event) => self.apply(event),
+                Message::Player(event) => publish_needed |= self.apply(event),
                 Message::Waveform { path, peaks, note } if path == self.path => {
-                    self.waveform = serde_json::Value::from(peaks).to_string();
+                    self.waveform = events::waveform_json(peaks);
                     self.waveform_note = note;
                     self.media_changed();
                 }
@@ -810,12 +835,14 @@ impl PlayerBridge {
                 Message::Mpris(command) => self.obey(command),
                 Message::Cues { source, cues } => {
                     if self.cues_source.as_ref() == Some(&source) {
-                        self.subtitle_cues =
-                            serde_json::Value::from_iter(cues.iter().flat_map(|cue| [cue.start, cue.end])).to_string();
+                        self.subtitle_cues = events::list_json(cues.into_iter().flat_map(|cue| [cue.start, cue.end]));
                         self.cues_changed();
                     }
                 }
             }
+        }
+        if publish_needed {
+            self.publish();
         }
     }
 }
@@ -867,8 +894,9 @@ impl PlayerBridge {
             ..PlayerConfig::default()
         };
         let (tx, rx) = unbounded();
-        let events = Notifier::new(tx.clone(), self.get_thread_handle(), Self::pump_events);
-        let commands = Notifier::new(tx.clone(), self.get_thread_handle(), Self::pump_events);
+        let notifier = Notifier::new(tx, self.get_thread_handle(), Self::pump_events);
+        let events = notifier.clone();
+        let commands = notifier.clone();
         self.hwdec = config.hwdec.clone();
         self.speed = 1.0;
         match vlc2_desktop::mpris::Mpris::start(None, move |command| commands.send(Message::Mpris(command))) {
@@ -884,7 +912,7 @@ impl PlayerBridge {
                 player.set_volume(settings.audio.volume);
                 player.set_muted(settings.audio.muted);
                 self.player = Some(player);
-                self.events = Some((tx, rx));
+                self.events = Some((notifier, rx));
             }
             Err(err) => {
                 tracing::error!("cannot start player: {err}");
@@ -896,8 +924,7 @@ impl PlayerBridge {
 
     /// A way back to the Qt thread for a worker; `None` until the player runs.
     fn notifier(&mut self) -> Option<Notifier<Message>> {
-        let tx = self.events.as_ref()?.0.clone();
-        Some(Notifier::new(tx, self.get_thread_handle(), Self::pump_events))
+        Some(self.events.as_ref()?.0.clone())
     }
 
     /// Decodes the current file on a worker thread; the result arrives as a `Message::Waveform`.

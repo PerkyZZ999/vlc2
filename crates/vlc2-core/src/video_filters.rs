@@ -21,20 +21,29 @@ impl VideoFilters {
         self.denoise = if has_filter("hqdn3d") { denoise_graph(denoise) } else { String::new() };
     }
 
-    /// The `vf` value: deinterlacing first, so the flip sees whole frames, then overlay text and noise reduction.
-    pub fn chain(&self) -> String {
+    fn active(&self) -> impl Iterator<Item = &str> {
         [&self.deinterlacer, &self.flip, &self.marquee, &self.denoise]
             .into_iter()
             .filter(|filter| !filter.is_empty())
             .map(String::as_str)
-            .collect::<Vec<_>>()
-            .join(",")
+    }
+
+    /// The `vf` value: deinterlacing first, so the flip sees whole frames, then overlay text and noise reduction.
+    pub fn chain(&self) -> String {
+        let mut chain = String::new();
+        for filter in self.active() {
+            if !chain.is_empty() {
+                chain.push(',');
+            }
+            chain.push_str(filter);
+        }
+        chain
     }
 
     /// The `hwdec` value: filters need the frames in memory, so hardware decoding copies
     /// them back while any is on; otherwise the `configured` mode.
     pub fn hwdec<'a>(&self, configured: &'a str) -> &'a str {
-        if self.chain().is_empty() { configured } else { "auto-copy" }
+        if self.active().next().is_none() { configured } else { "auto-copy" }
     }
 }
 

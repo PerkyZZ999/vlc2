@@ -52,7 +52,7 @@ pub struct LibraryBridge {
     link_request: u64,
     history: History,
     /// The workers' messages, drained by `pumpEvents`; made on first use.
-    mailbox: Option<(Sender<Message>, Receiver<Message>)>,
+    mailbox: Option<(Notifier<Message>, Receiver<Message>)>,
 }
 
 #[qobject(Singleton, ConvertToCamelCase)]
@@ -102,9 +102,10 @@ impl LibraryBridge {
 
     /// Applies what the workers handed over.
     fn pump_events(&mut self) {
-        let Some((_, rx)) = self.mailbox.clone() else {
+        let Some((_, rx)) = &self.mailbox else {
             return;
         };
+        let rx = rx.clone();
         for message in rx.try_iter() {
             match message {
                 Message::Properties(json) => {
@@ -694,8 +695,13 @@ impl LibraryBridge {
 
     /// A way back to the Qt thread for a worker.
     fn notifier(&mut self) -> Notifier<Message> {
-        let tx = self.mailbox.get_or_insert_with(unbounded).0.clone();
-        Notifier::new(tx, self.get_thread_handle(), Self::pump_events)
+        if let Some((notifier, _)) = &self.mailbox {
+            return notifier.clone();
+        }
+        let (tx, rx) = unbounded();
+        let notifier = Notifier::new(tx, self.get_thread_handle(), Self::pump_events);
+        self.mailbox = Some((notifier.clone(), rx));
+        notifier
     }
 
     /// Attaches a finished download, unless its request was canceled, and reports it with `linkFinished`.

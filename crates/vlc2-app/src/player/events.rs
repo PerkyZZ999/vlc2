@@ -1,9 +1,51 @@
 //! What the player bridge does with mpv's events and the desktop's requests.
 
-use serde_json::json;
+use serde::{Serialize, Serializer};
 use vlc2_core::{PlayerEvent, TrackKind};
 
 use super::{CueSource, PlayerBridge};
+
+#[derive(Serialize)]
+struct TrackJson<'a> {
+    id: i64,
+    kind: &'static str,
+    title: &'a str,
+    selected: bool,
+    secondary: bool,
+    external: bool,
+}
+
+#[derive(Serialize)]
+struct ChapterJson<'a> {
+    title: &'a str,
+    time: f64,
+}
+
+#[derive(Serialize)]
+struct QueueJson<'a> {
+    path: &'a str,
+    title: &'a str,
+    current: bool,
+}
+
+#[derive(Serialize)]
+struct AudioDeviceJson<'a> {
+    name: &'a str,
+    description: &'a str,
+    selected: bool,
+}
+
+/// Stream the borrowed entries into the QML array without a second list or JSON value tree.
+pub(super) fn list_json<T: Serialize>(entries: impl Iterator<Item = T>) -> String {
+    let mut bytes = Vec::new();
+    serde_json::Serializer::new(&mut bytes).collect_seq(entries).expect("list entries contain only JSON primitives");
+    String::from_utf8(bytes).expect("JSON is UTF-8")
+}
+
+pub(super) fn waveform_json(peaks: Vec<f32>) -> String {
+    // Preserve the full value when Qt parses the levels as doubles.
+    list_json(peaks.into_iter().map(f64::from))
+}
 
 impl PlayerBridge {
     /// Does what the desktop's media controls ask.
@@ -33,9 +75,12 @@ impl PlayerBridge {
             awake: playing && !self.sleep_allowed && !self.music && self.video_width > 0,
             running: playing && !self.sleep_allowed,
         };
-        // The inhibitor acts only when the wish changes.
-        if let Some(inhibitor) = &self.inhibitor {
-            inhibitor.set(keep);
+        // Only wake the inhibitor thread when the wish actually changes.
+        if keep != self.last_keep {
+            self.last_keep = keep;
+            if let Some(inhibitor) = &self.inhibitor {
+                inhibitor.set(keep);
+            }
         }
         let Some(mpris) = &self.mpris else {
             return;
@@ -64,20 +109,18 @@ impl PlayerBridge {
         });
     }
 
-    pub(super) fn apply(&mut self, event: PlayerEvent) {
+    /// Applies one `PlayerEvent`; returns whether MPRIS / sleep-inhibition state may have changed.
+    pub(super) fn apply(&mut self, event: PlayerEvent) -> bool {
         tracing::trace!(?event, "player event");
-        self.apply_event(event);
-        self.publish();
-    }
-
-    fn apply_event(&mut self, event: PlayerEvent) {
         match event {
             PlayerEvent::TimePos(t) => {
                 // A jump, not playback moving on: MPRIS announces seeks.
-                if (t - self.position).abs() > 1.5
-                    && let Some(mpris) = &self.mpris
-                {
-                    mpris.seeked(t);
+                if let Some(mpris) = &self.mpris {
+                    if (t - self.position).abs() > 1.5 {
+                        mpris.seeked(t);
+                    } else {
+                        mpris.set_position(t);
+                    }
                 }
                 self.position = t;
                 if let Some(recording) = &mut self.recording
@@ -86,6 +129,7 @@ impl PlayerBridge {
                     recording.until = t;
                 }
                 self.time_changed();
+                return false;
             }
             PlayerEvent::Duration(d) => {
                 self.duration = d;
@@ -115,16 +159,21 @@ impl PlayerBridge {
             PlayerEvent::Muted(m) => {
                 self.muted = m;
                 self.audio_changed();
+                return false;
             }
             PlayerEvent::Title(t) => {
                 self.title = t;
                 self.media_changed();
             }
             PlayerEvent::Tracks(tracks) => {
-                self.tracks = serde_json::Value::from_iter(tracks.iter().map(|t| {
-                    json!({ "id": t.id, "kind": t.kind.name(), "title": t.title, "selected": t.selected, "secondary": t.secondary, "external": t.external })
-                }))
-                .to_string();
+                self.tracks = list_json(tracks.iter().map(|t| TrackJson {
+                    id: t.id,
+                    kind: t.kind.name(),
+                    title: &t.title,
+                    selected: t.selected,
+                    secondary: t.secondary,
+                    external: t.external,
+                }));
                 self.tracks_changed();
                 self.subtitle_source =
                     tracks.iter().find(|t| t.kind == TrackKind::Subtitle && t.selected).and_then(|t| {
@@ -133,6 +182,7 @@ impl PlayerBridge {
                         vlc2_core::has_cues(&source.file).then_some(source)
                     });
                 self.refresh_cues();
+                return false;
             }
             PlayerEvent::Media(media) => {
                 let new_file = media.path != self.path;
@@ -167,33 +217,32 @@ impl PlayerBridge {
                 self.media_changed();
             }
             PlayerEvent::Chapters(chapters) => {
-                self.chapters =
-                    serde_json::Value::from_iter(chapters.iter().map(|c| json!({ "title": c.title, "time": c.time })))
-                        .to_string();
+                self.chapters = list_json(chapters.iter().map(|c| ChapterJson { title: &c.title, time: c.time }));
                 self.chapters_changed();
+                return false;
             }
             PlayerEvent::Chapter(index) => {
                 self.chapter = index.and_then(|index| i32::try_from(index).ok()).unwrap_or(-1);
                 self.chapters_changed();
+                return false;
             }
             PlayerEvent::Queue(entries) => {
                 self.queue_place = (entries.iter().position(|entry| entry.current).unwrap_or(0), entries.len());
-                self.queue = serde_json::Value::from_iter(entries.iter().map(|entry| {
+                self.queue = list_json(entries.iter().map(|entry| {
                     let title = entry.path.rsplit('/').next().unwrap_or(&entry.path);
-                    json!({ "path": entry.path, "title": title, "current": entry.current })
-                }))
-                .to_string();
+                    QueueJson { path: &entry.path, title, current: entry.current }
+                }));
                 self.queue_changed();
             }
             PlayerEvent::AudioDevices(devices) => {
-                self.audio_devices = serde_json::Value::from_iter(
-                    devices
-                        .iter()
-                        .map(|d| json!({ "name": d.name, "description": d.description, "selected": d.selected })),
-                )
-                .to_string();
+                self.audio_devices = list_json(devices.iter().map(|d| AudioDeviceJson {
+                    name: &d.name,
+                    description: &d.description,
+                    selected: d.selected,
+                }));
                 self.audio_devices_changed(devices);
                 self.tracks_changed();
+                return false;
             }
             PlayerEvent::EndFile { error: Some(e) } => {
                 self.error = e;
@@ -202,8 +251,22 @@ impl PlayerBridge {
             PlayerEvent::FileLoaded => {
                 self.reset_ab_loop();
                 self.file_loaded();
+                return false;
             }
-            PlayerEvent::EndFile { error: None } | PlayerEvent::Shutdown => {}
+            PlayerEvent::EndFile { error: None } | PlayerEvent::Shutdown => return false,
         }
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn waveform_levels_keep_their_value_as_qml_reals() {
+        let levels = waveform_json(vec![0.1, 1.0]);
+        let displayed: Vec<f64> = serde_json::from_str(&levels).unwrap();
+        assert_eq!(displayed, [f64::from(0.1f32), 1.0]);
     }
 }
