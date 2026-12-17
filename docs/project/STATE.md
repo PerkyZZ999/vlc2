@@ -6,7 +6,7 @@
 - **Current phase:** phase 6 Implement, slice S9 (hardening)
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-12-05 (audit after D-071; code formatted, docs aligned)
+- **Last updated:** 2026-12-17 (Rust playback logic, presets and dependency updates)
 
 ## Authority boundaries
 - The agent may decide: stack-local, reversible details that agree with the locked decisions (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,13 +14,13 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: "Dependencies at their latest versions (D-073)", 2026-12-05
+- Latest validation entry: "Rust playback logic, presets and visual parity", 2026-12-17
 
 ## Open loops
 - Q-3 license (D-010): decide before the project goes public.
 - Dimmed and inert options: AUDIT_DIMMED.md holds the historical audit (88 entries). The project implemented 3 quick-win batches. The remaining small items come first. 12 proposed drops still wait for the maintainer. The audit counts describe the original snapshot, not the remaining total.
 - The S1 to S4 demos to the maintainer are pending.
-- Core-test history: on 2026-10-16, the flaky queue test got a fix. The test now waits for mpv to load the first file before the jump (VALIDATION.md). Under excessive synthetic CPU load, a different timeout at the end of the file occurred 1 time. The current workspace run (`rust-tc quick`, 105 tests) passes. Do not treat the old audio-teardown hypothesis as a confirmed cause.
+- See VALIDATION.md for earlier queue and seek timing failures. The seek test now waits for mpv to finish the absolute seek before issuing a relative seek.
 
 ## Blockers
 - None
@@ -29,9 +29,9 @@
 - None open. D-062: zero-copy decoding stays. The draft of the upstream report waits for the maintainer to file it.
 
 ## Next action
-The earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDATION.md. This section keeps only the open items.
-- 2026-12-05 audit: clippy is clean, 147 Rust tests pass, and `cargo fmt` changed 3 spots from the 2026-10-28 commits. The last run of the GUI, visual, QML, corpus and a11y suites was the 2026-10-23 sweep. That sweep covered visual 61/61, corpus 18/18, app flows, QML tests, qmllint and `rust-tc doctor`. Run these suites again before the trial.
-- Added since that sweep (2026-10-28):
+Earlier decisions and checks are in DECISIONS.md (through D-074) and VALIDATION.md.
+- The 2026-12-17 pass covered the workspace, QML, app flows, visuals, CLI and MPRIS. Repeat the corpus and accessibility suites before the trial.
+- The following changes arrived after the October sweep.
   - The effect sections, presets and leftovers (D-068).
   - Favorites, the collapsed sidebar and the playlist tree (D-069).
   - Geometry / Overlay / Advanced (D-070).
@@ -48,9 +48,9 @@ The earlier entries of this log are in DECISIONS.md (D-034 to D-071) and VALIDAT
   - The R-001 manual overlay.
   - The upstream VA-API report (D-062): The maintainer files it.
   - The confirmation of D-071.
-- qmllint passes at its baseline (`prefer-typed-properties` 121 of 121) since 8209361. The maintainer chose to keep fixing findings over re-baselining. The rest are JS objects from the bridges' JSON, functions passed in as properties, and mixed values.
-- Dependencies are at their latest releases (D-073, 2026-12-05): qtbridge 0.4.1, libmpv2 7.0.1, rusqlite 0.43.
-- Left from the code-quality pass (larger, for a dedicated session): split PlayerView and share the library navigation (Q2/Q3, then Q18/Q19), the settings-to-mpv mapping in Rust (Q4), and the step lists in the app flows (T3).
+- The qmllint baseline is now 114 typed-property findings and 10 missing-property findings. Keep lowering it as bindings become more specific.
+- The dependency refresh includes rusqlite 0.44 and walkdir 3.1.1. Cargo reported no further updates for the workspace on 2026-12-17.
+- Rust now applies player preferences, handles playback requests, sorts queues and saves panel presets (D-074). Both library views use LibraryNavigation.qml. Further view splitting and the app flow step lists (T3) remain separate cleanup work.
 - The maintainer rejected D-072 (RUNE in place of Qt). The Phase 0 spike (`spikes/rune-mpv`) did not meet its gate, so Qt stays (RUNE_EVALUATION.md, Phase 0 result). The Agent-STE docs rewrite is merged into `master` (`docs/agent-ste-report.md`); the glossary is `docs/terminology.md`.
 - After that: phase 7 (license, rename, packaging, publish). The maintainer makes all phase 7 decisions. L-001 to L-007 remain post-MVP. Do not promote the larger items only because the audit lists them.
 
