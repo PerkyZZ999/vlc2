@@ -37,7 +37,7 @@ pub use effects::{AudioEffects, Equalizer, Spatial, StereoMode, audio_filters, p
 pub use lavfi::has_filter;
 pub use logging::{LogDetails, LogFormat};
 pub use player::{Player, PlayerConfig};
-pub use probe::{Probe, Stream, probe};
+pub use probe::{Probe, Prober, Stream, probe};
 pub use state::{AudioDevice, Chapter, Media, PlayerEvent, QueueEntry, Track};
 pub use thumbnail::{frame, scrub_frame, thumbnail};
 pub use video_filters::{VideoFilters, deinterlacing};

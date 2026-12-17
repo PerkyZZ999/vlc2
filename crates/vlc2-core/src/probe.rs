@@ -1,6 +1,7 @@
 //! What a media file holds (container, length, streams), read by a private mpv
 //! for the Properties dialog.
 
+use libmpv2::Mpv;
 use libmpv2::events::Event;
 
 use crate::oneshot::private_mpv;
@@ -36,25 +37,59 @@ pub struct Probe {
     pub disc: Option<i64>,
 }
 
+/// Reusable private mpv instance for probing many files without paying mpv startup per file.
+#[derive(Default)]
+pub struct Prober {
+    idle: Option<Mpv>,
+}
+
+impl Prober {
+    /// Blocks on the scan worker. An interrupted or failed load discards the instance
+    /// so late events cannot supply metadata for the next file.
+    pub fn probe(&mut self, url: &str) -> Result<Option<Probe>> {
+        let mpv = match self.idle.take() {
+            Some(mpv) => mpv,
+            None => private_mpv(|init| {
+                init.set_property("idle", "yes")?;
+                init.set_property("vo", "null")?;
+                init.set_property("ao", "null")?;
+                init.set_property("pause", true)?;
+                init.set_property("hwdec", "no")
+            })?,
+        };
+        mpv.command("loadfile", &[url, "replace"])?;
+        loop {
+            match mpv.wait_event(10.0) {
+                Some(Ok(Event::FileLoaded)) => break,
+                Some(Ok(Event::EndFile(_) | Event::Shutdown) | Err(_)) | None => return Ok(None),
+                _ => {}
+            }
+        }
+        let result = read_probe(&mpv);
+        mpv.command("stop", &[])?;
+        loop {
+            match mpv.wait_event(1.0) {
+                Some(Ok(Event::EndFile(_))) => {
+                    self.idle = Some(mpv);
+                    break;
+                }
+                Some(Ok(Event::Shutdown) | Err(_)) | None => break,
+                _ => {}
+            }
+        }
+        Ok(Some(result))
+    }
+}
+
 /// Opens `url` paused in a private mpv and reads its streams; `None` when it
 /// cannot be played. Blocks until mpv has opened it, so call it from a worker thread.
 pub fn probe(url: &str) -> Result<Option<Probe>> {
-    let mpv = private_mpv(|init| {
-        init.set_property("vo", "null")?;
-        init.set_property("ao", "null")?;
-        init.set_property("pause", true)?;
-        init.set_property("hwdec", "no")
-    })?;
-    mpv.command("loadfile", &[url, "replace"])?;
-    loop {
-        match mpv.wait_event(10.0) {
-            Some(Ok(Event::FileLoaded)) => break,
-            Some(Ok(Event::EndFile(_) | Event::Shutdown) | Err(_)) | None => return Ok(None),
-            _ => {}
-        }
-    }
+    Prober::default().probe(url)
+}
+
+fn read_probe(mpv: &Mpv) -> Probe {
     let text = |name: &str| mpv.get_property::<String>(name).ok().filter(|v| !v.is_empty());
-    let streams = list::read(&mpv, "track-list", |track| {
+    let streams = list::read(mpv, "track-list", |track| {
         let text = |key: &str| track.text(key).filter(|v| !v.is_empty());
         let int = |key: &str| track.int(key).filter(|v| *v > 0);
         Some(Stream {
@@ -69,23 +104,17 @@ pub fn probe(url: &str) -> Result<Option<Probe>> {
             sample_rate: int("demux-samplerate"),
         })
     });
-    // Tag keys differ in case between formats ("ALBUM", "album", "Album").
-    let tags = list::read(&mpv, "metadata/list", |tag| {
-        let text = |key: &str| tag.text(key).filter(|v| !v.is_empty());
-        Some((text("key")?.to_lowercase(), text("value")?))
-    });
-    let tag = |key: &str| tags.iter().find(|(name, _)| name == key).map(|(_, value)| value.clone());
-    let number = |key: &str| tag(key).and_then(|value| leading_number(&value));
-    Ok(Some(Probe {
-        artist: tag("artist"),
-        album: tag("album"),
-        track: number("track"),
-        disc: number("disc"),
+    // mpv looks up metadata keys case-insensitively, including mixed-case FLAC tags.
+    Probe {
+        artist: text("metadata/by-key/artist"),
+        album: text("metadata/by-key/album"),
+        track: text("metadata/by-key/track").as_deref().and_then(leading_number),
+        disc: text("metadata/by-key/disc").as_deref().and_then(leading_number),
         container: text("file-format").unwrap_or_default(),
         duration: mpv.get_property::<f64>("duration").ok().filter(|v| *v > 0.0),
         title: text("media-title").unwrap_or_default(),
         streams,
-    }))
+    }
 }
 
 /// "3" or "3/12" (number of total): the 3.
@@ -130,6 +159,34 @@ mod tests {
             (found.artist.as_deref(), found.album.as_deref(), found.track, found.disc),
             (Some("Band"), Some("Record"), Some(3), Some(2))
         );
+    }
+
+    #[test]
+    fn a_scan_recovers_after_a_bad_file_without_carrying_over_tags() {
+        let dir = tempfile::tempdir().unwrap();
+        let song = dir.path().join("song.flac");
+        let make_song = |artist: &str| {
+            assert!(
+                std::process::Command::new("ffmpeg")
+                    .args(["-y", "-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=0.1", "-metadata", artist])
+                    .arg(&song)
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+        };
+        let mut reader = Prober::default();
+        make_song("artist=First");
+        let path = song.to_str().unwrap();
+        assert_eq!(reader.probe(path).unwrap().unwrap().artist.as_deref(), Some("First"));
+        make_song("artist=Second");
+        assert_eq!(reader.probe(path).unwrap().unwrap().artist.as_deref(), Some("Second"));
+        std::fs::remove_file(&song).unwrap();
+        assert_eq!(reader.probe(path).unwrap(), None);
+        make_song("artist=");
+        let found = reader.probe(path).unwrap().unwrap();
+        assert_eq!(found.artist, None);
+        assert_eq!(found.streams[0].kind, TrackKind::Audio);
     }
 
     #[test]

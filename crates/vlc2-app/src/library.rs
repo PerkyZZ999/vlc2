@@ -775,17 +775,33 @@ fn database_path() -> Option<PathBuf> {
 /// Reads the album, track and disc tags of songs not read yet, for the album / track / disc orders.
 /// Runs on the scan worker, which then reports the scan finished.
 fn read_music_tags(lib: &Library) {
-    let songs = lib.untagged_songs().unwrap_or_default();
+    let songs = match lib.untagged_songs() {
+        Ok(songs) => songs,
+        Err(err) => {
+            tracing::warn!("cannot list untagged songs: {err}");
+            return;
+        }
+    };
+    let mut reader = vlc2_core::Prober::default();
+    let mut stored = 0;
     for song in &songs {
-        let found = vlc2_core::probe(song).ok().flatten().unwrap_or_default();
+        let found = match reader.probe(song) {
+            Ok(found) => found.unwrap_or_default(),
+            Err(err) => {
+                tracing::warn!("cannot probe {song}: {err}");
+                continue;
+            }
+        };
         let tags =
             vlc2_library::MusicTags { artist: found.artist, album: found.album, track: found.track, disc: found.disc };
         if let Err(err) = lib.set_music_tags(song, &tags) {
             tracing::warn!("cannot store the tags of {song}: {err}");
+        } else {
+            stored += 1;
         }
     }
-    if !songs.is_empty() {
-        tracing::info!("read the tags of {} songs", songs.len());
+    if stored > 0 {
+        tracing::info!("stored the tags of {stored} songs");
     }
 }
 
