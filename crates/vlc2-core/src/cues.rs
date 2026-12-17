@@ -44,6 +44,7 @@ fn parse_cues(csv: &str) -> Vec<Cue> {
             Some((start, duration, size))
         })
         .collect();
+    // Packets with equal timestamps must keep their input order for clearing cues.
     packets.sort_by(|a, b| a.0.total_cmp(&b.0));
     packets
         .iter()

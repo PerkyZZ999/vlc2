@@ -27,12 +27,12 @@ pub fn waveform(url: &str, bars: usize) -> Result<Vec<f32>> {
         NEXT.fetch_add(1, Ordering::Relaxed)
     )));
     decode(url, &scratch.0)?;
-    let samples: Vec<i16> = match std::fs::read(&scratch.0) {
-        Ok(bytes) => bytes.as_chunks::<2>().0.iter().map(|b| i16::from_le_bytes(*b)).collect(),
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+    let bytes = match std::fs::read(&scratch.0) {
+        Ok(bytes) => bytes,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(err) => return Err(err.into()),
     };
-    Ok(peaks(&samples, bars))
+    Ok(peaks_from_pcm_le(&bytes, bars))
 }
 
 /// Deletes the scratch file when the decode is over, also on errors.
@@ -59,18 +59,27 @@ fn decode(url: &str, raw: &std::path::Path) -> Result<()> {
     play_to_end(&mpv, url)
 }
 
-/// Peak of each of `bars` equal slices, relative to the loudest sample.
-fn peaks(samples: &[i16], bars: usize) -> Vec<f32> {
-    let loudest = samples.iter().map(|s| s.unsigned_abs()).max().unwrap_or(0);
-    if loudest == 0 || bars == 0 {
+/// Normalize the peaks in place. A partial final sample is not part of the signal.
+fn peaks_from_pcm_le(bytes: &[u8], bars: usize) -> Vec<f32> {
+    let samples = bytes.as_chunks::<2>().0;
+    if samples.is_empty() || bars == 0 {
         return Vec::new();
     }
-    (0..bars)
-        .map(|bar| {
-            let slice = &samples[bar * samples.len() / bars..(bar + 1) * samples.len() / bars];
-            slice.iter().map(|s| s.unsigned_abs()).max().unwrap_or(0) as f32 / loudest as f32
-        })
-        .collect()
+    let mut peaks = Vec::with_capacity(bars);
+    let mut loudest = 0;
+    for bar in 0..bars {
+        let slice = &samples[bar * samples.len() / bars..(bar + 1) * samples.len() / bars];
+        let peak = slice.iter().map(|&pair| i16::from_le_bytes(pair).unsigned_abs()).max().unwrap_or(0);
+        loudest = loudest.max(peak);
+        peaks.push(f32::from(peak));
+    }
+    if loudest == 0 {
+        return Vec::new();
+    }
+    for peak in &mut peaks {
+        *peak /= f32::from(loudest);
+    }
+    peaks
 }
 
 #[cfg(test)]
@@ -89,10 +98,17 @@ mod tests {
 
     #[test]
     fn peaks_follow_the_envelope() {
-        let samples: Vec<i16> = (0..400).map(|i| if i < 200 { 100 } else { -20_000 }).collect();
-        assert_eq!(peaks(&samples, 4), [0.005, 0.005, 1.0, 1.0]);
-        assert!(peaks(&[0; 64], 4).is_empty());
-        assert!(peaks(&[], 4).is_empty());
+        let pcm = [100i16, 100, -20_000, -20_000].map(i16::to_le_bytes);
+        assert_eq!(peaks_from_pcm_le(pcm.as_flattened(), 4), [0.005, 0.005, 1.0, 1.0]);
+        assert!(peaks_from_pcm_le(&[0; 64], 4).is_empty());
+        assert!(peaks_from_pcm_le(&[], 4).is_empty());
+        assert!(peaks_from_pcm_le(&[1, 0], 0).is_empty());
+    }
+
+    #[test]
+    fn pcm_peaks_keep_the_original_rounding_and_ignore_a_partial_sample() {
+        assert_eq!(peaks_from_pcm_le(&[5, 0, 6, 0, 255], 2), [5.0 / 6.0, 1.0]);
+        assert_eq!(peaks_from_pcm_le(&i16::MIN.to_le_bytes(), 3), [0.0, 0.0, 1.0]);
     }
 
     #[test]
