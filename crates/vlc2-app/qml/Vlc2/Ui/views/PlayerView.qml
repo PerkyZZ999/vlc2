@@ -96,11 +96,7 @@ PlayerScreen {
             pending = urls
             return
         }
-        const adding = !PlayerBridge.idle && setting("library/opening-files/add-to-the-playlist-instead-of-replacing-it", false)
-        // An entry may be `{url, options}`: mpv options for that file alone (a capture's sound).
-        PlayerBridge.playAll(JSON.stringify(urls), adding)
-        if (!adding && !setting("playback/startup/start-playing-as-soon-as-a-file-opens", true))
-            PlayerBridge.setPaused(true)
+        PlayerBridge.playAll(JSON.stringify(urls))
     }
 
     // Fullscreen goes to the screen "Open fullscreen on" names, or stays on the window's own.
@@ -165,12 +161,7 @@ PlayerScreen {
     Connections {
         target: PlayerBridge
         function onFileLoaded() {
-            // mpv keeps A and B for the next file; VLC 3 ends the loop with the file.
-            if (view.abMarks !== 0) {
-                PlayerBridge.setOption("ab-loop-a", "no")
-                PlayerBridge.setOption("ab-loop-b", "no")
-                view.abMarks = 0
-            }
+            view.abMarks = 0
             if (!PlayerBridge.music && view.setting("subtitles/on-screen-messages/show-filename-when-a-video-starts", true))
                 PlayerBridge.showText(PlayerBridge.title || PlayerBridge.path.split("/").pop(), 1000)
             // "Bring VLC to the front when playback starts" (Interface settings); the desktop may only flash the task.
@@ -565,11 +556,11 @@ PlayerScreen {
     }
     playbackPanel.onSpeedRequested: speed => {
         playbackPanel.speed = speed
-        PlayerBridge.setOption("speed", String(speed))
+        PlayerBridge.setSpeed(speed)
     }
     playbackPanel.onReverseRequested: on => {
         playbackPanel.reverse = on
-        PlayerBridge.setOption("play-direction", on ? "backward" : "forward")
+        PlayerBridge.setReverse(on)
     }
     playbackPanel.onStatisticsRequested: on => {
         playbackPanel.statistics = on
@@ -608,7 +599,7 @@ PlayerScreen {
     }
     queuePanel.queue.onRepeatRequested: {
         queueRepeating = !queueRepeating
-        PlayerBridge.setOption("loop-playlist", queueRepeating ? "inf" : "no")
+        PlayerBridge.repeatQueue(queueRepeating)
     }
 
     MpvVideoItem {
@@ -618,12 +609,7 @@ PlayerScreen {
         anchors.fill: parent
         mpvHandle: PlayerBridge.handle()
         onReady: {
-            // mpv's on-screen messages in the app's own font, which is bundled, not installed.
-            const font = AppContext.fontUrl("Inter-Regular.ttf")
-            if (font !== "") {
-                PlayerBridge.setOption("osd-fonts-dir", font.replace("file://", "").replace(/\/[^/]*$/, ""))
-                PlayerBridge.setOption("osd-font", Theme.fontFamily)
-            }
+            PlayerBridge.setOsdFont(Theme.fontFamily)
             view.videoReady = true
             // "Collect playback statistics": the statistics overlay is open from the start (D-047).
             if (view.setting("general/diagnostics/collect-playback-statistics", false)) {
@@ -830,8 +816,8 @@ PlayerScreen {
     PlayerKey { action: "jump_medium_backward"; onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/medium-skip", 60)) }
     PlayerKey { action: "jump_long_forward"; onActivated: view.seekWithFeedback(view.skip("controls/skip-amounts/long-skip", 300)) }
     PlayerKey { action: "jump_long_backward"; onActivated: view.seekWithFeedback(-view.skip("controls/skip-amounts/long-skip", 300)) }
-    PlayerKey { action: "faster"; onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, 1)) }
-    PlayerKey { action: "slower"; onActivated: view.speedWithFeedback(Steps.stepSpeed(view.playbackPanel.speed, -1)) }
+    PlayerKey { action: "faster"; onActivated: view.speedWithFeedback(PlayerBridge.stepSpeed(view.playbackPanel.speed, 1)) }
+    PlayerKey { action: "slower"; onActivated: view.speedWithFeedback(PlayerBridge.stepSpeed(view.playbackPanel.speed, -1)) }
     PlayerKey { action: "normal_speed"; onActivated: view.speedWithFeedback(1) }
     PlayerKey { action: "audio_delay_up"; onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", 0.05, qsTr("Audio delay %1 ms")) }
     PlayerKey { action: "audio_delay_down"; onActivated: view.delayWithFeedback("audio/synchronization/audio-track-delay", -0.05, qsTr("Audio delay %1 ms")) }
@@ -859,9 +845,9 @@ PlayerScreen {
 
     // Moves a delay row of the panels by `seconds`, as its slider would.
     function delayWithFeedback(key, seconds, text) {
-        const position = Steps.delayPosition(settingsPanel.values[key] ?? 0.5, seconds)
+        const position = PlayerBridge.stepDelay(settingsPanel.values[key] ?? 0.5, seconds)
         settingsPanel.set(key, position)
-        feedback(text.arg(Math.round(Steps.delaySeconds(position) * 1000)))
+        feedback(text.arg(PlayerBridge.delayMilliseconds(position)))
     }
 
     // The next choice of a panel dropdown, as picking it there would.
@@ -874,19 +860,13 @@ PlayerScreen {
     // A-B loop: the first press marks A, the second B, the third ends the loop.
     property int abMarks: 0
     function stepAbLoop() {
-        const position = String(PlayerBridge.position)
-        if (abMarks === 0) {
-            PlayerBridge.setOption("ab-loop-a", position)
+        abMarks = PlayerBridge.stepAbLoop()
+        if (abMarks === 1)
             feedback(qsTr("Loop from %1").arg(Clock.format(PlayerBridge.position)))
-        } else if (abMarks === 1) {
-            PlayerBridge.setOption("ab-loop-b", position)
+        else if (abMarks === 2)
             feedback(qsTr("Loop to %1").arg(Clock.format(PlayerBridge.position)))
-        } else {
-            PlayerBridge.setOption("ab-loop-a", "no")
-            PlayerBridge.setOption("ab-loop-b", "no")
+        else
             feedback(qsTr("Loop off"))
-        }
-        abMarks = (abMarks + 1) % 3
     }
 
     function seekWithFeedback(seconds) {

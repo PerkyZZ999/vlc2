@@ -199,7 +199,10 @@ impl PlayerBridge {
                 self.error = e;
                 self.media_changed();
             }
-            PlayerEvent::FileLoaded => self.file_loaded(),
+            PlayerEvent::FileLoaded => {
+                self.reset_ab_loop();
+                self.file_loaded();
+            }
             PlayerEvent::EndFile { error: None } | PlayerEvent::Shutdown => {}
         }
     }

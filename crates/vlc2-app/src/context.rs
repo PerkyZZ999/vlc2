@@ -5,6 +5,13 @@ use crate::args;
 /// Launches handed over by the listener thread, waiting for the Qt thread.
 static HANDED: std::sync::Mutex<Vec<Vec<String>>> = std::sync::Mutex::new(Vec::new());
 
+pub(crate) fn font_directory() -> Option<&'static std::path::Path> {
+    static DIR: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
+    let dir = DIR
+        .get_or_init(|| crate::fonts::unpack().inspect_err(|err| tracing::error!("cannot unpack fonts: {err}")).ok());
+    dir.as_deref()
+}
+
 /// Start-up options exposed to QML as the `AppContext` singleton.
 #[derive(Default)]
 pub struct AppContext {}
@@ -107,11 +114,7 @@ impl AppContext {
     /// URL of a bundled font file (see `fonts`); empty if the fonts could not be unpacked.
     #[qslot]
     fn font_url(&self, name: String) -> String {
-        static DIR: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
-        let dir = DIR.get_or_init(|| {
-            crate::fonts::unpack().inspect_err(|err| tracing::error!("cannot unpack fonts: {err}")).ok()
-        });
-        dir.as_ref().map(|dir| crate::paths::file_url(dir.join(name))).unwrap_or_default()
+        font_directory().map(|dir| crate::paths::file_url(dir.join(name))).unwrap_or_default()
     }
 
     /// Multiplier for UI animation durations; 0 for screenshots, which must not catch one midway.

@@ -90,7 +90,7 @@ impl PlayerBridge {
         }
     }
 
-    pub(super) fn apply_preferences(&mut self, rows: &Rows, language: &str, font: String) {
+    pub(super) fn apply_preferences(&mut self, rows: &Rows, language: &str) {
         if self.player.is_none() {
             return;
         }
@@ -99,6 +99,7 @@ impl PlayerBridge {
             self.crop_to(crop.unwrap_or_default());
         }
         self.preferences.crop = crop;
+        self.open_policy = super::controls::OpenPolicy::from_rows(rows);
         self.apply_audio(rows);
         self.preferences.device = rows.choice("audio/output/output-device").map(str::to_owned);
         self.apply_audio_device();
@@ -106,7 +107,9 @@ impl PlayerBridge {
             rows.text("video/overlay/text", "").into(),
             rows.text("video/overlay/position", "Bottom").into(),
             rows.number("video/advanced/denoise").unwrap_or_default(),
-            font,
+            crate::context::font_directory()
+                .map(|dir| dir.join("Inter-Regular.ttf").display().to_string())
+                .unwrap_or_default(),
         );
         self.set_visualizer(
             rows.text("audio/visualization/visualizer", "Disabled").into(),

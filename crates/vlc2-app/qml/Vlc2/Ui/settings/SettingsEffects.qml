@@ -19,7 +19,7 @@ QtObject {
             return
         const snapshot = SettingsBridge.playbackSettings()
         LibraryBridge.applyLibrarySettings(snapshot)
-        PlayerBridge.applyPlayback(snapshot, Qt.locale().name, AppContext.fontUrl("Inter-Regular.ttf").replace("file://", ""))
+        PlayerBridge.applyPlayback(snapshot, Qt.locale().name)
     }
 
     property Connections changes: Connections {

@@ -6,6 +6,7 @@ use crate::notifier::Notifier;
 use files::{Recording, notification, numbered_file};
 
 mod audio;
+mod controls;
 mod events;
 mod files;
 mod preferences;
@@ -101,6 +102,8 @@ pub struct PlayerBridge {
     /// JSON array of the play queue: `{ path, title, current }`.
     queue: String,
     preferences: preferences::Applied,
+    open_policy: controls::OpenPolicy,
+    loop_state: controls::Loop,
     /// The configured hardware decoding mode.
     hwdec: String,
     /// The video panel's filters, all in `vf`.
@@ -388,25 +391,31 @@ impl PlayerBridge {
         self.open_with(url, String::new());
     }
 
-    /// Plays the first of `items` (a JSON array) and queues the rest; with `adding`, queues them all.
+    /// Plays or appends the requested items according to the playback settings.
     /// An item is a URL, or `{url, options}` with mpv options for that file alone (a capture's sound).
     /// XSPF playlists (VLC's own) open as their entries; mpv reads the other kinds itself.
     #[qslot]
-    fn play_all(&mut self, items: String, adding: bool) {
-        let items: Vec<serde_json::Value> = serde_json::from_str(&items).unwrap_or_default();
-        let entries = items.iter().flat_map(|item| match item.as_str() {
-            Some(url) => files::playlist_entries(url).into_iter().map(|url| (url, String::new())).collect(),
-            None => vec![(
-                item["url"].as_str().unwrap_or_default().to_owned(),
-                item["options"].as_str().unwrap_or_default().to_owned(),
-            )],
-        });
-        for (index, (url, options)) in entries.enumerate() {
-            if index == 0 && !adding {
-                self.open_with(url, options);
-            } else {
-                self.enqueue_with(url, options);
+    fn play_all(&mut self, items: String) {
+        let action = self.open_policy.action(self.idle);
+        let entries = match files::playback_entries(&items) {
+            Ok(entries) => entries,
+            Err(err) => {
+                tracing::warn!("invalid playback list: {err}");
+                return;
             }
+        };
+        let mut entries = entries.into_iter();
+        if action != controls::Opening::Append {
+            let Some((url, options)) = entries.next() else {
+                return;
+            };
+            self.open_with(url, options);
+        }
+        for (url, options) in entries {
+            self.enqueue_with(url, options);
+        }
+        if action == controls::Opening::Pause {
+            self.set_paused(true);
         }
     }
 
@@ -427,8 +436,62 @@ impl PlayerBridge {
         self.enqueue_with(url, String::new());
     }
 
-    /// Sets an mpv option by name; used to apply settings.
     #[qslot]
+    fn set_speed(&mut self, speed: f64) {
+        self.set_option("speed".into(), speed.to_string());
+    }
+
+    #[qslot]
+    fn set_reverse(&self, on: bool) {
+        self.with(|p| p.set_option("play-direction", if on { "backward" } else { "forward" }));
+    }
+
+    #[qslot]
+    fn repeat_queue(&self, on: bool) {
+        self.with(|p| p.set_option("loop-playlist", if on { "inf" } else { "no" }));
+    }
+
+    #[qslot]
+    fn set_osd_font(&self, family: String) {
+        if let Some(dir) = crate::context::font_directory() {
+            self.with(|p| {
+                p.set_option("osd-fonts-dir", &dir.to_string_lossy());
+                p.set_option("osd-font", &family);
+            });
+        }
+    }
+
+    #[qslot]
+    fn step_speed(&self, speed: f64, direction: i32) -> f64 {
+        controls::step_speed(speed, direction)
+    }
+
+    #[qslot]
+    fn step_delay(&self, position: f64, seconds: f64) -> f64 {
+        controls::step_delay(position, seconds)
+    }
+
+    #[qslot]
+    fn delay_milliseconds(&self, position: f64) -> f64 {
+        controls::delay_ms(position)
+    }
+
+    /// Returns the number of marks, for the shortcut's on-screen feedback.
+    #[qslot]
+    fn step_ab_loop(&mut self) -> i32 {
+        self.loop_state = self.loop_state.advance();
+        self.with(|p| self.loop_state.apply(self.position, |key, value| p.set_option(key, value)));
+        self.loop_state as i32
+    }
+
+    // mpv retains both loop points across files. VLC ends the loop with the file.
+    fn reset_ab_loop(&mut self) {
+        if self.loop_state != controls::Loop::Off {
+            self.loop_state = controls::Loop::Off;
+            self.with(|p| self.loop_state.apply(self.position, |key, value| p.set_option(key, value)));
+        }
+    }
+
     fn set_option(&mut self, name: String, value: String) {
         if name == "speed" {
             self.speed = value.parse().unwrap_or(1.0);
@@ -445,9 +508,9 @@ impl PlayerBridge {
     }
 
     #[qslot]
-    fn apply_playback(&mut self, snapshot: String, language: String, font: String) {
+    fn apply_playback(&mut self, snapshot: String, language: String) {
         match serde_json::from_str::<crate::settings::Rows>(&snapshot) {
-            Ok(rows) => self.apply_preferences(&rows, &language, font),
+            Ok(rows) => self.apply_preferences(&rows, &language),
             Err(err) => tracing::warn!("invalid playback settings: {err}"),
         }
     }

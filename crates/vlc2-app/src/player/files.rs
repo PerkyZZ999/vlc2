@@ -54,9 +54,50 @@ pub(super) fn playlist_entries(url: &str) -> Vec<String> {
         .unwrap_or_else(|| vec![url.to_owned()])
 }
 
+/// Decode the whole request before opening anything. A capture or CLI entry
+/// already carries its own options and must not be expanded as a playlist.
+pub(super) fn playback_entries(json: &str) -> serde_json::Result<Vec<(String, String)>> {
+    #[derive(serde::Deserialize)]
+    #[serde(untagged)]
+    enum Item {
+        Url(String),
+        WithOptions {
+            url: String,
+            #[serde(default)]
+            options: String,
+        },
+    }
+
+    let items: Vec<Item> = serde_json::from_str(json)?;
+    let mut entries = Vec::with_capacity(items.len());
+    for item in items {
+        match item {
+            Item::Url(url) => entries.extend(playlist_entries(&url).into_iter().map(|url| (url, String::new()))),
+            Item::WithOptions { url, options } => entries.push((url, options)),
+        }
+    }
+    Ok(entries)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn per_file_options_stay_with_their_entry() {
+        let entries =
+            playback_entries(r#"["first.mkv",{"url":"second.mkv","options":"start=20"},"third.mkv"]"#).unwrap();
+        assert_eq!(
+            entries,
+            [
+                ("first.mkv".into(), String::new()),
+                ("second.mkv".into(), "start=20".into()),
+                ("third.mkv".into(), String::new())
+            ]
+        );
+        assert!(playback_entries(r#"["first.mkv",{"options":"start=20"}]"#).is_err());
+        assert!(playback_entries("[]").unwrap().is_empty());
+    }
 
     #[test]
     fn xspf_playlists_open_as_their_entries() {
