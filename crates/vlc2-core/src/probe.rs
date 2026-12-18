@@ -54,6 +54,8 @@ impl Prober {
                 init.set_property("vo", "null")?;
                 init.set_property("ao", "null")?;
                 init.set_property("pause", true)?;
+                // A short audio file can reach EOF before the scan worker handles FileLoaded.
+                init.set_property("keep-open", "yes")?;
                 init.set_property("hwdec", "no")
             })?,
         };
@@ -186,7 +188,7 @@ mod tests {
         make_song("artist=");
         let found = reader.probe(path).unwrap().unwrap();
         assert_eq!(found.artist, None);
-        assert_eq!(found.streams[0].kind, TrackKind::Audio);
+        assert_eq!(found.streams.first().map(|s| s.kind), Some(TrackKind::Audio));
     }
 
     #[test]
