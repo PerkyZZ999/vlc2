@@ -3,7 +3,7 @@
 ### 2026-10-12 — Intake
 - **Phase:** 0
 - **Result:** pass
-- **Evidence:** `<repo>` was empty, as the device folder tools listed it. The GitHub repository `PerkyZZ999/vlc2` is empty. The intake created the artifact root `docs/project/`. Profile: product.
+- **Evidence:** `<repo>` was empty, as the device folder tools listed it. The GitHub repository was empty at intake. The intake created the artifact root `docs/project/`. Profile: product.
 - **Waiver:** none
 - **Follow-up:** none
 
@@ -1706,3 +1706,8 @@ Median elapsed time fell 78.7% for this workload. The measurement excludes datab
 - A separate comparison of all 67 packaged scenes against the pre-brand build used the same fixtures, backdrop and blur with only branding areas excluded. Zero of 57,833,692 compared pixels exceeded ΔE00 2.3. This covers the rendered fixtures. Real-screen and long-duration checks remain open in STATE.md.
 - The branded build passed 32 app checks across four launches and 13 MPRIS checks, including the MediaCone desktop identity. With the system Python and its AT-SPI bindings, the extracted release passed the screen-reader name check in private KWin (150 accessible nodes, 115 interactive). A manual Orca pass remains open.
 - The checksum for `mediacone-0.1.0-linux-x86_64.tar.gz` is `02c910116821583852d8feeca0e61729e8191de1dd137d2ded52bae5a17dc397` (SHA-256).
+
+## GitHub repository rename, 2026-12-18
+
+- Confirmed that [PerkyZZ999/MediaCone](https://github.com/PerkyZZ999/MediaCone) retained its repository ID. The former URL redirects to the renamed repository. Fetching through the updated origin succeeded.
+- Verified the new README card and release notes. The v0.1.0 tag still resolves to `795344c`. The public Linux archive downloaded through the new URL passed its original SHA-256 check.

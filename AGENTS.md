@@ -22,7 +22,7 @@ Stack: Rust 2024 workspace (rust-version 1.89), libmpv through `libmpv2`, Qt 6 Q
 
 - **Figma is the source of truth (D-007).** Every screen and component MUST match its Figma frame. You MUST NOT add UI that is not in Figma. Missing states follow `docs/design/STATES.md` (D-012). New UI outside Figma MUST have the maintainer's confirmation.
 - **Logic lives in Rust (D-003).** QML holds views only, with no business logic in JS. C++ MUST stay in `crates/vlc2-video/cpp/`.
-- **Local only until MVP (D-006).** Do not add a remote. You MUST NOT push to `PerkyZZ999/vlc2`.
+- **GitHub (D-006, D-077).** Keep the existing remote for `PerkyZZ999/MediaCone`. Push or publish a release only with maintainer authorization.
 - **Authority boundaries (STATE.md).** You MAY decide stack-local, reversible details that agree with the locked decisions: crate layout, internal APIs, test tooling, D-008/D-009. The maintainer MUST confirm the MVP boundary, D-001/D-004/D-005/D-010/D-011, any UI not in Figma, the GitHub publish and any release.
 - Use the latest dependency versions (D-013). You MUST NOT reopen a locked decision unless it meets its reopen criteria.
 - Record new decisions in `DECISIONS.md` and evidence in `VALIDATION.md`. When the project state changes, update `STATE.md`.

@@ -6,7 +6,7 @@
 - **Current phase:** phase 6 Implement, slice S9 (hardening)
 - **Status:** active
 - **MVP success signal:** see BRIEF.md (pixel-perfect visual diff + a one-week daily-use trial + 4K hwdec)
-- **Last updated:** 2026-12-18 (MediaCone v0.1.0)
+- **Last updated:** 2026-12-18 (GitHub repository rename)
 
 ## Authority boundaries
 - The agent may decide: stack-local, reversible details that agree with the locked decisions (crate layout, internal APIs, test tooling, assumptions D-008 and D-009).
@@ -14,8 +14,8 @@
 
 ## Current evidence
 - Latest passed gate: Architecture (5), 2026-10-12
-- Latest validation entry: "MediaCone v0.1.0", 2026-12-18
-- The maintainer approved [MediaCone v0.1.0](https://github.com/PerkyZZ999/vlc2/releases/tag/v0.1.0) as an early Linux release (D-076) and confirmed GPL-3.0-or-later (D-010). The executable and data locations still use `vlc2`.
+- Latest validation entry: "GitHub repository rename", 2026-12-18
+- The maintainer approved [MediaCone v0.1.0](https://github.com/PerkyZZ999/MediaCone/releases/tag/v0.1.0) as an early Linux release (D-076) and confirmed GPL-3.0-or-later (D-010). The executable and data locations still use `vlc2`.
 
 ## Open loops
 - Dimmed and inert options: AUDIT_DIMMED.md holds the historical audit (88 entries). The project implemented 3 quick-win batches. The remaining small items come first. 12 proposed drops still wait for the maintainer. The audit counts describe the original snapshot, not the remaining total.
@@ -29,7 +29,7 @@
 - None open. D-062: zero-copy decoding stays. The draft of the upstream report waits for the maintainer to file it.
 
 ## Next action
-Earlier decisions and checks are in DECISIONS.md (through D-076) and VALIDATION.md.
+Earlier decisions and checks are in DECISIONS.md (through D-077) and VALIDATION.md.
 - The 2026-12-17 pass covered the workspace, QML, app flows, visuals, CLI and MPRIS. The generated corpus also passed. The packaged player passed the automated AT-SPI check on 2026-12-18.
 - The backend pass (D-075) preserved the application QML and C++ renderer. The local scan benchmark covers metadata probes. N-001 and the daily-use trial remain open.
 - The following changes arrived after the October sweep.

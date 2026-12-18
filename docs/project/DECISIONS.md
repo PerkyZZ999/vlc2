@@ -48,7 +48,7 @@ Owner of all decisions: The maintainer.
 
 ## D-006 — Local-only development until MVP
 - **Status:** the maintainer authorized the GitHub push and first release in D-076
-- **Decision:** the code lives in `<repo>` with local git. Nobody pushes to `PerkyZZ999/vlc2` until the maintainer calls MVP.
+- **Decision:** The original plan deferred GitHub publication until MVP. The maintainer approved early publication under D-076.
 - **Confirmed by / date:** the maintainer, 2026-10-12
 
 ## D-007 — Figma is the visual source of truth; pixel-perfect acceptance
@@ -489,6 +489,10 @@ Owner of all decisions: The maintainer.
 
 ## D-076 — MediaCone v0.1.0 (2026-12-17)
 - **Confirmed by the maintainer** — Publish v0.1.0 on GitHub as MediaCone using an original cone with a play button in its center. This early release leaves the S9 hardening work open.
-- **Compatibility** — Keep the repository URL, executable, desktop file ID, D-Bus names, XDG directories, setting keys and environment variables under their original identifiers. Change user-facing names, including the audio mixer and MPRIS identity.
+- **Compatibility** — Keep the original repository URL for v0.1.0 (later changed by D-077), executable, desktop file ID, D-Bus names, XDG directories, setting keys and environment variables under their original identifiers. Change user-facing names, including the audio mixer and MPRIS identity.
 - **Design** — Credit Juxtopposed’s [VLC Redesign](https://www.figma.com/community/file/1691465999134370980). The logo, name and introductory copy are intentional exceptions to D-007. Preserve the remaining controls, layout and design references.
 - **Distribution** — Provide a dynamically linked Linux x86_64 archive and SHA-256 checksum alongside the tagged source. The project code uses GPL-3.0-or-later (D-010).
+
+## D-077 — GitHub repository name (2026-12-18)
+- The maintainer requested that the existing repository use the public name [PerkyZZ999/MediaCone](https://github.com/PerkyZZ999/MediaCone).
+- The rename preserves the existing Git history, tags and release assets. The executable, crate names, desktop entry and storage paths retain their existing identifiers.

@@ -24,7 +24,7 @@ A desktop app that looks pixel-identical to the Figma screens. The app plays loc
 
 ## Constraints (known)
 - Rust core. UI in Qt 6 QML through Qt Bridge for Rust, plus one small C++ video item (D-002).
-- Development is local, in `<repo>`. The project uses GitHub `PerkyZZ999/vlc2` only when the MVP ships (D-006).
+- The public repository is [PerkyZZ999/MediaCone](https://github.com/PerkyZZ999/MediaCone) (D-077).
 - Figma is the visual source of truth (D-007).
 
 ## Open questions

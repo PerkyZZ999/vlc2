@@ -104,7 +104,7 @@ Each locked decision maps to these parts of the architecture:
 | D-002/D-003 | Only vlc2-app touches qtbridge; C++ only in vlc2-video |
 | D-004 | build.rs finds `qmake6` ≥ 6.10, or fails with an explicit error |
 | D-005 | Linux only; no Windows code paths yet |
-| D-006 | Local git only |
+| D-006, D-077 | Local commits and maintainer-approved GitHub pushes |
 | D-007 | Theme tokens + visual diff gate |
 | D-011 | VLC branding assets |
 | D-012 | STATES.md + Theme state tokens |

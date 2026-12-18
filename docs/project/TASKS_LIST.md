@@ -90,14 +90,14 @@ These items are small and need no new screen. You can do them during S9 or right
 
 ## 3. Public release
 
-This section is phase 7. No item here starts until you accept the MVP. Authority (`STATE.md`): you confirm the MVP boundary, D-010, D-011, the GitHub publish and any release.
+The maintainer approved an early release under D-076. The full MVP and future releases still require confirmation.
 
-- [ ] **Lock the license (Q-3, D-010).** GPL-3.0-or-later is proposed, not decided. `README.md` already says so. Decide before anything goes public. The tree already follows N-006: the dependency set stays GPL-compatible, including the `deny.toml` exceptions.
-- [ ] **Rename and rebrand (D-011).** "VLC", the cone and the VideoLAN marks stay for local development only. Before any public build, change the name, the icon, the About text, the MPRIS (Media Player Remote Interfacing Specification) identity and `packaging/vlc2.desktop`. As of 2026-12-05, the MPRIS identity reports "VLC". D-011 points at a `RELEASE.md` blocker. `RELEASE.md` does not exist yet. Write it when you choose the name.
+- [x] **Lock the license (Q-3, D-010).** The maintainer confirmed GPL-3.0-or-later.
+- [x] **Rename and rebrand (D-011, D-076).** MediaCone ships with its own name and icon.
 - [ ] **Confirm the MVP boundary.** Decide what ships in the first public build and what stays in section 4.
 - [ ] **Packaging.** As of 2026-12-05, `cargo build --release -p vlc2-app` works and QML is in the binary. The user installs the desktop entry by hand (`README.md`). Still open: an installable artifact, its runtime dependencies and the format. The runtime dependencies are Qt ≥ 6.10, libmpv, ffmpeg (recommended for recording and the subtitle timeline), xdg-desktop-portal, a tray and libnotify. A Flatpak package reopens D-036, because the single-instance socket needs a shared runtime directory. You pick the format.
 - [ ] **Release freeze (D-013).** The latest-dependency rule stays until a release-stability phase. Freeze versions when you cut the release.
-- [ ] **Publish (D-006).** The repository stays local until you say so. The first push goes to `PerkyZZ999/vlc2`, and only with your confirmation. No release happens without the license and the rename.
+- [x] **Publish (D-006, D-076, D-077).** [MediaCone v0.1.0](https://github.com/PerkyZZ999/MediaCone/releases/tag/v0.1.0) is public.
 - [ ] **Update check.** "Check for updates automatically" stays dimmed on purpose. If the app ships as a distro package, the distro updates the app. Build a feed only if the package is not a distro package.
 - [ ] **Phase 8 Observe.** After the first public build: crash reports (the VA-API switch crash first), the trial's leftovers, and whether the slow RSS growth levels off.
 
