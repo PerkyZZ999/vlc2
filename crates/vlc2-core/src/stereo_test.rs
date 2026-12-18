@@ -59,7 +59,7 @@ fn play(settings: &Settings) -> Result<()> {
         init.set_property("vid", "no")?;
         init.set_property("terminal", "no")?;
         init.set_property("stop-screensaver", "no")?;
-        init.set_property("audio-client-name", "VLC speaker test")?;
+        init.set_property("audio-client-name", "MediaCone speaker test")?;
         for (name, value) in settings {
             if !value.is_empty() {
                 init.set_property(name, value.as_str())?;

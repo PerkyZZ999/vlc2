@@ -25,6 +25,7 @@ get() { busctl --user get-property "$name" "$path" "$player" "$1" 2>/dev/null ||
 call() { busctl --user call "$name" "$path" "$player" "$@"; }
 
 expect "the app is on the bus" "busctl --user list --no-pager" "$name"
+expect "the desktop identifies MediaCone" "busctl --user get-property $name $path org.mpris.MediaPlayer2 Identity" '^s "MediaCone"$'
 expect "it plays" "get PlaybackStatus" '"Playing"'
 expect "a playing video keeps the screen on and the computer awake (D-067)" "grep -A3 'member=Inhibit' $out/inhibit.log" 'uint32 12'
 expect "metadata names the file by URL" "get Metadata" 'file://.*/First%20clip.mkv'

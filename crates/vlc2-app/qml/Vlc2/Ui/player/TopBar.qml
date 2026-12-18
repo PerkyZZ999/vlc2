@@ -49,7 +49,7 @@ Rectangle {
         onDoubleTapped: root.maximizeRequested()
     }
 
-    Icon { x: 13; y: 8; name: "vlc" }
+    Image { x: 13; y: 8; width: 24; height: 24; source: "../icons/mediacone.svg"; mipmap: true }
 
     IconButton {
         x: 51

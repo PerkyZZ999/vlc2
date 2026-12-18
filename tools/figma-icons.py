@@ -227,6 +227,8 @@ def main() -> None:
             continue
         main_colour = max(shapes, key=lambda shape: len(shape[1]))[0]
         name = base = key(component["name"])
+        if name == "vlc":  # The app ships its own MediaCone logo (D-076).
+            continue
         suffix = 2
         while name in icons:
             name, suffix = f"{base}-{suffix}", suffix + 1

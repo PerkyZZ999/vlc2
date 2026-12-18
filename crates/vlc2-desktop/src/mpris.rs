@@ -276,7 +276,7 @@ impl Root {
 
     #[zbus(property)]
     fn identity(&self) -> &str {
-        "VLC"
+        "MediaCone"
     }
 
     #[zbus(property)]

@@ -5,7 +5,7 @@ use clap::Parser;
 
 /// Command-line options. Read by the QML singletons through `get()`.
 #[derive(Debug, Parser)]
-#[command(name = "vlc2", version, about = "VLC v2 media player")]
+#[command(name = "vlc2", version, about = "MediaCone media player")]
 pub struct Args {
     /// Media files or URLs to play on start, in order.
     pub media: Vec<String>,

@@ -16,6 +16,6 @@ OptionList {
         { label: "Keyboard Shortcuts", icon: "hotkeys-twotone" },
         { label: "Customize Player", icon: "paint-twotone" },
         { label: "Settings", icon: "settings-twotone", shortcut: "Ctrl + P" },
-        { label: "About VLC", icon: "info-twotone", shortcut: "Shift + F1" },
+        { label: "About MediaCone", icon: "info-twotone", shortcut: "Shift + F1" },
     ]
 }

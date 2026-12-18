@@ -4,7 +4,7 @@ import vlc2_app
 
 // Figma library screen 970:4028: the same folder as `Library`, nothing playing.
 LibraryScreen {
-    topBar.title: "VLC Media Player"
+    topBar.title: "MediaCone"
     sidebar.current: "videos"
     sidebar.atRoot: false
     toolbar.crumbs: ["Videos", "Shows", "The Wand", "S01"]

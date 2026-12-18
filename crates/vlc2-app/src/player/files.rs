@@ -24,7 +24,7 @@ pub(super) fn numbered_file(
 /// `notify-send` arguments: the title (or the file name), then the artist when there is one.
 pub(super) fn notification(title: &str, artist: &str, path: &str) -> Vec<String> {
     let name = if title.is_empty() { path.rsplit('/').next().unwrap_or(path) } else { title };
-    let mut args = ["--app-name=VLC", "--icon=vlc", "--expire-time=4000", "--"].map(String::from).to_vec();
+    let mut args = ["--app-name=MediaCone", "--icon=mediacone", "--expire-time=4000", "--"].map(String::from).to_vec();
     args.push(name.to_owned());
     if !artist.is_empty() {
         args.push(artist.to_owned());

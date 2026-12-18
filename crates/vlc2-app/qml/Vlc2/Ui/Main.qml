@@ -81,7 +81,7 @@ ApplicationWindow {
     visible: !startsHidden
     flags: scene ? Qt.Window : Qt.Window | Qt.FramelessWindowHint
     color: scene ? "transparent" : Theme.bgA3
-    title: PlayerBridge.title ? PlayerBridge.title + " - VLC" : "VLC"
+    title: PlayerBridge.title ? PlayerBridge.title + " - MediaCone" : "MediaCone"
 
     SettingsEffects { id: effects }
 
@@ -124,7 +124,7 @@ ApplicationWindow {
             { label: qsTr("Keyboard Shortcuts"), icon: "hotkeys-twotone", run: () => shortcutsDialog.show() },
             { label: qsTr("Customize Player"), icon: "paint-twotone" },
             { label: qsTr("Settings"), icon: "settings-twotone", shortcut: Hotkeys.spelled("open_settings"), run: () => settingsDialog.show() },
-            { label: qsTr("About VLC"), icon: "info-twotone", shortcut: "Shift + F1", run: () => appWindow.showAbout() },
+            { label: qsTr("About MediaCone"), icon: "info-twotone", shortcut: "Shift + F1", run: () => appWindow.showAbout() },
         ]
 
         menuWidth: 375
@@ -196,7 +196,7 @@ ApplicationWindow {
     Shortcut { enabled: !appWindow.scene; sequence: Hotkeys.of("toggle_library"); onActivated: appWindow.view = appWindow.view === "library" ? "player" : "library" }
     Shortcut { enabled: !appWindow.scene; sequence: "Shift+F1"; onActivated: appWindow.showAbout() }
 
-    // "Only allow one VLC window": a later launch's files play here, and the window comes forward.
+    // "Only allow one MediaCone window": a later launch's files play here, and the window comes forward.
     Connections {
         target: AppContext
         function onFilesHanded(media) {
@@ -430,7 +430,7 @@ ApplicationWindow {
         activates: false
         width: 1090
         height: 759
-        title: qsTr("Welcome to VLC")
+        title: qsTr("Welcome to MediaCone")
         visible: !appWindow.scene && !SettingsBridge.onboardingDone()
 
         form: Onboarding {
@@ -612,7 +612,7 @@ ApplicationWindow {
 
         // No tray on this desktop (no StatusNotifier host and no X11 tray): no icon.
         visible: appWindow.trayOn && available
-        icon.name: "vlc"
+        icon.source: "icons/mediacone.svg"
         tooltip: appWindow.title
         onActivated: reason => {
             if (reason === Platform.SystemTrayIcon.Trigger)
@@ -722,10 +722,10 @@ ApplicationWindow {
 
     function showAbout() {
         const versions = JSON.parse(PlayerBridge.versions())
-        infoDialog.showSheet(qsTr("About VLC"), [
-            { title: qsTr("VLC Media Player"), rows: [
+        infoDialog.showSheet(qsTr("About MediaCone"), [
+            { title: qsTr("MediaCone"), rows: [
                 [qsTr("Version"), AppContext.version()],
-                [qsTr("Design"), qsTr("VLC Redesign (Community), Figma")],
+                [qsTr("Design"), qsTr("Juxtopposed · VLC Redesign (Community)")],
             ] },
             { title: qsTr("Built with"), rows: [
                 [qsTr("Playback"), versions.mpv],

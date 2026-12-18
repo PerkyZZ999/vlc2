@@ -13,7 +13,7 @@ LibraryScreen {
     }
 
     showHome: true
-    topBar.title: "VLC Media Player"
+    topBar.title: "MediaCone"
     sidebar.current: "home"
     toolbar.crumbs: ["Home"]
     toolbar.canGoBack: true

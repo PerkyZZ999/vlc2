@@ -71,11 +71,11 @@ Item {
         anchors.fill: parent
         visible: root.page === 0
 
-        Icon { x: 475; y: 116; width: 141; height: 141; name: "vlc" }
+        Image { x: 475; y: 116; width: 141; height: 141; source: "../icons/mediacone.svg"; mipmap: true }
         UiText {
-            x: 417
+            anchors.horizontalCenter: parent.horizontalCenter
             y: 286
-            text: qsTr("Welcome to VLC!")
+            text: qsTr("Welcome to MediaCone!")
             color: Theme.fg1
             font.pixelSize: 32
             font.weight: Font.Light
@@ -86,7 +86,7 @@ Item {
             width: 595
             wrap: true
             lineHeight: 28
-            text: qsTr("VLC is a free and open source cross-platform multimedia player and framework that plays most multimedia files as well as DVDs, Audio CDs, VCDs, and various streaming protocols.")
+            text: qsTr("MediaCone is a free and open source media player for Linux. Browse your videos and music, play network streams and pick up where you left off from your library.")
             color: Theme.fgA1
             font.pixelSize: 16
             font.weight: Font.Light

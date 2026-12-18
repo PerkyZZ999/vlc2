@@ -18,6 +18,6 @@ OptionList {
         { label: "More Settings", icon: "settings-twotone", more: true, spaceBefore: 1 },
         { label: "Playlist", icon: "playlist-twotone", more: true },
         { label: "Open Media", icon: "file-twotone", more: true },
-        { label: "Quit VLC", icon: "quit-twotone", shortcut: "Ctrl + Q" },
+        { label: "Quit MediaCone", icon: "quit-twotone", shortcut: "Ctrl + Q" },
     ]
 }

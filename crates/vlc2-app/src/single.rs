@@ -1,4 +1,4 @@
-//! "Only allow one VLC window" (Library settings): a second launch hands its files to the
+//! "Only allow one MediaCone window" (Library settings): a second launch hands its files to the
 //! window already open, over a Unix socket in the runtime directory, and exits.
 //! "Apply to files opened from the file manager" does the same for launches from the desktop
 //! entry (`--from-file-manager`) only, as VLC 3's one-instance-from-file-manager option (D-044).

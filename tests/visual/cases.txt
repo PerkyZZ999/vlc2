@@ -1,6 +1,8 @@
 # Visual regression cases: each line renders `vlc2 --scene <scene>` and diffs it
 # against the Figma reference with tools/visual-diff.
 # scene      reference              backdrop  blur  max-fail-ratio  [mask x,y,w,h ...]
+# D-076: MediaCone replaces the original title, menu and priority labels, welcome logo, heading and description.
+# Limit brand masks to the affected text and icon areas. Keep the original exports and thresholds.
 # Toggle refs are crops of the 536:1014 component-set render (canvas #292929).
 ToggleOn     figma/toggle-on.png    292929    1.0   0.01
 ToggleOff    figma/toggle-off.png   292929    1.0   0.01
@@ -29,7 +31,7 @@ PlayerMusic@browser figma/player-music-browser.png 000000 1.0 0.005
 # (picture resampling) is masked; a 4 px rim with the corners and the progress bars is compared.
 Library      figma/library.png      000000    1.0   0.005  1535,747,367,203 241,135,308,170 577,135,308,170 913,135,308,170 1249,135,308,170 1585,135,308,170 241,392,308,170 577,392,308,170 913,392,308,170 1249,392,308,170 1585,392,308,170 241,649,308,169 577,649,308,169 913,649,308,169 1249,649,308,169 1585,649,308,169
 # Library 970:4028: nothing playing; same thumbnail masks.
-LibraryPlain figma/library-plain.png 000000  1.0   0.005  241,135,308,170 577,135,308,170 913,135,308,170 1249,135,308,170 1585,135,308,170 241,392,308,170 577,392,308,170 913,392,308,170 1249,392,308,170 1585,392,308,170 241,649,308,169 577,649,308,169 913,649,308,169 1249,649,308,169 1585,649,308,169
+LibraryPlain figma/library-plain.png 000000  1.0   0.005  241,135,308,170 577,135,308,170 913,135,308,170 1249,135,308,170 1585,135,308,170 241,392,308,170 577,392,308,170 913,392,308,170 1249,392,308,170 1585,392,308,170 241,649,308,169 577,649,308,169 913,649,308,169 1249,649,308,169 1585,649,308,169 898,11,123,21
 # Home 6261:15078: picture interiors masked as in Library.
 Home         figma/home.png         000000    1.0   0.005  241,196,308,170 577,196,308,170 913,196,308,170 1249,196,308,170 241,534,192,192 461,534,192,192 681,534,192,192
 # Library list view 970:3792: the 32 px pictures and the inside of the mini-player's picture masked.
@@ -66,12 +68,12 @@ Settings@6536:14482 figma/settings-controls-6536-14482.png 000000 1.0 0.005
 # 6542:15251: Figma dims "Apply to files opened from the file manager"; the app draws it as a normal row (D-044), so that row is masked.
 Settings@6542:15251 figma/settings-library-6542-15251.png 000000 1.0 0.005  230,150,800,42
 Settings@6543:15649 figma/settings-network-6543-15649.png 000000 1.0 0.005
-Settings@6571:15958 figma/settings-performance-6571-15958.png 000000 1.0 0.005
+Settings@6571:15958 figma/settings-performance-6571-15958.png 000000 1.0 0.005 271,408,195,21
 Settings@6571:16429 figma/settings-recording-6571-16429.png 000000 1.0 0.005
 Settings@6575:17137 figma/settings-extensions-6575-17137.png 000000 1.0 0.005
 # Onboarding: welcome 1899:3055, shortcuts 1902:6770, and the theme page in each accent.
 # Only the orange theme frame has the Back button; it is masked in the other eight.
-Onboarding@welcome figma/onboarding-welcome.png 000000 1.0 0.005
+Onboarding@welcome figma/onboarding-welcome.png 000000 1.0 0.005 473,114,145,145 360,284,370,46 246,360,599,86
 Onboarding@shortcuts figma/onboarding-shortcuts.png 000000 1.0 0.005
 Onboarding@theme-0 figma/onboarding-theme-0.png 000000 1.0 0.005
 Onboarding@theme-1 figma/onboarding-theme-1.png 000000 1.0 0.005 818,669,104,36
@@ -84,7 +86,7 @@ Onboarding@theme-7 figma/onboarding-theme-7.png 000000 1.0 0.005 818,669,104,36
 # The grey frame sets its caption in Regular where the orange one uses Light: caption masked too.
 Onboarding@theme-8 figma/onboarding-theme-8.png 000000 1.0 0.005 818,669,104,36 325,173,440,42
 KeyboardShortcuts figma/keyboard-shortcuts.png 000000 1.0 0.005
-AppMenu      figma/app-menu.png     000000    1.0   0.005
+AppMenu      figma/app-menu.png     000000    1.0   0.005 93,548,82,18
 # Add Subtitles: to a folder 1911:7545 (3336:11929 is pixel-identical), to a file 1919:8707, from OpenSubtitles 1919:9278.
 # Known to be over the limit: 0.502 % (4212 px). About 3800 of them are the top pixel rows of
 # the 30 file names (the text is in the right place: moving it 0.15 px either way doubles the
@@ -92,7 +94,7 @@ AppMenu      figma/app-menu.png     000000    1.0   0.005
 # AddSubtitles@folder figma/add-subtitles-folder.png 000000 1.0 0.005
 AddSubtitles@file figma/add-subtitles-file.png 000000 1.0 0.005
 AddSubtitles@online figma/add-subtitles-online.png 000000 1.0 0.005
-PlayerMenu   figma/player-menu.png  000000    1.0   0.005
+PlayerMenu   figma/player-menu.png  000000    1.0   0.005 80,646,82,18
 # Queue panel of the player: cropped from the Controls board 491:1780 (variant queue). The total
 # length is masked for the same reason as in MiniPlayerQueue.
 QueuePanel   figma/queue-panel.png  000000    1.0   0.005  88,74,60,22

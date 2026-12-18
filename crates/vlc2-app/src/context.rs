@@ -18,7 +18,7 @@ pub struct AppContext {}
 
 #[qobject(Singleton, ConvertToCamelCase)]
 impl AppContext {
-    /// Another launch handed these over ("Only allow one VLC window"): a JSON array, maybe empty.
+    /// Another launch handed these over ("Only allow one MediaCone window"): a JSON array, maybe empty.
     #[qsignal]
     fn files_handed(&mut self, media: String);
 

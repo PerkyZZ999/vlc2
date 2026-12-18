@@ -148,7 +148,7 @@ impl Player {
             init.set_property("idle", "yes")?;
             init.set_property("keep-open", "yes")?;
             // The name the desktop's volume mixer shows for the app's sound.
-            init.set_property("audio-client-name", "VLC")?;
+            init.set_property("audio-client-name", "MediaCone")?;
             // Seeks are exact unless `set_option("hr-seek", "no")` asks for keyframes.
             init.set_property("hr-seek", "yes")?;
             if let Some(ao) = &config.audio_output {

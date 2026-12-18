@@ -1,6 +1,6 @@
 [package]
 name = "vlc2-app"
-description = "VLC v2 desktop application (Qt Quick UI over the vlc2 core)"
+description = "MediaCone desktop application (Qt Quick UI over the vlc2 core)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

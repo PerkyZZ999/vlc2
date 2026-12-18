@@ -1,7 +1,7 @@
 # Brief
 
 ## Problem
-VLC plays almost any media. The VLC interface looks outdated and differs across platforms. The maintainer has a complete modern redesign (Figma `VLC Redesign (Community)`), and no player implements it. The goal is VLC v2: a new player in Rust that implements that design exactly.
+VLC plays almost any media. The VLC interface looks outdated and differs across platforms. The goal of this project is to implement [Juxtopposed’s VLC Redesign](https://www.figma.com/community/file/1691465999134370980) in MediaCone, a standalone Rust player.
 
 ## Users
 - **Primary:** desktop users who want a VLC-class "plays everything" player with a modern, polished UI. The maintainer is the first user, on CachyOS/KDE.
@@ -29,5 +29,5 @@ A desktop app that looks pixel-identical to the Figma screens. The app plays loc
 
 ## Open questions
 - Q-1: resolved by D-012 (agent designs fitting states).
-- Q-2: resolved by D-011 (keep the VLC name locally, rename before the project goes public).
-- Q-3: License: GPL-3.0-or-later is likely (D-010). Decide before the project goes public.
+- Q-2 resolved by D-076. MediaCone is the public name.
+- Q-3 resolved on 2026-12-17. The maintainer confirmed GPL-3.0-or-later for the project’s code (D-010).

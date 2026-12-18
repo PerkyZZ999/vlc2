@@ -29,7 +29,7 @@ def app_tree(deadline):
         desktop = Atspi.get_desktop(0)
         for i in range(desktop.get_child_count()):
             app = desktop.get_child_at_index(i)
-            if app is not None and app.get_name() in ("vlc2", "VLC"):
+            if app is not None and app.get_name() in ("vlc2", "MediaCone"):
                 nodes = [(n.get_role_name(), n.get_name() or "", n.get_state_set()) for n in walk(app)]
                 if any(role == "slider" for role, _, _ in nodes):
                     return nodes

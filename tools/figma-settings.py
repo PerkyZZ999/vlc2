@@ -124,7 +124,9 @@ class Page:
         repeats = sum(1 for item in self.items if item.get("key", "").split("#")[0] == key)
         if repeats:
             key += f"#{repeats + 1}"
-        item = {"type": "row", "key": key, "label": label["characters"], "labelY": self.place(label)["y"], **self.place(node)}
+        # Keep the original keys so existing preferences survive the rename.
+        display_label = label["characters"].replace("VLC", "MediaCone")
+        item = {"type": "row", "key": key, "label": display_label, "labelY": self.place(label)["y"], **self.place(node)}
         if info:
             item["infoX"] = self.place(info)["x"]
         if opacity < 1:

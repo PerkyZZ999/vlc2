@@ -47,7 +47,7 @@ Owner of all decisions: The maintainer.
 - **Confirmed by / date:** the maintainer, 2026-10-12 ("Lock as proposed")
 
 ## D-006 — Local-only development until MVP
-- **Status:** locked
+- **Status:** the maintainer authorized the GitHub push and first release in D-076
 - **Decision:** the code lives in `<repo>` with local git. Nobody pushes to `PerkyZZ999/vlc2` until the maintainer calls MVP.
 - **Confirmed by / date:** the maintainer, 2026-10-12
 
@@ -66,11 +66,12 @@ Owner of all decisions: The maintainer.
 - **Reopen criteria:** if HDR passthrough or a Vulkan-only requirement comes up, migrate to `QQuickRhiItem`.
 
 ## D-010 — License: GPL-3.0-or-later
-- **Status:** proposed (needed before public release, not before coding)
+- **Status:** confirmed by the maintainer on 2026-12-17.
+- **Decision:** the project’s own code is licensed under GPL-3.0-or-later. See [LICENSE](../../LICENSE) for the GPL v3 text. Third-party works retain their respective terms.
 - **Rationale:** compatible with GPL libmpv, LGPL Qt and Qt Bridge, and Apache and MIT crates.
 
 ## D-011 — Branding
-- **Status:** locked
+- **Status:** fulfilled by D-076 for the first public release
 - **Decision:** keep the "VLC" name and cone from Figma during local development. The name and cone are VideoLAN trademarks, so the project renames and rebrands before any public release (a blocker in RELEASE.md).
 - **Reopen criteria:** VideoLAN grants permission, or the project goes public.
 - **Confirmed by / date:** the maintainer, 2026-10-12
@@ -485,3 +486,9 @@ Owner of all decisions: The maintainer.
 - **Scope** — Keep the QML, JavaScript and video renderer from `b572c04`. The unfinished seek bar substituted a different shape renderer, changing both onboarding previews. Leave the render path and the reference images intact.
 - **Decision** — Reuse the scanner's private mpv only after a completed probe. Read mpv lists in bulk where supported, with per-field fallback. Read frame rates and chapter times as doubles because mpv rounds them in JSON. Share queued Qt wakeups while preserving event order. Keep MPRIS position reads independent of full metadata publication. Connect desktop services in their workers and log connection failures there.
 - **Reopen if** a supported mpv returns inconsistent list data, a desktop update is lost or a measured regression outweighs the savings.
+
+## D-076 — MediaCone v0.1.0 (2026-12-17)
+- **Confirmed by the maintainer** — Publish v0.1.0 on GitHub as MediaCone using an original cone with a play button in its center. This early release leaves the S9 hardening work open.
+- **Compatibility** — Keep the repository URL, executable, desktop file ID, D-Bus names, XDG directories, setting keys and environment variables under their original identifiers. Change user-facing names, including the audio mixer and MPRIS identity.
+- **Design** — Credit Juxtopposed’s [VLC Redesign](https://www.figma.com/community/file/1691465999134370980). The logo, name and introductory copy are intentional exceptions to D-007. Preserve the remaining controls, layout and design references.
+- **Distribution** — Provide a dynamically linked Linux x86_64 archive and SHA-256 checksum alongside the tagged source. The project code uses GPL-3.0-or-later (D-010).

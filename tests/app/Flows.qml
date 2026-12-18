@@ -354,10 +354,10 @@ App.Main {
                     console.log("FLOWS PASS a stream says it has no waveform")
                     PlayerBridge.setPaused(true)
                     // W-071: the first run's Browse opens the folder dialog, and its answer becomes the folder.
-                    FlowLib.nodes(app).find(n => n.title === "Welcome to VLC").visible = true
+                    FlowLib.nodes(app).find(n => n.title === "Welcome to MediaCone").visible = true
                     app.stage = 31
                 } else if (app.stage === 31) {
-                    const welcome = FlowLib.nodes(app).find(n => n.title === "Welcome to VLC")
+                    const welcome = FlowLib.nodes(app).find(n => n.title === "Welcome to MediaCone")
                     const firstRun = FlowLib.nodes(welcome).find(n => typeof n.browseRequested === "function" && n.folder !== undefined)
                     if (!firstRun) return
                     firstRun.browseRequested()

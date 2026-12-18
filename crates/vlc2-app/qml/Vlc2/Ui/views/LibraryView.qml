@@ -116,7 +116,7 @@ LibraryScreen {
     }
 
     topBar.title: Stored.value("interface/window/show-the-file-name-in-the-title-bar", true) && PlayerBridge.title
-        || qsTr("VLC Media Player")
+        || qsTr("MediaCone")
     topBar.fullscreen: view.Window.window.visibility === Window.FullScreen
     topBar.onMoveRequested: view.Window.window.startSystemMove()
     topBar.onMinimizeRequested: view.Window.window.showMinimized()

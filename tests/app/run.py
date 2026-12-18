@@ -66,7 +66,7 @@ def watch_filters(path):
 
 
 def launch_again(env, media):
-    """"Only allow one VLC window": once the first window listens, a second launch hands over and exits."""
+    """"Only allow one MediaCone window": once the first window listens, a second launch hands over and exits."""
     # The sealed session's runtime dir (tools/headless.sh): the first window's socket is there.
     runtime = Path(env["VLC2_HEADLESS_RUNTIME"])
     before = set(runtime.glob("vlc2-*.sock"))

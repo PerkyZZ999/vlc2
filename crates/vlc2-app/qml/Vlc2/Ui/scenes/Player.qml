@@ -9,7 +9,7 @@ PlayerScreen {
 
     readonly property bool light: AppContext.sceneVariant() === "light"
 
-    topBar.title: light ? "The Wand S01E04" : "VLC Media Player"
+    topBar.title: light ? "The Wand S01E04" : "MediaCone"
     topBar.location: light ? "S01" : "Videos"
     browserOpen: light
     browser.atRoot: false

@@ -1743,7 +1743,7 @@ const frames = {
    {
     "type": "row",
     "key": "interface/playlist/bring-vlc-to-the-front-when-playback-starts",
-    "label": "Bring VLC to the front when playback starts",
+    "label": "Bring MediaCone to the front when playback starts",
     "labelY": 1272.5,
     "x": 0.0,
     "y": 1263.0,
@@ -7266,7 +7266,7 @@ const frames = {
    {
     "type": "row",
     "key": "library/opening-files/only-allow-one-vlc-window",
-    "label": "Only allow one VLC window",
+    "label": "Only allow one MediaCone window",
     "labelY": 51.5,
     "x": 0.0,
     "y": 44.0,
@@ -7744,7 +7744,7 @@ const frames = {
    {
     "type": "row",
     "key": "performance/smooth-playback/give-vlc-real-time-priority",
-    "label": "Give VLC real-time priority",
+    "label": "Give MediaCone real-time priority",
     "labelY": 338.5,
     "x": 0.0,
     "y": 331.0,

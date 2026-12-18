@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=VLC
+Name=MediaCone
 GenericName=Media Player
 Comment=Play videos and music
 Exec=vlc2 --from-file-manager %F
 TryExec=vlc2
-Icon=vlc
+Icon=mediacone
 Terminal=false
 StartupNotify=true
 StartupWMClass=vlc2

@@ -173,7 +173,7 @@ const help = {
     "subtitles/on-screen-messages/visualization-size": "The size of on-screen messages.",
 
     "library/opening-files/only-allow-one-vlc-window": "Open files in the window that is already open: a second launch hands them over and closes. Takes effect after a restart.",
-    "library/opening-files/apply-to-files-opened-from-the-file-manager": "Open files from the file manager in the window that is already open, even with \"Only allow one VLC window\" off. Takes effect after a restart.",
+    "library/opening-files/apply-to-files-opened-from-the-file-manager": "Open files from the file manager in the window that is already open, even with \"Only allow one MediaCone window\" off. Takes effect after a restart.",
     "library/opening-files/add-to-the-playlist-instead-of-replacing-it": "Files opened while something plays join the queue.",
     "library/opening-files/when-opening-a-folder": "Play what is in subfolders too, or only the folder itself.",
     "library/opening-files/show-hidden-files": "Include files and folders whose names start with a dot in the library.",

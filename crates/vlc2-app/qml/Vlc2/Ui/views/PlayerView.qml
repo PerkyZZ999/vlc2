@@ -164,7 +164,7 @@ PlayerScreen {
             view.abMarks = 0
             if (!PlayerBridge.music && view.setting("subtitles/on-screen-messages/show-filename-when-a-video-starts", true))
                 PlayerBridge.showText(PlayerBridge.title || PlayerBridge.path.split("/").pop(), 1000)
-            // "Bring VLC to the front when playback starts" (Interface settings); the desktop may only flash the task.
+            // "Bring MediaCone to the front when playback starts" (Interface settings); the desktop may only flash the task.
             const raise = view.setting("interface/playlist/bring-vlc-to-the-front-when-playback-starts", "Video")
             if (raise === "Always" || raise === "Video" && !PlayerBridge.music) {
                 view.window.raise()
@@ -223,7 +223,7 @@ PlayerScreen {
     autoHide: hideUi || autoHideControls !== "Never"
     music: PlayerBridge.music
     caption: PlayerBridge.artist ? PlayerBridge.title + " - " + PlayerBridge.artist : PlayerBridge.title
-    topBar.title: setting("interface/window/show-the-file-name-in-the-title-bar", true) && PlayerBridge.title || qsTr("VLC Media Player")
+    topBar.title: setting("interface/window/show-the-file-name-in-the-title-bar", true) && PlayerBridge.title || qsTr("MediaCone")
     // "Show controls in fullscreen" off: the bars stay away in fullscreen, also on pointer moves.
     wakes: view.window.visibility !== Window.FullScreen || setting("interface/playback-controls/show-controls-in-fullscreen", true)
     // The slider runs from 10 % to 100 %.
@@ -742,7 +742,7 @@ PlayerScreen {
             { label: qsTr("More Settings"), icon: "settings-twotone", more: true, spaceBefore: 1, run: () => view.settingsRequested() },
             { label: qsTr("Playlist"), icon: "playlist-twotone", more: true, run: () => view.playlistsRequested() },
             { label: qsTr("Open Media"), icon: "file-twotone", more: true, run: () => view.openMediaRequested() },
-            { label: qsTr("Quit VLC"), icon: "quit-twotone", shortcut: Hotkeys.spelled("quit"), run: () => Qt.quit() },
+            { label: qsTr("Quit MediaCone"), icon: "quit-twotone", shortcut: Hotkeys.spelled("quit"), run: () => Qt.quit() },
         ]
 
         menuWidth: 292

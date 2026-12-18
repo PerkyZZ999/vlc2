@@ -82,9 +82,9 @@ fn versions_name_mpv_and_ffmpeg() {
 }
 
 #[test]
-fn the_mixer_shows_the_app_as_vlc() {
+fn the_mixer_shows_the_app_as_mediacone() {
     let player = Player::new(&headless(), |_| {}).unwrap();
-    assert_eq!(player.mpv.get_property::<String>("audio-client-name").unwrap(), "VLC");
+    assert_eq!(player.mpv.get_property::<String>("audio-client-name").unwrap(), "MediaCone");
 }
 
 #[test]

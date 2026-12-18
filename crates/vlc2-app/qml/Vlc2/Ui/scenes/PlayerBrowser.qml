@@ -4,7 +4,7 @@ import vlc2_app
 
 // Figma "Player" 187:328: the player with the library beside it, on Playlists.
 PlayerScreen {
-    topBar.title: "VLC Media Player"
+    topBar.title: "MediaCone"
     topBar.location: "Videos"
     controls.position: 130
     controls.duration: 1540
